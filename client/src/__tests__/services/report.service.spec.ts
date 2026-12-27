@@ -8,22 +8,18 @@ import { CLOCK } from '@helpers';
 import { errorInterceptor } from '@interceptors';
 import type { LoadProblem, ReportAnswer } from '@models';
 import { ClockService, ReportService } from '@services';
-import { atHourOf, isoAt, sampleAnswer } from '../support/sample-report';
-
-const ANSWER = sampleAnswer({
-  deadlines: [
-    { id: 1, title: 'Bollo', day: '2026-12-31', done: false },
-    { id: 2, title: 'Libri', day: '2027-01-02', done: false },
-  ],
-});
-const PLACE = { id: 9, name: 'Tokyo', area: 'Giappone', latitude: 35.7, longitude: 139.7, timeZone: 'Asia/Tokyo' };
+import { TOKYO } from '../mocks/place.mock';
+import { DEADLINES_ANSWER } from '../mocks/report.mock';
+import { atHourOf, isoAt } from '../support/sample-report';
 
 /**
  * @param ticks - which deadlines are done, in order.
  * @returns the list of the deadlines, as the api answers with it.
  */
 function listOf(...ticks: boolean[]): Pick<ReportAnswer, 'deadlines'> {
-  return { deadlines: ANSWER.deadlines.map((deadline, index) => ({ ...deadline, done: ticks[index] ?? false })) };
+  return {
+    deadlines: DEADLINES_ANSWER.deadlines.map((deadline, index) => ({ ...deadline, done: ticks[index] ?? false })),
+  };
 }
 
 describe('Given the report service', () => {
@@ -91,7 +87,7 @@ describe('Given the report service', () => {
   const openReport = async (): Promise<void> => {
     openApp();
     service.refresh();
-    await answer(ANSWER);
+    await answer(DEADLINES_ANSWER);
   };
 
   const ticks = (): boolean[] | undefined => service.report()?.deadlines.map(({ done }) => done);
@@ -112,7 +108,7 @@ describe('Given the report service', () => {
       service.refresh();
 
       expect(service.loading()).toBe(true);
-      await expect(answer(ANSWER)).resolves.toEqual(['GET', '/api/report', null]);
+      await expect(answer(DEADLINES_ANSWER)).resolves.toEqual(['GET', '/api/report', null]);
       expect(service.loading()).toBe(false);
       expect(service.report()).toMatchObject({ writtenAt: atHourOf(10), place: { name: 'Borgo' } });
     });
@@ -130,7 +126,7 @@ describe('Given the report service', () => {
       expect([service.report(), service.loading(), service.problem()]).toEqual([undefined, false, problem]);
 
       service.refresh();
-      await answer(ANSWER);
+      await answer(DEADLINES_ANSWER);
 
       expect([service.report()?.writtenAt, service.problem()]).toEqual([atHourOf(10), undefined]);
     });
@@ -140,7 +136,7 @@ describe('Given the report service', () => {
       await openReport();
 
       service.refresh();
-      await answer({ ...ANSWER, writtenAt: 'now' });
+      await answer({ ...DEADLINES_ANSWER, writtenAt: 'now' });
 
       expect(service.problem()).toBe('failed');
       expect(service.report()?.writtenAt).toBe(atHourOf(10));
@@ -162,8 +158,8 @@ describe('Given the report service', () => {
       await settle();
       service.refresh();
       service.refresh();
-      await answer(ANSWER);
-      await answer({ ...ANSWER, writtenAt: isoAt(10.5) });
+      await answer(DEADLINES_ANSWER);
+      await answer({ ...DEADLINES_ANSWER, writtenAt: isoAt(10.5) });
 
       expect(service.report()?.writtenAt).toBe(atHourOf(10.5));
       expect(service.loading()).toBe(false);
@@ -173,7 +169,7 @@ describe('Given the report service', () => {
   describe('When the app stays open', () => {
     beforeEach(async () => {
       service.keepFresh();
-      await answer(ANSWER);
+      await answer(DEADLINES_ANSWER);
     });
 
     /**
@@ -206,7 +202,7 @@ describe('Given the report service', () => {
       wait(CONSTANTS.MINUTE_MS);
 
       await expect(answer(listOf(true))).resolves.toEqual(['PATCH', '/api/deadlines/1', { done: true }]);
-      await expect(answer(ANSWER)).resolves.toEqual(['GET', '/api/report', null]);
+      await expect(answer(DEADLINES_ANSWER)).resolves.toEqual(['GET', '/api/report', null]);
       expect(service.problem()).toBeUndefined();
     });
 
@@ -287,7 +283,7 @@ describe('Given the report service', () => {
         service.refresh();
 
         await expect(answer(listOf(true))).resolves.toEqual(['PATCH', '/api/deadlines/1', { done: true }]);
-        await expect(answer({ ...ANSWER, ...listOf(true) })).resolves.toEqual(['GET', '/api/report', null]);
+        await expect(answer({ ...DEADLINES_ANSWER, ...listOf(true) })).resolves.toEqual(['GET', '/api/report', null]);
         expect(service.problem()).toBeUndefined();
       },
     );
@@ -329,18 +325,22 @@ describe('Given the report service', () => {
       expect(asked.request.urlWithParams).toBe('/api/places?name=Toky');
       expect(asked.request.timeout).toBe(CONSTANTS.REQUEST_TIMEOUT_MS);
 
-      asked.flush({ places: [PLACE] });
+      asked.flush({ places: [TOKYO] });
       await settle();
 
-      expect(service.found().value?.places).toEqual([PLACE]);
+      expect(service.found().value?.places).toEqual([TOKYO]);
     });
 
     it('Then the report moves there', async () => {
       expect.assertions(3);
 
-      const moved = service.choosePlace(PLACE);
+      const moved = service.choosePlace(TOKYO);
 
-      await expect(answer({ ...ANSWER, place: PLACE })).resolves.toEqual(['PUT', '/api/places/current', PLACE]);
+      await expect(answer({ ...DEADLINES_ANSWER, place: TOKYO })).resolves.toEqual([
+        'PUT',
+        '/api/places/current',
+        TOKYO,
+      ]);
       await expect(moved).resolves.toBeUndefined();
       expect(service.report()?.place?.name).toBe('Tokyo');
     });
@@ -349,7 +349,7 @@ describe('Given the report service', () => {
       expect.assertions(3);
       await openReport();
 
-      const moved = service.choosePlace(PLACE);
+      const moved = service.choosePlace(TOKYO);
       await refuse(500);
 
       await expect(moved).resolves.toBe('failed');

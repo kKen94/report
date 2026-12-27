@@ -1,17 +1,7 @@
 import type { Condition, Report, ReportAnswer, WeatherAnswer } from '@models';
 import { reportOf } from '../../app/helpers/report.helper';
-
-/** The midnight a day begins at in Rome: Monday 28 December 2026. */
-const MIDNIGHT = Date.parse('2026-12-27T23:00:00Z');
-const DAYS = [
-  '2026-12-28',
-  '2026-12-29',
-  '2026-12-30',
-  '2026-12-31',
-  '2027-01-01',
-  '2027-01-02',
-  '2027-01-03',
-] as const;
+import { MIDNIGHT, SUNRISE_HOUR, SUNSET_HOUR, WEEK } from '../mocks/day.mock';
+import { TOWN } from '../mocks/place.mock';
 
 /**
  * @param hour - an hour of that Monday, on the clocks of Rome: 14.5 is half past two, 33 is nine of the day after.
@@ -41,15 +31,15 @@ export function sampleWeather(...spells: [Condition, number][]): WeatherAnswer {
   return {
     readAt: isoAt(9.75),
     hours: conditions.map((condition, hour) => ({ from: isoAt(hour), condition, temperature: 6, chance: 0 })),
-    days: DAYS.map((day, index) => ({
+    days: WEEK.map((day, index) => ({
       day,
       from: isoAt(24 * index),
       condition: conditions[24 * index + 12] ?? 'cloud',
       low: index - 2,
       high: index + 7,
       daylight: 'sun' as const,
-      sunrise: isoAt(24 * index + 7 + 50 / 60),
-      sunset: isoAt(24 * index + 16 + 40 / 60),
+      sunrise: isoAt(24 * index + SUNRISE_HOUR),
+      sunset: isoAt(24 * index + SUNSET_HOUR),
     })),
     headlines: [
       { from: isoAt(0), lead: 'Grigio ma asciutto.', rest: 'Niente ombrello.' },
@@ -67,14 +57,7 @@ export function sampleWeather(...spells: [Condition, number][]): WeatherAnswer {
 export function sampleAnswer(change: Partial<ReportAnswer> = {}): ReportAnswer {
   return {
     writtenAt: isoAt(10),
-    place: {
-      id: 1,
-      name: 'Borgo',
-      area: 'Toscana, Italia',
-      latitude: 43.8,
-      longitude: 11.25,
-      timeZone: 'Europe/Rome',
-    },
+    place: TOWN,
     recentPlaces: [],
     weather: sampleWeather(),
     calendars: [{ name: 'Casa', readAt: isoAt(9.9) }],

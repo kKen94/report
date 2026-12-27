@@ -1,11 +1,8 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { Tint } from '@models';
 import { ThemeService, TintService } from '@services';
-
-const DAY: Tint = { hue: 48, chroma: 0.7, night: false };
-const NIGHT: Tint = { hue: 268, chroma: 1, night: true };
+import { DUSK_TINT, NIGHT_TINT } from '../mocks/tint.mock';
 
 describe('Given the colours of the page', () => {
   /** @returns what the stylesheet and the browser read of them. */
@@ -43,11 +40,11 @@ describe('Given the colours of the page', () => {
     expect.assertions(2);
     const tint = TestBed.inject(TintService);
 
-    tint.use(DAY);
+    tint.use(DUSK_TINT);
 
     expect(applied()).toEqual(['48', '0.7', false, 'oklch(93% 0.0238 48)', 'oklch(26.5% 0.0210 48)']);
 
-    tint.use(NIGHT);
+    tint.use(NIGHT_TINT);
 
     expect(applied()).toEqual(['268', '1', true, 'oklch(26.5% 0.0300 268)', 'oklch(26.5% 0.0300 268)']);
   });
@@ -57,7 +54,7 @@ describe('Given the colours of the page', () => {
     ['dark', 'oklch(26.5% 0.0210 48)'],
   ] as const)('Then with the theme %s chosen the bar follows it, whatever the system', (mode, colour) => {
     expect.assertions(1);
-    TestBed.inject(TintService).use(DAY);
+    TestBed.inject(TintService).use(DUSK_TINT);
 
     TestBed.inject(ThemeService).select(mode);
 

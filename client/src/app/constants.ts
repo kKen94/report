@@ -151,6 +151,8 @@ export const CONSTANTS = {
     /** Once around the dial: twelve hours. */
     SLICE_MS: 12 * 3_600_000,
   },
+  /** The days around today that have a name, from the one before it. */
+  NEAR_DAYS: ['ieri', 'oggi', 'domani'],
   /** The numbers a sentence writes in letters, as they go with «ore». */
   HOURS_IN_LETTERS: ['zero', 'una', 'due', 'tre', 'quattro', 'cinque', 'sei'],
   /** The lines of the sheet drawn for the deadlines: how far down each is, and how long. */
@@ -183,7 +185,11 @@ export const CONSTANTS = {
   NOTICE_NO_ADDRESS: 'Gli avvisi non si attivano: controlla la connessione e riprova.',
   /** The drawings of the scene of the sky; positions in hundredths of its width, the rest in pixels. */
   SCENE: {
+    /** The drops of the rain: the first ones cover a phone, the others fill the gaps of a wide screen. */
     DROPS: 72,
+    PHONE_DROPS: 46,
+    /** The radius of the shade over the moon, a little more than its disc's, or the edge would show around it. */
+    MOON_SHADE_RADIUS: 29.6,
     /** `x`, `y`, how far along its fall it starts, and the size. */
     FLAKES: [
       [5, 4, 0, 11],

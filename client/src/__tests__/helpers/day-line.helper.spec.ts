@@ -2,12 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { CONSTANTS } from '@constants';
 import type { Report } from '@models';
 import { dayLineOf, wetSpells } from '../../app/helpers/day-line.helper';
+import { SUNRISE_HOUR, SUNSET_HOUR } from '../mocks/day.mock';
+import { ROME } from '../mocks/place.mock';
 import { appointment, atHourOf, sampleReport, sampleWeather } from '../support/sample-report';
-
-const ROME = 'Europe/Rome';
-/** The two ends of the line: 7:50 and 16:40. */
-const RISE = atHourOf(7 + 50 / 60);
-const SET = atHourOf(16 + 40 / 60);
 
 /**
  * @param sun - what the sun does, near the poles.
@@ -24,8 +21,8 @@ describe('Given the line of the day', () => {
     expect.assertions(1);
 
     expect(dayLineOf(sampleReport(), atHourOf(10), ROME)).toEqual({
-      from: RISE,
-      to: SET,
+      from: atHourOf(SUNRISE_HOUR),
+      to: atHourOf(SUNSET_HOUR),
       isTomorrow: false,
       start: '7:50',
       end: '16:40',

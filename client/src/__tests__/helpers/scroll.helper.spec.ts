@@ -8,9 +8,8 @@ import { CONSTANTS } from '@constants';
 import { RESTART, scrollBackOnceDrawn } from '@helpers';
 import type { Restart } from '@models';
 
-const ARRIVED = new NavigationEnd(1, '/agenda', '/agenda');
-
 describe('Given a page the person comes back to', () => {
+  const arrived = new NavigationEnd(1, '/agenda', '/agenda');
   const scrollToPosition = vi.fn<ViewportScroller['scrollToPosition']>();
   const setOffset = vi.fn<ViewportScroller['setOffset']>();
   let events: Subject<Event>;
@@ -47,7 +46,7 @@ describe('Given a page the person comes back to', () => {
   it('Then it goes to the point where it was left once it is drawn, and not before', () => {
     expect.assertions(2);
 
-    events.next(new Scroll(ARRIVED, [0, 640], null));
+    events.next(new Scroll(arrived, [0, 640], null));
 
     expect(scrollToPosition).not.toHaveBeenCalled();
 
@@ -59,8 +58,8 @@ describe('Given a page the person comes back to', () => {
   it('Then a page opened for the first time, and any other event, moves nothing', () => {
     expect.assertions(1);
 
-    events.next(ARRIVED);
-    events.next(new Scroll(ARRIVED, null, null));
+    events.next(arrived);
+    events.next(new Scroll(arrived, null, null));
     TestBed.tick();
 
     expect(scrollToPosition).not.toHaveBeenCalled();
@@ -70,12 +69,12 @@ describe('Given a page the person comes back to', () => {
     expect.assertions(2);
     open({ release: 'a1b2c3d', top: 640 });
 
-    events.next(new Scroll(ARRIVED, null, null));
+    events.next(new Scroll(arrived, null, null));
     TestBed.tick();
 
     expect(scrollToPosition).toHaveBeenCalledExactlyOnceWith([0, 640]);
 
-    events.next(new Scroll(ARRIVED, null, null));
+    events.next(new Scroll(arrived, null, null));
     TestBed.tick();
 
     expect(scrollToPosition).toHaveBeenCalledTimes(1);

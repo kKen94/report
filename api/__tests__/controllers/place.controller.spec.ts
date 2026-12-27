@@ -5,9 +5,9 @@ import { createApp } from '@app';
 import { openMeteoIntegration } from '@integrations';
 import { ServiceUnavailableError } from '@models';
 import { placeService, reportService } from '@services';
+import { TOWN } from '../mocks/place.mock.ts';
 import { closeServer, listenOnLoopback } from '../support/loopback-server.ts';
 import { sampleReport } from '../support/sample-report.ts';
-import { TOWN } from '../support/sample-weather.ts';
 
 // Through the real Koa app, on a real port: what matters here is how a name and a body become what the service is asked.
 describe('Given the routes of the places', () => {

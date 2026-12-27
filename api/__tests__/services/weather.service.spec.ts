@@ -4,7 +4,8 @@ import { openMeteoIntegration } from '@integrations';
 import { ServiceUnavailableError } from '@models';
 import { forecastRepository } from '@repositories';
 import { WeatherService } from '@services';
-import { TOWN, at, sampleForecast } from '../support/sample-weather.ts';
+import { TOWN } from '../mocks/place.mock.ts';
+import { at, sampleForecast } from '../support/sample-weather.ts';
 
 // The repository and Open-Meteo are replaced here, at the service's edge.
 describe('Given the weather service', () => {

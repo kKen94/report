@@ -2,10 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { calendarContentOf, logger } from '@helpers';
 import type { AgendaWindow, Appointment } from '@models';
+import { DINNER, OWNER, YOGA } from '../mocks/calendar-file.mock.ts';
+import { THREE_WEEKS } from '../mocks/day.mock.ts';
 import { calendarFile } from '../support/sample-calendar.ts';
-
-/** Three weeks from Monday 4 January 2027, for somebody in Rome. */
-const WINDOW: AgendaWindow = { from: '2027-01-04', to: '2027-01-25', timeZone: 'Europe/Rome' };
 
 /**
  * @param events - the lines of each appointment.
@@ -13,7 +12,7 @@ const WINDOW: AgendaWindow = { from: '2027-01-04', to: '2027-01-25', timeZone: '
  * @param window - the days to read.
  * @returns the appointments, each as a line: its title, then when it is.
  */
-function read(events: string[][], header: string[] = [], window: AgendaWindow = WINDOW): string[] {
+function read(events: string[][], header: string[] = [], window: AgendaWindow = THREE_WEEKS): string[] {
   const when = (appointment: Appointment): string =>
     appointment.allDay
       ? `${appointment.firstDay}/${appointment.lastDay}`
@@ -41,7 +40,7 @@ describe('Given the file of a calendar', () => {
         ['X-WR-CALNAME:Casa'],
       );
 
-      expect(calendarContentOf(file, WINDOW)).toEqual({
+      expect(calendarContentOf(file, THREE_WEEKS)).toEqual({
         name: 'Casa',
         appointments: [
           {
@@ -61,7 +60,7 @@ describe('Given the file of a calendar', () => {
 
       const file = calendarFile([['UID:a@example', 'SUMMARY: ', 'DTSTART:20270105T090000Z', 'DURATION:PT30M']]);
 
-      expect(calendarContentOf(file, WINDOW)).toEqual({
+      expect(calendarContentOf(file, THREE_WEEKS)).toEqual({
         name: null,
         appointments: [
           {
@@ -198,14 +197,6 @@ describe('Given the file of a calendar', () => {
   });
 
   describe('When an appointment repeats', () => {
-    const YOGA = [
-      'UID:yoga',
-      'SUMMARY:Yoga',
-      'DTSTART;TZID=Europe/Rome:20260908T193000',
-      'DTEND;TZID=Europe/Rome:20260908T203000',
-      'RRULE:FREQ=WEEKLY;BYDAY=TU',
-    ];
-
     it('Then each time in the days is there, at the hour it has on the clock, summer or winter', () => {
       expect.assertions(2);
 
@@ -214,7 +205,7 @@ describe('Given the file of a calendar', () => {
         'Yoga 2027-01-12T18:30:00.000Z/2027-01-12T19:30:00.000Z',
         'Yoga 2027-01-19T18:30:00.000Z/2027-01-19T19:30:00.000Z',
       ]);
-      expect(read([YOGA], [], { ...WINDOW, from: '2027-03-29', to: '2027-04-01' })).toEqual([
+      expect(read([YOGA], [], { ...THREE_WEEKS, from: '2027-03-29', to: '2027-04-01' })).toEqual([
         'Yoga 2027-03-30T17:30:00.000Z/2027-03-30T18:30:00.000Z',
       ]);
     });
@@ -301,9 +292,6 @@ describe('Given the file of a calendar', () => {
   });
 
   describe('When an appointment does not happen for the person', () => {
-    const EVENT = ['UID:a', 'SUMMARY:Cena', 'DTSTART:20270105T190000Z', 'DTEND:20270105T210000Z'];
-    const OWN = ['X-WR-CALNAME:someone@example.com'];
-
     it.each([
       ['was cancelled', ['STATUS:CANCELLED'], 0],
       ['is only a maybe', ['STATUS:TENTATIVE'], 1],
@@ -314,7 +302,7 @@ describe('Given the file of a calendar', () => {
     ])('Then one that %s is left out, or not', (_case, lines, times) => {
       expect.assertions(1);
 
-      expect(read([[...EVENT, ...lines]], OWN)).toHaveLength(times);
+      expect(read([[...DINNER, ...lines]], OWNER)).toHaveLength(times);
     });
   });
 
@@ -326,7 +314,7 @@ describe('Given the file of a calendar', () => {
     ])('Then %s is refused', (_case, text) => {
       expect.assertions(1);
 
-      expect(() => calendarContentOf(text, WINDOW)).toThrow('It did not answer with a calendar');
+      expect(() => calendarContentOf(text, THREE_WEEKS)).toThrow('It did not answer with a calendar');
     });
 
     it('Then an appointment without a start is skipped, and the others are read', () => {

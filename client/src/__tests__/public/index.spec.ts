@@ -1,15 +1,14 @@
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-
-/** index.html, the page every address of the app opens. */
-const TEXT = readFileSync(resolve(import.meta.dirname, '../../index.html'), 'utf8');
-const PAGE = new DOMParser().parseFromString(TEXT, 'text/html');
+import { PAGE_FILE } from '../support/paths';
 
 describe('Given the page that makes the app installable', () => {
+  const text = readFileSync(PAGE_FILE, 'utf8');
+  const page = new DOMParser().parseFromString(text, 'text/html');
+
   it('Then the browser asks for the manifest with the cookies of the login', () => {
     expect.assertions(2);
-    const link = PAGE.querySelector('link[rel="manifest"]');
+    const link = page.querySelector('link[rel="manifest"]');
 
     expect(link?.getAttribute('href')).toBe('manifest.webmanifest');
     // Without this a browser leaves the cookies out, even on the same site, and a login in front answers.
@@ -20,7 +19,7 @@ describe('Given the page that makes the app installable', () => {
     expect.assertions(2);
 
     // The Dockerfile looks for these very words.
-    expect(TEXT.split('<meta name="release" content="dev" />')).toHaveLength(2);
-    expect(PAGE.querySelectorAll('meta[name="release"]')).toHaveLength(1);
+    expect(text.split('<meta name="release" content="dev" />')).toHaveLength(2);
+    expect(page.querySelectorAll('meta[name="release"]')).toHaveLength(1);
   });
 });

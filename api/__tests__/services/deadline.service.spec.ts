@@ -2,8 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BadRequestError, NotFoundError } from '@models';
 import { deadlineRepository } from '@repositories';
 import { DeadlineService, placeService } from '@services';
+import { TOWN } from '../mocks/place.mock.ts';
 import { sampleDeadline } from '../support/sample-report.ts';
-import { TOWN, at } from '../support/sample-weather.ts';
+import { at } from '../support/sample-weather.ts';
 
 // The repository and the place are replaced here, at the service's edge.
 describe('Given the deadline service', () => {

@@ -5,12 +5,10 @@ import { calendarFeedIntegration } from '@integrations';
 import { type Deps, ServiceUnavailableError } from '@models';
 import { calendarRepository } from '@repositories';
 import { CalendarService } from '@services';
+import { HOME_CALENDAR, WORK_CALENDAR } from '../mocks/calendar.mock.ts';
 import { calendarFile } from '../support/sample-calendar.ts';
 import { appointment, wholeDay } from '../support/sample-report.ts';
 import { at } from '../support/sample-weather.ts';
-
-const HOME = 'https://calendar.test/private-secret-1/basic.ics';
-const WORK = 'https://calendar.test/private-secret-2/basic.ics';
 
 // The repository and the calendars' addresses are replaced here, at the service's edge.
 describe('Given the calendar service', () => {
@@ -18,7 +16,7 @@ describe('Given the calendar service', () => {
 
   beforeEach(() => {
     bound = deps();
-    initDeps({ ...bound, environment: { ...bound.environment, calendarAddresses: [HOME, WORK] } });
+    initDeps({ ...bound, environment: { ...bound.environment, calendarAddresses: [HOME_CALENDAR, WORK_CALENDAR] } });
   });
 
   afterEach(() => {
@@ -41,7 +39,7 @@ describe('Given the calendar service', () => {
 
       expect(home).toMatch(/^[0-9a-f]{16}$/);
       expect(work).not.toBe(home);
-      expect(HOME).not.toContain(home);
+      expect(HOME_CALENDAR).not.toContain(home);
       await expect(new CalendarService().list()).resolves.toEqual([
         { key: home, name: null, readAt: null },
         { key: work, name: 'Lavoro', readAt: at(1) },
@@ -90,7 +88,7 @@ describe('Given the calendar service', () => {
       const [home, work] = await keys();
       const keepOnly = vi.spyOn(calendarRepository, 'keepOnly').mockResolvedValue();
       const save = vi.spyOn(calendarRepository, 'save').mockResolvedValue();
-      answers({ [HOME]: file('Ieri', '20270103'), [WORK]: file('Lontano', '20270406') });
+      answers({ [HOME_CALENDAR]: file('Ieri', '20270103'), [WORK_CALENDAR]: file('Lontano', '20270406') });
 
       await expect(new CalendarService().refresh('Europe/Rome', at(9))).resolves.toBe(true);
       expect(keepOnly).toHaveBeenCalledExactlyOnceWith([home, work]);
@@ -115,7 +113,7 @@ describe('Given the calendar service', () => {
       vi.spyOn(calendarRepository, 'keepOnly').mockResolvedValue();
       const save = vi.spyOn(calendarRepository, 'save').mockResolvedValue();
       const warn = vi.spyOn(logger, 'warn');
-      answers({ [WORK]: file('Riunione', '20270104') });
+      answers({ [WORK_CALENDAR]: file('Riunione', '20270104') });
 
       await expect(new CalendarService().refresh('Europe/Rome')).resolves.toBe(false);
       expect(save.mock.calls.map(([key]) => key)).toEqual([work]);
@@ -129,7 +127,7 @@ describe('Given the calendar service', () => {
       expect.assertions(2);
       vi.spyOn(calendarRepository, 'keepOnly').mockResolvedValue();
       const save = vi.spyOn(calendarRepository, 'save').mockResolvedValue();
-      answers({ [HOME]: '<html>Accedi</html>', [WORK]: '<html>Accedi</html>' });
+      answers({ [HOME_CALENDAR]: '<html>Accedi</html>', [WORK_CALENDAR]: '<html>Accedi</html>' });
 
       await expect(new CalendarService().refresh('Europe/Rome', at(9))).resolves.toBe(false);
       expect(save).not.toHaveBeenCalled();

@@ -1,8 +1,8 @@
 import { readdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { APP_SRC } from '../support/paths';
 import {
-  APP_SRC,
   aliases,
   appPath,
   dynamicImportsOf,
@@ -12,36 +12,7 @@ import {
   tsFiles,
   typeOnlyImportsOf,
 } from './_helpers';
-
-/**
- * Which modules each module may import (docs/architecture.md, "The client modules"): the pages and the pieces read the
- * facades, the facades call the SDK, and nothing goes back up. A module not in this table is not allowed to exist. The
- * models and the constants import types alone (`import type`), which load nothing at run time.
- */
-const MAY_IMPORT: Record<string, readonly string[]> = {
-  app: ['views', 'utils', 'services', 'interceptors', 'helpers', 'models', 'constants'],
-  views: ['utils', 'services', 'helpers', 'models', 'constants'],
-  utils: ['services', 'helpers', 'models', 'constants'],
-  services: ['api', 'helpers', 'models', 'constants'],
-  interceptors: ['helpers', 'models', 'constants'],
-  helpers: ['models', 'constants'],
-  models: ['constants'],
-  constants: ['models'],
-  api: [],
-};
-
-/** The modules whose imports are types alone: a model describes data, a constant is a fixed value. */
-const TYPES_ONLY: readonly string[] = ['models', 'constants'];
-
-/** The modules the skeleton already has: a rule about one of them that walks nothing fails instead of passing. */
-const MODULES_NOW = ['app', 'views', 'utils', 'services', 'interceptors', 'helpers', 'models', 'constants'];
-
-/** Libraries that belong to a few modules only, so the pages never reach the network or the browser's machinery. */
-const PACKAGE_RULES: readonly { specifiers: RegExp; label: string; modules: readonly string[] }[] = [
-  { specifiers: /^@angular\/common\/http(\/|$)/, label: "Angular's HTTP client", modules: ['interceptors', 'app'] },
-  { specifiers: /^@angular\/service-worker(\/|$)/, label: 'the service worker', modules: ['app', 'services'] },
-  { specifiers: /^dto$/, label: 'the dto package', modules: ['models', 'interceptors'] },
-];
+import { MAY_IMPORT, MODULES_NOW, PACKAGE_RULES, TYPES_ONLY } from './_rules';
 
 interface SourceImports {
   /** The file, relative to src/app/, with forward slashes. */
@@ -103,7 +74,7 @@ function violationsOf(sources: readonly SourceImports[], aliasTargets: Record<st
     if (!allowed) {
       problems.push(
         `src/app/${file}: '${from}' is not a module of the client. Move the file into a module, or add the module to ` +
-          'docs/architecture.md and to MAY_IMPORT in this spec.',
+          'docs/architecture.md and to MAY_IMPORT in _rules.ts.',
       );
       continue;
     }

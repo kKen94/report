@@ -20,7 +20,7 @@ export function clockHour(at: number, { timeZone }: Pick<Sky, 'timeZone'>): numb
  */
 export function oclock(preposition: 'a' | 'da' | 'di', hour: number): string {
   if (hour === 0) return `${preposition} mezzanotte`;
-  const joined = { a: 'all', da: 'dall', di: 'dell' }[preposition];
+  const joined = CONSTANTS.JOINED_PREPOSITIONS[preposition];
   return hour === 1 ? `${joined}’una` : `${joined}e ${hour}`;
 }
 

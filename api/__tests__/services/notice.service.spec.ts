@@ -4,11 +4,10 @@ import { webPushIntegration } from '@integrations';
 import { BadRequestError, NotFoundError, type NoticeSubscription, ServiceUnavailableError } from '@models';
 import { noticeRepository } from '@repositories';
 import { NoticeService, placeService, reportService } from '@services';
+import { NOTICE_KEYS, PHONE } from '../mocks/notice.mock.ts';
+import { TOWN } from '../mocks/place.mock.ts';
 import { sampleReport } from '../support/sample-report.ts';
-import { TOWN, at } from '../support/sample-weather.ts';
-
-const PHONE = { endpoint: 'https://web.push.apple.com/phone', p256dh: 'key', auth: 'secret' };
-const KEYS = { publicKey: 'public', privateKey: 'private' };
+import { at } from '../support/sample-weather.ts';
 
 // The repository, the makers' servers, the place and the report are replaced here, at the service's edge.
 describe('Given the notice service', () => {
@@ -17,7 +16,7 @@ describe('Given the notice service', () => {
   beforeEach(() => {
     vi.spyOn(placeService, 'list').mockResolvedValue({ current: TOWN, recent: [] });
     vi.spyOn(noticeRepository, 'keys').mockImplementation(async make => Promise.resolve(make()));
-    vi.spyOn(webPushIntegration, 'newKeys').mockReturnValue(KEYS);
+    vi.spyOn(webPushIntegration, 'newKeys').mockReturnValue(NOTICE_KEYS);
     vi.spyOn(webPushIntegration, 'send').mockResolvedValue('sent');
     vi.spyOn(noticeRepository, 'save').mockResolvedValue();
     vi.spyOn(noticeRepository, 'remove').mockResolvedValue();
@@ -44,7 +43,7 @@ describe('Given the notice service', () => {
       expect(webPushIntegration.send).toHaveBeenCalledExactlyOnceWith(
         PHONE,
         expect.objectContaining({ notification: expect.objectContaining({ title: 'Avviso attivo' }) as unknown }),
-        KEYS,
+        NOTICE_KEYS,
       );
       expect(noticeRepository.save).toHaveBeenCalledExactlyOnceWith({ ...PHONE, time, sentDay });
     });

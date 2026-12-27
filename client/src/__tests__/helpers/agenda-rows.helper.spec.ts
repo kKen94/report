@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dayTitleOf, eventRowsOf, weekOf } from '../../app/helpers/agenda-rows.helper';
+import { MONDAY } from '../mocks/day.mock';
 import { appointment, atHourOf, sampleReport } from '../support/sample-report';
-
-const MONDAY = '2026-12-28';
 
 describe('Given the week, a day at a time', () => {
   it('Then it goes from today, with a dot for each appointment up to four', () => {

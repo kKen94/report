@@ -32,8 +32,7 @@ export function moonAgeAt(instant: number): number {
  * @returns the path, for a moon that grows from the right, and whether to flip it: a waning one is lit from the left.
  */
 export function moonShadeOf(age: number): { path: string; isWaning: boolean } {
-  // A little more than the disc, or its edge would show around the shade.
-  const radius = 29.6;
+  const radius = CONSTANTS.SCENE.MOON_SHADE_RADIUS;
   const bulge = (radius * Math.abs(Math.cos((age * Math.PI) / 180))).toFixed(1);
   const isLessThanHalf = age < 90 || age > 270;
   const path =

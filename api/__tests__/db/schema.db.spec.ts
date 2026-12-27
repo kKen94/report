@@ -5,11 +5,9 @@ import { appointments, calendars, deadlines, forecasts, places } from '@db';
 import { deps, initDeps } from '@deps';
 import type { Deps } from '@models';
 import { calendarRepository, forecastRepository, placeRepository } from '@repositories';
-import { TOWN, at, sampleForecast } from '../support/sample-weather.ts';
+import { CITY, TOWN } from '../mocks/place.mock.ts';
+import { at, sampleForecast } from '../support/sample-weather.ts';
 import { type TestDatabase, createTestDatabase } from '../support/test-database.ts';
-
-/** Another place, next to the town of the samples. */
-const CITY = { ...TOWN, id: 2, name: 'Città' };
 
 /**
  * Reads what the rows of a table belong to.
@@ -17,8 +15,8 @@ const CITY = { ...TOWN, id: 2, name: 'Città' };
  * @param table - the table.
  * @returns for each foreign key its columns, the ones it points at, and what happens when that row is deleted.
  */
-const belongingsOf = (table: PgTable): unknown[] =>
-  getTableConfig(table).foreignKeys.map(foreignKey => {
+function belongingsOf(table: PgTable): unknown[] {
+  return getTableConfig(table).foreignKeys.map(foreignKey => {
     const { columns, foreignTable, foreignColumns } = foreignKey.reference();
     return {
       from: columns.map(({ name }) => name),
@@ -26,6 +24,7 @@ const belongingsOf = (table: PgTable): unknown[] =>
       onDelete: foreignKey.onDelete,
     };
   });
+}
 
 describe('Given the tables of the report', () => {
   describe('When their definition is read', () => {

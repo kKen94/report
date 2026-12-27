@@ -13,13 +13,12 @@ describe('Given the app, built as one release', () => {
   const checkForUpdate = vi.fn<() => Promise<boolean>>();
   const minute = signal(0);
   const release = signal<string | null>(null);
-  const userActivation = { isActive: false };
   const page = {
     hidden: false,
     querySelector: vi.fn<(selector: string) => object | null>(),
     defaultView: {
       scrollY: 640,
-      navigator: { userActivation },
+      navigator: { userActivation: { isActive: false } },
       history: { state: null, replaceState },
       location: { reload },
     },
@@ -67,7 +66,7 @@ describe('Given the app, built as one release', () => {
     page.querySelector.mockReset().mockReturnValue(null);
     reload.mockReset();
     page.hidden = false;
-    userActivation.isActive = false;
+    page.defaultView.navigator.userActivation.isActive = false;
     release.set(null);
   });
 
@@ -152,7 +151,10 @@ describe('Given the app, built as one release', () => {
   });
 
   it.each([
-    ['has just touched it', (isBusy: boolean): void => void (userActivation.isActive = isBusy)],
+    [
+      'has just touched it',
+      (isBusy: boolean): void => void (page.defaultView.navigator.userActivation.isActive = isBusy),
+    ],
     ['has a sheet open', (isBusy: boolean): void => void page.querySelector.mockReturnValue(isBusy ? {} : null)],
     ['is not looking at it', (isBusy: boolean): void => void (page.hidden = isBusy)],
   ])('Then it waits while the person %s, and looks again every minute', async (_what, setBusy) => {
@@ -178,7 +180,7 @@ describe('Given the app, built as one release', () => {
   it('Then somebody who begins to use it during the download is not interrupted', async () => {
     expect.assertions(2);
     checkForUpdate.mockImplementation(() => {
-      userActivation.isActive = true;
+      page.defaultView.navigator.userActivation.isActive = true;
       return Promise.resolve(true);
     });
     await open();
@@ -188,7 +190,7 @@ describe('Given the app, built as one release', () => {
     expect(reload).not.toHaveBeenCalled();
 
     checkForUpdate.mockResolvedValue(false);
-    userActivation.isActive = false;
+    page.defaultView.navigator.userActivation.isActive = false;
     await waitAMinute();
 
     expect(reload).toHaveBeenCalledExactlyOnceWith();

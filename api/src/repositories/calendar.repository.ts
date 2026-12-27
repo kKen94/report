@@ -1,4 +1,5 @@
 import { and, gt, gte, inArray, lt, notInArray, or } from 'drizzle-orm';
+import { CONSTANTS } from '@constants';
 import { appointments, calendars } from '@db';
 import { deps } from '@deps';
 import type { Appointment, Calendar, CalendarContent } from '@models';
@@ -37,9 +38,9 @@ export class CalendarRepository {
     await deps().database.transaction(async tx => {
       await tx.delete(calendars).where(inArray(calendars.key, [key]));
       await tx.insert(calendars).values({ key, name, readAt });
-      // A statement of Postgres takes 65 535 values at most: a busy calendar goes in more than one.
-      for (let first = 0; first < rows.length; first += 1_000) {
-        await tx.insert(appointments).values(rows.slice(first, first + 1_000));
+      const { ROWS_PER_INSERT } = CONSTANTS.DATABASE;
+      for (let first = 0; first < rows.length; first += ROWS_PER_INSERT) {
+        await tx.insert(appointments).values(rows.slice(first, first + ROWS_PER_INSERT));
       }
     });
   }

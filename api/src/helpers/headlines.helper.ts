@@ -73,7 +73,7 @@ function sentenceAt(now: Moment, sky: Sky): [string, string] {
  * @returns whether it begins this night, after midnight and before six.
  */
 function isOfNight({ from }: Spell, now: Moment, sky: Sky): boolean {
-  return from - now.at < 12 * 3_600_000 && clockHour(from, sky) < 6;
+  return from - now.at < 12 * CONSTANTS.HOUR_MS && clockHour(from, sky) < 6;
 }
 
 /**
@@ -131,10 +131,13 @@ function beforeSpell({ kind, from, to }: Spell, sky: Sky): [string, string] {
       return [`Neve ${oclock('da', hour)}.`, isLate(hour) ? 'Rientra prima.' : 'Parti mezz’ora prima.'];
     case 'rain':
       if (isLate(hour)) return ['Stasera piove.', `Comincia ${oclock('a', hour)}.`];
-      if (to - from > 3 * 3_600_000) return [`Esci prima ${oclock('di', hour)},`, 'poi piove.'];
+      if (to - from > 3 * CONSTANTS.HOUR_MS) return [`Esci prima ${oclock('di', hour)},`, 'poi piove.'];
       return [`Piove ${oclock('da', hour)} ${oclock('a', clockHour(to, sky))}.`, 'Esci prima o aspetta.'];
     case 'light':
-      return [`Due gocce ${oclock('a', hour)}.`, to - from <= 2 * 3_600_000 ? 'Durano poco.' : 'Basta il cappuccio.'];
+      return [
+        `Due gocce ${oclock('a', hour)}.`,
+        to - from <= 2 * CONSTANTS.HOUR_MS ? 'Durano poco.' : 'Basta il cappuccio.',
+      ];
     case 'fog':
       return [`Nebbia ${oclock('da', hour)}.`, isMorning ? 'Se guidi, vai piano.' : 'Meglio rientrare prima.'];
   }
@@ -149,20 +152,14 @@ function beforeSpell({ kind, from, to }: Spell, sky: Sky): [string, string] {
  * @returns the two halves of the sentence.
  */
 function afterSpell({ kind }: Spell, now: Moment, sky: Sky): [string, string] {
-  const lead = {
-    storm: 'Temporale passato.',
-    snow: 'Non nevica più.',
-    rain: 'Ha smesso di piovere.',
-    light: 'Ha smesso di piovere.',
-    fog: 'La nebbia è passata.',
-  }[kind];
+  const lead = CONSTANTS.HEADLINES.OVER[kind];
   const { day, at } = now;
   if (day.daylight !== 'sun' || isLate(now.hour) || isDark(now)) return [lead, outlook(now, sky)];
   if (kind === 'snow') return [lead, 'Attenzione a dove cammini.'];
   const until = Math.min(at + CONSTANTS.HEADLINES.OVER_MS, day.sunset.getTime());
   const sunComes = sky.hours.some(({ from, condition }) => {
     const start = from.getTime();
-    return start + 3_600_000 > at && start < until && isSunny(condition);
+    return start + CONSTANTS.HOUR_MS > at && start < until && isSunny(condition);
   });
   return [lead, sunComes ? 'Torna il sole.' : 'Ma resta grigio.'];
 }

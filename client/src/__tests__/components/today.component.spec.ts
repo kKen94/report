@@ -3,17 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CONSTANTS } from '@constants';
+import { TOWN } from '../mocks/place.mock';
+import { TODAY_ANSWER } from '../mocks/report.mock';
 import { type OpenPage, openPage } from '../support/open-page';
 import { find, textOf } from '../support/render';
-import { appointment, atHourOf, sampleAnswer, sampleWeather } from '../support/sample-report';
-
-const ANSWER = sampleAnswer({
-  weather: sampleWeather(['cloud', 14], ['rain', 4], ['cloud', 1]),
-  days: [{ day: '2026-12-28', appointments: [appointment('Videochiamata', [11.5, 12.25])] }],
-  deadlines: [{ id: 1, title: 'Pagare il bollo', day: '2026-12-29', done: false }],
-});
-
-const PLACE = { id: 1, name: 'Borgo', latitude: 43.8, longitude: 11.25, timeZone: 'Europe/Rome' };
+import { atHourOf, sampleAnswer, sampleWeather } from '../support/sample-report';
 
 /**
  * @param page - the page.
@@ -44,7 +38,7 @@ describe('Given the page of the day', () => {
     expect.assertions(4);
     const page = await openPage('/oggi');
 
-    await page.give({ ...ANSWER, weather: sampleWeather(['rain', 72]) });
+    await page.give({ ...TODAY_ANSWER, weather: sampleWeather(['rain', 72]) });
 
     expect(textsOf(page, 'section:first-child p').slice(0, 2)).toEqual([
       'Lunedì 28 dicembre, Borgo',
@@ -59,7 +53,7 @@ describe('Given the page of the day', () => {
     expect.assertions(2);
     const page = await openPage('/oggi');
 
-    await page.give(ANSWER);
+    await page.give(TODAY_ANSWER);
 
     expect(textsOf(page, 'ul li')).toEqual(['11:30 Videochiamata', '14:00 Pioggia fino alle 18']);
     // The appointment has a dot, the rain its drawing.
@@ -69,7 +63,7 @@ describe('Given the page of the day', () => {
   it('Then its tiles say how the day goes and what is left to do, and open the agenda there', async () => {
     expect.assertions(4);
     const page = await openPage('/oggi');
-    await page.give(ANSWER);
+    await page.give(TODAY_ANSWER);
 
     expect(textsOf(page, 'a.tile')).toEqual(['Agenda Videochiamata alle 11:30', 'Scadenze Pagare il bollo domani']);
     expect(find(page.element(), '[data-automation=agenda-tile]').getAttribute('href')).toBe('/agenda');
@@ -87,7 +81,7 @@ describe('Given the page of the day', () => {
     expect.assertions(4);
     const page = await openPage('/oggi');
 
-    await page.give(ANSWER);
+    await page.give(TODAY_ANSWER);
 
     expect(textsOf(page, '[aria-labelledby=hours] li').slice(0, 5)).toEqual([
       'Ora nuvole 6°',
@@ -109,11 +103,11 @@ describe('Given the page of the day', () => {
     const page = await openPage('/oggi');
     const sources = (): string[] => textsOf(page, 'section:has(a[href="https://open-meteo.com/"]) h2');
 
-    await page.give(ANSWER);
+    await page.give(TODAY_ANSWER);
 
     expect(sources()).toEqual(['Ora per ora']);
 
-    await page.give({ ...ANSWER, weather: { ...sampleWeather(['cloud', 1]), hours: [] } });
+    await page.give({ ...TODAY_ANSWER, weather: { ...sampleWeather(['cloud', 1]), hours: [] } });
 
     expect(sources()).toEqual(['Prossimi giorni']);
     expect(textsOf(page, '[aria-labelledby=days] p')).toEqual(['Aggiornato alle 9:45 da Open-Meteo.com']);
@@ -122,7 +116,7 @@ describe('Given the page of the day', () => {
   it('Then dragging the line of the day changes the words, and they come back', async () => {
     expect.assertions(4);
     const page = await openPage('/oggi');
-    await page.give(ANSWER);
+    await page.give(TODAY_ANSWER);
     const bar = find(page.element(), '[data-automation=day-line]') as HTMLInputElement;
     vi.useFakeTimers();
 
@@ -160,14 +154,14 @@ describe('Given the page of the day', () => {
     const page = await openPage('/oggi');
     const scrollToPosition = vi.spyOn(TestBed.inject(ViewportScroller), 'scrollToPosition').mockReturnValue();
 
-    await page.give(sampleAnswer({ place: undefined, weather: undefined, recentPlaces: [PLACE] }));
+    await page.give(sampleAnswer({ place: undefined, weather: undefined, recentPlaces: [TOWN] }));
 
     expect(textsOf(page, 'section:first-child p')).toEqual(['Dove sei? Così so che cielo hai.']);
     expect(page.element().querySelector('a')).toBeNull();
 
     find(page.element(), '[data-automation=place]').click();
     await page.settle();
-    page.http.expectOne({ method: 'PUT', url: '/api/places/current' }).flush(ANSWER);
+    page.http.expectOne({ method: 'PUT', url: '/api/places/current' }).flush(TODAY_ANSWER);
     await page.settle();
 
     expect(textsOf(page, 'section:first-child p')[0]).toBe('Lunedì 28 dicembre, Borgo');
@@ -189,7 +183,7 @@ describe('Given the page of the day', () => {
 
       find(page.element(), '[data-automation=retry]').click();
       await page.settle();
-      page.http.expectOne('/api/report').flush(ANSWER);
+      page.http.expectOne('/api/report').flush(TODAY_ANSWER);
       await page.settle();
 
       expect(textsOf(page, '[data-automation=headline]')).toEqual(['Grigio ma asciutto. Niente ombrello.']);
@@ -199,7 +193,7 @@ describe('Given the page of the day', () => {
     it('Then the one before stays, with a line that says so', async () => {
       expect.assertions(2);
       const page = await openPage('/oggi');
-      await page.give(ANSWER);
+      await page.give(TODAY_ANSWER);
 
       await page.lose();
 

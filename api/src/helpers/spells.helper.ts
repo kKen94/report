@@ -1,3 +1,4 @@
+import { CONSTANTS } from '@constants';
 import type { Spell, WeatherHour } from '@models';
 
 /**
@@ -15,12 +16,12 @@ export function spellsOf(hours: readonly WeatherHour[]): Spell[] {
     const start = from.getTime();
     const last = spells.at(-1);
     const gap = last === undefined ? Infinity : start - last.to;
-    if (last !== undefined && gap <= 3_600_000 && belongTogether(last.kind, kind)) {
+    if (last !== undefined && gap <= CONSTANTS.HOUR_MS && belongTogether(last.kind, kind)) {
       if (kind === 'rain') last.kind = 'rain';
-      last.to = start + 3_600_000;
+      last.to = start + CONSTANTS.HOUR_MS;
       last.broken ||= gap > 0;
     } else {
-      spells.push({ kind, from: start, to: start + 3_600_000, broken: false });
+      spells.push({ kind, from: start, to: start + CONSTANTS.HOUR_MS, broken: false });
     }
   }
   return spells;
@@ -31,8 +32,9 @@ export function spellsOf(hours: readonly WeatherHour[]): Spell[] {
  * @returns the worst for who is outside, the first of them when two are alike; none when there is none.
  */
 export function worstSpell(spells: readonly Spell[]): Spell | undefined {
-  const order: Spell['kind'][] = ['storm', 'snow', 'rain', 'fog', 'light'];
-  return order.map(kind => spells.find(spell => spell.kind === kind)).find(spell => spell !== undefined);
+  return CONSTANTS.HEADLINES.WORST_FIRST.map(kind => spells.find(spell => spell.kind === kind)).find(
+    spell => spell !== undefined,
+  );
 }
 
 /**

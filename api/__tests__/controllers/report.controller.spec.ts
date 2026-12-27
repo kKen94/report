@@ -3,9 +3,10 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '@app';
 import { reportService } from '@services';
+import { TOWN } from '../mocks/place.mock.ts';
 import { closeServer, listenOnLoopback } from '../support/loopback-server.ts';
 import { appointment, sampleDeadline, sampleReport, wholeDay } from '../support/sample-report.ts';
-import { TOWN, at, daysOf, hoursOf, sampleWeather } from '../support/sample-weather.ts';
+import { at, daysOf, hoursOf, sampleWeather } from '../support/sample-weather.ts';
 
 // Through the real Koa app, on a real port: what matters here is what the client reads, and what is left out of it.
 describe('Given GET /api/report', () => {

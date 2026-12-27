@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { atHour, hourOf, sinceWhen, untilEnd, wallClockOf } from '../../app/helpers/wall-clock.helper';
+import { ROME } from '../mocks/place.mock';
 import { atHourOf } from '../support/sample-report';
-
-const ROME = 'Europe/Rome';
 
 /**
  * @param text - a text with the spaces that keep two words on a line.

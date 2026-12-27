@@ -1,0 +1,50 @@
+import { z } from 'zod';
+
+/** What Open-Meteo answers, as far as the api reads it: an answer of another shape stops in the integration. */
+
+/** A measure: `null` where nobody knows it. */
+const measureSchema = z.number().nullable();
+
+/** The weather of a place: the reading of the moment, then the hours and the days, a list for each measure. */
+export const forecastAnswerSchema = z.object({
+  current: z.object({
+    time: z.number(),
+    temperature_2m: measureSchema,
+    weather_code: measureSchema,
+    cloud_cover: measureSchema,
+  }),
+  hourly: z.object({
+    time: z.array(z.number()).min(1),
+    temperature_2m: z.array(measureSchema),
+    weather_code: z.array(measureSchema),
+    cloud_cover: z.array(measureSchema),
+    precipitation_probability: z.array(measureSchema),
+  }),
+  daily: z.object({
+    time: z.array(z.number()).min(1),
+    temperature_2m_min: z.array(measureSchema),
+    temperature_2m_max: z.array(measureSchema),
+    sunrise: z.array(measureSchema),
+    sunset: z.array(measureSchema),
+    daylight_duration: z.array(measureSchema),
+  }),
+});
+
+/** The places of a name. With nothing to give, it leaves the list out. */
+export const placesAnswerSchema = z.object({
+  results: z
+    .array(
+      z.object({
+        id: z.int(),
+        name: z.string(),
+        latitude: z.number(),
+        longitude: z.number(),
+        // A place without a zone, such as an ocean, has no hour to show.
+        timezone: z.string().optional(),
+        admin1: z.string().optional(),
+        admin2: z.string().optional(),
+        country: z.string().optional(),
+      }),
+    )
+    .default([]),
+});

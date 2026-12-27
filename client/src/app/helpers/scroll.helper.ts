@@ -2,7 +2,7 @@ import { ViewportScroller } from '@angular/common';
 import { EnvironmentInjector, afterNextRender, inject } from '@angular/core';
 import { Router, Scroll } from '@angular/router';
 import { CONSTANTS } from '@constants';
-import { RESTART } from './release.helper';
+import { RESTART } from './release-tokens.helper';
 
 /**
  * Takes a page back to the point where it was left, once it is drawn. The router does it a moment before: the page is

@@ -2,25 +2,11 @@ import { signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlacePickerComponent } from '@components';
-import type { LoadProblem, Loadable, Place, Report } from '@models';
+import type { LoadProblem, Place, Report } from '@models';
 import { ReportService } from '@services';
+import { NOTHING_ASKED, TOKYO } from '../mocks/place.mock';
 import { find, render, textOf } from '../support/render';
 import { sampleReport } from '../support/sample-report';
-
-const TOKYO: Place = {
-  id: 9,
-  name: 'Tokyo',
-  area: 'Giappone',
-  latitude: 35.7,
-  longitude: 139.7,
-  timeZone: 'Asia/Tokyo',
-};
-const NOTHING_ASKED: Loadable<{ places: Place[] }> = {
-  value: undefined,
-  answered: false,
-  loading: false,
-  problem: undefined,
-};
 
 describe('Given the choice of the place', () => {
   const report = signal<Report | undefined>(undefined);

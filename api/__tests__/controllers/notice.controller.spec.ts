@@ -1,17 +1,10 @@
 import type { Server } from 'node:http';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { generateVAPIDKeys } from 'web-push';
 import { createApp } from '@app';
 import { noticeService } from '@services';
+import { PHONE } from '../mocks/notice.mock.ts';
 import { closeServer, listenOnLoopback } from '../support/loopback-server.ts';
-
-const PHONE = {
-  endpoint: 'https://web.push.apple.com/phone',
-  // A browser's key has the shape of the api's: 65 bytes in base64url.
-  p256dh: generateVAPIDKeys().publicKey,
-  auth: 'c2l4dGVlbi1ieXRlcy1vaw',
-};
 
 // Through the real Koa app, on a real port: what matters here is how a body becomes what the service is asked.
 describe('Given the routes of the morning notice', () => {

@@ -24,7 +24,7 @@ export function quietSky(now: Moment, sky: Sky): [string, string] {
 
   const isFreezing = sky.hours.some(({ from, temperature }) => {
     const wait = from.getTime() - at;
-    return wait > -3_600_000 && wait < CONSTANTS.HEADLINES.NIGHT_MS && temperature !== null && temperature <= 0;
+    return wait > -CONSTANTS.HOUR_MS && wait < CONSTANTS.HEADLINES.NIGHT_MS && temperature !== null && temperature <= 0;
   });
   if (isFreezing) return ['Stanotte si gela.', outlook(now, sky)];
   if (condition === 'clear') return ['Cielo pulito stanotte.', outlook(now, sky)];
@@ -42,7 +42,7 @@ export function quietSky(now: Moment, sky: Sky): [string, string] {
 function daySky({ at, day: { high } }: Moment, light: SunLight, sky: Sky): [string, string] {
   const sunset = light.sunset.getTime();
   const from = Math.max(at, light.sunrise.getTime());
-  const left = sky.hours.filter(hour => hour.from.getTime() + 3_600_000 > from && hour.from.getTime() < sunset);
+  const left = sky.hours.filter(hour => hour.from.getTime() + CONSTANTS.HOUR_MS > from && hour.from.getTime() < sunset);
   const isSunnyNow = isSunny(left[0]?.condition);
   const change = left.find(({ condition }, index) => {
     const next = left[index + 1];
@@ -53,7 +53,11 @@ function daySky({ at, day: { high } }: Moment, light: SunLight, sky: Sky): [stri
     return isSunnyNow ? [`Sole ${until}.`, 'Poi si copre.'] : [`Grigio ${until}.`, 'Poi esce il sole.'];
   }
   if (!isSunnyNow) return ['Grigio ma asciutto.', 'Niente ombrello.'];
-  const clock = new Intl.DateTimeFormat('it-IT', { hour: 'numeric', minute: '2-digit', timeZone: sky.timeZone });
+  const clock = new Intl.DateTimeFormat(CONSTANTS.LOCALE, {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: sky.timeZone,
+  });
   const end = clock.format(sunset);
   if (sunset - at <= CONSTANTS.HEADLINES.LAST_LIGHT_MS) return ['Esci adesso,', `il sole cala alle ${end}.`];
   const isClear = left.every(({ condition }) => condition === 'clear');
@@ -65,9 +69,8 @@ function daySky({ at, day: { high } }: Moment, light: SunLight, sky: Sky): [stri
  * @returns what to wear, or where to stay, on a day in the sun.
  */
 function adviceFor(high: number | null): string {
-  const { CLOTHES, HOT } = CONSTANTS.HEADLINES;
-  const mild = 20;
-  return CLOTHES.find(({ under }) => (high ?? mild) < under)?.say ?? HOT;
+  const { CLOTHES, HOT, MILD } = CONSTANTS.HEADLINES;
+  return CLOTHES.find(({ under }) => (high ?? MILD) < under)?.say ?? HOT;
 }
 
 /**

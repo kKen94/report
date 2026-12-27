@@ -3,7 +3,8 @@ import { places } from '@db';
 import { deps, initDeps } from '@deps';
 import type { Deps } from '@models';
 import { ForecastRepository, PlaceRepository } from '@repositories';
-import { TOWN, at, sampleForecast } from '../support/sample-weather.ts';
+import { TOWN } from '../mocks/place.mock.ts';
+import { at, sampleForecast } from '../support/sample-weather.ts';
 import { type TestDatabase, createTestDatabase } from '../support/test-database.ts';
 
 // On a real Postgres: what matters here is which place comes first, and what goes with it.

@@ -1,28 +1,8 @@
 import { type Mock, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OpenMeteoIntegration } from '@integrations';
 import { ServiceUnavailableError } from '@models';
-import { TOWN } from '../support/sample-weather.ts';
-
-/** What Open-Meteo answers with for two hours and a day, as it does with `timeformat=unixtime`. */
-const FORECAST = {
-  latitude: 43.8,
-  current: { time: 1_799_053_200, interval: 900, temperature_2m: 4.6, weather_code: 3, cloud_cover: 100 },
-  hourly: {
-    time: [1_799_017_200, 1_799_020_800],
-    temperature_2m: [3.1, null],
-    weather_code: [3, 61],
-    cloud_cover: [100, 95],
-    precipitation_probability: [0, 55],
-  },
-  daily: {
-    time: [1_799_017_200],
-    temperature_2m_min: [1.2],
-    temperature_2m_max: [7.9],
-    sunrise: [1_799_045_220],
-    sunset: [1_799_077_800],
-    daylight_duration: [32_580.5],
-  },
-};
+import { FORECAST_ANSWER } from '../mocks/forecast.mock.ts';
+import { TOWN } from '../mocks/place.mock.ts';
 
 describe('Given Open-Meteo', () => {
   let asked: Mock<typeof fetch>;
@@ -42,7 +22,7 @@ describe('Given Open-Meteo', () => {
   describe('When it is asked for the weather of a place', () => {
     it('Then it gets the point on the map and the zone, with every moment in seconds', async () => {
       expect.assertions(2);
-      answer(FORECAST);
+      answer(FORECAST_ANSWER);
 
       await new OpenMeteoIntegration().forecast(TOWN);
 
@@ -61,7 +41,7 @@ describe('Given Open-Meteo', () => {
 
     it('Then what it says leaves in the api’s own shape, and what it does not know stays unknown', async () => {
       expect.assertions(1);
-      answer(FORECAST);
+      answer(FORECAST_ANSWER);
 
       await expect(new OpenMeteoIntegration().forecast(TOWN)).resolves.toEqual({
         current: { at: 1_799_053_200, code: 3, clouds: 100, temperature: 4.6 },
@@ -92,7 +72,7 @@ describe('Given Open-Meteo', () => {
         sunset: [],
         daylight_duration: [],
       };
-      answer({ ...FORECAST, hourly: { time: [1], ...none }, daily: { time: [1], ...nothing } });
+      answer({ ...FORECAST_ANSWER, hourly: { time: [1], ...none }, daily: { time: [1], ...nothing } });
 
       await expect(new OpenMeteoIntegration().forecast(TOWN)).resolves.toMatchObject({
         hours: [{ at: 1, code: null, clouds: null, temperature: null, chance: null }],
@@ -103,7 +83,7 @@ describe('Given Open-Meteo', () => {
     it.each([
       ['the page of an error', '<html>Bad gateway</html>'],
       ['another shape', { reason: 'Daily API request limit exceeded', error: true }],
-      ['no hours at all', { ...FORECAST, hourly: { ...FORECAST.hourly, time: [] } }],
+      ['no hours at all', { ...FORECAST_ANSWER, hourly: { ...FORECAST_ANSWER.hourly, time: [] } }],
     ])('Then %s is not taken for a forecast', async (_case, body) => {
       expect.assertions(2);
       answer(body);

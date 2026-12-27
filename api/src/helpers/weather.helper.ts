@@ -24,7 +24,7 @@ import { dayAt, hourAt, startOfDay } from './zoned-time.helper.ts';
  */
 export function weatherOf({ readAt, forecast }: SavedForecast, timeZone: string, now: Date): Weather | null {
   const today = startOfDay(dayAt(now, timeZone), timeZone);
-  const isFromToday = ({ at }: { at: number }): boolean => at * 1_000 >= today.getTime();
+  const isFromToday = ({ at }: { at: number }): boolean => at * CONSTANTS.SECOND_MS >= today.getTime();
   const all = forecast.hours
     .filter(isFromToday)
     .map((hour, index, hours) => withReading(weatherHourOf(hour, hours[index + 1]), forecast.current));
@@ -47,7 +47,7 @@ function weatherHourOf(hour: ForecastHour, next: ForecastHour | undefined): Weat
   const code = falls ? next.code : isFalling(hour.code) ? null : hour.code;
   const chance = rounded(next?.chance ?? null);
   return {
-    from: new Date(hour.at * 1_000),
+    from: new Date(hour.at * CONSTANTS.SECOND_MS),
     condition: conditionOf(code, falls ? (next.clouds ?? hour.clouds) : hour.clouds, chance),
     temperature: rounded(hour.temperature),
     chance,
@@ -62,8 +62,8 @@ function weatherHourOf(hour: ForecastHour, next: ForecastHour | undefined): Weat
  * @returns the hour, as it is when the reading was taken in it, or as it was.
  */
 function withReading(hour: WeatherHour, reading: ForecastMoment): WeatherHour {
-  const age = reading.at * 1_000 - hour.from.getTime();
-  if (age < 0 || age >= 3_600_000) return hour;
+  const age = reading.at * CONSTANTS.SECOND_MS - hour.from.getTime();
+  if (age < 0 || age >= CONSTANTS.HOUR_MS) return hour;
   return {
     ...hour,
     condition: reading.code === null ? hour.condition : conditionOf(reading.code, reading.clouds, null),
@@ -80,7 +80,7 @@ function withReading(hour: WeatherHour, reading: ForecastMoment): WeatherHour {
  * @returns the day, with the word for its daytime.
  */
 function weatherDayOf(day: ForecastDay, hours: readonly WeatherHour[], timeZone: string): WeatherDay {
-  const from = new Date(day.at * 1_000);
+  const from = new Date(day.at * CONSTANTS.SECOND_MS);
   const name = dayAt(from, timeZone);
   const { FROM, TO } = CONSTANTS.WEATHER.DAYTIME;
   const daytime = hours.filter(hour => {
@@ -107,7 +107,11 @@ function weatherDayOf(day: ForecastDay, hours: readonly WeatherHour[], timeZone:
 function lightOf({ daylight, sunrise, sunset }: ForecastDay): SunLight | PolarLight {
   if (daylight !== null && daylight >= 86_400) return { daylight: 'always', sunrise: null, sunset: null };
   if (daylight === 0 || sunrise === null || sunset === null) return { daylight: 'never', sunrise: null, sunset: null };
-  return { daylight: 'sun', sunrise: new Date(sunrise * 1_000), sunset: new Date(sunset * 1_000) };
+  return {
+    daylight: 'sun',
+    sunrise: new Date(sunrise * CONSTANTS.SECOND_MS),
+    sunset: new Date(sunset * CONSTANTS.SECOND_MS),
+  };
 }
 
 /**

@@ -1,7 +1,7 @@
-import { z } from 'zod';
 import { CONSTANTS } from '@constants';
 import { askOutside } from '@helpers';
 import { type Forecast, type Place, ServiceUnavailableError } from '@models';
+import { forecastAnswerSchema, placesAnswerSchema } from '@schemas';
 
 /**
  * Open-Meteo: the weather forecasts, and the places by their name. It asks for no key, and gets only the point on the map
@@ -31,27 +31,9 @@ export class OpenMeteoIntegration {
       hourly: 'temperature_2m,weather_code,cloud_cover,precipitation_probability',
       daily: 'temperature_2m_min,temperature_2m_max,sunrise,sunset,daylight_duration',
     }).toString();
-    const number = z.number().nullable();
     const { current, hourly, daily } = this.read(
       await askOutside({ url, name: 'Open-Meteo', accept: 'application/json' }),
-      z.object({
-        current: z.object({ time: z.number(), temperature_2m: number, weather_code: number, cloud_cover: number }),
-        hourly: z.object({
-          time: z.array(z.number()).min(1),
-          temperature_2m: z.array(number),
-          weather_code: z.array(number),
-          cloud_cover: z.array(number),
-          precipitation_probability: z.array(number),
-        }),
-        daily: z.object({
-          time: z.array(z.number()).min(1),
-          temperature_2m_min: z.array(number),
-          temperature_2m_max: z.array(number),
-          sunrise: z.array(number),
-          sunset: z.array(number),
-          daylight_duration: z.array(number),
-        }),
-      }),
+      forecastAnswerSchema,
     );
     return {
       current: {
@@ -91,23 +73,7 @@ export class OpenMeteoIntegration {
     url.search = new URLSearchParams({ name, count, language: 'it', format: 'json' }).toString();
     const { results } = this.read(
       await askOutside({ url, name: 'Open-Meteo', accept: 'application/json' }),
-      z.object({
-        // With nothing to give, it leaves the list out. A place without a zone, such as an ocean, has no hour to show.
-        results: z
-          .array(
-            z.object({
-              id: z.int(),
-              name: z.string(),
-              latitude: z.number(),
-              longitude: z.number(),
-              timezone: z.string().optional(),
-              admin1: z.string().optional(),
-              admin2: z.string().optional(),
-              country: z.string().optional(),
-            }),
-          )
-          .default([]),
-      }),
+      placesAnswerSchema,
     );
     const seen = new Set<string>();
     return results.flatMap(({ id, name: found, latitude, longitude, timezone, admin1, admin2, country }) => {
@@ -128,7 +94,7 @@ export class OpenMeteoIntegration {
    * @returns what it says.
    * @throws ServiceUnavailableError when it has another shape: it says which field, never the whole answer.
    */
-  private read<Shape>(text: string, schema: z.ZodType<Shape>): Shape {
+  private read<Shape>(text: string, schema: { parse(answer: unknown): Shape }): Shape {
     try {
       return schema.parse(JSON.parse(text));
     } catch (error: unknown) {

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { ReportAnswer } from '@models';
 import { agendaOf } from '../../app/helpers/agenda.helper';
+import { CALL, DINNER, TOMORROW } from '../mocks/appointment.mock';
+import { MONDAY } from '../mocks/day.mock';
+import { ROME } from '../mocks/place.mock';
 import { appointment, atHourOf, sampleReport } from '../support/sample-report';
 
-const ROME = 'Europe/Rome';
-const MONDAY = '2026-12-28';
 type Appointments = ReportAnswer['days'][number]['appointments'];
 
 /** An agenda, in the words a person reads. */
@@ -34,10 +35,6 @@ function agendaAt(hour: number, today: Appointments, later?: ReportAnswer['days'
     slice,
   };
 }
-
-const CALL = appointment('Videochiamata', [11.5, 12.25]);
-const DINNER = appointment('Cena con i cugini.', [20, 23], 'Trattoria da Anna, via Verdi 8');
-const TOMORROW = { day: '2026-12-29', appointments: [appointment('Riunione', [33, 34], 'Sala grande')] };
 
 describe('Given how the day goes on', () => {
   it.each([

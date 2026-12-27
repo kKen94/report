@@ -1,11 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { headerColorOf } from '@helpers';
-
-const STYLES = readFileSync(resolve(import.meta.dirname, '../../styles.css'), 'utf8');
-const PAGE = readFileSync(resolve(import.meta.dirname, '../../index.html'), 'utf8');
+import { PAGE_FILE, STYLES_FILE } from '../support/paths';
 
 describe('Given the colour of the header, for the bar of the phone', () => {
   it.each([
@@ -23,7 +20,7 @@ describe('Given the colour of the header, for the bar of the phone', () => {
     expect.assertions(1);
 
     const ground = /--ground: light-dark\(oklch\(([\d.]+)% calc\(([\d.]+) .*?oklch\(([\d.]+)% calc\(([\d.]+) /.exec(
-      STYLES,
+      readFileSync(STYLES_FILE, 'utf8'),
     );
 
     const { light, dark } = CONSTANTS.GROUND;
@@ -35,7 +32,8 @@ describe('Given the colour of the header, for the bar of the phone', () => {
     expect.assertions(1);
     const tint = { hue: CONSTANTS.NAV_LINKS[0]?.hue ?? 0, chroma: 1, night: false };
 
-    const bars = [...new DOMParser().parseFromString(PAGE, 'text/html').querySelectorAll('meta[name=theme-color]')];
+    const page = new DOMParser().parseFromString(readFileSync(PAGE_FILE, 'utf8'), 'text/html');
+    const bars = [...page.querySelectorAll('meta[name=theme-color]')];
 
     expect(bars.map(bar => bar.getAttribute('content'))).toEqual([
       headerColorOf(tint, false),

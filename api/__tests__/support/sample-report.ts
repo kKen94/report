@@ -1,5 +1,6 @@
 import type { Appointment, Deadline, Report } from '@models';
-import { TOWN, at, sampleWeather } from './sample-weather.ts';
+import { TOWN } from '../mocks/place.mock.ts';
+import { at, sampleWeather } from './sample-weather.ts';
 
 /**
  * @param title - its title.

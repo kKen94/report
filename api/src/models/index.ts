@@ -27,6 +27,7 @@ export type { OccurrenceDetails } from './occurrence-details.model.ts';
 export type { OpenApiDocument, OpenApiOperation, OpenApiPathItem } from './openapi.model.ts';
 export type { OutsideRequest } from './outside-request.model.ts';
 export type { Place } from './place.model.ts';
+export type { ProblemList } from './problem-list.model.ts';
 export type { Report } from './report.model.ts';
 export type { RequestContext } from './request-context.model.ts';
 export type {

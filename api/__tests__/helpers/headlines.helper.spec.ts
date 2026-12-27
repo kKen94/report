@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { headlinesOf } from '@helpers';
 import type { Condition, WeatherDay, WeatherHour } from '@models';
-import { MIDNIGHT, at, daysOf, hoursOf } from '../support/sample-weather.ts';
-
-const ROME = 'Europe/Rome';
+import { MIDNIGHT } from '../mocks/day.mock.ts';
+import { ROME } from '../mocks/place.mock.ts';
+import { at, daysOf, hoursOf } from '../support/sample-weather.ts';
 
 /**
  * @param hours - the hours.

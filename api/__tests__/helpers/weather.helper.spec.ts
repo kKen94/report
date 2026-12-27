@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { weatherOf } from '@helpers';
 import type { Forecast, ForecastHour, Weather } from '@models';
+import { ROME } from '../mocks/place.mock.ts';
 import { at, sampleForecast } from '../support/sample-weather.ts';
-
-const ROME = 'Europe/Rome';
 
 /**
  * @param forecast - a forecast.

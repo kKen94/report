@@ -3,15 +3,9 @@ import { appointments, calendars } from '@db';
 import { deps, initDeps } from '@deps';
 import type { Appointment, Deps } from '@models';
 import { CalendarRepository } from '@repositories';
+import { MONDAY } from '../mocks/day.mock.ts';
+import { at } from '../support/sample-weather.ts';
 import { type TestDatabase, createTestDatabase } from '../support/test-database.ts';
-
-/** Monday 4 January 2027 and the day after, in Rome. */
-const DAYS = {
-  from: '2027-01-04',
-  to: '2027-01-06',
-  start: new Date('2027-01-03T23:00:00Z'),
-  end: new Date('2027-01-05T23:00:00Z'),
-};
 
 /**
  * @param id - its id, and its title.
@@ -36,6 +30,8 @@ function whole(id: string, firstDay: string, lastDay: string): Appointment {
 // On a real Postgres: what matters here is which appointments the days catch, and what a new reading leaves.
 describe('Given the calendars', () => {
   const repository = new CalendarRepository();
+  // Monday and the day after, in Rome.
+  const twoDays = { from: MONDAY, to: '2027-01-06', start: at(0), end: at(48) };
   const readAt = new Date('2027-01-04T06:00:00Z');
   let bound: Deps;
   let testDatabase: TestDatabase;
@@ -63,7 +59,7 @@ describe('Given the calendars', () => {
    * @returns the ids of the appointments of the two days, in order.
    */
   async function found(keys = ['home']): Promise<string[]> {
-    return (await repository.appointments(keys, DAYS)).map(({ id }) => id).sort();
+    return (await repository.appointments(keys, twoDays)).map(({ id }) => id).sort();
   }
 
   describe('When one has answered', () => {
@@ -74,7 +70,7 @@ describe('Given the calendars', () => {
       await repository.save('home', { name: 'Casa', appointments: [dentist, trip] }, readAt);
 
       await expect(repository.list(['home', 'work'])).resolves.toEqual([{ key: 'home', name: 'Casa', readAt }]);
-      await expect(repository.appointments(['home'], DAYS)).resolves.toEqual([
+      await expect(repository.appointments(['home'], twoDays)).resolves.toEqual([
         { ...dentist, id: 'home/dentist' },
         { ...trip, id: 'home/trip' },
       ]);
@@ -145,7 +141,7 @@ describe('Given the calendars', () => {
       await repository.save('home', { name: null, appointments: [] }, readAt);
       await testDatabase.database
         .insert(appointments)
-        .values({ calendarKey: 'home', id: 'broken', title: 'Rotto', startAt: DAYS.start, lastDay: '2027-01-04' });
+        .values({ calendarKey: 'home', id: 'broken', title: 'Rotto', startAt: twoDays.start, lastDay: '2027-01-04' });
 
       await expect(found()).resolves.toEqual([]);
     });

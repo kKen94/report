@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { agendaOf } from '@helpers';
-import type { AgendaWindow, Appointment } from '@models';
-
-/** A week from Monday 4 January 2027, for somebody in Rome. */
-const WEEK: AgendaWindow = { from: '2027-01-04', to: '2027-01-11', timeZone: 'Europe/Rome' };
+import type { Appointment } from '@models';
+import { WEEK } from '../mocks/day.mock.ts';
 
 /**
  * @param title - its title, which is its id too.

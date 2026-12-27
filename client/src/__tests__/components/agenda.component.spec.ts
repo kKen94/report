@@ -1,26 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { CONSTANTS } from '@constants';
+import { AGENDA_ANSWER } from '../mocks/report.mock';
 import { type OpenPage, openPage } from '../support/open-page';
 import { find, textOf } from '../support/render';
-import { appointment, isoAt, sampleAnswer } from '../support/sample-report';
-
-const ANSWER = sampleAnswer({
-  days: [
-    {
-      day: '2026-12-28',
-      appointments: [
-        appointment('Festa'),
-        appointment('Corsa', [7, 8]),
-        appointment('Cena', [20, 22], 'Trattoria da Anna'),
-      ],
-    },
-    { day: '2026-12-31', appointments: [appointment('Veglione', [24 * 3 + 21, 24 * 3 + 23])] },
-  ],
-  deadlines: [
-    { id: 1, title: 'Pagare il bollo', day: '2026-12-29', done: false },
-    { id: 2, title: 'Libri', day: '2026-12-30', note: 'Sono tre', done: true },
-  ],
-});
+import { isoAt, sampleAnswer } from '../support/sample-report';
 
 /**
  * @param page - the page.
@@ -57,7 +40,7 @@ describe('Given the page of the agenda', () => {
     expect.assertions(2);
     const page = await openPage('/agenda');
 
-    await page.give(ANSWER);
+    await page.give(AGENDA_ANSWER);
 
     expect(textsOf(page, '[data-automation=headline]')).toEqual(['Niente fino alle 20, poi Cena.']);
     expect(textsOf(page, 'section:first-child p')[1]).toBe('Alle 20 Trattoria da Anna');
@@ -66,7 +49,7 @@ describe('Given the page of the agenda', () => {
   it('Then it opens on the appointments of today, and goes to the ones of the day chosen', async () => {
     expect.assertions(5);
     const page = await openPage('/agenda');
-    await page.give(ANSWER);
+    await page.give(AGENDA_ANSWER);
 
     expect(textsOf(page, '#day')).toEqual(['Oggi']);
     expect(textsOf(page, '[data-automation=events] li')).toEqual([
@@ -88,7 +71,7 @@ describe('Given the page of the agenda', () => {
   it('Then a day without appointments says so, and a calendar that has stopped too', async () => {
     expect.assertions(2);
     const page = await openPage('/agenda');
-    await page.give({ ...ANSWER, calendars: [{ name: 'Lavoro', readAt: isoAt(2) }] });
+    await page.give({ ...AGENDA_ANSWER, calendars: [{ name: 'Lavoro', readAt: isoAt(2) }] });
 
     find(page.element(), '[data-automation="2026-12-30"]').click();
     await page.settle();
@@ -102,7 +85,7 @@ describe('Given the page of the agenda', () => {
   it('Then a deadline is ticked with a tap, and the tick is taken back with another', async () => {
     expect.assertions(4);
     const page = await openPage('/agenda');
-    await page.give(ANSWER);
+    await page.give(AGENDA_ANSWER);
 
     expect(textsOf(page, '#scadenze li')).toEqual(['Pagare il bollo Domani', 'Libri Fatta. Sono tre']);
     expect(boxesOf(page).map(({ checked }) => checked)).toEqual([false, true]);
@@ -139,7 +122,7 @@ describe('Given the page of the agenda', () => {
 
       find(page.element(), '[data-automation=retry]').click();
       await page.settle();
-      page.http.expectOne('/api/report').flush(ANSWER);
+      page.http.expectOne('/api/report').flush(AGENDA_ANSWER);
       await page.settle();
 
       expect(textsOf(page, '#day')).toEqual(['Oggi']);
@@ -149,7 +132,7 @@ describe('Given the page of the agenda', () => {
     it('Then the one before stays, and a line says what becomes of the ticks', async () => {
       expect.assertions(2);
       const page = await openPage('/agenda');
-      await page.give(ANSWER);
+      await page.give(AGENDA_ANSWER);
 
       await page.lose();
 

@@ -4,6 +4,9 @@
  */
 const STATEMENT_TIMEOUT_MS = 15_000;
 
+/** An hour, in milliseconds. */
+const HOUR_MS = 3_600_000;
+
 /**
  * The api's fixed values: the same in every environment, so they are not configuration (that is in configs/). Every
  * fixed value is here, even one that a single file reads, so each file holds one kind of thing: the architecture spec
@@ -12,6 +15,11 @@ const STATEMENT_TIMEOUT_MS = 15_000;
 export const CONSTANTS = {
   /** Every HTTP route starts here; `/mcp` and the client's pages are outside it. */
   API_PREFIX: '/api',
+  /** The language of what the app and the notices say. */
+  LOCALE: 'it-IT',
+  /** How long they last, in milliseconds. */
+  SECOND_MS: 1_000,
+  HOUR_MS,
   /**
    * Where a site keeps its metadata (RFC 8615), which is never a page of the client: a client that looks there for an
    * OAuth login, as Claude does after a 401 from the MCP server, gets the api's 404 from the app, never its page.
@@ -100,6 +108,11 @@ export const CONSTANTS = {
    * release is out, and the app starts again on it by itself (client/README.md, "Installation").
    */
   RELEASE_HEADER: 'X-Release',
+  /**
+   * What Koa and the router leave when nothing answers a request: a 404 for the path, a 405 for its method, a 501 for a
+   * method no route uses. For the caller they are one thing: it does not exist.
+   */
+  UNANSWERED_STATUSES: [404, 405, 501],
   /** A caller's request id is kept only when it looks like one: 8 to 64 letters, digits and dashes. */
   REQUEST_ID_PATTERN: /^[A-Za-z0-9-]{8,64}$/,
   /** How long a shutdown waits for the open requests: less than the 10 seconds Docker waits before killing. */
@@ -173,6 +186,8 @@ export const CONSTANTS = {
     /** How many hours of the daytime it takes for the day to be called after them. */
     DAY_WORD: { SNOW: 2, RAIN: 2, WET: 3, FOG: 5 },
   },
+  /** How a preposition joins the article of an hour: `alle 17`, `dalle 17`, `delle 17`. */
+  JOINED_PREPOSITIONS: { a: 'all', da: 'dall', di: 'dell' },
   /** The sentences about the sky (helpers/headlines.helper.ts). */
   HEADLINES: {
     /** How many days have them: today and tomorrow. */
@@ -184,11 +199,13 @@ export const CONSTANTS = {
     /** How long before the sunset it is time to go out for the last light. */
     LAST_LIGHT_MS: 70 * 60_000,
     /** How long before it begins the rain of an evening is worth a word: in the morning, the day comes first. */
-    EVENING_NOTICE_MS: 6 * 3_600_000,
+    EVENING_NOTICE_MS: 6 * HOUR_MS,
     /** For how long it is worth saying that a rain is over. */
-    OVER_MS: 3 * 3_600_000,
+    OVER_MS: 3 * HOUR_MS,
     /** How far a night goes, from the evening, when it says whether it freezes. */
-    NIGHT_MS: 14 * 3_600_000,
+    NIGHT_MS: 14 * HOUR_MS,
+    /** What falls, from the worst for who is outside. */
+    WORST_FIRST: ['storm', 'snow', 'rain', 'fog', 'light'],
     /** What comes while people sleep, said in the evening, for each kind of spell. */
     TONIGHT: {
       storm: 'Stanotte temporale.',
@@ -196,6 +213,14 @@ export const CONSTANTS = {
       rain: 'Stanotte piove.',
       light: 'Stanotte due gocce.',
       fog: 'Stanotte c’è nebbia.',
+    },
+    /** What has just ended, for each kind of spell. */
+    OVER: {
+      storm: 'Temporale passato.',
+      snow: 'Non nevica più.',
+      rain: 'Ha smesso di piovere.',
+      light: 'Ha smesso di piovere.',
+      fog: 'La nebbia è passata.',
     },
     /** From the coldest: what to say on a day in the sun, under a high of that many degrees. */
     CLOTHES: [
@@ -205,6 +230,8 @@ export const CONSTANTS = {
     ],
     /** What to say from there on. */
     HOT: 'Stai all’ombra.',
+    /** The high of a day nobody knows it of, in degrees: neither cold nor hot. */
+    MILD: 20,
   },
   /** The calendars, read from their secret iCal addresses. */
   CALENDARS: {
@@ -248,6 +275,10 @@ export const CONSTANTS = {
   FIRST_TIME_ZONE: 'Europe/Rome',
   /** The pool of connections to Postgres. */
   DATABASE: {
+    /**
+     * How many rows go in with one statement, which takes 65 535 values at most: a busy calendar needs more than one.
+     */
+    ROWS_PER_INSERT: 1_000,
     /** At most this many open connections: one person uses the app, and Postgres reserves memory for each connection. */
     POOL_SIZE: 5,
     /** How long a query waits for a free connection, or for a new one to open, before it fails. pg's default is forever. */

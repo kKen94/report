@@ -3,57 +3,37 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { loadEnvironment } from '@configs';
-
-/** A folder of secret files, written before the cases are collected, since VALID names two of them. */
-const TOKENS = mkdtempSync(join(tmpdir(), 'report-env-spec-'));
-
-/** The token in the valid set's file. */
-const TOKEN = 'spec-token-0123456789abcdef0123456789';
-
-/**
- * Writes a secret's file.
- *
- * @param name - the file's name.
- * @param text - what it holds.
- * @returns its path.
- */
-function secretFile(name: string, text: string): string {
-  const path = join(TOKENS, name);
-  writeFileSync(path, text);
-  return path;
-}
-
-/** A complete, valid set of the variables the api reads. */
-const VALID = {
-  NODE_ENV: 'production',
-  PORT: '8080',
-  LOG_LEVEL: 'warn',
-  APP_VERSION: '1.4.0',
-  REPORT_DATABASE_URL: 'postgres://report@db:5432/report',
-  REPORT_CLIENT_DIR: '/app/client',
-  REPORT_MCP_TOKEN_FILE: secretFile('valid', `${TOKEN}\n`),
-  REPORT_PUBLIC_URL: 'https://report.example.com',
-} as const;
-
-/** The addresses in a calendars' file, as each line writes them. */
-const CALENDARS = `
-# Casa
-https://calendar.test/private-1/basic.ics
-
-  webcal://calendar.test/private-2/basic.ics  
-https://calendar.test/private-1/basic.ics
-`;
-
-afterAll(() => {
-  rmSync(TOKENS, { recursive: true, force: true });
-});
+import { CALENDARS_FILE, HOME_CALENDAR, WORK_CALENDAR } from '../mocks/calendar.mock.ts';
+import { ENVIRONMENT } from '../mocks/environment.mock.ts';
+import { TOKEN } from '../mocks/secret.mock.ts';
 
 describe('Given the environment variables the api reads', () => {
+  // Written before the cases are collected, since some of them name its files.
+  const folder = mkdtempSync(join(tmpdir(), 'report-env-spec-'));
+  const valid = { ...ENVIRONMENT, REPORT_MCP_TOKEN_FILE: secretFile('valid', `${TOKEN}\n`) };
+
+  /**
+   * Writes a secret's file.
+   *
+   * @param name - the file's name.
+   * @param text - what it holds.
+   * @returns its path.
+   */
+  function secretFile(name: string, text: string): string {
+    const path = join(folder, name);
+    writeFileSync(path, text);
+    return path;
+  }
+
+  afterAll(() => {
+    rmSync(folder, { recursive: true, force: true });
+  });
+
   describe('When all of them are valid', () => {
     it('Then they become the typed configuration, with the port as a number', () => {
       expect.assertions(1);
 
-      expect(loadEnvironment({ ...VALID })).toEqual({
+      expect(loadEnvironment({ ...valid })).toEqual({
         nodeEnv: 'production',
         port: 8080,
         logLevel: 'warn',
@@ -69,7 +49,7 @@ describe('Given the environment variables the api reads', () => {
     it('Then a postgresql:// address is accepted too', () => {
       expect.assertions(1);
 
-      expect(loadEnvironment({ ...VALID, REPORT_DATABASE_URL: 'postgresql://report@db/report' }).databaseUrl).toBe(
+      expect(loadEnvironment({ ...valid, REPORT_DATABASE_URL: 'postgresql://report@db/report' }).databaseUrl).toBe(
         'postgresql://report@db/report',
       );
     });
@@ -77,7 +57,7 @@ describe('Given the environment variables the api reads', () => {
     it('Then the variables the api does not read are ignored', () => {
       expect.assertions(1);
 
-      expect(loadEnvironment({ ...VALID, HOME: '/home/someone', PATH: '/usr/bin' })).toEqual(loadEnvironment(VALID));
+      expect(loadEnvironment({ ...valid, HOME: '/home/someone', PATH: '/usr/bin' })).toEqual(loadEnvironment(valid));
     });
   });
 
@@ -85,7 +65,7 @@ describe('Given the environment variables the api reads', () => {
     it.each(['development', 'test'])('Then NODE_ENV=%s starts without it, serving only the api', nodeEnv => {
       expect.assertions(1);
 
-      expect(loadEnvironment({ ...VALID, NODE_ENV: nodeEnv, REPORT_CLIENT_DIR: undefined }).clientDir).toBeUndefined();
+      expect(loadEnvironment({ ...valid, NODE_ENV: nodeEnv, REPORT_CLIENT_DIR: undefined }).clientDir).toBeUndefined();
     });
   });
 
@@ -94,7 +74,7 @@ describe('Given the environment variables the api reads', () => {
       expect.assertions(1);
 
       expect(
-        loadEnvironment({ ...VALID, NODE_ENV: nodeEnv, REPORT_MCP_TOKEN_FILE: undefined }).mcpToken,
+        loadEnvironment({ ...valid, NODE_ENV: nodeEnv, REPORT_MCP_TOKEN_FILE: undefined }).mcpToken,
       ).toBeUndefined();
     });
   });
@@ -110,14 +90,14 @@ describe('Given the environment variables the api reads', () => {
     ])('Then %s is the token, without the line breaks after it', (label, text, token) => {
       expect.assertions(1);
 
-      expect(loadEnvironment({ ...VALID, REPORT_MCP_TOKEN_FILE: secretFile(label, text) }).mcpToken).toBe(token);
+      expect(loadEnvironment({ ...valid, REPORT_MCP_TOKEN_FILE: secretFile(label, text) }).mcpToken).toBe(token);
     });
   });
 
   describe('When one is missing', () => {
-    it.each(Object.keys(VALID))('Then the api does not start, and the error names %s', key => {
+    it.each(Object.keys(valid))('Then the api does not start, and the error names %s', key => {
       expect.assertions(2);
-      const source = { ...VALID, [key]: undefined };
+      const source = { ...valid, [key]: undefined };
 
       expect(() => loadEnvironment(source)).toThrow('The environment is not valid, so the api does not start');
       expect(() => loadEnvironment(source)).toThrow(`at ${key}`);
@@ -141,16 +121,16 @@ describe('Given the environment variables the api reads', () => {
       ['REPORT_CLIENT_DIR', '   '],
       ['REPORT_MCP_TOKEN_FILE', ''],
       ['REPORT_MCP_TOKEN_FILE', '   '],
-      ['REPORT_MCP_TOKEN_FILE', join(TOKENS, 'missing')],
-      ['REPORT_MCP_TOKEN_FILE', TOKENS],
+      ['REPORT_MCP_TOKEN_FILE', join(folder, 'missing')],
+      ['REPORT_MCP_TOKEN_FILE', folder],
       ['REPORT_PUBLIC_URL', 'report.example.com'],
       ['REPORT_PUBLIC_URL', 'http://report.example.com'],
       ['REPORT_CALENDARS_FILE', '   '],
-      ['REPORT_CALENDARS_FILE', join(TOKENS, 'missing')],
+      ['REPORT_CALENDARS_FILE', join(folder, 'missing')],
     ])('Then %s=%j stops the start, and the error names it', (key, value) => {
       expect.assertions(1);
 
-      expect(() => loadEnvironment({ ...VALID, [key]: value })).toThrow(`at ${key}`);
+      expect(() => loadEnvironment({ ...valid, [key]: value })).toThrow(`at ${key}`);
     });
   });
 
@@ -162,7 +142,7 @@ describe('Given the environment variables the api reads', () => {
         try {
           // A made-up password, which the scanner would report: the test needs one in the address.
           // secretlint-disable-next-line
-          loadEnvironment({ ...VALID, REPORT_DATABASE_URL: 'mysql://report:not-for-the-log@db/report' });
+          loadEnvironment({ ...valid, REPORT_DATABASE_URL: 'mysql://report:not-for-the-log@db/report' });
           return 'no error';
         } catch (error: unknown) {
           return error instanceof Error ? error.message : String(error);
@@ -188,8 +168,8 @@ describe('Given the environment variables the api reads', () => {
       expect.assertions(2);
       const path = secretFile(label, text);
 
-      expect(() => loadEnvironment({ ...VALID, REPORT_MCP_TOKEN_FILE: path })).toThrow('at REPORT_MCP_TOKEN_FILE');
-      expect(() => loadEnvironment({ ...VALID, REPORT_MCP_TOKEN_FILE: path })).toThrow(`The token's file ${path} must`);
+      expect(() => loadEnvironment({ ...valid, REPORT_MCP_TOKEN_FILE: path })).toThrow('at REPORT_MCP_TOKEN_FILE');
+      expect(() => loadEnvironment({ ...valid, REPORT_MCP_TOKEN_FILE: path })).toThrow(`The token's file ${path} must`);
     });
 
     it('Then the error never shows what the file holds', () => {
@@ -198,7 +178,7 @@ describe('Given the environment variables the api reads', () => {
 
       const message = ((): string => {
         try {
-          loadEnvironment({ ...VALID, REPORT_MCP_TOKEN_FILE: path });
+          loadEnvironment({ ...valid, REPORT_MCP_TOKEN_FILE: path });
           return 'no error';
         } catch (error: unknown) {
           return error instanceof Error ? error.message : String(error);
@@ -214,11 +194,11 @@ describe('Given the environment variables the api reads', () => {
     it('Then each address is read once, without the comments and the blank lines, over HTTPS', () => {
       expect.assertions(1);
 
-      const path = secretFile('calendars', CALENDARS);
+      const path = secretFile('calendars', CALENDARS_FILE);
 
-      expect(loadEnvironment({ ...VALID, REPORT_CALENDARS_FILE: path }).calendarAddresses).toEqual([
-        'https://calendar.test/private-1/basic.ics',
-        'https://calendar.test/private-2/basic.ics',
+      expect(loadEnvironment({ ...valid, REPORT_CALENDARS_FILE: path }).calendarAddresses).toEqual([
+        HOME_CALENDAR,
+        WORK_CALENDAR,
       ]);
     });
 
@@ -227,7 +207,7 @@ describe('Given the environment variables the api reads', () => {
 
       const path = secretFile('no-calendars', '\n# Nessuno, per ora\n');
 
-      expect(loadEnvironment({ ...VALID, REPORT_CALENDARS_FILE: path }).calendarAddresses).toEqual([]);
+      expect(loadEnvironment({ ...valid, REPORT_CALENDARS_FILE: path }).calendarAddresses).toEqual([]);
     });
 
     it.each(['http://calendar.test/not-for-the-log', 'not-for-the-log', 'file:///not-for-the-log'])(
@@ -236,7 +216,7 @@ describe('Given the environment variables the api reads', () => {
         expect.assertions(2);
 
         const path = secretFile('wrong-calendars', `https://calendar.test/ok\n${line}\n`);
-        const start = (): unknown => loadEnvironment({ ...VALID, REPORT_CALENDARS_FILE: path });
+        const start = (): unknown => loadEnvironment({ ...valid, REPORT_CALENDARS_FILE: path });
 
         expect(start).toThrow(`Line 2 of the calendars' file ${path} must be an address that begins with https://`);
         expect(start).not.toThrow('not-for-the-log');
@@ -246,8 +226,8 @@ describe('Given the environment variables the api reads', () => {
     it('Then a file that cannot be read stops the start, and the error says why', () => {
       expect.assertions(1);
 
-      expect(() => loadEnvironment({ ...VALID, REPORT_CALENDARS_FILE: TOKENS })).toThrow(
-        `The calendars' file ${TOKENS} cannot be read (EISDIR)`,
+      expect(() => loadEnvironment({ ...valid, REPORT_CALENDARS_FILE: folder })).toThrow(
+        `The calendars' file ${folder} cannot be read (EISDIR)`,
       );
     });
   });
@@ -258,9 +238,9 @@ describe('Given the environment variables the api reads', () => {
       ['it is a folder', '', 'EISDIR'],
     ])('Then the start stops when %s, and the error names the file and why', (_label, name, code) => {
       expect.assertions(1);
-      const path = join(TOKENS, name);
+      const path = join(folder, name);
 
-      expect(() => loadEnvironment({ ...VALID, REPORT_MCP_TOKEN_FILE: path })).toThrow(
+      expect(() => loadEnvironment({ ...valid, REPORT_MCP_TOKEN_FILE: path })).toThrow(
         `The token's file ${path} cannot be read (${code})`,
       );
     });

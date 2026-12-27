@@ -3,6 +3,7 @@ import { ChecklistComponent, DialComponent, IconComponent, SkyComponent } from '
 import { CONSTANTS } from '@constants';
 import { moonAgeAt, moonShadeOf } from '@helpers';
 import type { Condition, Sky } from '@models';
+import { CLEAR_NOON } from '../mocks/sky.mock';
 import { find, render } from '../support/render';
 import { atHourOf } from '../support/sample-report';
 
@@ -74,15 +75,13 @@ describe('Given the sheet of the deadlines', () => {
 });
 
 describe('Given the sky', () => {
-  const noon: Sky = { condition: 'clear', light: 'day', way: 0.5, hue: 250, chroma: 1, night: false };
-
   /**
    * @param change - what is different from a clear noon.
    * @param inputs - the inputs that are.
    * @returns the sky, drawn.
    */
   const draw = (change: Partial<Sky>, inputs: Record<string, unknown> = {}): HTMLElement =>
-    render(SkyComponent, { sky: { ...noon, ...change }, condition: 'clear', now: atHourOf(12), ...inputs })
+    render(SkyComponent, { sky: { ...CLEAR_NOON, ...change }, condition: 'clear', now: atHourOf(12), ...inputs })
       .nativeElement as HTMLElement;
 
   it.each<[Condition, string, string | null]>([

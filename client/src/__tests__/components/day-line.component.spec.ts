@@ -4,15 +4,16 @@ import { DayLineComponent } from '@components';
 import { CONSTANTS } from '@constants';
 import type { DayLine } from '@models';
 import { dayLineOf } from '../../app/helpers/day-line.helper';
+import { MONDAY, SUNRISE_HOUR, SUNSET_HOUR } from '../mocks/day.mock';
+import { ROME } from '../mocks/place.mock';
 import { find, render, textOf } from '../support/render';
 import { appointment, atHourOf, sampleReport, sampleWeather } from '../support/sample-report';
 
-/** The sun is up from 7:50 to 16:40: its middle is a quarter past twelve. */
-const MIDDLE = atHourOf(12.25);
-const RISE = atHourOf(7 + 50 / 60);
-const SET = atHourOf(16 + 40 / 60);
-
 describe('Given the line of the day', () => {
+  const sunrise = atHourOf(SUNRISE_HOUR);
+  const sunset = atHourOf(SUNSET_HOUR);
+  const middle = (sunrise + sunset) / 2;
+
   /**
    * Draws the line of the sample day: it rains from 9 to 11, then there is a shower.
    *
@@ -21,8 +22,8 @@ describe('Given the line of the day', () => {
    */
   const draw = (now: number): ComponentFixture<DayLineComponent> => {
     const weather = sampleWeather(['cloud', 9], ['rain', 2], ['shower', 1], ['cloud', 1]);
-    const days = [{ day: '2026-12-28', appointments: [appointment('Pranzo', [12.25, 13])] }];
-    const line: DayLine | undefined = dayLineOf(sampleReport({ weather, days }), now, 'Europe/Rome');
+    const days = [{ day: MONDAY, appointments: [appointment('Pranzo', [12.25, 13])] }];
+    const line: DayLine | undefined = dayLineOf(sampleReport({ weather, days }), now, ROME);
     return render(DayLineComponent, { line, now, reading: 'Adesso 6°, nuvole' });
   };
   const elementOf = (fixture: ComponentFixture<unknown>): HTMLElement => fixture.nativeElement as HTMLElement;
@@ -53,13 +54,13 @@ describe('Given the line of the day', () => {
   it('Then its ends are the sunrise and the sunset, with what it is like now between them', () => {
     expect.assertions(1);
 
-    expect(textOf(elementOf(draw(MIDDLE)))).toBe('Alba 7:50 Adesso 6°, nuvole Tramonto 16:40');
+    expect(textOf(elementOf(draw(middle)))).toBe('Alba 7:50 Adesso 6°, nuvole Tramonto 16:40');
   });
 
   it.each([
-    ['in the middle of the day', MIDDLE, MIDDLE, 50],
-    ['before the sunrise', atHourOf(5), RISE, 0],
-    ['a little after the sunset', atHourOf(17), SET, 100],
+    ['in the middle of the day', middle, middle, 50],
+    ['before the sunrise', atHourOf(5), sunrise, 0],
+    ['a little after the sunset', atHourOf(17), sunset, 100],
   ])('Then %s the bar is where the day is', (_case, now, value, share) => {
     expect.assertions(3);
 
@@ -73,7 +74,7 @@ describe('Given the line of the day', () => {
   it('Then it has a dot for each appointment, and what falls where it falls', () => {
     expect.assertions(4);
 
-    const element = elementOf(draw(MIDDLE));
+    const element = elementOf(draw(middle));
     const wet = [...element.querySelectorAll('.wet')];
 
     expect(find(element, '.dot').style.left).toBe('50%');
@@ -88,7 +89,7 @@ describe('Given the line of the day', () => {
 
   it('Then dragging the bar shows another hour, and a moment after it is let go it is now again', () => {
     expect.assertions(4);
-    const fixture = draw(MIDDLE);
+    const fixture = draw(middle);
 
     drag(fixture, atHourOf(9));
 
@@ -107,7 +108,7 @@ describe('Given the line of the day', () => {
 
   it('Then who takes the bar again meanwhile keeps it', () => {
     expect.assertions(1);
-    const fixture = draw(MIDDLE);
+    const fixture = draw(middle);
     drag(fixture, atHourOf(9));
     barOf(fixture).dispatchEvent(new Event('change'));
 
@@ -119,7 +120,7 @@ describe('Given the line of the day', () => {
 
   it('Then a line that goes away leaves nothing waiting', () => {
     expect.assertions(1);
-    const fixture = draw(MIDDLE);
+    const fixture = draw(middle);
     barOf(fixture).dispatchEvent(new Event('change'));
 
     fixture.destroy();

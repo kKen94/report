@@ -1,6 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { deps, initDeps } from '@deps';
 import { DeadlineRepository } from '@repositories';
@@ -8,15 +6,7 @@ import type { ShellRun } from '../support/postgres-shell.ts';
 import { runInPostgres } from '../support/postgres-shell.ts';
 import type { TestDatabase } from '../support/test-database.ts';
 import { createTestDatabase } from '../support/test-database.ts';
-
-/** Stand-ins for the clock and for Postgres's tools, for the specs that only look at which copies are kept. */
-const STAND_INS = readFileSync(resolve(import.meta.dirname, 'fakes/postgres-tools.sh'), 'utf8');
-
-/** Lists the copies, and whatever else is in their folders, one path per line. */
-const LIST = 'cd "${BACKUP_DIR}" && find . -type f -printf "%P\\n" | sort';
-
-/** Prints everything a database holds, tables and rows, as SQL; the two lines that change at every dump are left out. */
-const CONTENT = "pg_dump --inserts | sed '/^.\\(un\\)\\{0,1\\}restrict /d'";
+import { LIST_COPIES, PRINT_CONTENT, STAND_INS } from './_commands.ts';
 
 // The scripts run for real, on a real Postgres, in the image the `backup` service runs in (compose.yaml).
 describe('Given the copies of the database that scripts/backup.sh keeps', () => {
@@ -51,7 +41,7 @@ describe('Given the copies of the database that scripts/backup.sh keeps', () => 
    * @returns the copies there are, and whatever else is in their folders.
    */
   function files(): string[] {
-    return run(LIST).output.split('\n').filter(Boolean);
+    return run(LIST_COPIES).output.split('\n').filter(Boolean);
   }
 
   /**
@@ -76,12 +66,12 @@ describe('Given the copies of the database that scripts/backup.sh keeps', () => 
 
       const copy = run('bash /scripts/backup.sh daily');
       const restore = run('bash /scripts/restore.sh "daily/$(date +%F).dump" "${PGDATABASE}_restored"');
-      const original = run(CONTENT).output;
+      const original = run(PRINT_CONTENT).output;
 
       expect(copy.code, copy.output).toBe(0);
       expect(restore.code, restore.output).toBe(0);
       expect(original).toContain('Pagare l’assicurazione');
-      expect(run(`PGDATABASE="\${PGDATABASE}_restored"; ${CONTENT}`).output).toBe(original);
+      expect(run(`PGDATABASE="\${PGDATABASE}_restored"; ${PRINT_CONTENT}`).output).toBe(original);
     });
 
     it('Then the restore shows the rows of each table, restored and live', async () => {

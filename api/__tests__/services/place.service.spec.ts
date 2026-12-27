@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { openMeteoIntegration } from '@integrations';
 import { placeRepository } from '@repositories';
 import { PlaceService, weatherService } from '@services';
-import { TOWN, at } from '../support/sample-weather.ts';
+import { TOWN } from '../mocks/place.mock.ts';
+import { at } from '../support/sample-weather.ts';
 
 // The repository, the search and the weather are replaced here, at the service's edge.
 describe('Given the place service', () => {

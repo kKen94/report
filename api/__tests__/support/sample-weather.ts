@@ -1,35 +1,23 @@
+import { CONSTANTS } from '@constants';
 import type {
   Condition,
   Forecast,
   ForecastDay,
   ForecastHour,
   Headline,
-  Place,
   PolarLight,
   Weather,
   WeatherDay,
   WeatherHour,
 } from '@models';
-
-/** A made-up town, in the zone of Rome. */
-export const TOWN: Place = {
-  id: 1,
-  name: 'Borgo',
-  area: 'Provincia, Italia',
-  latitude: 43.8,
-  longitude: 11.25,
-  timeZone: 'Europe/Rome',
-};
-
-/** The midnight the days of the samples begin at, in Rome: Monday 4 January 2027. */
-export const MIDNIGHT = Date.parse('2027-01-03T23:00:00Z');
+import { MIDNIGHT } from '../mocks/day.mock.ts';
 
 /**
  * @param hours - how many hours after the first midnight.
  * @returns that moment.
  */
 export function at(hours: number): Date {
-  return new Date(MIDNIGHT + hours * 3_600_000);
+  return new Date(MIDNIGHT + hours * CONSTANTS.HOUR_MS);
 }
 
 /**
@@ -97,7 +85,7 @@ export function sampleForecast(
   change: (index: number) => Partial<ForecastHour> = (): Partial<ForecastHour> => ({}),
   changeDay: (index: number) => Partial<ForecastDay> = (): Partial<ForecastDay> => ({}),
 ): Forecast {
-  const seconds = (hours: number): number => at(hours).getTime() / 1_000;
+  const seconds = (hours: number): number => at(hours).getTime() / CONSTANTS.SECOND_MS;
   return {
     current: { at: seconds(9.25), code: 0, clouds: 0, temperature: 4.6 },
     hours: Array.from({ length: 168 }, (_, index) => ({

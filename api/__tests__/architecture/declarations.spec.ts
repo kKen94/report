@@ -1,9 +1,8 @@
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
-import { API_SRC, moduleOf, srcPath, syntaxOf, tsFiles } from './_helpers.ts';
-
-/** The modules whose files are classes: controllers, MCP tools, services, repositories, integrations. Models may too. */
-const CLASS_MODULES: readonly string[] = ['models', 'controllers', 'mcp', 'services', 'repositories', 'integrations'];
+import { API_SRC } from '../support/paths.ts';
+import { moduleOf, srcPath, syntaxOf, tsFiles } from './_helpers.ts';
+import { CLASS_MODULES } from './_rules.ts';
 
 /**
  * Finds the declarations a file makes outside their place (docs/architecture.md): interfaces, types and enums describe

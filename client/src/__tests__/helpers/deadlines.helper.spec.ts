@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Deadline } from '@models';
 import { deadlineLineOf, deadlineRowsOf } from '../../app/helpers/deadlines.helper';
-
-const TODAY = '2026-12-28';
+import { MONDAY } from '../mocks/day.mock';
 
 /**
  * @param day - its day.
@@ -24,10 +23,10 @@ describe('Given the deadlines', () => {
   ])('Then one of %s says how far it is, in its row and on the tile', (day, detail, line) => {
     expect.assertions(2);
 
-    expect(deadlineRowsOf([deadline(day)], TODAY)).toEqual([
+    expect(deadlineRowsOf([deadline(day)], MONDAY)).toEqual([
       { id: 1, title: 'Pagare il bollo', detail, isDone: false },
     ]);
-    expect(deadlineLineOf([deadline(day)], TODAY)).toBe(line);
+    expect(deadlineLineOf([deadline(day)], MONDAY)).toBe(line);
   });
 
   it('Then a row has its note too, and one that is done says only that', () => {
@@ -35,7 +34,7 @@ describe('Given the deadlines', () => {
     const note = 'Servono due foto';
 
     expect(
-      deadlineRowsOf([deadline(TODAY, { note }), deadline(TODAY, { note, done: true })], TODAY).map(
+      deadlineRowsOf([deadline(MONDAY, { note }), deadline(MONDAY, { note, done: true })], MONDAY).map(
         ({ detail }) => detail,
       ),
     ).toEqual(['Oggi. Servono due foto', 'Fatta. Servono due foto']);
@@ -45,8 +44,8 @@ describe('Given the deadlines', () => {
     expect.assertions(3);
     const done = deadline('2026-12-28', { id: 2, title: 'Libri', done: true });
 
-    expect(deadlineLineOf([done, deadline('2026-12-29')], TODAY)).toBe('Pagare il bollo domani');
-    expect(deadlineLineOf([done], TODAY)).toBe('Tutto fatto');
-    expect(deadlineLineOf([], TODAY)).toBe('Nessuna scadenza');
+    expect(deadlineLineOf([done, deadline('2026-12-29')], MONDAY)).toBe('Pagare il bollo domani');
+    expect(deadlineLineOf([done], MONDAY)).toBe('Tutto fatto');
+    expect(deadlineLineOf([], MONDAY)).toBe('Nessuna scadenza');
   });
 });

@@ -1,29 +1,7 @@
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { resolve } from 'node:path';
 import { createContext, runInContext } from 'node:vm';
-
-/** public/service-worker.js, which the app registers, and the worker of Angular it starts. */
-const OUR_WORKER = readFileSync(resolve(import.meta.dirname, '../../../public/service-worker.js'), 'utf8');
-const ANGULAR_WORKER = readFileSync(
-  createRequire(import.meta.url).resolve('@angular/service-worker/ngsw-worker.js'),
-  'utf8',
-);
-
-/** Angular's worker prepares the app at once on localhost, and in its idle time anywhere else. */
-const ORIGIN = 'http://localhost';
-/** The page of the release installed on the phone. */
-const INSTALLED_PAGE = 'the page kept on the phone';
-/** What the build writes in ngsw.json, for an app of one page. */
-const MANIFEST = {
-  configVersion: 1,
-  index: '/index.html',
-  navigationRequestStrategy: 'freshness',
-  navigationUrls: [{ positive: true, regex: '^\\/.*$' }],
-  assetGroups: [{ name: 'app', installMode: 'prefetch', updateMode: 'prefetch', urls: ['/index.html'], patterns: [] }],
-  hashTable: { '/index.html': createHash('sha1').update(INSTALLED_PAGE).digest('hex') },
-};
+import { INSTALLED_PAGE, MANIFEST, ORIGIN } from '../mocks/installed-app.mock';
+import { ANGULAR_WORKER_FILE, OUR_WORKER_FILE } from './paths';
 
 /** A request with its address worked out from the app's, as in a browser: Node has no page to start from. */
 class PageRequest extends Request {
@@ -84,10 +62,10 @@ export async function installApp(): Promise<InstalledApp> {
     },
     addEventListener: (type: string, handler: (event: object) => void) => handlers.set(type, handler),
     fetch: (request: Request) => network(new URL(request.url).pathname),
-    importScripts: () => runInContext(ANGULAR_WORKER, scope) as unknown,
+    importScripts: () => runInContext(readFileSync(ANGULAR_WORKER_FILE, 'utf8'), scope) as unknown,
   });
   scope['self'] = scope;
-  runInContext(OUR_WORKER, scope);
+  runInContext(readFileSync(OUR_WORKER_FILE, 'utf8'), scope);
 
   const request = async (path: string, mode: string, accept: string): Promise<string> => {
     const answer = new Promise<Response>(respondWith => {

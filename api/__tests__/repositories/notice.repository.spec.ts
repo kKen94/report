@@ -3,18 +3,13 @@ import { noticeKeys, noticeSubscriptions } from '@db';
 import { deps, initDeps } from '@deps';
 import type { Deps, NoticeSubscription } from '@models';
 import { NoticeRepository } from '@repositories';
+import { PHONE } from '../mocks/notice.mock.ts';
 import { type TestDatabase, createTestDatabase } from '../support/test-database.ts';
 
 // On a real Postgres: what matters here is that there is one pair of keys forever, and one notice a day.
 describe('Given the browsers that want the notice', () => {
   const repository = new NoticeRepository();
-  const phone: NoticeSubscription = {
-    endpoint: 'https://web.push.apple.com/phone',
-    p256dh: 'key',
-    auth: 'secret',
-    time: '07:30',
-    sentDay: null,
-  };
+  const phone: NoticeSubscription = { ...PHONE, time: '07:30', sentDay: null };
   let bound: Deps;
   let testDatabase: TestDatabase;
 

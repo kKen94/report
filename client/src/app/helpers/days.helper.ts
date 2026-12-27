@@ -1,9 +1,5 @@
 import { CONSTANTS } from '@constants';
-
-// A day is read at noon UTC, which is the same day in every time zone, and written in UTC: no zone is involved.
-const WEEKDAY = new Intl.DateTimeFormat(CONSTANTS.LOCALE, { timeZone: 'UTC', weekday: 'long' });
-const SHORT_WEEKDAY = new Intl.DateTimeFormat(CONSTANTS.LOCALE, { timeZone: 'UTC', weekday: 'short' });
-const MONTH = new Intl.DateTimeFormat(CONSTANTS.LOCALE, { timeZone: 'UTC', month: 'long' });
+import { DAY_FORMATS } from './day-formats.helper';
 
 /**
  * @param day - a day, as `YYYY-MM-DD`.
@@ -44,7 +40,7 @@ export function daysBetween(from: string, to: string): number {
  * @returns its name: `lunedì`.
  */
 export function weekdayOf(day: string): string {
-  return WEEKDAY.format(noonOf(day));
+  return DAY_FORMATS.weekday.format(noonOf(day));
 }
 
 /**
@@ -52,7 +48,7 @@ export function weekdayOf(day: string): string {
  * @returns its name in three letters, and its number: `lun` and `4`.
  */
 export function shortDayOf(day: string): { short: string; number: string } {
-  return { short: SHORT_WEEKDAY.format(noonOf(day)), number: String(noonOf(day).getUTCDate()) };
+  return { short: DAY_FORMATS.shortWeekday.format(noonOf(day)), number: String(noonOf(day).getUTCDate()) };
 }
 
 /**
@@ -61,7 +57,7 @@ export function shortDayOf(day: string): { short: string; number: string } {
  */
 export function dayLabelOf(day: string): string {
   const noon = noonOf(day);
-  return `${WEEKDAY.format(noon)} ${noon.getUTCDate()} ${MONTH.format(noon)}`;
+  return `${DAY_FORMATS.weekday.format(noon)} ${noon.getUTCDate()} ${DAY_FORMATS.month.format(noon)}`;
 }
 
 /**
@@ -74,7 +70,7 @@ export function dayLabelOf(day: string): string {
 export function dateIn(day: string, before: 'il' | 'al'): string {
   const noon = noonOf(day);
   const number = noon.getUTCDate();
-  const month = MONTH.format(noon);
+  const month = DAY_FORMATS.month.format(noon);
   if (number === 8 || number === 11) return `${before === 'il' ? 'l’' : 'all’'}${number} ${month}`;
   return `${before} ${number === 1 ? '1°' : number} ${month}`;
 }
@@ -84,6 +80,5 @@ export function dateIn(day: string, before: 'il' | 'al'): string {
  * @returns how far it is, in words: `oggi`, `domani`, `tra 4 giorni`, `ieri`, `3 giorni fa`.
  */
 export function inDays(days: number): string {
-  const near = { [-1]: 'ieri', 0: 'oggi', 1: 'domani' }[days];
-  return near ?? (days > 0 ? `tra ${days} giorni` : `${-days} giorni fa`);
+  return CONSTANTS.NEAR_DAYS[days + 1] ?? (days > 0 ? `tra ${days} giorni` : `${-days} giorni fa`);
 }

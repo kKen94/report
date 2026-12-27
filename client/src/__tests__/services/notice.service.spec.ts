@@ -8,17 +8,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { errorInterceptor } from '@interceptors';
 import { NoticeService } from '@services';
-
-const KEY = CONSTANTS.NOTICE_STORAGE_KEY;
-const ENDPOINT = 'https://push.example/device';
+import { DEVICE } from '../mocks/notice.mock';
 
 /** The address a browser gives for this device, as the service reads it. */
 type Address = Pick<PushSubscription, 'endpoint' | 'toJSON'>;
-
-const ADDRESS: Address = {
-  endpoint: ENDPOINT,
-  toJSON: () => ({ endpoint: ENDPOINT, keys: { p256dh: 'half', auth: 'secret' } }),
-};
 
 describe('Given the morning notice', () => {
   let http: HttpTestingController;
@@ -71,8 +64,8 @@ describe('Given the morning notice', () => {
     vi.stubGlobal('Notification', { permission: 'default', requestPermission });
     requestPermission.mockResolvedValue('granted');
     requestSubscription.mockImplementation(() => {
-      subscription.next(ADDRESS);
-      return Promise.resolve(ADDRESS);
+      subscription.next(DEVICE);
+      return Promise.resolve(DEVICE);
     });
     unsubscribe.mockImplementation(() => {
       subscription.next(null);
@@ -98,8 +91,8 @@ describe('Given the morning notice', () => {
 
     it('Then one asked for on an earlier visit is on, at its time', () => {
       expect.assertions(2);
-      localStorage.setItem(KEY, '06:45');
-      subscription.next(ADDRESS);
+      localStorage.setItem(CONSTANTS.NOTICE_STORAGE_KEY, '06:45');
+      subscription.next(DEVICE);
 
       const notice = open();
 
@@ -109,8 +102,8 @@ describe('Given the morning notice', () => {
 
     it.each([['6:45'], ['soon']])('Then a time that is not one (%s) counts as none', saved => {
       expect.assertions(2);
-      localStorage.setItem(KEY, saved);
-      subscription.next(ADDRESS);
+      localStorage.setItem(CONSTANTS.NOTICE_STORAGE_KEY, saved);
+      subscription.next(DEVICE);
 
       const notice = open();
 
@@ -144,7 +137,7 @@ describe('Given the morning notice', () => {
 
     it('Then a browser that cannot say its address has none', () => {
       expect.assertions(1);
-      localStorage.setItem(KEY, '06:45');
+      localStorage.setItem(CONSTANTS.NOTICE_STORAGE_KEY, '06:45');
 
       expect(
         open(
@@ -210,12 +203,12 @@ describe('Given the morning notice', () => {
       await expect(answer(null)).resolves.toEqual([
         'PUT',
         '/api/notices',
-        { endpoint: ENDPOINT, p256dh: 'half', auth: 'secret', time: '07:00' },
+        { endpoint: DEVICE.endpoint, p256dh: 'half', auth: 'secret', time: '07:00' },
       ]);
       await expect(asked).resolves.toBeUndefined();
       expect(notice.state()).toBe('on');
       expect(notice.time()).toBe('07:00');
-      expect(localStorage.getItem(KEY)).toBe('07:00');
+      expect(localStorage.getItem(CONSTANTS.NOTICE_STORAGE_KEY)).toBe('07:00');
     });
 
     it.each([
@@ -281,7 +274,7 @@ describe('Given the morning notice', () => {
     it('Then an address without its keys goes as it is: the api says what is wrong with it', async () => {
       expect.assertions(1);
       const notice = open();
-      requestSubscription.mockResolvedValue({ ...ADDRESS, toJSON: () => ({}) });
+      requestSubscription.mockResolvedValue({ ...DEVICE, toJSON: () => ({}) });
 
       const asked = notice.ask('07:00');
       await answer({ publicKey: 'key' });
@@ -294,8 +287,8 @@ describe('Given the morning notice', () => {
 
   describe('When the notice is stopped', () => {
     beforeEach(() => {
-      localStorage.setItem(KEY, '07:00');
-      subscription.next(ADDRESS);
+      localStorage.setItem(CONSTANTS.NOTICE_STORAGE_KEY, '07:00');
+      subscription.next(DEVICE);
     });
 
     it('Then the browser forgets it, and the api too', async () => {
@@ -304,12 +297,12 @@ describe('Given the morning notice', () => {
 
       const stopped = notice.stop();
 
-      await expect(answer(null)).resolves.toEqual(['POST', '/api/notices/stop', { endpoint: ENDPOINT }]);
+      await expect(answer(null)).resolves.toEqual(['POST', '/api/notices/stop', { endpoint: DEVICE.endpoint }]);
       await stopped;
 
       expect(unsubscribe).toHaveBeenCalledOnce();
       expect(notice.state()).toBe('off');
-      expect(localStorage.getItem(KEY)).toBeNull();
+      expect(localStorage.getItem(CONSTANTS.NOTICE_STORAGE_KEY)).toBeNull();
     });
 
     it('Then it is off even when the api does not hear of it', async () => {
@@ -332,7 +325,7 @@ describe('Given the morning notice', () => {
       await notice.stop();
 
       expect(unsubscribe).not.toHaveBeenCalled();
-      expect(localStorage.getItem(KEY)).toBeNull();
+      expect(localStorage.getItem(CONSTANTS.NOTICE_STORAGE_KEY)).toBeNull();
     });
   });
 

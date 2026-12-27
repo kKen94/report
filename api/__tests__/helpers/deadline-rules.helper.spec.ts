@@ -1,18 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { deadlineProblems } from '@helpers';
-
-const TODAY = '2027-01-04';
+import { MONDAY } from '../mocks/day.mock.ts';
 
 describe('Given a deadline to write', () => {
   it.each([
-    [{ title: 'Pagare il bollo', day: TODAY, note: null }],
+    [{ title: 'Pagare il bollo', day: MONDAY, note: null }],
     [{ title: 'Pagare il bollo', day: '2027-01-31', note: 'Alle poste' }],
     [{ day: '2027-01-31' }],
     [{}],
   ])('Then %j breaks no rule', deadline => {
     expect.assertions(1);
 
-    expect(deadlineProblems(deadline, TODAY)).toEqual([]);
+    expect(deadlineProblems(deadline, MONDAY)).toEqual([]);
   });
 
   it.each([
@@ -26,7 +25,7 @@ describe('Given a deadline to write', () => {
   ])('Then %j has a problem, which says what to write', (deadline, field, problem) => {
     expect.assertions(2);
 
-    const problems = deadlineProblems(deadline, TODAY);
+    const problems = deadlineProblems(deadline, MONDAY);
 
     expect(problems).toHaveLength(1);
     expect(problems[0]).toMatchObject({ field, problem: expect.stringContaining(problem) as string });
@@ -35,7 +34,7 @@ describe('Given a deadline to write', () => {
   it('Then every problem is told at once', () => {
     expect.assertions(1);
 
-    expect(deadlineProblems({ title: '', day: '2026-12-31' }, TODAY).map(({ field }) => field)).toEqual([
+    expect(deadlineProblems({ title: '', day: '2026-12-31' }, MONDAY).map(({ field }) => field)).toEqual([
       'title',
       'day',
     ]);

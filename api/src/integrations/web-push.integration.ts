@@ -30,7 +30,7 @@ export class WebPushIntegration {
       await sendNotification({ endpoint, keys: { p256dh, auth } }, JSON.stringify(payload), {
         // Whom the maker writes to when something is wrong with the notices: the app itself.
         vapidDetails: { subject: deps().environment.publicUrl, ...keys },
-        TTL: CONSTANTS.NOTICES.LATE_MS / 1_000,
+        TTL: CONSTANTS.NOTICES.LATE_MS / CONSTANTS.SECOND_MS,
         timeout: CONSTANTS.OUTSIDE.TIMEOUT_MS,
       });
       return 'sent';

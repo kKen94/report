@@ -1,5 +1,4 @@
-import { type RulesetDefinition, Spectral } from '@stoplight/spectral-core';
-import { oas } from '@stoplight/spectral-rulesets';
+import { Spectral } from '@stoplight/spectral-core';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { HttpErrorDto, REPORT_VALUES } from 'dto';
@@ -15,26 +14,10 @@ import {
   ServiceUnavailableError,
 } from '@models';
 import { createOpenApiDocument } from '@openapi';
+import { RULESET } from './_ruleset.ts';
 
 /**
- * Spectral's rules for OpenAPI, the recommended set. A rule that does not fit this api is turned off here, with its
- * reason; none is made milder.
- */
-const RULESET: RulesetDefinition = {
-  // spectral-rulesets declares each rule's severity as any string or number, not as the values Spectral accepts.
-  extends: [[oas as RulesetDefinition, 'recommended']],
-  rules: {
-    // A contact tells the users of a public api whom to ask. This one has a single client, built from the same
-    // repository, which is where any question goes.
-    'info-contact': 'off',
-  },
-};
-
-/** Where every error response of the contract finds its schema. */
-const ERROR_SCHEMA = { $ref: `#/components/schemas/${HttpErrorDto.name}` };
-
-/**
- * Lints a document with the rules above.
+ * Lints a document with the rules of _ruleset.ts.
  *
  * @param document - an OpenAPI document.
  * @returns one line per result, whatever its severity: the contract is kept at none.
@@ -65,6 +48,7 @@ describe('Given the contract of the api', () => {
     expect.assertions(3);
 
     const operations = operationsOf(document);
+    const errorSchema = { $ref: `#/components/schemas/${HttpErrorDto.name}` };
     const errorResponses = operations.flatMap(({ name, operation }) =>
       Object.entries(operation.responses as Record<string, { content?: Record<string, { schema?: unknown }> }>)
         .filter(([status]) => Number(status) >= 400)
@@ -80,9 +64,7 @@ describe('Given the contract of the api', () => {
     ).toContain('GET /api/health');
     expect(operations.filter(({ operation }) => !('500' in operation.responses)).map(({ name }) => name)).toEqual([]);
     expect(
-      errorResponses
-        .filter(({ schema }) => JSON.stringify(schema) !== JSON.stringify(ERROR_SCHEMA))
-        .map(({ at }) => at),
+      errorResponses.filter(({ schema }) => JSON.stringify(schema) !== JSON.stringify(errorSchema)).map(({ at }) => at),
       'an error response describes its body with @ResponseSchema(HttpErrorDto, …)',
     ).toEqual([]);
   });

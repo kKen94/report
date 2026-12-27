@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReportService, calendarService, deadlineService, placeService, weatherService } from '@services';
+import { TOWN } from '../mocks/place.mock.ts';
 import { sampleDeadline, sampleReport, wholeDay } from '../support/sample-report.ts';
-import { TOWN, at, sampleWeather } from '../support/sample-weather.ts';
+import { at, sampleWeather } from '../support/sample-weather.ts';
 
 // The other services are replaced here: what matters is that the report puts them together, for one place and one moment.
 describe('Given the report service', () => {

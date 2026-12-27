@@ -4,9 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { askOutside } from '@helpers';
 import { ServiceUnavailableError } from '@models';
-
-/** The secret a calendar's address has in it, which no error may repeat. */
-const SECRET = 'a-secret-in-the-address';
+import { ADDRESS_SECRET } from '../mocks/secret.mock.ts';
 
 describe('Given a service outside', () => {
   let server: Server;
@@ -20,7 +18,7 @@ describe('Given a service outside', () => {
       answer(response);
     });
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
-    url = new URL(`http://127.0.0.1:${(server.address() as AddressInfo).port}/${SECRET}`);
+    url = new URL(`http://127.0.0.1:${(server.address() as AddressInfo).port}/${ADDRESS_SECRET}`);
   });
 
   afterEach(async () => {
@@ -64,13 +62,13 @@ describe('Given a service outside', () => {
   describe('When it answers with an error, or does not answer', () => {
     it('Then the error says which service and why, and never the address', async () => {
       expect.assertions(3);
-      answer = (response): void => void response.writeHead(404).end(`${SECRET} not found`);
+      answer = (response): void => void response.writeHead(404).end(`${ADDRESS_SECRET} not found`);
 
       const error = await failure();
 
       expect(error).toBeInstanceOf(ServiceUnavailableError);
       expect(error.message).toBe('Calendar 1 answered with an error (status 404)');
-      expect(JSON.stringify([error, error.stack, error.cause])).not.toContain(SECRET);
+      expect(JSON.stringify([error, error.stack, error.cause])).not.toContain(ADDRESS_SECRET);
     });
 
     it('Then a machine that is not there is told by the system’s own word', async () => {

@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Report, Weather } from '@models';
 import { dayRowsOf, hourRowsOf, readingAt, soonRowsOf, tomorrowReading } from '../../app/helpers/today-rows.helper';
+import { ROME } from '../mocks/place.mock';
 import { appointment, atHourOf, sampleReport, sampleWeather } from '../support/sample-report';
-
-const ROME = 'Europe/Rome';
 
 /**
  * @param report - a report.
