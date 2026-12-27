@@ -1,0 +1,34 @@
+<dialog
+  #sheet
+  class="m-auto mb-0 max-h-[86dvh] w-full max-w-[520px] overflow-auto overscroll-contain rounded-t-[26px] bg-paper px-4 pt-1 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-ink shadow-[0_0_0_1px_var(--hair),0_-14px_44px_#0003] tint backdrop:bg-transparent open:animate-enter desk:mt-[76px] desk:mr-5 desk:mb-auto desk:max-h-[calc(100dvh-92px)] desk:max-w-[420px] desk:rounded-[22px] desk:pb-5 desk:shadow-[0_0_0_1px_var(--hair),0_14px_44px_#0003]"
+  aria-labelledby="settings-title"
+  closedby="any"
+  (close)="isOpen.set(false)"
+>
+  @if (isOpen()) {
+    <header class="sticky top-0 z-10 -mx-4 flex items-center justify-between bg-paper pl-4">
+      <h2 id="settings-title" class="text-xl font-[620]" tabindex="-1" autofocus>Impostazioni</h2>
+      <button
+        class="grid size-12 place-items-center rounded-full"
+        type="button"
+        aria-label="Chiudi"
+        data-automation="close-settings"
+        (click)="sheet.close()"
+      >
+        <report-icon name="close" />
+      </button>
+    </header>
+    <section class="mt-2" aria-labelledby="settings-place">
+      <h3 id="settings-place" class="mb-2 text-sm font-[580] text-quiet">Dove sei</h3>
+      <report-place-picker (moved)="sheet.close()" />
+    </section>
+    <section class="mt-6" aria-labelledby="settings-notice">
+      <h3 id="settings-notice" class="mb-2 text-sm font-[580] text-quiet">Avviso del mattino</h3>
+      <report-notice-switch />
+    </section>
+    <section class="mt-6" aria-labelledby="settings-theme">
+      <h3 id="settings-theme" class="mb-2 text-sm font-[580] text-quiet">Aspetto</h3>
+      <report-theme-switch />
+    </section>
+  }
+</dialog>

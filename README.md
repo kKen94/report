@@ -1,0 +1,86 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png" />
+    <img src="docs/images/hero-light.png" alt="report on two phones. Oggi says “Go out before 2 pm, then it rains”, over a line that goes from sunrise to sunset with the appointments and the rain on it. Agenda says “A free hour, then a video call”, over the days of the week" width="100%" />
+  </picture>
+</p>
+
+<h3 align="center">Your day in one sentence, and drawn as a line.</h3>
+
+<p align="center">Free and open source · it runs on a server of your own · the app speaks Italian</p>
+
+**It is young.** Two pages work, Oggi (today) and Agenda, and the others come one at a time:
+[where it stands](#where-it-stands) says how far it is. What you see in the pictures is made up.
+
+## How it works
+
+1. **Say where you are.** The weather, the sunrise and every hour in the app are the ones of that place. On a trip,
+   change the place, and the whole app follows.
+2. **Give it your calendars.** It reads them, and never writes in them.
+3. **Tell Claude what is due,** such as “renew the identity card by 8 January”. It becomes a deadline in the app, to
+   tick off when it is done.
+4. **Read the sentence in the morning.** It comes as a notice, at the time you choose.
+
+## What makes it different
+
+- **A sentence, not a dashboard.** «Esci prima delle 14, poi piove»: go out before 2 pm, then it rains. It changes as
+  the day goes on, and in the evening it speaks of tomorrow. Rules write it,
+  [not an AI](docs/adr/0004-sentences-by-rules.md): the same sky always gives the same sentence.
+- **The day as a line,** from sunrise to sunset: the light, the rain, the appointments, and where you are now. Drag it
+  to see any other hour.
+- **The sky behind it is the one outside.** The sun moves along its way, the moon has its true phase, and when it rains
+  there, it rains in the app.
+- **It opens without a network,** with the last report, and says how old the weather is.
+- **It keeps itself up to date.** A new release reaches the server
+  [by itself](docs/adr/0007-releases-reach-the-server.md), and an open app
+  [starts again on it](docs/adr/0008-the-app-starts-again-by-itself.md), where it was.
+
+## Where it stands
+
+| Piece                                                          | State                                                                                         |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Oggi: the sentence, the line, the next hours and the next days | works                                                                                         |
+| Agenda: the appointments of the week, and the deadlines        | works                                                                                         |
+| Writing the deadlines from a chat with Claude                  | works, through an [MCP](https://modelcontextprotocol.io) server inside the api                |
+| The morning notice                                             | works; seen in Firefox on a computer, not on an iPhone yet                                    |
+| The app on the Home Screen                                     | tried on a simulated iPhone, not on a real one yet                                            |
+| Trips, home, news, money, health and dinner                    | drawn, not built: [the pages, in order](docs/idea-criteria-constraints.md#the-pages-in-order) |
+
+## Your data stays with you
+
+- **It runs on your server,** behind your own login. There is no analytics, and the app talks to that server alone.
+- **What leaves the server is little.** [Open-Meteo](https://open-meteo.com/) gets the coordinates of the town you
+  chose, and the names you look for; each calendar is asked for at its own address; the notice goes through the maker of
+  your browser, encrypted, so only your browser reads it.
+- **Claude sees the deadlines,** and nothing else: not the appointments, nor where you are.
+- **The code is public, the data is not.** What the app knows of you is in its database, and the secrets are in files on
+  your server: [the rule](docs/adr/0009-public-code-private-data.md) is one of the decisions of the project.
+
+## Run your own
+
+It takes a machine that is always on, with Docker, and a reverse proxy with a login in front of it.
+[docs/server.md](docs/server.md) goes one step at a time: the first release, the ones after it, and the way back.
+
+## For developers
+
+TypeScript everywhere: the api on Koa and Postgres, the app on Angular, and one contract between the two, checked at
+every change. It has the same base as [menu](https://github.com/kKen94/menu), a recipe book that plans the week. You
+need Node.js 26 (the exact version is in [.nvmrc](.nvmrc)) and Docker.
+
+```sh
+npm ci
+npm run db:dev       # the development database, in Docker
+npm run dev -w api   # the api
+npm start -w client  # in another terminal: the app, on http://localhost:4200
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) says how it is built and checked, [docs/architecture.md](docs/architecture.md) what
+the pieces are, and [docs/adr](docs/adr/README.md) the reasons behind each decision.
+
+## Licence
+
+The code is under the [MIT](LICENSE) licence. The weather is by [Open-Meteo](https://open-meteo.com/), under
+[CC BY 4.0](https://open-meteo.com/en/licence) and free for uses that are not commercial. The font is
+[Mona Sans](https://github.com/github/mona-sans), under the SIL Open Font License, and most of the icons are
+[Tabler Icons](https://github.com/tabler/tabler-icons), under MIT: the app carries their licences, and the ones of the
+packages it is made of, under `/licences`.

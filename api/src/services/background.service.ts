@@ -1,0 +1,71 @@
+import { CONSTANTS } from '@constants';
+import { causesOf, logger } from '@helpers';
+import { calendarService } from './calendar.service.ts';
+import { noticeService } from './notice.service.ts';
+import { placeService } from './place.service.ts';
+import { weatherService } from './weather.service.ts';
+
+/**
+ * What the api does by itself: it keeps the weather and the calendars fresh, and sends the morning notice. It looks once a
+ * minute whether there is something to do, one look at a time, from when server.ts starts it to when it stops it.
+ */
+export class BackgroundService {
+  private timer: NodeJS.Timeout | undefined;
+  private looking: Promise<void> | undefined;
+  /** When each is to be asked again, in milliseconds since 1970: at the start, at once. */
+  private nextWeather = 0;
+  private nextCalendars = 0;
+
+  /** Looks now, and then once a minute. */
+  start(): void {
+    this.timer = setInterval(() => {
+      // One look can last longer than a minute, when the services outside are slow: the next one waits its turn.
+      this.looking ??= this.look().finally(() => {
+        this.looking = undefined;
+      });
+    }, CONSTANTS.BACKGROUND.EVERY_MS);
+    this.looking = this.look().finally(() => {
+      this.looking = undefined;
+    });
+  }
+
+  /**
+   * Stops looking.
+   *
+   * @returns once the look that was going on is over: only then the database can be closed.
+   */
+  async stop(): Promise<void> {
+    clearInterval(this.timer);
+    await this.looking;
+  }
+
+  /**
+   * Does what is to do at a moment. A failure is written in the log and goes no further: the next look tries again.
+   *
+   * @param now - the moment.
+   */
+  async look(now = new Date()): Promise<void> {
+    try {
+      const { current } = await placeService.list();
+      const timeZone = current?.timeZone ?? CONSTANTS.FIRST_TIME_ZONE;
+      const at = now.getTime();
+      const { FRESH_MS, RETRY_MS } = CONSTANTS.BACKGROUND;
+      await Promise.all([
+        (async (): Promise<void> => {
+          if (current === null || at < this.nextWeather) return;
+          this.nextWeather = at + ((await weatherService.refresh(current, now)) ? FRESH_MS : RETRY_MS);
+        })(),
+        (async (): Promise<void> => {
+          if (at < this.nextCalendars) return;
+          this.nextCalendars = at + ((await calendarService.refresh(timeZone, now)) ? FRESH_MS : RETRY_MS);
+        })(),
+      ]);
+      await noticeService.sendDue(now);
+    } catch (error: unknown) {
+      logger.error('The work in the background failed', { stack: (error as Error).stack, ...causesOf(error) });
+    }
+  }
+}
+
+/** The instance server.ts starts. */
+export const backgroundService = new BackgroundService();

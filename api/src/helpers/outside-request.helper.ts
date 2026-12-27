@@ -1,0 +1,58 @@
+import { CONSTANTS } from '@constants';
+import { type OutsideRequest, ServiceUnavailableError } from '@models';
+
+/**
+ * Asks a service outside for something and reads its answer, with a limit on how long it takes and on how long it is.
+ *
+ * An error names the service and never its address, which for a calendar is a secret: it says why in a word, such as
+ * `ENOTFOUND` or `status 404`, and leaves out the errors of `fetch`, whose text can have the address in it.
+ *
+ * @param request - the address, the service's name and the type of the answer.
+ * @returns the answer's text.
+ * @throws ServiceUnavailableError when it does not answer in time, answers with an error, or answers too much.
+ */
+export async function askOutside({ url, name, accept }: OutsideRequest): Promise<string> {
+  const signal = AbortSignal.timeout(CONSTANTS.OUTSIDE.TIMEOUT_MS);
+  try {
+    const response = await fetch(url, {
+      signal,
+      headers: { Accept: accept, 'User-Agent': CONSTANTS.OUTSIDE.USER_AGENT },
+    });
+    if (!response.ok) throw new ServiceUnavailableError(`${name} answered with an error (status ${response.status})`);
+    return await textUpTo(response, CONSTANTS.OUTSIDE.MAX_BYTES, name);
+  } catch (error: unknown) {
+    if (error instanceof ServiceUnavailableError) throw error;
+    throw new ServiceUnavailableError(`${name} does not answer (${reasonOf(error)})`);
+  }
+}
+
+/**
+ * Reads an answer a piece at a time, and stops at the first one over the limit.
+ *
+ * @param response - the answer.
+ * @param limit - how many bytes it may have.
+ * @param name - the service's name.
+ * @returns the text.
+ * @throws ServiceUnavailableError when it is longer.
+ */
+async function textUpTo(response: Response, limit: number, name: string): Promise<string> {
+  const decoder = new TextDecoder();
+  let text = '';
+  let bytes = 0;
+  // Node reads an answer's body a piece at a time, which the types of the browser do not know.
+  for await (const piece of (response.body ?? []) as AsyncIterable<Uint8Array>) {
+    bytes += piece.byteLength;
+    if (bytes > limit) throw new ServiceUnavailableError(`${name} answered with more than ${limit} bytes`);
+    text += decoder.decode(piece, { stream: true });
+  }
+  return text + decoder.decode();
+}
+
+/**
+ * @param error - why a request failed.
+ * @returns the reason in a word: the system's code when there is one, or the kind of error.
+ */
+function reasonOf(error: unknown): string {
+  const { cause, name } = error as { cause?: { code?: unknown }; name?: unknown };
+  return typeof cause?.code === 'string' ? cause.code : String(name);
+}

@@ -1,0 +1,31 @@
+{
+  "id": "/",
+  "name": "report",
+  "short_name": "report",
+  "description": "Il titolo del giorno: tempo, impegni e scadenze.",
+  "lang": "it",
+  "dir": "ltr",
+  "start_url": "/oggi",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#d7eafe",
+  "theme_color": "#d7eafe",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+<div
+  class="grid auto-rows-[182px] grid-cols-2 grid-rows-[auto] gap-3 px-4 desk:auto-rows-[clamp(182px,15.6vw,198px)] desk:grid-cols-4 desk:grid-rows-none desk:px-0"
+>
+  <section
+    class="relative col-span-2 row-auto -mx-4 mb-1 overflow-hidden rounded-b-[28px] bg-ground px-4 pb-[18px] text-ink transition-colors duration-500 desk:row-span-2 desk:m-0 desk:flex desk:flex-col desk:justify-end desk:rounded-[20px] desk:px-[18px] desk:pb-[15px] night:scheme-dark"
+  >
+    @if (moment().sky.condition; as condition) {
+      <!-- On a wide screen the card has one height, and the sky takes what the words leave. -->
+      <report-sky
+        class="absolute inset-0 desk:relative desk:-mx-[18px] desk:flex-1"
+        [sky]="moment().sky"
+        [condition]="condition"
+        [now]="now()"
+        [peeking]="peek() !== undefined"
+      />
+    }
+    <h1
+      class="sr-only text-[17px] font-[620] desk:not-sr-only desk:absolute! desk:top-[13px] desk:left-4 desk:flex! desk:items-center desk:gap-2"
+    >
+      <report-icon name="sun" />Oggi
+    </h1>
+    <div class="relative pt-52 desk:pt-0">
+      @if (day(); as day) {
+        <p class="mb-[7px] animate-enter text-[15px] font-[560] desk:mb-1 desk:text-sm">{{ day.title }}</p>
+        <!-- New words come in as the first ones did. -->
+        @for (words of [moment().words]; track words.lead + words.rest) {
+          <p class="animate-enter headline desk:text-[clamp(27px,3.3vw,41px)]" data-automation="headline">
+            <b class="block font-[620]">{{ words.lead }}</b> <span class="block">{{ words.rest }}</span>
+          </p>
+        }
+        @if (day.line; as line) {
+          <report-day-line
+            class="animate-enter"
+            style="--n: 1"
+            [line]="line"
+            [now]="now()"
+            [reading]="moment().reading"
+            [(peek)]="peek"
+          />
+        }
+        @if (day.soon.length > 0) {
+          <ul class="mt-[15px] animate-enter text-[15px] desk:hidden" style="--n: 2">
+            @for (row of day.soon; track row.id) {
+              <li class="flex items-baseline gap-2.5 py-1">
+                <span class="grid w-3.5 shrink-0 place-items-center self-center">
+                  @if (row.mark === 'appointment') {
+                    <span class="size-2 rounded-full bg-ink"></span>
+                  } @else {
+                    <report-icon [name]="icons[row.mark].icon" [size]="16" />
+                  }
+                </span>
+                @if (row.time) {
+                  <time class="min-w-[42px] shrink-0 font-[580]">{{ row.time }}</time>
+                }
+                <span class="min-w-0 truncate">{{ row.text }}</span>
+              </li>
+            }
+          </ul>
+        }
+      } @else if (report()) {
+        <p class="animate-enter headline"><b class="block font-[620]">Dove sei?</b> Così so che cielo hai.</p>
+      } @else if (problem(); as problem) {
+        <p class="headline"><b class="block font-[620]">Qui è tutto vuoto,</b> per ora.</p>
+      } @else {
+        <p class="animate-late headline">Un attimo…</p>
+      }
+    </div>
+  </section>
+
+  @if (day(); as day) {
+    <a
+      class="tile animate-enter tint [view-transition-name:opening] desk:col-span-2 desk:rounded-[20px]"
+      style="--n: 1"
+      [style.--h]="agendaHue"
+      routerLink="/agenda"
+      data-automation="agenda-tile"
+    >
+      <report-dial class="absolute inset-0" [minutes]="day.minutes" [slice]="day.agenda.slice" />
+      <h2 class="relative flex items-center gap-[7px] text-[17px] leading-snug font-[620]">
+        <report-icon name="calendar" [size]="21" />Agenda
+      </h2>
+      <p class="relative mt-0.5 line-clamp-3 text-sm leading-[1.32] text-pretty">{{ day.agenda.line }}</p>
+    </a>
+    <a
+      class="tile animate-enter tint desk:col-span-2 desk:rounded-[20px]"
+      style="--n: 2"
+      [style.--h]="agendaHue"
+      routerLink="/agenda"
+      fragment="scadenze"
+      data-automation="deadlines-tile"
+    >
+      <report-checklist class="absolute inset-0" [done]="day.deadlines.done" />
+      <h2 class="relative flex items-center gap-[7px] text-[17px] leading-snug font-[620]">
+        <report-icon name="deadlines" [size]="21" />Scadenze
+      </h2>
+      <p class="relative mt-0.5 line-clamp-3 text-sm leading-[1.32] text-pretty">{{ day.deadlines.line }}</p>
+    </a>
+  }
+</div>
+
+@if (problem(); as problem) {
+  <report-load-problem
+    class="block px-4 pt-4 desk:px-0"
+    [problem]="problem"
+    [stale]="report() !== undefined"
+    [retrying]="loading()"
+    (retry)="retry()"
+  />
+}
+
+@if (day(); as day) {
+  <div
+    class="grid grid-cols-[minmax(0,1fr)] gap-[34px] px-4 pt-7 desk:gap-9 desk:px-0 desk:pt-[34px] wide:grid-cols-[repeat(2,minmax(0,1fr))] wide:gap-11"
+  >
+    <!-- The licence of the forecast asks for a link next to it: https://open-meteo.com/en/licence. -->
+    <ng-template #source>
+      <p class="mt-0.5 text-[15px] text-quiet">
+        {{ day.updated }} da
+        <a class="underline underline-offset-2" href="https://open-meteo.com/" target="_blank" rel="noreferrer"
+          >Open-Meteo.com</a
+        >
+      </p>
+    </ng-template>
+    @if (day.hours.length > 0) {
+      <section class="animate-enter" style="--n: 3" aria-labelledby="hours">
+        <h2 id="hours" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Ora per ora</h2>
+        <ng-container [ngTemplateOutlet]="source" />
+        <ol
+          class="relative -mx-4 mt-2.5 flex [scrollbar-width:none] overflow-x-auto overscroll-x-contain px-2.5 desk:mx-0 desk:mt-3 desk:px-0"
+        >
+          @for (hour of day.hours; track hour.from) {
+            <li class="grid shrink-0 grow basis-[58px] justify-items-center gap-[7px] text-sm desk:basis-[46px]">
+              <span>{{ hour.label }}</span>
+              <report-icon [name]="hour.icon" [size]="25" />
+              <span class="sr-only">{{ hour.word }}</span>
+              <b class="text-[17px] font-[580]">{{ hour.temperature }}</b>
+              <small class="min-h-[1.42em] text-[13px] text-quiet">{{ hour.chance }}</small>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+    @if (day.days.length > 0) {
+      <section class="animate-enter" style="--n: 4" aria-labelledby="days">
+        <h2 id="days" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Prossimi giorni</h2>
+        <!-- An old forecast has days left when its hours are over. -->
+        @if (day.hours.length === 0) {
+          <ng-container [ngTemplateOutlet]="source" />
+        }
+        <ol class="mt-2.5">
+          @for (row of day.days; track row.day) {
+            <li
+              class="grid min-h-12 grid-cols-[92px_25px_34px_1fr_34px] items-center gap-2.5 border-t border-hair last:border-b"
+            >
+              <b class="font-[580]">{{ row.name }}</b>
+              <report-icon [name]="row.icon" />
+              <span class="text-right text-quiet"
+                ><span class="sr-only">{{ row.word }}, minima </span>{{ row.low }}</span
+              >
+              <span class="relative h-2 rounded-full bg-ground">
+                @if (row.range; as range) {
+                  <span
+                    class="absolute inset-y-0 min-w-2 rounded-full bg-strong"
+                    [style.left.%]="range.from"
+                    [style.width.%]="range.size"
+                  ></span>
+                }
+              </span>
+              <span><span class="sr-only">massima </span>{{ row.high }}</span>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+  </div>
+} @else if (report()) {
+  <section class="px-4 pt-6 desk:max-w-[520px] desk:px-0" aria-label="Scegli il posto">
+    <report-place-picker (moved)="showDay()" />
+  </section>
+}

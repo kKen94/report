@@ -1,0 +1,27 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local environment: the defaults for a developer's machine are in the committed .env.local files; a secret or personal
+# value goes in .env, which stays out of git
+.env
+.env.*
+!.env.local
+
+# What a server adds to compose.yaml: its proxy network, its ports (docs/server.md); the MCP server's token; the
+# calendars' addresses; the copies of the database; what scripts/update.sh remembers
+compose.override.yaml
+mcp-token
+/calendars
+backups/
+update-state/
+
+# Editors and operating system
+.idea/
+.vscode/
+.DS_Store
+
+# Logs
+*.log

@@ -1,0 +1,108 @@
+import { type Server, type ServerResponse, createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CONSTANTS } from '@constants';
+import { askOutside } from '@helpers';
+import { ServiceUnavailableError } from '@models';
+
+/** The secret a calendar's address has in it, which no error may repeat. */
+const SECRET = 'a-secret-in-the-address';
+
+describe('Given a service outside', () => {
+  let server: Server;
+  let answer: (response: ServerResponse) => void;
+  let headers: Record<string, unknown>;
+  let url: URL;
+
+  beforeEach(async () => {
+    server = createServer((request, response) => {
+      headers = request.headers;
+      answer(response);
+    });
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+    url = new URL(`http://127.0.0.1:${(server.address() as AddressInfo).port}/${SECRET}`);
+  });
+
+  afterEach(async () => {
+    vi.useRealTimers();
+    server.closeAllConnections();
+    // Closing it again, when the spec has done it already, only says so.
+    await new Promise(resolve => server.close(resolve));
+  });
+
+  /** Asks for the page, and gives the error it ends with. */
+  const failure = async (): Promise<Error> => {
+    try {
+      await askOutside({ url, name: 'Calendar 1', accept: 'text/calendar' });
+    } catch (error: unknown) {
+      return error as Error;
+    }
+    throw new Error('It answered');
+  };
+
+  describe('When it answers', () => {
+    it('Then its text is read whole, even a letter that comes in two pieces', async () => {
+      expect.assertions(2);
+      const euro = Buffer.from('€');
+      answer = (response): void => {
+        response.write(Buffer.concat([Buffer.from('10 '), euro.subarray(0, 1)]));
+        setTimeout(() => response.end(euro.subarray(1)), 20);
+      };
+
+      await expect(askOutside({ url, name: 'Shop', accept: 'text/plain' })).resolves.toBe('10 €');
+      expect(headers).toMatchObject({ accept: 'text/plain', 'user-agent': 'report/1.0' });
+    });
+
+    it('Then an empty answer is an empty text', async () => {
+      expect.assertions(1);
+      answer = (response): void => void response.writeHead(204).end();
+
+      await expect(askOutside({ url, name: 'Shop', accept: 'text/plain' })).resolves.toBe('');
+    });
+  });
+
+  describe('When it answers with an error, or does not answer', () => {
+    it('Then the error says which service and why, and never the address', async () => {
+      expect.assertions(3);
+      answer = (response): void => void response.writeHead(404).end(`${SECRET} not found`);
+
+      const error = await failure();
+
+      expect(error).toBeInstanceOf(ServiceUnavailableError);
+      expect(error.message).toBe('Calendar 1 answered with an error (status 404)');
+      expect(JSON.stringify([error, error.stack, error.cause])).not.toContain(SECRET);
+    });
+
+    it('Then a machine that is not there is told by the system’s own word', async () => {
+      expect.assertions(2);
+      await new Promise(resolve => server.close(resolve));
+
+      const error = await failure();
+
+      expect(error).toBeInstanceOf(ServiceUnavailableError);
+      expect(error.message).toBe('Calendar 1 does not answer (ECONNREFUSED)');
+    });
+
+    it('Then one that takes too long is left alone', async () => {
+      expect.assertions(1);
+      vi.spyOn(AbortSignal, 'timeout').mockReturnValue(AbortSignal.abort(new DOMException('Too long', 'TimeoutError')));
+      answer = (response): void => void response.end('late');
+
+      expect((await failure()).message).toBe('Calendar 1 does not answer (TimeoutError)');
+    });
+
+    it('Then one that never stops talking is cut', async () => {
+      expect.assertions(1);
+      const piece = Buffer.alloc(1_000_000, 'a');
+      answer = (response): void => {
+        response.on('error', () => undefined);
+        const talk = (): void => {
+          if (!response.destroyed) response.write(piece, () => setImmediate(talk));
+        };
+        talk();
+      };
+
+      expect((await failure()).message).toBe(`Calendar 1 answered with more than ${CONSTANTS.OUTSIDE.MAX_BYTES} bytes`);
+    });
+  });
+});

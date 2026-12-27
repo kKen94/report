@@ -1,0 +1,121 @@
+import type {
+  Condition,
+  Forecast,
+  ForecastDay,
+  ForecastHour,
+  Headline,
+  Place,
+  PolarLight,
+  Weather,
+  WeatherDay,
+  WeatherHour,
+} from '@models';
+
+/** A made-up town, in the zone of Rome. */
+export const TOWN: Place = {
+  id: 1,
+  name: 'Borgo',
+  area: 'Provincia, Italia',
+  latitude: 43.8,
+  longitude: 11.25,
+  timeZone: 'Europe/Rome',
+};
+
+/** The midnight the days of the samples begin at, in Rome: Monday 4 January 2027. */
+export const MIDNIGHT = Date.parse('2027-01-03T23:00:00Z');
+
+/**
+ * @param hours - how many hours after the first midnight.
+ * @returns that moment.
+ */
+export function at(hours: number): Date {
+  return new Date(MIDNIGHT + hours * 3_600_000);
+}
+
+/**
+ * @param spec - a condition and for how many hours it lasts, in order.
+ * @param changes - what every hour has that is not the usual.
+ * @returns 72 hours from the first midnight; the last condition fills the ones left.
+ */
+export function hoursOf(spec: readonly [Condition, number][], changes: Partial<WeatherHour> = {}): WeatherHour[] {
+  const conditions = spec.flatMap(([condition, count]) => Array.from({ length: count }, () => condition));
+  const last = spec.at(-1)?.[0] ?? 'cloud';
+  return Array.from({ length: 72 }, (_, index) => ({
+    from: at(index),
+    condition: conditions[index] ?? last,
+    temperature: 8,
+    chance: 0,
+    ...changes,
+  }));
+}
+
+/**
+ * @param conditions - the word for each day.
+ * @param changes - what every day has that is not the usual: its high, or a light near the poles.
+ * @returns the days from the first one, with the sun from 7:45 to 16:45.
+ */
+export function daysOf(
+  conditions: readonly Condition[],
+  changes: Partial<Pick<WeatherDay, 'high'>> | PolarLight = {},
+): WeatherDay[] {
+  return conditions.map((condition, index) => ({
+    day: `2027-01-0${4 + index}`,
+    from: at(24 * index),
+    condition,
+    low: 2,
+    high: 9,
+    daylight: 'sun',
+    sunrise: at(24 * index + 7.75),
+    sunset: at(24 * index + 16.75),
+    ...changes,
+  }));
+}
+
+/**
+ * @param changes - what is not the usual: a clear sky for three days.
+ * @returns the weather of the sample town.
+ */
+export function sampleWeather(changes: Partial<Weather> = {}): Weather {
+  const headlines: Headline[] = [{ from: at(0), lead: 'Sole fino alle 16:45.', rest: 'Serve la giacca.' }];
+  return {
+    readAt: at(9),
+    hours: hoursOf([['clear', 72]]),
+    days: daysOf(['clear', 'clear', 'clear']),
+    headlines,
+    ...changes,
+  };
+}
+
+/**
+ * A forecast as Open-Meteo's becomes: dry and clear, with the parts a spec changes.
+ *
+ * @param change - changes an hour, given its place from the first midnight.
+ * @param changeDay - changes a day, given its place.
+ * @returns 7 days of it, and the reading of nine in the morning of the first.
+ */
+export function sampleForecast(
+  change: (index: number) => Partial<ForecastHour> = (): Partial<ForecastHour> => ({}),
+  changeDay: (index: number) => Partial<ForecastDay> = (): Partial<ForecastDay> => ({}),
+): Forecast {
+  const seconds = (hours: number): number => at(hours).getTime() / 1_000;
+  return {
+    current: { at: seconds(9.25), code: 0, clouds: 0, temperature: 4.6 },
+    hours: Array.from({ length: 168 }, (_, index) => ({
+      at: seconds(index),
+      code: 0,
+      clouds: 0,
+      temperature: 8.4,
+      chance: 0,
+      ...change(index),
+    })),
+    days: Array.from({ length: 7 }, (_, index) => ({
+      at: seconds(24 * index),
+      low: 1.5,
+      high: 9.4,
+      sunrise: seconds(24 * index + 7.75),
+      sunset: seconds(24 * index + 16.75),
+      daylight: 32_400,
+      ...changeDay(index),
+    })),
+  };
+}

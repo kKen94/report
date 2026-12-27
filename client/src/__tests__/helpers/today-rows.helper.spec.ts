@@ -1,0 +1,207 @@
+import { describe, expect, it } from 'vitest';
+import type { Report, Weather } from '@models';
+import { dayRowsOf, hourRowsOf, readingAt, soonRowsOf, tomorrowReading } from '../../app/helpers/today-rows.helper';
+import { appointment, atHourOf, sampleReport, sampleWeather } from '../support/sample-report';
+
+const ROME = 'Europe/Rome';
+
+/**
+ * @param report - a report.
+ * @returns its weather, which is there.
+ */
+function weatherOf({ weather }: Report): Weather {
+  if (!weather) throw new Error('The sample has no weather.');
+  return weather;
+}
+
+/**
+ * @param report - a report.
+ * @param hour - the hour it is.
+ * @param isTomorrow - whether the list is tomorrow's.
+ * @returns what comes next, a line each.
+ */
+function soonAt(report: Report, hour: number, isTomorrow = false): string[] {
+  return soonRowsOf(report, atHourOf(hour), ROME, isTomorrow).map(({ mark, time, text }) =>
+    [mark, time ?? '-', text.replaceAll('\u00a0', ' ')].join(' | '),
+  );
+}
+
+describe('Given what comes next', () => {
+  const report = sampleReport({
+    weather: sampleWeather(['cloud', 14], ['rain', 4], ['cloud', 12], ['snow', 3], ['cloud', 1]),
+    days: [
+      {
+        day: '2026-12-28',
+        appointments: [
+          appointment('Festa'),
+          appointment('Videochiamata', [11.5, 12.25]),
+          appointment('Pranzo', [13, 15]),
+        ],
+      },
+      { day: '2026-12-29', appointments: [appointment('Riunione', [33, 34])] },
+    ],
+  });
+
+  it.each([
+    [10, ['appointment | - | Festa', 'appointment | 11:30 | Videochiamata', 'rain | 14:00 | Pioggia fino alle 18']],
+    [14.5, ['appointment | - | Festa', 'appointment | - | Pranzo, fino alle 15', 'rain | - | Pioggia fino alle 18']],
+    [19, ['appointment | - | Festa']],
+  ])('Then at hour %f it is the first appointments and the first thing that falls, as they start', (hour, rows) => {
+    expect.assertions(1);
+
+    expect(soonAt(report, hour)).toEqual(rows);
+  });
+
+  it('Then under the line of tomorrow it is tomorrow’s', () => {
+    expect.assertions(1);
+
+    expect(soonAt(report, 19, true)).toEqual(['snow | 6:00 | Neve fino alle 9', 'appointment | 9:00 | Riunione']);
+  });
+
+  it('Then without a forecast it is the appointments alone', () => {
+    expect.assertions(1);
+
+    expect(soonAt({ ...report, weather: undefined }, 16)).toEqual(['appointment | - | Festa']);
+  });
+});
+
+describe('Given the weather hour by hour', () => {
+  it('Then it goes from the hour it is, with the drawing of the night once the sun is down', () => {
+    expect.assertions(3);
+    const weather = weatherOf(sampleReport({ weather: sampleWeather(['clear', 72]) }));
+
+    const rows = hourRowsOf(weather, atHourOf(10.5), ROME);
+
+    expect(rows.map(({ label }) => label)).toEqual([
+      'Ora',
+      '11',
+      '12',
+      '13',
+      '14',
+      '15',
+      '16',
+      '17',
+      '18',
+      '19',
+      '20',
+      '21',
+    ]);
+    expect(rows.map(({ icon }) => icon).join(' ')).toBe('sun sun sun sun sun sun sun moon moon moon moon moon');
+    expect(rows[0]).toEqual({
+      from: atHourOf(10),
+      label: 'Ora',
+      icon: 'sun',
+      word: 'sereno',
+      temperature: '6°',
+      chance: undefined,
+    });
+  });
+
+  it('Then an hour says how likely it is that something falls, when it is not next to nothing', () => {
+    expect.assertions(1);
+    const weather = weatherOf(sampleReport());
+    const chances = [undefined, 0, 19, 20, 85];
+    const hours = weather.hours.slice(0, chances.length).map((hour, index) => ({ ...hour, chance: chances[index] }));
+
+    expect(hourRowsOf({ ...weather, hours }, atHourOf(0), ROME).map(({ chance }) => chance)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      '20%',
+      '85%',
+    ]);
+  });
+
+  it.each([
+    ['always', 'sun'],
+    ['never', 'moon'],
+  ] as const)('Then where the sun is %s up every hour has the %s', (sun, icon) => {
+    expect.assertions(1);
+    const weather = weatherOf(sampleReport({ weather: sampleWeather(['clear', 72]) }));
+    const days = weather.days.map(day => ({ ...day, sun }));
+
+    expect(new Set(hourRowsOf({ ...weather, days }, atHourOf(4), ROME).map(row => row.icon))).toEqual(new Set([icon]));
+  });
+
+  it('Then an hour of a day nobody knows is one by day', () => {
+    expect.assertions(1);
+    const weather = weatherOf(sampleReport({ weather: sampleWeather(['clear', 72]) }));
+
+    expect(hourRowsOf({ ...weather, days: [] }, atHourOf(4), ROME)[0]?.icon).toBe('sun');
+  });
+});
+
+describe('Given the weather of the next days', () => {
+  it('Then each has its temperatures among those of all of them', () => {
+    expect.assertions(3);
+
+    const rows = dayRowsOf(weatherOf(sampleReport()), atHourOf(10));
+
+    expect(rows.map(({ name }) => name)).toEqual(['Domani', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica']);
+    // From the lowest, −1°, to the highest, 13°.
+    expect(rows[0]).toEqual({
+      day: '2026-12-29',
+      name: 'Domani',
+      icon: 'cloud',
+      word: 'nuvole',
+      low: '−1°',
+      high: '8°',
+      range: { from: 0, size: (9 / 14) * 100 },
+    });
+    expect(rows.at(-1)?.range).toEqual({ from: (5 / 14) * 100, size: (9 / 14) * 100 });
+  });
+
+  it('Then a day whose temperatures nobody knows has no bar, and days all alike have one that can be drawn', () => {
+    expect.assertions(2);
+    const weather = weatherOf(sampleReport());
+    const [today, ...others] = weather.days.slice(0, 4);
+    const alike = others.map((day, index) => ({
+      ...day,
+      low: index === 0 ? undefined : 5,
+      high: index === 1 ? undefined : 5,
+    }));
+
+    const rows = dayRowsOf({ ...weather, days: [...(today ? [today] : []), ...alike] }, atHourOf(10));
+
+    expect(rows.map(({ low, high }) => [low, high])).toEqual([
+      ['–', '5°'],
+      ['5°', '–'],
+      ['5°', '5°'],
+    ]);
+    expect(rows.map(({ range }) => range)).toEqual([undefined, undefined, { from: 0, size: 0 }]);
+  });
+
+  it('Then in a report without the day it is, the first one is not called tomorrow', () => {
+    expect.assertions(1);
+    const weather = weatherOf(sampleReport());
+
+    expect(dayRowsOf({ ...weather, days: weather.days.slice(2) }, atHourOf(10))[0]?.name).toBe('Mercoledì');
+  });
+});
+
+describe('Given the words under the line of the day', () => {
+  it('Then they are the temperature and the weather of the hour, or what is known of them', () => {
+    expect.assertions(4);
+    const weather = weatherOf(sampleReport({ weather: sampleWeather(['rain', 72]) }));
+    const hours = weather.hours.map(hour => ({ ...hour, temperature: undefined }));
+
+    expect(readingAt(weather, atHourOf(10.5))).toBe('6°, pioggia');
+    expect(readingAt({ ...weather, hours }, atHourOf(10.5))).toBe('pioggia');
+    expect(readingAt(weather, atHourOf(80))).toBe('');
+    expect(readingAt(undefined, atHourOf(10))).toBe('');
+  });
+
+  it('Then tomorrow’s are its lowest and highest temperatures, when they are known', () => {
+    expect.assertions(4);
+    const weather = weatherOf(sampleReport());
+    const unknown = (change: object): Weather => ({
+      ...weather,
+      days: weather.days.map(day => ({ ...day, ...change })),
+    });
+
+    expect(tomorrowReading(weather, atHourOf(20))).toBe('Domani, da −1° a 8°');
+    expect(tomorrowReading(unknown({ low: undefined }), atHourOf(20))).toBe('Domani');
+    expect(tomorrowReading(unknown({ high: undefined }), atHourOf(20))).toBe('Domani');
+    expect(tomorrowReading(undefined, atHourOf(20))).toBe('Domani');
+  });
+});

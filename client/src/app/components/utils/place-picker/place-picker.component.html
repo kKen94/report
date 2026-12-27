@@ -1,0 +1,45 @@
+<div role="search">
+  <label class="sr-only" for="where">Cerca un posto</label>
+  <div
+    class="flex min-h-12 items-center gap-2.5 rounded-3xl bg-ground px-4 focus-within:outline-3 focus-within:outline-ink"
+  >
+    <report-icon name="search" [size]="21" />
+    <input
+      id="where"
+      class="min-w-0 flex-1 bg-transparent py-2.5 outline-none placeholder:text-quiet"
+      type="search"
+      autocomplete="off"
+      enterkeyhint="search"
+      placeholder="Cerca una città"
+      data-automation="place-name"
+      [value]="typed()"
+      (input)="type($event)"
+    />
+  </div>
+</div>
+<div aria-live="polite">
+  @if (message(); as text) {
+    <p class="mt-2.5 text-[15px] text-quiet">{{ text }}</p>
+  }
+</div>
+<ul class="mt-2.5 flex flex-wrap gap-1.5">
+  @for (place of places(); track place.id) {
+    <li>
+      <button
+        class="chip"
+        type="button"
+        data-automation="place"
+        [attr.aria-pressed]="place.id === current()?.id"
+        [attr.aria-disabled]="moving() !== undefined"
+        (click)="choose(place)"
+      >
+        <span>
+          {{ place.name }}
+          @if (isSearching() && place.area) {
+            <small class="block text-[13px] leading-tight font-normal text-quiet">{{ place.area }}</small>
+          }
+        </span>
+      </button>
+    </li>
+  }
+</ul>

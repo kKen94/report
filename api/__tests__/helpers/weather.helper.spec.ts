@@ -1,0 +1,254 @@
+import { describe, expect, it } from 'vitest';
+import { weatherOf } from '@helpers';
+import type { Forecast, ForecastHour, Weather } from '@models';
+import { at, sampleForecast } from '../support/sample-weather.ts';
+
+const ROME = 'Europe/Rome';
+
+/**
+ * @param forecast - a forecast.
+ * @param now - when the report is written; nine in the morning of the first day, unless said.
+ * @returns the weather it becomes, which the spec knows to be there.
+ */
+function read(forecast: Forecast, now = at(9)): Weather {
+  const weather = weatherOf({ readAt: at(8), forecast }, ROME, now);
+  if (weather === null) throw new Error('The forecast covers today, and yet there is no weather');
+  return weather;
+}
+
+/**
+ * @param from - the first hour to change, from the first midnight.
+ * @param to - the one after the last.
+ * @param hour - what they have.
+ * @returns a change for `sampleForecast`.
+ */
+function between(from: number, to: number, hour: Partial<ForecastHour>): (index: number) => Partial<ForecastHour> {
+  return index => (index >= from && index < to ? hour : {});
+}
+
+describe('Given a forecast', () => {
+  describe('When it is turned into the weather', () => {
+    it('Then it has 72 hours and all its days, from the midnight of today, rounded as people say them', () => {
+      expect.assertions(5);
+
+      const { readAt, hours, days, headlines } = read(sampleForecast());
+
+      expect(readAt).toEqual(at(8));
+      expect(hours).toHaveLength(72);
+      expect(hours[0]).toEqual({ from: at(0), condition: 'clear', temperature: 8, chance: 0 });
+      expect(days.map(({ day, low, high }) => ({ day, low, high })).slice(0, 2)).toEqual([
+        { day: '2027-01-04', low: 2, high: 9 },
+        { day: '2027-01-05', low: 2, high: 9 },
+      ]);
+      expect(headlines.at(0)).toEqual({ from: at(0), lead: 'Cielo pulito stanotte.', rest: 'Oggi c’è il sole.' });
+    });
+
+    it('Then a temperature just below zero is a zero, and not a negative one', () => {
+      expect.assertions(1);
+
+      expect(Object.is(read(sampleForecast(() => ({ temperature: -0.4 }))).hours[1]?.temperature, 0)).toBe(true);
+    });
+
+    it('Then what nobody knows stays unknown, and is never a zero', () => {
+      expect.assertions(3);
+
+      const { hours, days } = read(
+        sampleForecast(
+          () => ({ temperature: null, chance: null, clouds: null, code: null }),
+          () => ({ low: null, high: null }),
+        ),
+      );
+
+      expect(hours[20]).toEqual({ from: at(20), condition: 'cloud', temperature: null, chance: null });
+      expect(days[0]).toMatchObject({ low: null, high: null });
+      expect(hours.at(-1)?.chance).toBeNull();
+    });
+  });
+
+  describe('When it was read yesterday, or long ago', () => {
+    it('Then the days gone by are left out', () => {
+      expect.assertions(2);
+
+      const { hours, days } = read(sampleForecast(), at(24 + 9));
+
+      expect(hours[0]?.from).toEqual(at(24));
+      expect(days[0]?.day).toBe('2027-01-05');
+    });
+
+    it('Then one that says nothing of today is no weather', () => {
+      expect.assertions(1);
+
+      expect(weatherOf({ readAt: at(8), forecast: sampleForecast() }, ROME, at(8 * 24))).toBeNull();
+    });
+  });
+
+  describe('When something falls', () => {
+    it('Then it is in the hour before the moment that counts it', () => {
+      expect.assertions(1);
+
+      // The code of the moment 15:00 is of what fell from 14:00 to 15:00.
+      const { hours } = read(sampleForecast(between(15, 17, { code: 63, clouds: 100, chance: 80 })));
+
+      expect(hours.slice(13, 17).map(({ condition, chance }) => [condition, chance])).toEqual([
+        ['clear', 0],
+        ['rain', 80],
+        ['rain', 80],
+        // The moment 16:00 has a code of rain, which is of the hour before: of its own hour it says the clouds.
+        ['cloud', 0],
+      ]);
+    });
+
+    it.each([
+      [51, 100, 60, 'drizzle'],
+      [51, 60, 60, 'shower'],
+      [61, 30, 60, 'shower'],
+      [80, null, 60, 'shower'],
+      [61, 100, 10, 'cloud'],
+      [61, 10, 10, 'clear'],
+      [61, 100, null, 'drizzle'],
+      [63, 60, 10, 'rain'],
+      [73, 100, 60, 'snow'],
+      [95, 100, 60, 'storm'],
+    ])('Then with the code %i, clouds %s and a chance of %s it is «%s»', (code, clouds, chance, expected) => {
+      expect.assertions(1);
+
+      const { hours } = read(sampleForecast(between(15, 16, { code, clouds, chance })));
+
+      expect(hours[14]?.condition).toBe(expected);
+    });
+
+    it('Then a light rain under clouds nobody knows of is a grey one', () => {
+      expect.assertions(1);
+
+      const { hours } = read(sampleForecast(between(14, 16, { code: 61, clouds: null, chance: 60 })));
+
+      expect(hours[14]?.condition).toBe('drizzle');
+    });
+
+    it('Then the last hour of the forecast, after which nothing is known, says its clouds', () => {
+      expect.assertions(1);
+
+      const forecast = sampleForecast(() => ({ clouds: 50, code: 2 }));
+      const { hours } = read({ ...forecast, hours: forecast.hours.slice(0, 24) });
+
+      expect(hours.at(-1)).toMatchObject({ from: at(23), condition: 'partly', chance: null });
+    });
+  });
+
+  describe('When nothing falls', () => {
+    it.each([
+      [0, 0, 'clear'],
+      [1, 40, 'clear'],
+      [2, 90, 'partly'],
+      [3, 100, 'cloud'],
+      [45, 100, 'fog'],
+      [48, 20, 'fog'],
+      [null, 25, 'clear'],
+      [null, 26, 'partly'],
+      [null, 85, 'partly'],
+      [null, 86, 'cloud'],
+    ])('Then with the code %s and clouds %i it is «%s»', (code, clouds, expected) => {
+      expect.assertions(1);
+
+      expect(read(sampleForecast(() => ({ code, clouds }))).hours[20]?.condition).toBe(expected);
+    });
+  });
+
+  describe('When there is the reading of the moment', () => {
+    it('Then its hour says how it is outside, and the others how they will be', () => {
+      expect.assertions(1);
+
+      const forecast = {
+        ...sampleForecast(),
+        current: { at: at(9.25).getTime() / 1_000, code: 65, clouds: 100, temperature: 3.2 },
+      };
+
+      expect(
+        read(forecast)
+          .hours.slice(8, 11)
+          .map(({ condition, temperature }) => [condition, temperature]),
+      ).toEqual([
+        ['clear', 8],
+        ['rain', 3],
+        ['clear', 8],
+      ]);
+    });
+
+    it('Then a reading with nothing in it changes nothing', () => {
+      expect.assertions(1);
+
+      const forecast = {
+        ...sampleForecast(),
+        current: { at: at(9.25).getTime() / 1_000, code: null, clouds: null, temperature: null },
+      };
+
+      expect(read(forecast).hours[9]).toEqual({ from: at(9), condition: 'clear', temperature: 8, chance: 0 });
+    });
+  });
+
+  describe('When a day gets its word', () => {
+    // The code of a moment is of the hour before it: what falls from `from` on is in the codes from `from + 1` on.
+    it.each<[string, number, number, Partial<ForecastHour>, string]>([
+      ['a storm of an hour', 15, 16, { code: 95, clouds: 100, chance: 70 }, 'storm'],
+      ['two hours of snow', 10, 12, { code: 73, clouds: 100, chance: 70 }, 'snow'],
+      ['two hours of rain', 10, 12, { code: 63, clouds: 100, chance: 70 }, 'rain'],
+      ['an hour of rain', 10, 11, { code: 63, clouds: 100, chance: 70 }, 'clear'],
+      ['a rain of the night', 1, 5, { code: 63, clouds: 100, chance: 70 }, 'clear'],
+      ['three light hours, the rest in the sun', 10, 13, { code: 51, clouds: 100, chance: 70 }, 'shower'],
+      ['a light rain of the whole day', 7, 21, { code: 51, clouds: 100, chance: 70 }, 'drizzle'],
+      ['a morning of fog', 6, 12, { code: 45, clouds: 100 }, 'fog'],
+      ['a morning of clouds', 7, 14, { code: 3, clouds: 100 }, 'partly'],
+      ['clouds from morning to evening', 7, 19, { code: 3, clouds: 100 }, 'cloud'],
+      ['clouds all day', 0, 24, { code: 3, clouds: 100 }, 'cloud'],
+    ])('Then %s makes it', (_case, from, to, hour, expected) => {
+      expect.assertions(1);
+
+      const falls = (hour.code ?? 0) >= 51;
+      const forecast = sampleForecast(between(falls ? from + 1 : from, falls ? to + 1 : to, hour));
+
+      expect(read({ ...forecast, current: { ...forecast.current, at: 0 } }).days[0]?.condition).toBe(expected);
+    });
+
+    it('Then a day whose hours nobody knows is grey', () => {
+      expect.assertions(1);
+
+      const forecast = sampleForecast();
+
+      expect(read({ ...forecast, hours: forecast.hours.slice(0, 24) }).days[1]?.condition).toBe('cloud');
+    });
+  });
+
+  describe('When it says how long the light lasts', () => {
+    it.each([
+      [32_400, 'sun'],
+      [null, 'sun'],
+      [0, 'never'],
+      [86_400, 'always'],
+    ])('Then %s seconds of it are «%s», and only a sun that rises has its hours', (daylight, expected) => {
+      expect.assertions(2);
+
+      const [day] = read(
+        sampleForecast(
+          () => ({}),
+          () => ({ daylight }),
+        ),
+      ).days;
+
+      expect(day?.daylight).toBe(expected);
+      expect([day?.sunrise, day?.sunset]).toEqual(expected === 'sun' ? [at(7.75), at(16.75)] : [null, null]);
+    });
+
+    it.each([{ sunrise: null }, { sunset: null }])('Then without %o the sun is not shown', change => {
+      expect.assertions(1);
+
+      const [day] = read(
+        sampleForecast(
+          () => ({}),
+          () => ({ ...change, daylight: null }),
+        ),
+      ).days;
+
+      expect(day).toMatchObject({ daylight: 'never', sunrise: null, sunset: null });
+    });
+  });
+});

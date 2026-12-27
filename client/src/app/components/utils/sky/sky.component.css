@@ -1,0 +1,540 @@
+/*
+ * The scene of the sky: the sun or the moon, and in front of it what the weather does. The host carries the weather
+ * (`data-condition`), its kind (`data-cover`, `data-falls`), the light, and where the sun is on its way: `--sx` across,
+ * `--lift` up, both from the component. The rest is pixels: how big the drawings are (`--k`), how low and how high the
+ * sun goes, and `--floor`, where the words begin.
+ *
+ * Each piece of the scene is written whole, one after the other, so the order of the selectors is that of the pieces.
+ */
+/* stylelint-disable no-descending-specificity */
+:host {
+  --k: 1.12;
+  --low: 150px;
+  --high: 62px;
+  --floor: 198px;
+  --puff: 1;
+  --down: 0px;
+  --head: 0px;
+  --from: calc(var(--high) + var(--down) + 20px);
+  --sy: calc(var(--low) - (var(--low) - var(--high)) * var(--lift));
+  --gy: calc(28px + (var(--floor) - 54px) * var(--lift));
+
+  container-type: size;
+}
+
+:host([data-condition='clear']) {
+  --low: 118px;
+  --high: 84px;
+}
+
+:host > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The sun, or the moon. At the two ends of the day the sun is cut in stripes, as if on the sea. */
+.orb {
+  width: calc(76px * var(--k));
+  height: calc(76px * var(--k));
+  margin: calc(-38px * var(--k));
+  transform: translate(calc(var(--sx) * 1cqw), var(--sy));
+  transition:
+    transform 0.9s var(--ease-smooth),
+    opacity 0.5s;
+}
+
+.risen {
+  animation: rise 1.6s var(--ease-smooth) both;
+}
+
+.seas {
+  fill: color-mix(in oklab, var(--lit) 45%, var(--sun));
+}
+
+.cuts,
+.moon,
+:host([data-light='night']) .disc,
+:host([data-cover='grey']) .orb {
+  opacity: 0;
+}
+
+.cuts {
+  transition: opacity 0.5s;
+}
+
+:host([data-light='dawn']) .cuts,
+:host([data-light='dusk']) .cuts,
+:host([data-light='night']) .moon {
+  opacity: 1;
+}
+
+:host([data-cover='fog']) .orb {
+  opacity: 0.62;
+}
+
+/* Three clouds: by the sun when the sky is open, across the whole sky when it is grey, none when it is clear. */
+.cloud {
+  width: calc(116px * var(--k));
+  height: calc(80px * var(--k));
+  margin: calc(-40px * var(--k)) calc(-58px * var(--k));
+  transform: translate(var(--tx), var(--ty)) scale(var(--cs));
+  transition:
+    transform 1.1s var(--ease-smooth),
+    opacity 0.5s;
+}
+
+.cloud path {
+  transition: fill 0.5s;
+}
+
+.one {
+  --tx: calc(var(--sx) * 1cqw + 21px * var(--k) * var(--side));
+  --ty: min(calc(var(--sy) + 11px * var(--k)), calc(var(--low) - 44px));
+  --cs: 1;
+}
+
+.two {
+  --tx: calc(var(--bx) * 1cqw);
+  --ty: calc(var(--high) + 26px);
+  --cs: 0.8;
+}
+
+.three {
+  --tx: calc(100cqw + 90px * var(--k));
+  --ty: var(--high);
+  --cs: 1;
+}
+
+:host([data-condition='shower'][data-light='dawn']) .one,
+:host([data-condition='shower'][data-light='dusk']) .one {
+  --tx: calc(var(--sx) * 1cqw + 60px * var(--k) * var(--side));
+}
+
+:host([data-condition='clear']) .cloud,
+:host([data-cover='fog']) .cloud {
+  --cs: 0.5;
+
+  opacity: 0;
+}
+
+:host([data-cover='grey']) .one {
+  --tx: 63cqw;
+  --ty: calc(var(--high) + 26px);
+  --cs: 1.5;
+}
+
+:host([data-cover='grey']) .two {
+  --tx: 24cqw;
+  --ty: calc(var(--high) + 12px);
+  --cs: 1.42;
+}
+
+:host([data-cover='grey']) .three {
+  --tx: 97cqw;
+  --ty: calc(var(--high) - 8px);
+  --cs: 1.25;
+}
+
+/* When something falls the clouds go up, and leave it room. */
+:host([data-falls]) .one {
+  --ty: calc(var(--high) + var(--down) + 8px);
+  --cs: calc(1.5 * var(--puff));
+}
+
+:host([data-falls]) .two {
+  --ty: calc(var(--high) + var(--down) - 5px);
+  --cs: calc(1.42 * var(--puff));
+}
+
+:host([data-falls]) .three {
+  --ty: calc(var(--high) + var(--down) - 22px);
+  --cs: calc(1.25 * var(--puff));
+}
+
+:host([data-condition='storm']) .one .fill-strong {
+  fill: light-dark(
+    color-mix(in oklab, var(--strong) 76%, var(--ink)),
+    color-mix(in oklab, var(--strong) 80%, var(--ground))
+  );
+}
+
+:host([data-condition='storm']) .cloud .fill-shape {
+  fill: light-dark(var(--strong), color-mix(in oklab, var(--shape) 80%, var(--strong)));
+}
+
+/* The few drops of a light rain with the sun. */
+.drip {
+  stroke: var(--strong);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+:host([data-condition='shower']) .drip {
+  opacity: 1;
+  animation: drip 2.4s linear calc(var(--n) * -0.8s) infinite;
+}
+
+/* What each weather adds: all there, and one or two in view. */
+.layer {
+  right: 0;
+  bottom: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.5s,
+    visibility 0.5s;
+}
+
+.layer i {
+  position: absolute;
+  top: calc(var(--y) * 1px);
+  left: calc(var(--x) * 1%);
+}
+
+:host([data-light='night'][data-cover='open']) .stars,
+:host([data-condition='clear']:not([data-light='night'])) .glare,
+:host([data-falls='rain']) .rain,
+:host([data-falls='snow']) .snow,
+:host([data-condition='storm']) .bolt,
+:host([data-cover='fog']) .fog {
+  visibility: visible;
+  opacity: 1;
+}
+
+.stars i {
+  top: min(calc(var(--head) + var(--y) * 1px), calc(var(--floor) - 12px));
+  width: calc(var(--r) * 1px);
+  height: calc(var(--r) * 1px);
+  border-radius: 50%;
+  background: var(--lit);
+}
+
+.stars i:nth-child(3n) {
+  animation: twinkle 5s ease-in-out calc(var(--d) * -2.5s) infinite alternate;
+}
+
+.stars .shooting {
+  top: 20px;
+  left: 92%;
+  width: 58px;
+  height: 2.5px;
+  border-radius: 2px;
+  opacity: 0;
+  rotate: -24deg;
+}
+
+:host([data-condition='clear'][data-light='night']) .shooting {
+  animation: shoot 12s linear -3s infinite;
+}
+
+/* A bright sun: rings of light around it, and its reflections across the sky, high when it is low and low when it is high. */
+.glare i {
+  top: 0;
+  left: 0;
+  width: calc(var(--r) * 2px * var(--k));
+  height: calc(var(--r) * 2px * var(--k));
+  margin: calc(var(--r) * -1px * var(--k));
+  border-radius: 50%;
+  background: light-dark(oklch(100% 0.012 95deg / 56%), oklch(86% 0.1 90deg / 13%));
+  translate: calc(var(--sx) * 1cqw) var(--sy);
+  transition: translate 0.9s var(--ease-smooth);
+}
+
+.glare .ghost {
+  translate: calc((var(--sx) + (var(--gx) - var(--sx)) * var(--f)) * 1cqw)
+    calc(var(--sy) + (var(--gy) - var(--sy)) * var(--f));
+}
+
+.glare .warm {
+  background: light-dark(oklch(96% 0.085 92deg / 80%), oklch(80% 0.11 88deg / 24%));
+}
+
+:host([data-condition='clear']) .glare i {
+  animation: glow 5s ease-in-out calc(var(--d) * -2.5s) infinite alternate;
+}
+
+/* Drops and flakes start behind the clouds and stop above the words. */
+.rain i,
+.snow i {
+  --run: calc(var(--floor) - var(--from) - var(--y) * 1px - 18px);
+
+  top: calc(var(--from) + var(--y) * 1px);
+  transform: translateY(calc(var(--run) * var(--p)));
+}
+
+.rain i {
+  width: 4.5px;
+  height: 19px;
+  border-radius: 3px;
+  background: var(--strong);
+  rotate: 21deg;
+}
+
+.rain i:nth-child(3n),
+:host([data-condition='drizzle']) .rain i {
+  width: 3.5px;
+  height: 13px;
+}
+
+.rain i:nth-child(n + 47),
+:host([data-condition='drizzle']) .rain i:nth-child(even) {
+  display: none;
+}
+
+:host([data-falls='rain']) .rain i {
+  animation: fall var(--time, 1.2s) linear calc(var(--p) * -1 * var(--time, 1.2s)) infinite;
+}
+
+:host([data-condition='drizzle']) {
+  --time: 1.9s;
+}
+
+:host([data-condition='storm']) {
+  --time: 0.8s;
+}
+
+.snow i {
+  width: calc(var(--r) * 1px);
+  height: calc(var(--r) * 1px);
+  border-radius: 50%;
+  background: light-dark(#fff, var(--ink));
+}
+
+:host([data-falls='snow']) .snow i {
+  animation: snow 7s linear calc(var(--p) * -7s) infinite;
+}
+
+.fog i {
+  top: calc(var(--head) + var(--y) / 200 * (var(--floor) - var(--head)));
+  width: calc(var(--w) * 1%);
+  height: calc(var(--b) * 1px);
+  border-radius: 20px;
+  background: color-mix(in oklab, var(--shape) 84%, transparent);
+}
+
+.fog i:nth-child(3n + 2) {
+  background: color-mix(in oklab, var(--strong) 72%, transparent);
+}
+
+:host([data-cover='fog']) .fog i {
+  animation: drift 13s ease-in-out calc(var(--d) * -6s) infinite alternate;
+}
+
+:host([data-cover='fog']) .fog i:nth-child(even) {
+  animation-duration: 17s;
+  animation-direction: alternate-reverse;
+}
+
+.bolt {
+  inset: calc(var(--high) + var(--down) - 6px + 58px * var(--k) * var(--puff)) auto auto 57%;
+  width: 38px;
+  height: 58px;
+}
+
+.far {
+  top: calc(var(--high) + var(--down) - 17px + 55px * var(--k) * var(--puff));
+  left: 17%;
+  width: 27px;
+  height: 41px;
+}
+
+:host([data-condition='storm']) .bolt {
+  animation: strike 6s linear -2.2s infinite;
+}
+
+:host([data-condition='storm']) .far {
+  animation-delay: -5.4s;
+}
+
+.drift {
+  animation: drift 11s ease-in-out infinite alternate;
+}
+
+.slow {
+  animation-duration: 16s;
+}
+
+/* While the day line is dragged the sky keeps up with the finger. */
+:host([data-peeking]) .orb,
+:host([data-peeking]) .glare i {
+  transition-duration: 0.1s;
+}
+
+:host([data-peeking]) .cloud {
+  transition-duration: 0.7s;
+}
+
+:host([data-peeking]) .glare .ghost {
+  transition-duration: 0.45s;
+}
+
+@media (width >= 42.5rem) {
+  :host {
+    --k: 0.9;
+    --low: 130px;
+    --high: 74px;
+    --floor: 100cqh;
+    --puff: 0.88;
+    --down: 10px;
+    --head: 30px;
+  }
+
+  :host([data-condition='clear']) {
+    --low: 124px;
+    --high: 88px;
+  }
+}
+
+@media (width >= 62.5rem) {
+  :host {
+    --k: 1.28;
+    --low: 160px;
+    --high: 78px;
+    --puff: 0.86;
+    --down: 0px;
+  }
+
+  :host([data-condition='clear']) {
+    --k: 1.12;
+    --low: 122px;
+    --high: 104px;
+  }
+
+  .rain i:nth-child(n + 47) {
+    display: block;
+  }
+
+  :host([data-falls]) .two {
+    --tx: 30cqw;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(46px);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(8px);
+  }
+
+  to {
+    transform: translateX(-14px);
+  }
+}
+
+@keyframes fall {
+  0% {
+    transform: translateY(0);
+  }
+
+  92% {
+    opacity: 1;
+    transform: translateY(calc(var(--run) * 0.92));
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(var(--run));
+  }
+}
+
+@keyframes drip {
+  0% {
+    opacity: 0;
+    translate: 4px -9px;
+  }
+
+  22%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    translate: -4px 10px;
+  }
+}
+
+@keyframes snow {
+  0% {
+    transform: none;
+  }
+
+  50% {
+    transform: translate(10px, calc(var(--run) * 0.5));
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(0, var(--run));
+  }
+}
+
+@keyframes glow {
+  from {
+    scale: 0.95;
+  }
+
+  to {
+    scale: 1.05;
+  }
+}
+
+@keyframes shoot {
+  0%,
+  91% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  92%,
+  96% {
+    opacity: 1;
+  }
+
+  99%,
+  100% {
+    opacity: 0;
+    translate: -190px 85px;
+  }
+}
+
+@keyframes strike {
+  0%,
+  50% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  54%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+
+  94%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes twinkle {
+  to {
+    opacity: 0.35;
+  }
+}

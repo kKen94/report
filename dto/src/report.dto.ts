@@ -1,0 +1,46 @@
+import { Type } from 'class-transformer';
+import { IsISO8601, IsOptional, ValidateNested } from 'class-validator';
+import { AgendaDayDto } from './agenda-day.dto.ts';
+import { CalendarDto } from './calendar.dto.ts';
+import { DeadlineDto } from './deadline.dto.ts';
+import { PlaceDto } from './place.dto.ts';
+import { WeatherDto } from './weather.dto.ts';
+
+/** The report of the day, whole: every page is drawn from it, so the last one is enough where there is no network. */
+export class ReportDto {
+  /** When it was written. */
+  @IsISO8601()
+  writtenAt!: string;
+
+  /** Where the person is; none until they say so. */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => PlaceDto)
+  place?: PlaceDto;
+
+  /** The places they were in before, the last one first. */
+  @ValidateNested({ each: true })
+  @Type(() => PlaceDto)
+  recentPlaces!: PlaceDto[];
+
+  /** The weather there; none until it is known. */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => WeatherDto)
+  weather?: WeatherDto;
+
+  /** The calendars that are read; empty when none is connected. */
+  @ValidateNested({ each: true })
+  @Type(() => CalendarDto)
+  calendars!: CalendarDto[];
+
+  /** Today and the days after it that have something, each from midnight to midnight there. */
+  @ValidateNested({ each: true })
+  @Type(() => AgendaDayDto)
+  days!: AgendaDayDto[];
+
+  /** The ones still to do and the ones done today, the nearest first. */
+  @ValidateNested({ each: true })
+  @Type(() => DeadlineDto)
+  deadlines!: DeadlineDto[];
+}

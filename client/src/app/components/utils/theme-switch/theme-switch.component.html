@@ -1,0 +1,14 @@
+<div class="flex flex-wrap gap-1.5" role="group" aria-label="Tema">
+  @for (option of options; track option.mode) {
+    <button
+      class="chip"
+      type="button"
+      [attr.aria-pressed]="mode() === option.mode"
+      [attr.data-automation]="'theme-' + option.mode"
+      (click)="select(option.mode)"
+    >
+      <report-icon [name]="option.icon" [size]="20" />
+      {{ option.label }}
+    </button>
+  }
+</div>

@@ -1,0 +1,19 @@
+import type { AgendaDay, Calendar } from './appointment.model.ts';
+import type { Deadline } from './deadline.model.ts';
+import type { Place } from './place.model.ts';
+import type { Weather } from './weather.model.ts';
+
+/** The report of the day. */
+export interface Report {
+  writtenAt: Date;
+  /** `null` until somebody chooses it. */
+  place: Place | null;
+  recentPlaces: Place[];
+  /** `null` until it is known, or when what is known is about days gone by. */
+  weather: Weather | null;
+  calendars: Calendar[];
+  /** The days with something in them, today included, in order. */
+  days: AgendaDay[];
+  /** The ones to do and the ones done today, the nearest first. */
+  deadlines: Deadline[];
+}

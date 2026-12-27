@@ -1,0 +1,986 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "report",
+    "version": "1.0.0",
+    "description": "The HTTP api of report, a personal daily report: the routes the app calls, all under `/api`. Every error, whatever the route, answers with the same body, `HttpErrorDto`."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "The origin the app is served from."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Health",
+      "description": "The api’s own state: whether it and its database are up."
+    },
+    {
+      "name": "Report",
+      "description": "The report of the day, whole: what every page is drawn from."
+    },
+    {
+      "name": "Place",
+      "description": "Where the person is: the places to choose from, and the choice."
+    },
+    {
+      "name": "Deadline",
+      "description": "What there is to do by a day: Claude writes it, the app ticks it off."
+    },
+    {
+      "name": "Notice",
+      "description": "The morning notice: which browsers want it, and when."
+    }
+  ],
+  "paths": {
+    "/api/deadlines/{id}": {
+      "patch": {
+        "operationId": "DeadlineController.setDone",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "pattern": "[^\\/#\\?]+?",
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeadlineDoneDto"
+              }
+            }
+          },
+          "description": "DeadlineDoneDto",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeadlineListDto"
+                }
+              }
+            },
+            "description": "The ones to do and the ones done today, the nearest first."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            },
+            "description": "The id is not a number, or `done` is missing."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            },
+            "description": "No deadline has this id."
+          },
+          "500": {
+            "description": "Something failed on the api’s side. The message is a generic one: the real error is only in the log.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Says whether a deadline is done",
+        "tags": [
+          "Deadline"
+        ],
+        "description": "It says how the deadline is, not that it changes, so it can be sent again, or late, with the same result. One done today stays among the `deadlines`, so it can be taken back; from tomorrow it is no longer there."
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "HealthController.get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDto"
+                }
+              }
+            },
+            "description": "The api and its database are up."
+          },
+          "500": {
+            "description": "Something failed on the api’s side. The message is a generic one: the real error is only in the log.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            },
+            "description": "The database does not answer."
+          }
+        },
+        "summary": "Whether the api and its database are up",
+        "tags": [
+          "Health"
+        ],
+        "description": "For the container’s health check and the smoke test after a release. While the api and its database are up, it answers 200 with `status` `ok`, the running build’s `version` (the image tag in production, `dev` on a developer’s machine) and `database` `ok`. When the database does not answer, it answers 503 with the error body."
+      }
+    },
+    "/api/notices/key": {
+      "get": {
+        "operationId": "NoticeController.key",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeKeyDto"
+                }
+              }
+            },
+            "description": "The key."
+          },
+          "500": {
+            "description": "Something failed on the api’s side. The message is a generic one: the real error is only in the log.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The key the notices are signed with",
+        "tags": [
+          "Notice"
+        ],
+        "description": "The public half of the api’s VAPID keys: the browser asks its maker for an address that takes the notices signed with the other half alone. It never changes."
+      }
+    },
+    "/api/notices": {
+      "put": {
+        "operationId": "NoticeController.subscribe",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoticeSubscriptionDto"
+              }
+            }
+          },
+          "description": "NoticeSubscriptionDto",
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "content": {
+              "application/json": {}
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            },
+            "description": "A value is wrong, or the `endpoint` is not of a browser’s maker."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            },
+            "description": "The browser does not take notices any more."
+          },
+          "500": {
+            "description": "Something failed on the api’s side. The message is a generic one: the real error is only in the log.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            },
+            "description": "The maker’s server does not take the notice."
+          }
+        },
+        "summary": "Asks for the morning notice, or changes its time",
+        "tags": [
+          "Notice"
+        ],
+        "description": "Every morning at the `time` given, there where the person is, the browser gets the title of the day with the first appointment and what is due. It gets a first notice right away, to try the way: when that cannot leave, nothing is kept. The same browser asking again changes the time."
+      }
+    },
+    "/api/notices/stop": {
+      "post": {
+        "operationId": "NoticeController.unsubscribe",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoticeAddressDto"
+              }
+            }
+          },
+          "description": "NoticeAddressDto",
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "content": {
+              "application/json": {}
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            },
+            "description": "The `endpoint` is missing."
+          },
+          "500": {
+            "description": "Something failed on the api’s side. The message is a generic one: the real error is only in the log.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Stops the morning notice",
+        "tags": [
+          "Notice"
+        ],
+        "description": "The browser gets no more notices, and its address is forgotten. When it was not there, nothing changes."
+      }
+    },
+    "/api/places": {
+      "get": {
+        "operationId": "PlaceController.search",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "type": "string",
+              "minLength": 2
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceListDto"
+                }
+              }
+            },
+            "description": "The places; none when nothing has that name."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            },
+            "description": "The name is missing, too short or too long."
+          },
+          "500": {
+            "description": "Something failed on the api’s side. The message is a generic one: the real error is only in the log.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            },
+            "description": "Open-Meteo does not answer."
+          }
+        },
+        "summary": "Looks for a place by its name",
+        "tags": [
+          "Place"
+        ],
+        "description": "The places whose name is, or begins with, the `name` given, of two letters or more: six at most, the most likely first, each with the `area` that tells it from the others and its `timeZone`. Open-Meteo is asked for them."
+      }
+    },
+    "/api/places/current": {
+      "put": {
+        "operationId": "PlaceController.choose",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceDto"
+              }
+            }
+          },
+          "description": "PlaceDto",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportDto"
+                }
+              }
+            },
+            "description": "The report, for the new place."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            },
+            "description": "It is not a place, or its time zone does not exist."
+          },
+          "500": {
+            "description": "Something failed on the api’s side. The message is a generic one: the real error is only in the log.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Says where the person is",
+        "tags": [
+          "Place"
+        ],
+        "description": "From now on the report is for that place: the weather, and every day and hour. The answer is the new report, with the weather just read there; when it does not come, the report has the last one it had for that place, or none."
+      }
+    },
+    "/api/report": {
+      "get": {
+        "operationId": "ReportController.get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportDto"
+                }
+              }
+            },
+            "description": "The report."
+          },
+          "500": {
+            "description": "Something failed on the api’s side. The message is a generic one: the real error is only in the log.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The report of the day",
+        "tags": [
+          "Report"
+        ],
+        "description": "Everything the app shows: where the person is, the weather there, the appointments of the next 60 days and the deadlines. The days and the hours are the ones of the `place`; every moment is in ISO 8601. The api answers with what it has kept, at once: how old it is says `readAt`, of the `weather` and of each of the `calendars`. What nobody knows is left out, and is never a zero."
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AppointmentDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "where": {
+            "type": "string"
+          },
+          "allDay": {
+            "type": "boolean"
+          },
+          "start": {
+            "oneOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "format": "date-time",
+                "type": "string"
+              }
+            ]
+          },
+          "end": {
+            "oneOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "format": "date-time",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "allDay"
+        ]
+      },
+      "AgendaDayDto": {
+        "properties": {
+          "day": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "appointments": {
+            "items": {
+              "$ref": "#/components/schemas/AppointmentDto"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "appointments"
+        ]
+      },
+      "CalendarDto": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "readAt": {
+            "oneOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "format": "date-time",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "DeadlineDoneDto": {
+        "properties": {
+          "done": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "done"
+        ]
+      },
+      "DeadlineDto": {
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "day": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "done": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "day",
+          "done"
+        ]
+      },
+      "DeadlineListDto": {
+        "properties": {
+          "deadlines": {
+            "items": {
+              "$ref": "#/components/schemas/DeadlineDto"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "deadlines"
+        ]
+      },
+      "HeadlineDto": {
+        "properties": {
+          "from": {
+            "oneOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "format": "date-time",
+                "type": "string"
+              }
+            ]
+          },
+          "lead": {
+            "type": "string"
+          },
+          "rest": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from",
+          "lead",
+          "rest"
+        ]
+      },
+      "HealthDto": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "version": {
+            "type": "string"
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "version",
+          "database"
+        ]
+      },
+      "HttpErrorDto": {
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "object"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "message"
+        ]
+      },
+      "NoticeAddressDto": {
+        "properties": {
+          "endpoint": {
+            "maxLength": 2000,
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "endpoint"
+        ]
+      },
+      "NoticeKeyDto": {
+        "properties": {
+          "publicKey": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "publicKey"
+        ]
+      },
+      "NoticeSubscriptionDto": {
+        "properties": {
+          "endpoint": {
+            "maxLength": 2000,
+            "type": "string",
+            "format": "url"
+          },
+          "p256dh": {
+            "pattern": "^[\\w-]{80,100}=*$",
+            "type": "string"
+          },
+          "auth": {
+            "pattern": "^[\\w-]{16,40}=*$",
+            "type": "string"
+          },
+          "time": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "endpoint",
+          "p256dh",
+          "auth",
+          "time"
+        ]
+      },
+      "PlaceDto": {
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 200,
+            "type": "string",
+            "minLength": 1
+          },
+          "area": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "latitude": {
+            "maximum": 90,
+            "type": "number",
+            "minimum": -90
+          },
+          "longitude": {
+            "maximum": 180,
+            "type": "number",
+            "minimum": -180
+          },
+          "timeZone": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "latitude",
+          "longitude",
+          "timeZone"
+        ]
+      },
+      "PlaceListDto": {
+        "properties": {
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceDto"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "places"
+        ]
+      },
+      "WeatherDayDto": {
+        "properties": {
+          "day": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "from": {
+            "oneOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "format": "date-time",
+                "type": "string"
+              }
+            ]
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "clear",
+              "partly",
+              "cloud",
+              "drizzle",
+              "shower",
+              "rain",
+              "storm",
+              "snow",
+              "fog"
+            ]
+          },
+          "low": {
+            "type": "integer"
+          },
+          "high": {
+            "type": "integer"
+          },
+          "daylight": {
+            "type": "string",
+            "enum": [
+              "sun",
+              "always",
+              "never"
+            ]
+          },
+          "sunrise": {
+            "oneOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "format": "date-time",
+                "type": "string"
+              }
+            ]
+          },
+          "sunset": {
+            "oneOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "format": "date-time",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "from",
+          "condition",
+          "daylight"
+        ]
+      },
+      "WeatherHourDto": {
+        "properties": {
+          "from": {
+            "oneOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "format": "date-time",
+                "type": "string"
+              }
+            ]
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "clear",
+              "partly",
+              "cloud",
+              "drizzle",
+              "shower",
+              "rain",
+              "storm",
+              "snow",
+              "fog"
+            ]
+          },
+          "temperature": {
+            "type": "integer"
+          },
+          "chance": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from",
+          "condition"
+        ]
+      },
+      "WeatherDto": {
+        "properties": {
+          "readAt": {
+            "oneOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "format": "date-time",
+                "type": "string"
+              }
+            ]
+          },
+          "hours": {
+            "items": {
+              "$ref": "#/components/schemas/WeatherHourDto"
+            },
+            "type": "array"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/WeatherDayDto"
+            },
+            "type": "array"
+          },
+          "headlines": {
+            "items": {
+              "$ref": "#/components/schemas/HeadlineDto"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "readAt",
+          "hours",
+          "days",
+          "headlines"
+        ]
+      },
+      "ReportDto": {
+        "properties": {
+          "writtenAt": {
+            "oneOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "format": "date-time",
+                "type": "string"
+              }
+            ]
+          },
+          "place": {
+            "$ref": "#/components/schemas/PlaceDto"
+          },
+          "recentPlaces": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceDto"
+            },
+            "type": "array"
+          },
+          "weather": {
+            "$ref": "#/components/schemas/WeatherDto"
+          },
+          "calendars": {
+            "items": {
+              "$ref": "#/components/schemas/CalendarDto"
+            },
+            "type": "array"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/AgendaDayDto"
+            },
+            "type": "array"
+          },
+          "deadlines": {
+            "items": {
+              "$ref": "#/components/schemas/DeadlineDto"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "writtenAt",
+          "recentPlaces",
+          "calendars",
+          "days",
+          "deadlines"
+        ]
+      }
+    }
+  }
+}

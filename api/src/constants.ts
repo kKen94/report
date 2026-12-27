@@ -1,0 +1,286 @@
+/**
+ * How long Postgres lets one statement run before cancelling it, so a stuck query cannot hold a connection forever. It
+ * holds for the migrations too, which on this app's tables take milliseconds.
+ */
+const STATEMENT_TIMEOUT_MS = 15_000;
+
+/**
+ * The api's fixed values: the same in every environment, so they are not configuration (that is in configs/). Every
+ * fixed value is here, even one that a single file reads, so each file holds one kind of thing: the architecture spec
+ * fails on a fixed value declared anywhere else.
+ */
+export const CONSTANTS = {
+  /** Every HTTP route starts here; `/mcp` and the client's pages are outside it. */
+  API_PREFIX: '/api',
+  /**
+   * Where a site keeps its metadata (RFC 8615), which is never a page of the client: a client that looks there for an
+   * OAuth login, as Claude does after a 401 from the MCP server, gets the api's 404 from the app, never its page.
+   */
+  WELL_KNOWN_PREFIX: '/.well-known',
+  /** The MCP server, Claude's way in. */
+  MCP: {
+    /** Its path, outside the api's prefix: the client's pages never answer under it. */
+    PATH: '/mcp',
+    /** The name the server gives itself to Claude, beside the running version. */
+    SERVER_NAME: 'report',
+    /** The token the callers send in `Authorization: Bearer <token>`, never in the URL, which ends up in logs. */
+    TOKEN: {
+      /** The shortest token the api takes: `openssl rand -hex 32` gives 64 characters. */
+      MIN_LENGTH: 32,
+      /** The characters a bearer token may have (RFC 6750, `b64token`). */
+      PATTERN: /^[\w.~+/-]+=*$/,
+      /** An `Authorization` header that carries a bearer token: the scheme's case does not count (RFC 9110). */
+      HEADER: /^bearer +(\S+)$/i,
+      /** The line breaks at the end of the token's file, which are not part of the token: `openssl … > file` adds one. */
+      FILE_LINE_BREAKS: /[\r\n]+$/,
+      /** The challenge a 401 carries, as RFC 9110 asks: the token goes in this scheme. */
+      CHALLENGE: 'Bearer',
+    },
+    /** The largest request body the server reads: 1 MiB, the limit of the api's JSON bodies too. A larger one is a 413. */
+    MAX_BODY_BYTES: 1_048_576,
+    /**
+     * The cache rule of every answer: each one answers a single call, so no cache keeps it, and no proxy changes it,
+     * since one that compresses a stream of events holds them back.
+     */
+    CACHE_CONTROL: 'no-store, no-transform',
+    /** What a tool's error adds to its message, so Claude knows whether calling again can help. */
+    ERROR_HINTS: {
+      /** The call was refused, a 4xx: the same arguments get the same answer. */
+      REQUEST: 'Change the arguments before calling the tool again.',
+      /** The server failed, a 5xx: it can pass. */
+      SERVER: 'The failure is on the server’s side: try again in a minute.',
+    },
+  },
+  /** How the api serves the client's build (middlewares/client.middleware.ts). */
+  CLIENT_FILES: {
+    /** The page a navigation to any client route gets: the Angular router takes it from there. */
+    INDEX: '/index.html',
+    /**
+     * The files the client's build names after their content (`outputHashing`): the scripts (`main-2FLNKUW7.js`,
+     * `chunk-BwYTH-US.js`), the global styles and what they load from `media/`, such as the fonts. New content gets a
+     * new name, so a browser may keep them without asking again. The hash is 8 characters or more, of base64url
+     * (letters of both cases, digits, `-` and `_`). Every other file, such as those copied from `public/`, keeps its
+     * name from one version to the next.
+     */
+    HASHED_PATH: /^\/(?:(?:main|polyfills|styles|chunk)-[\w-]{8,}\.(?:css|js)|media\/[^/]+-[\w-]{8,}\.\w+)$/,
+    /** For a hashed file: kept for a year, never asked for again. */
+    CACHE_IMMUTABLE: 'public, max-age=31536000, immutable',
+    /**
+     * For every other file (index.html, the service worker and its ngsw.json, the manifest, the icons): the browser
+     * asks each time whether it changed, and the ETag lets the answer be a 304 without a body. A release reaches the
+     * service worker this way.
+     */
+    CACHE_REVALIDATE: 'no-cache',
+    /** The types of the files the client's build writes. Any other file is sent as bytes, with a warning at start. */
+    CONTENT_TYPES: {
+      '.css': 'text/css; charset=utf-8',
+      '.html': 'text/html; charset=utf-8',
+      '.ico': 'image/x-icon',
+      '.js': 'text/javascript; charset=utf-8',
+      '.json': 'application/json; charset=utf-8',
+      '.png': 'image/png',
+      '.svg': 'image/svg+xml',
+      '.txt': 'text/plain; charset=utf-8',
+      '.webmanifest': 'application/manifest+json; charset=utf-8',
+      '.woff2': 'font/woff2',
+    } as Readonly<Record<string, string>>,
+    /** The type of a file whose extension is not above. */
+    UNKNOWN_TYPE: 'application/octet-stream',
+  },
+  /**
+   * The cache rule of every error answer and of the api's data: never kept, by the browser, the service worker or a
+   * cache on the way. So a 404 for a file the next release adds, or a 503 while the database restarts, does not outlive
+   * the moment, and a deadline Claude has just written shows on the next reading.
+   */
+  CACHE_NEVER: 'no-store',
+  /** The header that carries a request's id: read from the caller when it is well formed, always sent back. */
+  REQUEST_ID_HEADER: 'X-Request-Id',
+  /**
+   * Carries the release every answer of the api comes from. The app's page carries its own: when the two differ another
+   * release is out, and the app starts again on it by itself (client/README.md, "Installation").
+   */
+  RELEASE_HEADER: 'X-Release',
+  /** A caller's request id is kept only when it looks like one: 8 to 64 letters, digits and dashes. */
+  REQUEST_ID_PATTERN: /^[A-Za-z0-9-]{8,64}$/,
+  /** How long a shutdown waits for the open requests: less than the 10 seconds Docker waits before killing. */
+  SHUTDOWN_TIMEOUT_MS: 8_000,
+  /** What the api asks of the services outside, and how long it waits for them. */
+  OUTSIDE: {
+    /** How long a request may take, from the first packet to the last byte: a phone is often waiting for it. */
+    TIMEOUT_MS: 10_000,
+    /** The longest answer the api reads, 20 MB: a calendar of many years is a few of them. */
+    MAX_BYTES: 20_000_000,
+    /** How the api calls itself: a name that says nothing about who runs it. */
+    USER_AGENT: 'report/1.0',
+  },
+  /** The places the report can be written for. */
+  PLACES: {
+    /** How many a search gives. */
+    FOUND: 6,
+    /** How many of the places chosen before are kept at hand. */
+    RECENT: 5,
+  },
+  /** The weather, which Open-Meteo forecasts (https://open-meteo.com/en/docs). */
+  WEATHER: {
+    FORECAST_URL: 'https://api.open-meteo.com/v1/forecast',
+    SEARCH_URL: 'https://geocoding-api.open-meteo.com/v1/search',
+    /** What the sky does, from the best to the worst for who is outside; the drawings of the app are one for each. */
+    CONDITIONS: ['clear', 'partly', 'cloud', 'drizzle', 'shower', 'rain', 'storm', 'snow', 'fog'],
+    /** Whether the sun rises and sets, or is up all day, or all night. */
+    DAYLIGHTS: ['sun', 'always', 'never'],
+    /** How many days are asked for, today included: the most the report shows. */
+    DAYS: 7,
+    /** How many hours the report has, from the midnight today began at: today, tomorrow and the day after. */
+    HOURS: 72,
+    /**
+     * What each WMO code means here, but for a light rain: that is a `shower` when the sun gets through, a `drizzle`
+     * when it does not (`LIGHT_RAIN`).
+     */
+    CODES: {
+      0: 'clear',
+      1: 'clear',
+      2: 'partly',
+      3: 'cloud',
+      45: 'fog',
+      48: 'fog',
+      55: 'rain',
+      57: 'rain',
+      63: 'rain',
+      65: 'rain',
+      67: 'rain',
+      71: 'snow',
+      73: 'snow',
+      75: 'snow',
+      77: 'snow',
+      81: 'rain',
+      82: 'rain',
+      85: 'snow',
+      86: 'snow',
+      95: 'storm',
+      96: 'storm',
+      99: 'storm',
+    } as Readonly<Record<number, 'clear' | 'partly' | 'cloud' | 'fog' | 'rain' | 'snow' | 'storm'>>,
+    LIGHT_RAIN: {
+      /** The codes of a light rain, or of a drizzle. */
+      CODES: [51, 53, 56, 61, 66, 80],
+      /** Under this chance, in hundredths, it is not worth a word: the sky is as its clouds have it. */
+      MIN_CHANCE: 20,
+    },
+    /** How much of the sky the clouds cover, in hundredths, up to which it is of that kind. */
+    CLOUDS: { CLEAR: 25, PARTLY: 85 },
+    /** The hours, there, a day's word is made of: from 7 to 21, when people are outside. */
+    DAYTIME: { FROM: 7, TO: 21 },
+    /** How many hours of the daytime it takes for the day to be called after them. */
+    DAY_WORD: { SNOW: 2, RAIN: 2, WET: 3, FOG: 5 },
+  },
+  /** The sentences about the sky (helpers/headlines.helper.ts). */
+  HEADLINES: {
+    /** How many days have them: today and tomorrow. */
+    DAYS: 2,
+    /** From this hour on, what to do is about tomorrow. */
+    LATE_HOUR: 20,
+    /** From this hour on, the day has begun, even if the sun is not up yet: people read it to dress. */
+    EARLY_HOUR: 5,
+    /** How long before the sunset it is time to go out for the last light. */
+    LAST_LIGHT_MS: 70 * 60_000,
+    /** How long before it begins the rain of an evening is worth a word: in the morning, the day comes first. */
+    EVENING_NOTICE_MS: 6 * 3_600_000,
+    /** For how long it is worth saying that a rain is over. */
+    OVER_MS: 3 * 3_600_000,
+    /** How far a night goes, from the evening, when it says whether it freezes. */
+    NIGHT_MS: 14 * 3_600_000,
+    /** What comes while people sleep, said in the evening, for each kind of spell. */
+    TONIGHT: {
+      storm: 'Stanotte temporale.',
+      snow: 'Stanotte nevica.',
+      rain: 'Stanotte piove.',
+      light: 'Stanotte due gocce.',
+      fog: 'Stanotte c’è nebbia.',
+    },
+    /** From the coldest: what to say on a day in the sun, under a high of that many degrees. */
+    CLOTHES: [
+      { under: 6, say: 'Copriti bene.' },
+      { under: 14, say: 'Serve la giacca.' },
+      { under: 30, say: 'Oggi si sta fuori.' },
+    ],
+    /** What to say from there on. */
+    HOT: 'Stai all’ombra.',
+  },
+  /** The calendars, read from their secret iCal addresses. */
+  CALENDARS: {
+    /** The appointments kept go from yesterday, there, to this many days ahead. */
+    DAYS_AHEAD: 92,
+    /**
+     * The most times of a repeated appointment the api counts, from its first: one of every day reaches here after 54
+     * years, so only a rule that repeats by the minute or by the second stops here.
+     */
+    MAX_REPEATS: 20_000,
+    /** What an appointment without a title is called. */
+    UNTITLED: 'Impegno senza titolo',
+  },
+  /** The days the report has the appointments of, today included. */
+  AGENDA_DAYS: 60,
+  /** What a deadline may hold: Claude writes them. */
+  DEADLINES: { TITLE_LENGTH: 200, NOTE_LENGTH: 1_000 },
+  /** The morning notice, which the browser's maker delivers (Web Push, RFC 8030). */
+  NOTICES: {
+    /**
+     * The servers of the browsers' makers: Apple, Google, Mozilla and Microsoft. The api sends to no other, so nobody can
+     * have it call an address of the network it is in.
+     */
+    HOSTS: /^(?:[\w-]+\.)*(?:push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/,
+    /** After this long the notice is about a morning that is over, so it is not sent, nor delivered, any more. */
+    LATE_MS: 60 * 60_000,
+    /** What the notice opens. */
+    PAGE: '/oggi',
+    ICON: '/icons/icon-192.png',
+  },
+  /** What the api does by itself, besides answering. */
+  BACKGROUND: {
+    /** How often it looks whether there is something to do. */
+    EVERY_MS: 60_000,
+    /** How long the weather and the calendars are good for: Open-Meteo has news every 15 minutes. */
+    FRESH_MS: 10 * 60_000,
+    /** How long it waits before asking again who did not answer. */
+    RETRY_MS: 3 * 60_000,
+  },
+  /** The time zone of the days until a place is chosen. */
+  FIRST_TIME_ZONE: 'Europe/Rome',
+  /** The pool of connections to Postgres. */
+  DATABASE: {
+    /** At most this many open connections: one person uses the app, and Postgres reserves memory for each connection. */
+    POOL_SIZE: 5,
+    /** How long a query waits for a free connection, or for a new one to open, before it fails. pg's default is forever. */
+    CONNECT_TIMEOUT_MS: 5_000,
+    /** How long Postgres lets one statement run before cancelling it: see above. */
+    STATEMENT_TIMEOUT_MS,
+    /**
+     * How long the api waits for Postgres to answer a query. One second more than the statement timeout, so Postgres
+     * normally cancels first, with an error that says why; this one ends the wait when Postgres cannot answer at all, as
+     * when its container is paused, where a query would otherwise wait forever.
+     */
+    QUERY_TIMEOUT_MS: STATEMENT_TIMEOUT_MS + 1_000,
+  },
+  /** The environments the api runs in, which `NODE_ENV` names. */
+  NODE_ENVIRONMENTS: ['development', 'test', 'production'],
+  /** The levels the logger knows (winston's), from the most to the least severe. */
+  LOG_LEVELS: ['error', 'warn', 'info', 'http', 'verbose', 'debug', 'silly'],
+  /** How far the log follows causes of causes: Drizzle wraps the driver's error, which can wrap a socket's. */
+  CAUSE_DEPTH: 5,
+  /** The methods an OpenAPI path holds its operations under, as the specification lists them. */
+  OPENAPI_METHODS: ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'],
+  /** Where a `$ref` of the contract finds the schema of a dto class: under the class's name. */
+  OPENAPI_SCHEMAS: '#/components/schemas/',
+  /**
+   * The tags that group the contract's operations, one per controller, with what its routes are about.
+   * routing-controllers-openapi tags each operation with its controller's name, without `Controller`: Spectral fails on
+   * an operation whose tag is not here, and the contract test on a tag here that no operation uses.
+   */
+  OPENAPI_TAGS: [
+    { name: 'Health', description: 'The api’s own state: whether it and its database are up.' },
+    { name: 'Report', description: 'The report of the day, whole: what every page is drawn from.' },
+    { name: 'Place', description: 'Where the person is: the places to choose from, and the choice.' },
+    { name: 'Deadline', description: 'What there is to do by a day: Claude writes it, the app ticks it off.' },
+    { name: 'Notice', description: 'The morning notice: which browsers want it, and when.' },
+  ],
+} as const;

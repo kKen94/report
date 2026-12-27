@@ -1,0 +1,31 @@
+@if (state() === 'on' || state() === 'off') {
+  <div class="flex items-center justify-between gap-3">
+    <label class="chip">
+      Alle
+      <input
+        class="bg-transparent font-[620]"
+        type="time"
+        data-automation="notice-time"
+        [value]="time()"
+        (change)="setTime($event)"
+      />
+    </label>
+    <button
+      class="group p-1.5"
+      type="button"
+      role="switch"
+      aria-label="Avviso del mattino"
+      data-automation="notice-switch"
+      [attr.aria-checked]="state() === 'on'"
+      [attr.aria-busy]="busy()"
+      (click)="toggle()"
+    >
+      <span class="block h-8 w-14 rounded-full bg-shape p-1 transition-colors group-aria-checked:bg-ink">
+        <span
+          class="block size-6 rounded-full bg-paper transition-transform ease-smooth group-aria-checked:translate-x-6"
+        ></span>
+      </span>
+    </button>
+  </div>
+}
+<p class="mt-2.5 text-[15px] text-quiet" aria-live="polite">{{ text() }}</p>

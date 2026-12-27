@@ -1,0 +1,27 @@
+import { Type } from 'class-transformer';
+import { IsISO8601, ValidateNested } from 'class-validator';
+import { HeadlineDto } from './headline.dto.ts';
+import { WeatherDayDto } from './weather-day.dto.ts';
+import { WeatherHourDto } from './weather-hour.dto.ts';
+
+/** The weather of the place, as Open-Meteo last forecast it. */
+export class WeatherDto {
+  /** When Open-Meteo gave it: it can be older than the report, when it does not answer. */
+  @IsISO8601()
+  readAt!: string;
+
+  /** Three days of hours, from the midnight today began at. */
+  @ValidateNested({ each: true })
+  @Type(() => WeatherHourDto)
+  hours!: WeatherHourDto[];
+
+  /** Today and the days after it. */
+  @ValidateNested({ each: true })
+  @Type(() => WeatherDayDto)
+  days!: WeatherDayDto[];
+
+  /** The sentences of today and tomorrow, in order. */
+  @ValidateNested({ each: true })
+  @Type(() => HeadlineDto)
+  headlines!: HeadlineDto[];
+}

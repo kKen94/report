@@ -1,0 +1,27 @@
+<svg class="size-full" viewBox="0 0 162 156" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+  <rect class="fill-shape" x="62" y="66" width="86" height="104" rx="13" />
+  @for (row of rows(); track row.y) {
+    <g [attr.transform]="'translate(80 ' + row.y + ')'">
+      <circle class="piece animate-pop" [class]="row.isDone ? 'fill-ink' : 'fill-ground'" [style.--n]="$index" r="7" />
+      @if (row.isDone) {
+        <path
+          class="fill-none stroke-ground"
+          d="M-3 .3L-.9 2.5 3.2-2"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      }
+      <rect
+        class="origin-left animate-across [transform-box:fill-box]"
+        [class]="row.isDone ? 'fill-ground' : 'fill-strong'"
+        [style.--n]="$index + 1"
+        x="14"
+        y="-4"
+        [attr.width]="row.width"
+        height="8"
+        rx="4"
+      />
+    </g>
+  }
+</svg>

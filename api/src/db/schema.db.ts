@@ -1,0 +1,102 @@
+import {
+  boolean,
+  date,
+  doublePrecision,
+  index,
+  integer,
+  jsonb,
+  primaryKey,
+  snakeCase,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
+import type { Forecast } from '@models';
+
+/**
+ * The database's tables, written in TypeScript: drizzle-kit generates the SQL migrations from this file
+ * (drizzle.config.ts), and the repositories query the tables through it. Each is declared with `snakeCase.table`, so a
+ * `timeZone` field is a `time_zone` column.
+ *
+ * The rules on the values are in the services alone: here a column only says its type and whether it can be empty.
+ */
+
+/** The places somebody chose: the last one chosen is where the report is for. */
+export const places = snakeCase.table('places', {
+  /** Its number in GeoNames. */
+  id: integer().primaryKey(),
+  name: text().notNull(),
+  area: text(),
+  latitude: doublePrecision().notNull(),
+  longitude: doublePrecision().notNull(),
+  timeZone: text().notNull(),
+  chosenAt: timestamp({ withTimezone: true }).notNull(),
+});
+
+/** The last forecast of each place, as Open-Meteo gave it: it stays when the next one does not come. */
+export const forecasts = snakeCase.table('forecasts', {
+  placeId: integer()
+    .primaryKey()
+    .references(() => places.id, { onDelete: 'cascade' }),
+  readAt: timestamp({ withTimezone: true }).notNull(),
+  forecast: jsonb().$type<Forecast>().notNull(),
+});
+
+/** The calendars, by the key made from their address: the address is never here. */
+export const calendars = snakeCase.table('calendars', {
+  key: text().primaryKey(),
+  name: text(),
+  readAt: timestamp({ withTimezone: true }).notNull(),
+});
+
+/**
+ * The appointments of each calendar, one row for each time they happen, in the days around today. A row has `startAt`
+ * and `endAt`, or `firstDay` and `lastDay` when it takes whole days.
+ */
+export const appointments = snakeCase.table(
+  'appointments',
+  {
+    calendarKey: text()
+      .notNull()
+      .references(() => calendars.key, { onDelete: 'cascade' }),
+    id: text().notNull(),
+    title: text().notNull(),
+    where: text('location'),
+    startAt: timestamp({ withTimezone: true }),
+    endAt: timestamp({ withTimezone: true }),
+    firstDay: date({ mode: 'string' }),
+    lastDay: date({ mode: 'string' }),
+  },
+  table => [primaryKey({ columns: [table.calendarKey, table.id] })],
+);
+
+/** What there is to do by a day. */
+export const deadlines = snakeCase.table(
+  'deadlines',
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    title: text().notNull(),
+    day: date({ mode: 'string' }).notNull(),
+    note: text(),
+    doneAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [index().on(table.day)],
+);
+
+/** The browsers that want the morning notice. */
+export const noticeSubscriptions = snakeCase.table('notice_subscriptions', {
+  endpoint: text().primaryKey(),
+  p256dh: text().notNull(),
+  auth: text().notNull(),
+  /** There where the person is, as `HH:MM`. */
+  time: text().notNull(),
+  sentDay: date({ mode: 'string' }),
+});
+
+/** The keys the notices are signed with: one row, made at the first use. New ones would silence every browser. */
+export const noticeKeys = snakeCase.table('notice_keys', {
+  /** Always true, so there is never a second row. */
+  only: boolean().primaryKey().default(true),
+  publicKey: text().notNull(),
+  privateKey: text().notNull(),
+});

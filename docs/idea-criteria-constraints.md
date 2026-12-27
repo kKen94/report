@@ -1,0 +1,92 @@
+# Idea, criteria and constraints
+
+## The idea
+
+One page to open in the morning, which says what matters about the day: the weather where you are, your appointments,
+what is due. It says it in a sentence, and draws it as a line from the sunrise to the sunset. The other things a person
+looks at every day come one page at a time, each with its own colour.
+
+It is for one person, on a server of their own. The code is open, for whoever wants theirs.
+
+## What it has to do
+
+The decisions already made, written so that they can be checked. The other documents cite them by their code.
+
+### The day
+
+| Code | Criterion                                                                                                                 |
+| ---- | ------------------------------------------------------------------------------------------------------------------------- |
+| D1   | The first page says the day in one sentence, true at the moment it is read.                                               |
+| D2   | The day is also a line, from the sunrise to the sunset, with the light, the rain, the appointments and the moment it is.  |
+| D3   | What the app does not know, it says: how old the weather is, which calendar has not answered. A missing value is no zero. |
+| D4   | The sentence comes in the morning too, as a notice, at the time chosen.                                                   |
+
+### The place
+
+| Code | Criterion                                                                                                    |
+| ---- | ------------------------------------------------------------------------------------------------------------ |
+| P1   | Every hour, and which day is today, are the ones of the place chosen: never the phone's, never the server's. |
+| P2   | The place changes in the app, by looking for its name.                                                       |
+
+### What it reads and what it writes
+
+| Code | Criterion                                                                     |
+| ---- | ----------------------------------------------------------------------------- |
+| R1   | The calendars are only read.                                                  |
+| R2   | The deadlines are written from a chat with Claude, and ticked off in the app. |
+
+### Whoever it is about
+
+| Code | Criterion                                                                                             |
+| ---- | ----------------------------------------------------------------------------------------------------- |
+| W1   | Nobody gets in without the login. Claude gets in with a token, and reaches the deadlines alone.       |
+| W2   | The code is public. No personal data, no secret and no address of a server is ever in the repository. |
+| W3   | The app talks to its own server alone, and what that server asks outside says as little as it can.    |
+
+### On the phone
+
+| Code | Criterion                                                                                                                        |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------- |
+| A1   | It installs on the Home Screen, and opens without a network on the last report.                                                  |
+| A2   | A new release is on the screen as soon as the server has it. Nobody closes the app for it, and it never interrupts.              |
+| A3   | It follows the phone, light or dark. Every text has a contrast of at least 4.5 to 1, and whoever asks for less motion gets none. |
+
+### Who maintains it
+
+| Code | Criterion                                                                                     |
+| ---- | --------------------------------------------------------------------------------------------- |
+| M1   | One person can maintain it: `npm run verify` runs on their machine the same checks as the CI. |
+| M2   | The services it uses cost nothing.                                                            |
+| M3   | A release needs nobody, comes after a copy of the database, and can be undone.                |
+
+## The pages, in order
+
+| Page         | What it shows                                                                                           | State |
+| ------------ | ------------------------------------------------------------------------------------------------------- | ----- |
+| Oggi, Agenda | the day in a sentence and as a line; the appointments and the deadlines                                 | works |
+| Viaggi, Casa | on a trip, the hour and the sky of the place, the bookings, when to leave; at home, what is not working | next  |
+| Notizie      | a few titles a day, and the parcels on their way                                                        | later |
+| Soldi        | what was spent, the subscriptions, what to set aside for the taxes                                      | later |
+| Salute       | the sleep, the steps, a summary of the week                                                             | later |
+| Cena         | what there is for dinner and what is missing, from [menu](https://github.com/kKen94/menu)               | later |
+
+Before Soldi and Salute there are decisions to take on how a release arrives and on who reads what
+([ADR 0009](adr/0009-public-code-private-data.md)).
+
+## The constraints, with their numbers
+
+Checked on 27 December 2026.
+
+| What                             | Limit                                                                                                                   | What follows                                                                                   |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Weather, from Open-Meteo         | [fewer than 10,000 calls a day](https://open-meteo.com/en/terms), for uses that are not commercial, with a link to it   | It is asked for every 10 minutes, 144 times a day, and kept                                    |
+| GitHub, without an account       | [60 requests an hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) from one address | The server looks for a release every 5 minutes, with one request                               |
+| Notices on the iPhone            | [only for an app on the Home Screen](https://webkit.org/?p=13878), after a tap                                          | The settings ask for them with a button                                                        |
+| The secret address of a calendar | [whoever has it reads the calendar](https://support.google.com/calendar/answer/37648?hl=en)                             | It is a secret, in a file on the server ([0006](adr/0006-calendars-by-secret-address.md))      |
+| An installed app on the iPhone   | it stays in memory for days, and keeps the icon it was added with                                                       | The app looks for a new release by itself ([0008](adr/0008-the-app-starts-again-by-itself.md)) |
+
+## Still open
+
+- **The notice on a real iPhone,** and the app on its Home Screen: tried so far on a simulated one.
+- **How to correct the forecast with the weather stations nearby.** Over a week, around nine Italian towns, it brought
+  the average error from 1.4 to 1.0 degrees.

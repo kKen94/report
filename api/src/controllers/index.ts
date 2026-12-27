@@ -1,0 +1,8 @@
+import { DeadlineController } from './deadline.controller.ts';
+import { HealthController } from './health.controller.ts';
+import { NoticeController } from './notice.controller.ts';
+import { PlaceController } from './place.controller.ts';
+import { ReportController } from './report.controller.ts';
+
+/** Every controller, in the order routing-controllers registers them (app.ts). */
+export const CONTROLLERS = [HealthController, ReportController, PlaceController, DeadlineController, NoticeController];

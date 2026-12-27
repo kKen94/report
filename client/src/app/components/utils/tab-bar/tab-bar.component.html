@@ -1,0 +1,19 @@
+<nav
+  class="fixed inset-x-0 bottom-0 z-30 flex border-t border-hair bg-paper px-1.5 pb-[env(safe-area-inset-bottom)] desk:hidden"
+  aria-label="Sezioni"
+>
+  @for (link of links; track link.path) {
+    <a
+      class="group flex h-[62px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] text-[13px] leading-tight font-[580] text-quiet no-underline -outline-offset-4 tint aria-[current=page]:text-ink"
+      [style.--h]="link.hue"
+      [routerLink]="link.path"
+      routerLinkActive=""
+      ariaCurrentWhenActive="page"
+    >
+      <span class="grid h-[31px] w-[58px] place-items-center rounded-2xl group-aria-[current=page]:bg-shape">
+        <report-icon [name]="link.icon" />
+      </span>
+      {{ link.label }}
+    </a>
+  }
+</nav>

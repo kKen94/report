@@ -1,0 +1,56 @@
+<div class="line">
+  <div class="track">
+    @for (part of line().parts; track part.from) {
+      <span
+        class="tint"
+        [class]="part.tone"
+        [style.--h]="part.hue"
+        [style.left.%]="part.from"
+        [style.width.%]="part.size + 0.3"
+      ></span>
+    }
+    @for (spell of line().wet; track spell.from) {
+      <span
+        class="wet tint"
+        [class.light]="spell.condition === 'shower' || spell.condition === 'drizzle'"
+        [style.left.%]="spell.from"
+        [style.width.%]="spell.size + 0.3"
+      >
+        <svg aria-hidden="true">
+          <pattern [id]="'wet-' + $index" [attr.width]="spell.mark.step" height="16" patternUnits="userSpaceOnUse">
+            <path [attr.d]="spell.mark.path" />
+          </pattern>
+          <rect width="100%" height="100%" [attr.fill]="'url(#wet-' + $index + ')'" />
+        </svg>
+      </span>
+    }
+  </div>
+  @for (dot of line().dots; track $index) {
+    <i class="dot" [style.left.%]="dot"></i>
+  }
+  @if (!line().isTomorrow) {
+    <input
+      class="scrub"
+      type="range"
+      aria-label="Scorri la giornata"
+      data-automation="day-line"
+      [min]="line().from"
+      [max]="line().to"
+      step="60000"
+      [value]="shown()"
+      [attr.aria-valuetext]="reading()"
+      (input)="look($event)"
+      (change)="letGo()"
+    />
+    <i class="hand" [class.dragged]="peek() !== undefined" [style.--at]="share()"></i>
+  }
+</div>
+<p class="ends">
+  <span
+    ><span class="sr-only">{{ line().startName }} </span>{{ line().start }}</span
+  >
+  <b>{{ reading() }}</b>
+  <span
+    ><span class="sr-only">{{ line().endName }} </span>{{ line().end }}</span
+  >
+</p>

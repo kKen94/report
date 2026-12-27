@@ -1,0 +1,226 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/mona-sans';
+
+/*
+ * The palette. A page has one hue, `--h`, and every colour is made of it: how light it is and how much colour it has are
+ * the same for all, so the pages differ and still go together. `--c` takes colour away, for a grey sky. Each colour holds
+ * its light and its dark value in light-dark(), which follows `color-scheme`: the system's, or the one the theme switch
+ * sets on <html> through `data-theme`. Text stands on them at 4.5:1 or more in both themes, whatever the hue.
+ *
+ * `tint` goes on <body>, for the page, and on whatever has a hue of its own, such as a tile.
+ */
+@utility tint {
+  --c: 1;
+  --ground: light-dark(oklch(93% calc(0.034 * var(--c)) var(--h)), oklch(26.5% calc(0.03 * var(--c)) var(--h)));
+  --shape: light-dark(oklch(87.5% calc(0.06 * var(--c)) var(--h)), oklch(39% calc(0.05 * var(--c)) var(--h)));
+  --strong: light-dark(oklch(81% calc(0.085 * var(--c)) var(--h)), oklch(58.5% calc(0.083 * var(--c)) var(--h)));
+  --ink: light-dark(oklch(34% calc(0.05 * var(--c)) var(--h)), oklch(92% calc(0.032 * var(--c)) var(--h)));
+  --quiet: light-dark(oklch(46% calc(0.05 * var(--c)) var(--h)), oklch(79% calc(0.035 * var(--c)) var(--h)));
+  --paper: light-dark(oklch(98.5% calc(0.008 * var(--c)) var(--h)), oklch(20% calc(0.016 * var(--c)) var(--h)));
+  --hair: light-dark(oklch(90% calc(0.026 * var(--c)) var(--h)), oklch(33% calc(0.03 * var(--c)) var(--h)));
+  --lit: light-dark(oklch(97% 0.07 95deg), oklch(88% 0.1 95deg));
+  --sun: light-dark(oklch(88% 0.115 88deg), oklch(80% 0.11 88deg));
+}
+
+/*
+ * `ground` is under the page's drawing, `shape` and `strong` draw it, `ink` and `quiet` write, `paper` is the rest of
+ * the page and `hair` its lines. The drawings move once, when they appear: `--n` puts them in a row. `late` keeps what
+ * says «loading» hidden for its first moments: an answer that comes at once shows no flash of it.
+ */
+@theme inline {
+  --font-sans: 'Mona Sans Variable', system-ui, -apple-system, 'Segoe UI', roboto, sans-serif;
+  --breakpoint-desk: 42.5rem;
+  --breakpoint-wide: 62.5rem;
+  --color-ground: var(--ground);
+  --color-shape: var(--shape);
+  --color-strong: var(--strong);
+  --color-ink: var(--ink);
+  --color-quiet: var(--quiet);
+  --color-paper: var(--paper);
+  --color-hair: var(--hair);
+  --color-lit: var(--lit);
+  --color-sun: var(--sun);
+  --ease-smooth: cubic-bezier(0.22, 0.8, 0.2, 1);
+  --animate-late: late 1ms 150ms both;
+  --animate-enter: enter 0.7s cubic-bezier(0.22, 0.8, 0.2, 1) calc(var(--n, 0) * 0.09s) backwards;
+  --animate-pop: pop 0.9s cubic-bezier(0.22, 0.8, 0.2, 1) calc(var(--n, 0) * 0.11s) both;
+  --animate-across: across 0.9s cubic-bezier(0.22, 0.8, 0.2, 1) calc(var(--n, 0) * 0.11s) both;
+  --animate-slice: slice 1.4s cubic-bezier(0.22, 0.8, 0.2, 1) both;
+
+  @keyframes late {
+    from {
+      visibility: hidden;
+    }
+  }
+
+  /* What is entering is not what the browser holds still for the reader: Safari would scroll the page after it. */
+  @keyframes enter {
+    from {
+      overflow-anchor: none;
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    to {
+      overflow-anchor: none;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      transform: scale(0);
+    }
+  }
+
+  @keyframes across {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes slice {
+    from {
+      stroke-dasharray: 0 100;
+    }
+  }
+}
+
+/* By night the sky is dark in both themes; on a phone the header is a part of it. */
+@custom-variant night (body[data-night] &);
+
+/* A sentence that opens a page: how things are, and what to do. */
+@utility headline {
+  font-size: clamp(30px, 8.8vw, 38px);
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+/* A card that opens a page of its own. */
+@utility tile {
+  position: relative;
+  overflow: hidden;
+  padding: 13px 14px;
+  border-radius: 18px;
+  background-color: var(--ground);
+  color: var(--ink);
+  text-decoration-line: none;
+  transition: scale 0.25s var(--ease-smooth);
+
+  &:active {
+    scale: 0.975;
+  }
+}
+
+/* A choice among a few, or a button that goes with them. */
+@utility chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 22px;
+  background-color: var(--ground);
+  font-size: 15px;
+  font-weight: 560;
+  text-align: left;
+
+  &[aria-pressed='true'] {
+    background-color: var(--shape);
+    box-shadow: inset 0 0 0 2px var(--ink);
+  }
+}
+
+/* A line of a list, tall enough for a finger. */
+@utility row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 58px;
+  padding-block: 9px;
+  border-top: 1px solid var(--hair);
+
+  &:last-child {
+    border-bottom: 1px solid var(--hair);
+  }
+}
+
+/* A piece of a drawing that moves around its own middle. */
+@utility piece {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    scroll-padding-block: 72px;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.42;
+    transition: background-color 0.5s;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  /* They take the keyboard's place when a page or a sheet opens, and it does not show there. */
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* The agenda's tile opens into its page, and the page closes back into the tile. */
+::view-transition-group(opening) {
+  overflow: clip;
+  border-radius: 22px;
+  animation-duration: 0.48s;
+  animation-timing-function: cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+
+::view-transition-old(opening),
+::view-transition-new(opening) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0 0;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

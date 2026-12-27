@@ -1,0 +1,79 @@
+{
+  "name": "report",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A personal daily report: weather, appointments and deadlines, with an MCP server so an assistant can write the deadlines.",
+  "type": "module",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "workspaces": [
+    "dto",
+    "api",
+    "client"
+  ],
+  "scripts": {
+    "build": "npm run build -w dto && npm run build -w api && npm run build -w client",
+    "typecheck": "npm run typecheck -w api && npm run typecheck -w client",
+    "prelint": "npm run build -w dto && npm run generate:api -w client",
+    "lint": "eslint dto api client --max-warnings 0 && npm run lint:css -w client",
+    "lint:fix": "npm run prelint && eslint dto api client --fix --max-warnings 0 && npm run lint:css -w client -- --fix && npm run format",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "secrets": "secretlint --maskSecrets \"**/*\"",
+    "check:circular": "npm run check:circular -w api && npm run check:circular -w client",
+    "knip": "knip",
+    "check:licences": "licensee --production --errors-only",
+    "audit:deps": "npm audit --omit=dev --audit-level=high",
+    "test": "npm test -w api && npm test -w client",
+    "test:arch": "npm run test:arch -w api && npm run test:arch -w client",
+    "test:links": "npm run test:links -w api",
+    "contract:approve": "npm run contract:approve -w api",
+    "verify": "npm run build -w dto && npm run typecheck && npm run lint && npm run format:check && npm run secrets && npm run check:circular && npm run knip && npm run check:licences && npm run audit:deps && npm test && npm run build -w api && npm run build -w client",
+    "db:dev": "docker compose -f compose.dev.yaml up --detach --wait",
+    "db:dev:stop": "docker compose -f compose.dev.yaml stop",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
+    "@eslint/js": "^10.0.1",
+    "@secretlint/secretlint-rule-preset-recommend": "^13.1.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-import-resolver-typescript": "^4.4.6",
+    "eslint-plugin-import-x": "^4.20.1",
+    "husky": "^9.1.7",
+    "knip": "^6.56.0",
+    "licensee": "13.0.0",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "secretlint": "^14.1.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
+  },
+  "overrides": {
+    "madge": {
+      "typescript": "$typescript"
+    },
+    "routing-controllers-openapi": {
+      "reflect-metadata": "^0.2.2"
+    },
+    "@modelcontextprotocol/server": "2.5.0"
+  },
+  "allowScripts": {
+    "@swc/core": false,
+    "fsevents": false,
+    "cpu-features": false,
+    "protobufjs": false,
+    "ssh2": false,
+    "@scarf/scarf": false,
+    "@parcel/watcher": false,
+    "esbuild": false,
+    "lmdb": false,
+    "msgpackr-extract": false
+  }
+}

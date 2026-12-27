@@ -1,0 +1,44 @@
+/* A round tick, and the line that strikes out what is done. */
+.tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: none;
+  transition: background-color 0.2s;
+  cursor: pointer;
+  appearance: none;
+}
+
+.tick::before {
+  content: '';
+  width: 12px;
+  height: 6px;
+  border: solid var(--paper);
+  border-width: 0 0 2.5px 2.5px;
+  border-radius: 1px;
+  transform: translateY(-2px) rotate(-45deg) scale(0);
+  transition: transform 0.25s var(--ease-smooth);
+}
+
+.tick:checked {
+  background: var(--ink);
+}
+
+.tick:checked::before {
+  transform: translateY(-2px) rotate(-45deg);
+}
+
+.struck {
+  background: linear-gradient(currentcolor, currentcolor) 0 55% / 0 1.5px no-repeat;
+  font-weight: 580;
+  transition: background-size 0.3s var(--ease-smooth);
+}
+
+.tick:checked ~ span .struck {
+  background-size: 100% 1.5px;
+}

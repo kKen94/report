@@ -1,0 +1,40 @@
+<ng-template #wayOut>
+  @if (problem() === 'signed-out') {
+    <a
+      [class]="
+        stale()
+          ? '-my-2.5 inline-flex min-h-11 items-center font-[580] underline underline-offset-4'
+          : 'mt-1 chip bg-shape no-underline'
+      "
+      [attr.href]="here()"
+      data-automation="sign-in"
+    >
+      Entra di nuovo
+    </a>
+  } @else {
+    <button
+      [class]="stale() ? '-my-2.5 min-h-11 font-[580] underline underline-offset-4' : 'mt-1 chip bg-shape'"
+      type="button"
+      [attr.aria-disabled]="retrying()"
+      data-automation="retry"
+      (click)="tryAgain()"
+    >
+      {{ retrying() ? 'Riprovo…' : 'Riprova' }}
+    </button>
+  }
+</ng-template>
+@if (stale()) {
+  <div class="flex items-start gap-2.5 text-[15px] text-quiet" role="status">
+    <report-icon class="mt-3" name="offline" [size]="20" />
+    <p class="py-2.5">
+      {{ words().title }} {{ consequence() }}.
+      <ng-container [ngTemplateOutlet]="wayOut" />
+    </p>
+  </div>
+} @else {
+  <div class="grid max-w-[520px] justify-items-start gap-2 rounded-[18px] bg-ground p-5" role="alert">
+    <h2 class="text-xl leading-tight font-[620]">{{ words().title }}</h2>
+    <p>{{ words().text }}</p>
+    <ng-container [ngTemplateOutlet]="wayOut" />
+  </div>
+}
