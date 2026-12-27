@@ -1,3 +1,4 @@
+import ICAL from 'ical.js';
 import { describe, expect, it, vi } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { calendarContentOf, logger } from '@helpers';
@@ -280,14 +281,81 @@ describe('Given the file of a calendar', () => {
       expect(read([birthday, over])).toEqual(['Compleanno 2027-01-10/2027-01-10']);
     });
 
-    it('Then one that repeats without end by the minute stops, and the log says so', () => {
+    // Twenty thousand times take a second, and many on a busy machine: what stops it here is the count, not the time.
+    it('Then one that repeats without end by the minute stops, and the log says so', { timeout: 60_000 }, () => {
       expect.assertions(2);
       const warn = vi.spyOn(logger, 'warn');
 
       const endless = ['UID:e', 'SUMMARY:Bip', 'DTSTART:20260901T090000Z', 'RRULE:FREQ=MINUTELY'];
 
-      expect(read([endless])).toEqual([]);
+      expect(calendarContentOf(calendarFile([endless]), THREE_WEEKS, 60_000).appointments).toEqual([]);
       expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('repeats too many times'));
+    });
+  });
+
+  describe('When a repetition rule never ends to be read', () => {
+    it.each([
+      ['a day of the week its step never lands on', 'FREQ=DAILY;INTERVAL=7;BYDAY=WE'],
+      ['a day that does not exist', 'FREQ=DAILY;BYMONTH=2;BYMONTHDAY=30'],
+      ['a week that is not in its month', 'FREQ=WEEKLY;BYWEEKNO=30;BYMONTH=1'],
+    ])('Then with %s the reading stops, instead of holding the server', (_case, rule) => {
+      expect.assertions(1);
+
+      const never = ['UID:n', 'SUMMARY:Mai', 'DTSTART:20270105T090000Z', `RRULE:${rule}`];
+
+      expect(() => calendarContentOf(calendarFile([DINNER, never]), THREE_WEEKS, 200)).toThrow('timed out');
+    });
+
+    it('Then the days it has looked at are not kept, for this reading or for the next ones', () => {
+      expect.assertions(1);
+
+      read([YOGA]);
+
+      expect(Reflect.get(ICAL.Time, '_dowCache')).toEqual({});
+    });
+  });
+
+  describe('When one of its appointments cannot be read', () => {
+    it.each([
+      ['a rule that contradicts itself', ['DTSTART:20270106T090000Z', 'RRULE:FREQ=WEEKLY;BYMONTHDAY=4']],
+      ['a length written wrong', ['DTSTART:20270106T090000Z', 'DURATION:1H']],
+      ['an empty start', ['DTSTART:']],
+    ])('Then with %s the others are read, and the log says how many are left out', (_case, lines) => {
+      expect.assertions(2);
+      const warn = vi.spyOn(logger, 'warn');
+
+      expect(read([['UID:odd', 'SUMMARY:Strano', ...lines], DINNER])).toEqual([
+        'Cena 2027-01-05T19:00:00.000Z/2027-01-05T21:00:00.000Z',
+      ]);
+      expect(warn).toHaveBeenCalledExactlyOnceWith('Appointments that cannot be read are left out: 1', {
+        reason: expect.any(String) as string,
+      });
+    });
+
+    it('Then with nothing else to show the calendar is refused, so it keeps the last reading', () => {
+      expect.assertions(1);
+
+      const odd = ['UID:odd', 'SUMMARY:Strano', 'DTSTART:20270106T090000Z', 'DURATION:1H'];
+
+      expect(() => read([odd])).toThrow('invalid duration');
+    });
+
+    it('Then the ones without an id are read, and each gets its own', () => {
+      expect.assertions(2);
+
+      const [, ...withoutId] = DINNER;
+      const { appointments } = calendarContentOf(calendarFile([DINNER, withoutId, withoutId]), THREE_WEEKS);
+
+      expect(appointments.map(({ title }) => title)).toEqual(['Cena', 'Cena', 'Cena']);
+      expect(new Set(appointments.map(({ id }) => id)).size).toBe(3);
+    });
+
+    it('Then a day written as an hour without its hour is a whole day', () => {
+      expect.assertions(1);
+
+      expect(read([['UID:a', 'SUMMARY:Carta e cartone', 'DTSTART:20270106']])).toEqual([
+        'Carta e cartone 2027-01-06/2027-01-06',
+      ]);
     });
   });
 

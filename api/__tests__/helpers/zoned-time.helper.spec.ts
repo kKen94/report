@@ -70,11 +70,14 @@ describe('Given what somebody wrote as a day', () => {
 
 describe('Given the name of a time zone', () => {
   it('Then the ones Node knows are told from the others', () => {
-    expect.assertions(3);
+    expect.assertions(6);
 
     expect(isTimeZone('Atlantic/Azores')).toBe(true);
     expect(isTimeZone('W. Europe Standard Time')).toBe(false);
     expect(isTimeZone('')).toBe(false);
+    expect(isTimeZone('+01:00')).toBe(true);
+    expect(isTimeZone('2027-01-05T00:00Z')).toBe(false);
+    expect(isTimeZone('T10+01')).toBe(false);
   });
 });
 

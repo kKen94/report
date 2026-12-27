@@ -14,7 +14,7 @@ import {
   withViewTransitions,
 } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
-import { scrollBackOnceDrawn } from '@helpers';
+import { backFromServer, scrollBackOnceDrawn } from '@helpers';
 import { errorInterceptor, releaseInterceptor } from '@interceptors';
 import { APP_ROUTES } from './app.routes';
 
@@ -28,9 +28,9 @@ import { APP_ROUTES } from './app.routes';
  * - HTTP through the fetch backend, Angular's default since version 22 (`withFetch()` is deprecated): the app reports
  *   no upload progress, the one thing `withXhr()` would add. Every failed request becomes an `ApiError`, and every
  *   answer says which release the api runs.
- * - The service worker caches the app, not the data. It is Angular's, with a limit on how long a page waits
- *   for the network (public/service-worker.js). It is off on `ng serve`, and registers once the app is stable, so it
- *   does not compete with the first page for the network.
+ * - The service worker keeps the app on the phone, not the data, and every page opens from there. It is Angular's, with a
+ *   net under it (public/service-worker.js). It is off on `ng serve`, and registers once the app is stable, so it does
+ *   not compete with the first page for the network.
  */
 export const APP_CONFIG: ApplicationConfig = {
   providers: [
@@ -42,6 +42,7 @@ export const APP_CONFIG: ApplicationConfig = {
       withPreloading(PreloadAllModules),
       withViewTransitions({ skipInitialTransition: true }),
     ),
+    provideEnvironmentInitializer(backFromServer),
     provideEnvironmentInitializer(scrollBackOnceDrawn),
     provideHttpClient(withInterceptors([errorInterceptor, releaseInterceptor])),
     provideServiceWorker('service-worker.js', {

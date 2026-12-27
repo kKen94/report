@@ -49,7 +49,10 @@ export class DayLineComponent {
     this.peek.set((event.target as HTMLInputElement).valueAsNumber);
   }
 
-  /** Comes back to now, in a moment. */
+  /**
+   * Comes back to now, in a moment. A finger that ends where it began changes nothing, so the browser does not say that
+   * the bar has changed: that it was let go is told by the touch.
+   */
   protected letGo(): void {
     clearTimeout(this.back);
     this.back = setTimeout(() => this.peek.set(undefined), CONSTANTS.PEEK_MS);

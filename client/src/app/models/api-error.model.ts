@@ -11,12 +11,14 @@ export class ApiError extends Error {
    * @param name - the kind of error, as the api names it (`NotFoundError`), or `NetworkError` when no answer came.
    * @param message - what went wrong, for the log: the pages write their own words.
    * @param errors - the details of the api's error body, when it has some.
+   * @param isFromApi - whether the api gave the answer, with its error body, and not something between it and the app.
    */
   constructor(
     readonly code: number,
     override readonly name: string,
     message: string,
     readonly errors?: HttpErrorDto['errors'],
+    readonly isFromApi = false,
   ) {
     super(message);
   }

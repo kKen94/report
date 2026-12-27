@@ -64,14 +64,14 @@ describe('Given something that did not load', () => {
         providers: [provideZonelessChangeDetection(), provideRouter([{ path: 'agenda', children: [] }])],
       });
       const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl('/agenda?first=page');
+      await harness.navigateByUrl('/agenda?first=page#scadenze');
       const fixture = TestBed.createComponent(LoadProblemComponent);
       fixture.componentRef.setInput('problem', 'signed-out');
       fixture.componentRef.setInput('stale', stale);
       fixture.detectChanges();
       const link = find(fixture.nativeElement as HTMLElement, '[data-automation=sign-in]');
 
-      expect(link.getAttribute('href')).toBe('/agenda?first=page');
+      expect(link.getAttribute('href')).toBe('/agenda?first=page&ngsw-bypass');
       expect(textOf(link)).toBe('Entra di nuovo');
     });
 
@@ -80,7 +80,7 @@ describe('Given something that did not load', () => {
 
       const element = render(LoadProblemComponent, { problem: 'signed-out' }).nativeElement as HTMLElement;
 
-      expect(find(element, '[data-automation=sign-in]').getAttribute('href')).toBe('/');
+      expect(find(element, '[data-automation=sign-in]').getAttribute('href')).toBe('/?ngsw-bypass');
     });
   });
 });

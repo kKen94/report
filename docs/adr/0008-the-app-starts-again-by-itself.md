@@ -22,9 +22,11 @@ not help: it looks for a newer app when a page loads, and here none does.
 Option 1. The build writes the commit in the page (`<meta name="release">`), and the answers under `/api` carry the
 api's in `X-Release`. When they differ, the app:
 
-- downloads the new release first, so the page it goes to is already on the phone, and waits for it 10 seconds at most;
+- downloads the new release first, and starts again only once it is all on the phone: one that is late, or that breaks
+  half way, is looked for again a minute later, and the page stays;
 - starts again on the same page, at the same height;
-- never does it while somebody is touching the screen or a window is open: it looks again a minute later;
+- never does it while a finger is on the screen, a window is open or a field is half written: it looks again a minute
+  later;
 - tries once per release until the person comes back, so a server that says something odd cannot make it start over and
   over.
 
@@ -32,9 +34,10 @@ api's in `X-Release`. When they differ, the app:
 
 - The app asks for its report every time it comes back, and every minute while somebody looks at it: that is when it
   hears of a new release. The api only reads what it has already, so a request costs it 20 ms and 11 kB.
-- One that comes back changes at once: 0.1 seconds on the machine that serves it, in Chrome and on a simulated iPhone,
-  and 3 with a network too slow to give a page. One that stays open changes in a minute or two.
-- What was being written in an open window is never lost. A page that one day lets somebody write outside a window has
-  to say that it is busy too.
+- One that comes back changes as soon as the new release is all there: in less than 2 seconds in Chrome, on the machine
+  that serves it, and after a minute at most when the first download fails. One that stays open changes in a minute or
+  two.
+- What was being written is never lost: a new kind of field has to be among the ones that keep the app where it is
+  (`BUSY_WITH`, in the client's constants).
 - An image whose page does not carry its commit is not built, and the smoke test checks that the page and the api say
   the same one.

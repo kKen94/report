@@ -18,7 +18,10 @@ export interface ForecastHour extends ForecastMoment {
 
 /** A day of a forecast. */
 export interface ForecastDay {
-  /** The midnight it begins at there, in seconds since 1970. */
+  /**
+   * The midnight it begins at, in seconds since 1970, by the clock of the moment the forecast was asked: for a day past
+   * a clock change it is an hour before the midnight there, or an hour after.
+   */
   at: number;
   low: number | null;
   high: number | null;

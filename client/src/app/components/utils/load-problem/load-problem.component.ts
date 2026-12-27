@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input, output } from '@angular/core';
 import { Router } from '@angular/router';
 import { CONSTANTS } from '@constants';
+import { fromServer } from '@helpers';
 import type { LoadProblem } from '@models';
 import { IconComponent } from '../icon/icon.component';
 
@@ -31,8 +32,8 @@ export class LoadProblemComponent {
 
   /** The words for the problem. */
   protected readonly words = computed(() => CONSTANTS.LOAD_PROBLEMS[this.problem()]);
-  /** The address of the page. */
-  protected readonly here = computed(() => this.router.lastSuccessfulNavigation()?.finalUrl?.toString() ?? '/');
+  /** The address of the page, to be asked to the server. */
+  protected readonly here = computed(() => fromServer(this.router.lastSuccessfulNavigation()?.finalUrl?.toString()));
 
   /** Tries again, unless it already is. */
   protected tryAgain(): void {

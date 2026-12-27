@@ -68,12 +68,13 @@ describe('Given the report service', () => {
    * Refuses the one request there is.
    *
    * @param status - the answer's status; 0 when the network loses the request.
+   * @param body - what the answer says; nothing when a proxy gives it, instead of the api.
    */
-  const refuse = async (status: number): Promise<void> => {
+  const refuse = async (status: number, body: object | null = null): Promise<void> => {
     await settle();
     const asked = http.expectOne(() => true);
     if (status === 0) asked.error(new ProgressEvent('error'));
-    else asked.flush(null, { status, statusText: 'Refused' });
+    else asked.flush(body, { status, statusText: 'Refused' });
     await settle();
   };
 
@@ -260,7 +261,7 @@ describe('Given the report service', () => {
         service.setDone(1, true);
         service.setDone(2, true);
 
-        await refuse(status);
+        await refuse(status, { code: status, name: 'RefusedError', message: 'Refused.' });
 
         await expect(answer(listOf(false, true))).resolves.toEqual(['PATCH', '/api/deadlines/2', { done: true }]);
         expect(ticks()).toEqual([false, true]);
@@ -268,7 +269,8 @@ describe('Given the report service', () => {
       },
     );
 
-    it.each([0, 401, 500, 504])(
+    // A 404 without the api's error body is a proxy's, while the api is away.
+    it.each([0, 401, 404, 500, 504])(
       'Then without an answer (%i) it stays, and goes out before the next request',
       async status => {
         expect.assertions(5);
@@ -319,8 +321,8 @@ describe('Given the report service', () => {
       service.searchPlaces('To');
       await settle();
       service.searchPlaces('Toky');
-      await new Promise(resolve => setTimeout(resolve, CONSTANTS.SEARCH_WAIT_MS + 50));
-      const asked = http.expectOne(() => true);
+      // Whatever the first one asked would be here first.
+      const asked = await vi.waitFor(() => http.expectOne(() => true));
 
       expect(asked.request.urlWithParams).toBe('/api/places?name=Toky');
       expect(asked.request.timeout).toBe(CONSTANTS.REQUEST_TIMEOUT_MS);

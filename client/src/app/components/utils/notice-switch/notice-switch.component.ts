@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { CONSTANTS } from '@constants';
 import type { NoticeProblem } from '@models';
 import { NoticeService } from '@services';
@@ -9,6 +9,7 @@ import { NoticeService } from '@services';
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:visibilitychange)': 'comeBack()' },
   selector: 'report-notice-switch',
   templateUrl: './notice-switch.component.html',
 })
@@ -19,7 +20,7 @@ export class NoticeSwitchComponent {
   /** How the notice is on this device. */
   protected readonly state = this.notices.state;
   /** The time in the field. */
-  protected readonly time = linkedSignal(() => this.notices.time());
+  protected readonly time = signal(this.notices.time());
   /** Whether the last change is on its way. */
   protected readonly busy = signal(false);
   /** What the notice says, what to do to have it, or why it did not work. */
@@ -29,6 +30,11 @@ export class NoticeSwitchComponent {
     if (problem === 'no-address') return CONSTANTS.NOTICE_NO_ADDRESS;
     return problem ? CONSTANTS.LOAD_PROBLEMS[problem].title : CONSTANTS.NOTICE_TEXTS[this.state()];
   });
+
+  /** The person comes back, maybe from the phone's settings, where the notices are blocked and allowed. */
+  protected comeBack(): void {
+    void this.notices.prepare();
+  }
 
   /**
    * Changes the time.
@@ -49,10 +55,17 @@ export class NoticeSwitchComponent {
     else void this.ask();
   }
 
-  /** Asks for the notice at the time in the field. */
+  /**
+   * Asks for the notice at the time in the field. The wheels of a phone's clock change it at every stop: one request at a
+   * time, and the time that is there when it ends goes out after it.
+   */
   private async ask(): Promise<void> {
+    if (this.busy()) return;
     this.busy.set(true);
-    this.problem.set(await this.notices.ask(this.time()));
+    for (let asked: string | undefined; asked !== this.time();) {
+      asked = this.time();
+      this.problem.set(await this.notices.ask(asked));
+    }
     // A new time that did not get through leaves the notice at the old one: the field says when it really arrives.
     if (this.state() === 'on') this.time.set(this.notices.time());
     this.busy.set(false);

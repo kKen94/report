@@ -4,8 +4,8 @@ import { SwPush } from '@angular/service-worker';
 import { catchError, firstValueFrom, from, of, timeout } from 'rxjs';
 import { NoticeController } from '@api';
 import { CONSTANTS } from '@constants';
-import { loadProblemOf } from '@helpers';
-import type { NoticeProblem, NoticeState } from '@models';
+import { keptNoticeOf, loadProblemOf } from '@helpers';
+import type { KeptNotice, NoticeProblem, NoticeState } from '@models';
 
 /**
  * The morning notice on this device. The browser asks the person and gives an address of its own; the api sends the
@@ -23,21 +23,24 @@ export class NoticeService {
     { initialValue: null },
   );
   private readonly permission = signal(this.readPermission());
-  private readonly chosen = signal(this.savedTime());
+  private readonly asked = signal(this.saved());
   private key: string | undefined;
 
   /** How the notice is on this device. */
   readonly state = computed<NoticeState>(() => {
     if (!this.isSupported) return this.isUninstalledIphone() ? 'install' : 'unsupported';
     if (this.permission() === 'denied') return 'blocked';
-    return this.subscription() && this.chosen() !== undefined ? 'on' : 'off';
+    // An address the browser has changed since is not the one the api writes to.
+    const isAsked = this.asked() !== undefined && this.asked()?.endpoint === this.subscription()?.endpoint;
+    return isAsked ? 'on' : 'off';
   });
   /** The time it arrives at, or is proposed at, as `HH:MM`. */
-  readonly time = computed(() => this.chosen() ?? CONSTANTS.NOTICE_TIME);
+  readonly time = computed(() => this.asked()?.time ?? CONSTANTS.NOTICE_TIME);
 
   /**
-   * Gets ready to ask, when the person opens the settings. The browser shows its question only right after a tap: with
-   * the api's key at hand nothing has to be waited for in between.
+   * Gets ready to ask, when the person opens the settings or comes back to them: in the meantime the notices may have
+   * been blocked, or allowed again. The browser shows its question only right after a tap: with the api's key at hand
+   * nothing has to be waited for in between.
    */
   async prepare(): Promise<void> {
     this.permission.set(this.readPermission());
@@ -66,7 +69,7 @@ export class NoticeService {
       const { endpoint, keys = {} } = subscription.toJSON();
       const address = { endpoint: endpoint ?? '', p256dh: keys['p256dh'] ?? '', auth: keys['auth'] ?? '' };
       await firstValueFrom(this.api.subscribe({ ...address, time }, this.options));
-      this.keepTime(time);
+      this.keep({ endpoint: address.endpoint, time });
       return undefined;
     } catch (error) {
       return loadProblemOf(error);
@@ -76,7 +79,7 @@ export class NoticeService {
   /** Stops the notice on this device. */
   async stop(): Promise<void> {
     const endpoint = this.subscription()?.endpoint;
-    this.keepTime(undefined);
+    this.keep(undefined);
     if (endpoint === undefined) return;
     try {
       await this.push.unsubscribe();
@@ -129,28 +132,27 @@ export class NoticeService {
   }
 
   /**
-   * Keeps the time, and has the browser keep it.
+   * Keeps what the api was asked for, and has the browser keep it.
    *
-   * @param time - the time; nothing once the notice has stopped.
+   * @param asked - the time, and the address it was given; nothing once the notice has stopped.
    */
-  private keepTime(time: string | undefined): void {
-    this.chosen.set(time);
+  private keep(asked: KeptNotice | undefined): void {
+    this.asked.set(asked);
     try {
       const storage = this.window?.localStorage;
-      if (time === undefined) storage?.removeItem(CONSTANTS.NOTICE_STORAGE_KEY);
-      else storage?.setItem(CONSTANTS.NOTICE_STORAGE_KEY, time);
+      if (asked === undefined) storage?.removeItem(CONSTANTS.NOTICE_STORAGE_KEY);
+      else storage?.setItem(CONSTANTS.NOTICE_STORAGE_KEY, JSON.stringify(asked));
     } catch {
       // The browser refused its storage: it holds until the app closes.
     }
   }
 
   /**
-   * @returns the time the browser kept; nothing when there is none, or it is not a time.
+   * @returns what the browser kept; nothing when there is none, or it is not readable.
    */
-  private savedTime(): string | undefined {
+  private saved(): KeptNotice | undefined {
     try {
-      const saved = this.window?.localStorage.getItem(CONSTANTS.NOTICE_STORAGE_KEY) ?? '';
-      return /^\d{2}:\d{2}$/.test(saved) ? saved : undefined;
+      return keptNoticeOf(this.window?.localStorage.getItem(CONSTANTS.NOTICE_STORAGE_KEY) ?? null);
     } catch {
       return undefined;
     }

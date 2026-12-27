@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { stoppedCalendarsOf } from '../../app/helpers/freshness.helper';
+import { oldReportOf, stoppedCalendarsOf } from '../../app/helpers/freshness.helper';
 import { atHourOf, isoAt, sampleReport } from '../support/sample-report';
+
+describe('Given a report that was read a while ago', () => {
+  it.each([
+    [11, undefined],
+    [11.1, 'Impegni letti alle 10: quelli arrivati dopo non ci sono.'],
+    [58, 'Impegni letti lunedì alle 10: quelli arrivati dopo non ci sono.'],
+  ])('Then at hour %f of Monday it says «%s»', (hour, expected) => {
+    expect.assertions(1);
+
+    const line = oldReportOf(sampleReport({ writtenAt: isoAt(10) }), atHourOf(hour), 'Europe/Rome');
+
+    expect(line?.replaceAll('\u00a0', ' ')).toBe(expected);
+  });
+});
 
 describe('Given the calendars of the report', () => {
   it('Then the ones that have not answered for more than an hour are named, with since when', () => {

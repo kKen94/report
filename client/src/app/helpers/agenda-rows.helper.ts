@@ -61,7 +61,8 @@ function eventRowOf({ id, title, where, time }: Appointment, day: string, now: n
   if (!time) return { id, title, time: undefined, detail: ['Tutto il giorno', ...place].join(', '), isOver: false };
   const isOver = time.end <= now;
   // One that has no length is a moment: an alarm, a train that leaves.
-  const until = time.end > time.start ? [capitalOf(untilEnd(time.end, day, timeZone))] : [];
+  const { day: today } = wallClockOf(now, timeZone);
+  const until = time.end > time.start ? [capitalOf(untilEnd(time.end, day, today, timeZone))] : [];
   return {
     id,
     title,

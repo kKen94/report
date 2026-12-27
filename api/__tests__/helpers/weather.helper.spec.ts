@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { weatherOf } from '@helpers';
+import { CONSTANTS } from '@constants';
+import { startOfDay, weatherOf } from '@helpers';
 import type { Forecast, ForecastHour, Weather } from '@models';
 import { ROME } from '../mocks/place.mock.ts';
 import { at, sampleForecast } from '../support/sample-weather.ts';
@@ -61,6 +62,55 @@ describe('Given a forecast', () => {
       expect(hours[20]).toEqual({ from: at(20), condition: 'cloud', temperature: null, chance: null });
       expect(days[0]).toMatchObject({ low: null, high: null });
       expect(hours.at(-1)?.chance).toBeNull();
+    });
+  });
+
+  describe('When the clocks change in its days', () => {
+    // Open-Meteo counts the days 24 hours long, all with the clock of the moment it is asked.
+    it.each([
+      ['spring', '2027-03-27T22:00:00Z', '2027-03-28T08:00:00Z', ['2027-03-28', '2027-03-29', '2027-03-30']],
+      [
+        'autumn',
+        '2027-10-28T22:00:00Z',
+        '2027-10-29T08:00:00Z',
+        ['2027-10-29', '2027-10-30', '2027-10-31', '2027-11-01'],
+      ],
+    ])(
+      'Then in %s each day has its own name, and the one that is passing has its sentence',
+      (_case, from, now, names) => {
+        expect.assertions(3);
+
+        const first = Date.parse(from) / CONSTANTS.SECOND_MS;
+        const forecast = sampleForecast(
+          index => ({ at: first + index * 3_600 }),
+          index => ({ at: first + index * 86_400 }),
+        );
+        const { days, headlines } = read(forecast, new Date(now));
+
+        expect(days.map(({ day }) => day).slice(0, names.length)).toEqual(names);
+        expect(days[0]?.from).toEqual(startOfDay(names[0] ?? '', ROME));
+        expect(headlines.findLast(({ from: since }) => since <= new Date(now))).toBeDefined();
+      },
+    );
+  });
+
+  describe('When the phone has had no network for two days', () => {
+    it('Then the third day still has its own sentences, and its evening knows the night after', () => {
+      expect.assertions(1);
+
+      const forecast = sampleForecast(between(57, 67, { code: 63, clouds: 100, chance: 90 }));
+      const { headlines } = read(forecast, at(22));
+      const saidAt = (when: number): string => {
+        const said = headlines.findLast(({ from }) => from <= at(when));
+        return `${said?.lead ?? ''} ${said?.rest ?? ''}`;
+      };
+
+      expect([45.5, 55, 59, 70].map(saidAt)).toEqual([
+        'Cielo pulito stanotte. Domani piove.',
+        'Esci prima delle 8, poi piove.',
+        'Piove fino alle 18. Prendi l’ombrello.',
+        'Cielo pulito stanotte. Domani torna il sole.',
+      ]);
     });
   });
 

@@ -1,3 +1,5 @@
+import { CONSTANTS } from '@constants';
+
 /**
  * Days and hours in a time zone, always named: the machine's own is never read. A day is a `YYYY-MM-DD` text, which has
  * no zone and is never made of 24 hours: one of 23 and one of 25 come every year.
@@ -75,8 +77,10 @@ export function isDay(text: string): boolean {
  * @returns whether it is the name of a time zone, among those this Node knows.
  */
 export function isTimeZone(name: string): boolean {
+  if (!CONSTANTS.TIME_ZONE_NAME.test(name)) return false;
   try {
-    return new Intl.DateTimeFormat('en', { timeZone: name }).resolvedOptions().timeZone !== '';
+    // A calendar asks for each of its repeats: this takes a microsecond, a formatter of Intl twenty or more.
+    return zoned(new Date(0), name).timeZoneId !== '';
   } catch {
     return false;
   }

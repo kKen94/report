@@ -1,5 +1,5 @@
 import { CONSTANTS } from '@constants';
-import type { NoticePayload, Report } from '@models';
+import type { Appointment, NoticePayload, Report } from '@models';
 import { dayAt, timeAt } from './zoned-time.helper.ts';
 
 /**
@@ -53,15 +53,24 @@ function noticeOf(title: string, body: string): NoticePayload {
  */
 function appointmentLines({ days, calendars, writtenAt }: Report, today: string, timeZone: string): string[] {
   if (!calendars.some(({ readAt }) => readAt !== null)) return [];
+  const now = timeAt(writtenAt, timeZone);
   const list = days.find(({ day }) => day === today)?.appointments ?? [];
-  const next = list.find(appointment => !appointment.allDay && appointment.start >= writtenAt);
-  const whole = list.filter(({ allDay }) => allDay).map(({ title }) => title);
-  if (next === undefined || next.allDay)
-    return [whole.length > 0 ? `Oggi: ${whole.join(', ')}.` : 'Nessun impegno oggi.'];
-  const clock = timeAt(next.start, timeZone).replace(/^0/, '');
-  const others = list.filter(({ allDay }) => !allDay).length - 1;
+  const isFromBefore = (one: Appointment): boolean => !one.allDay && dayAt(one.start, timeZone) < today;
+  // One that goes on from a day before takes the day, as the whole ones do: it has no hour of today to say.
+  const whole = list.filter(one => one.allDay || (isFromBefore(one) && one.end > writtenAt)).map(({ title }) => title);
+  const timed = list.flatMap(one =>
+    one.allDay || isFromBefore(one) ? [] : [{ ...one, at: timeAt(one.start, timeZone) }],
+  );
+  // By the minute, as people read it: the notice is written some seconds after its own.
+  const left = timed.filter(({ at, end }) => at >= now || end > writtenAt);
+  const next = left.find(({ at }) => at >= now) ?? left[0];
+  if (next === undefined) return [whole.length > 0 ? `Oggi: ${whole.join(', ')}.` : 'Nessun impegno oggi.'];
+  const others = left.length - 1;
   const more = others > 0 ? `, e ${others === 1 ? 'un altro impegno' : `altri ${others} impegni`}` : '';
-  return [...(whole.length > 0 ? [`Oggi: ${whole.join(', ')}.`] : []), `Alle ${clock} ${next.title}${more}.`];
+  return [
+    ...(whole.length > 0 ? [`Oggi: ${whole.join(', ')}.`] : []),
+    `Alle ${next.at.replace(/^0/, '')} ${next.title}${more}.`,
+  ];
 }
 
 /**

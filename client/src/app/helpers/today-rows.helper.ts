@@ -19,6 +19,8 @@ import { capitalOf, degreesOf } from './words.helper';
 export function soonRowsOf(report: Report, now: number, timeZone: string, isTomorrow: boolean): SoonRow[] {
   const { day: today } = wallClockOf(now, timeZone);
   const day = isTomorrow ? addDays(today, 1) : today;
+  // Only what begins in the day of the list has an hour there: tonight's dinner, under tomorrow, would be tomorrow's.
+  const beginsThen = (start: number): boolean => start > now && wallClockOf(start, timeZone).day === day;
   const appointments = appointmentsOf(report, day)
     .filter(({ time }) => !time || time.end > now)
     .slice(0, CONSTANTS.AGENDA.SOON)
@@ -27,8 +29,8 @@ export function soonRowsOf(report: Report, now: number, timeZone: string, isTomo
       row: {
         id,
         mark: 'appointment' as const,
-        time: time && time.start > now ? hourOf(time.start, timeZone) : undefined,
-        text: time && time.start <= now ? `${title}, ${untilEnd(time.end, day, timeZone)}` : title,
+        time: time && beginsThen(time.start) ? hourOf(time.start, timeZone) : undefined,
+        text: time && !beginsThen(time.start) ? `${title}, ${untilEnd(time.end, day, today, timeZone)}` : title,
       },
     }));
   const midnight = report.weather?.days.find(each => each.day === day)?.from ?? now;
@@ -38,8 +40,8 @@ export function soonRowsOf(report: Report, now: number, timeZone: string, isTomo
     row: {
       id: 'weather',
       mark: spell.condition,
-      time: spell.from > now ? hourOf(spell.from, timeZone) : undefined,
-      text: `${capitalOf(CONSTANTS.CONDITIONS[spell.condition].word)} ${untilEnd(spell.to, day, timeZone)}`,
+      time: beginsThen(spell.from) ? hourOf(spell.from, timeZone) : undefined,
+      text: `${capitalOf(CONSTANTS.CONDITIONS[spell.condition].word)} ${untilEnd(spell.to, day, today, timeZone)}`,
     },
   };
   return [...appointments, ...(falls ? [falls] : [])].sort((one, two) => one.from - two.from).map(({ row }) => row);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { atHour, hourOf, sinceWhen, untilEnd, wallClockOf } from '../../app/helpers/wall-clock.helper';
+import { MONDAY } from '../mocks/day.mock';
 import { ROME } from '../mocks/place.mock';
 import { atHourOf } from '../support/sample-report';
 
@@ -63,7 +64,17 @@ describe('Given the clock on the wall of a place', () => {
   ])('Then something that ends at hour %i of Monday goes on %s', (hour, text) => {
     expect.assertions(1);
 
-    expect(plain(untilEnd(atHourOf(hour), '2026-12-28', ROME))).toBe(text);
+    expect(plain(untilEnd(atHourOf(hour), MONDAY, MONDAY, ROME))).toBe(text);
+  });
+
+  it.each([
+    [44, 'fino alle 20'],
+    [48, 'fino a mezzanotte'],
+    [51, 'fino a mercoledì alle 3'],
+  ])('Then under Tuesday, read on Monday, one that ends at hour %i goes on %s', (hour, text) => {
+    expect.assertions(1);
+
+    expect(plain(untilEnd(atHourOf(hour), '2026-12-29', MONDAY, ROME))).toBe(text);
   });
 
   it.each([

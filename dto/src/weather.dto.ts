@@ -20,7 +20,7 @@ export class WeatherDto {
   @Type(() => WeatherDayDto)
   days!: WeatherDayDto[];
 
-  /** The sentences of today and tomorrow, in order. */
+  /** The sentences of today and of the two days after, in order. */
   @ValidateNested({ each: true })
   @Type(() => HeadlineDto)
   headlines!: HeadlineDto[];

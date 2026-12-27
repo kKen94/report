@@ -36,7 +36,7 @@
 @if (problem(); as problem) {
   <report-load-problem
     class="block px-4 pt-4 desk:px-0"
-    consequence="Le spunte partono appena torna"
+    consequence="Vedi l’ultima versione arrivata, e le spunte partono appena torna"
     [problem]="problem"
     [stale]="page() !== undefined"
     [retrying]="loading()"
@@ -94,7 +94,7 @@
           }
         </ul>
       }
-      @for (line of page.stopped; track line) {
+      @for (line of page.notes; track line) {
         <p class="mt-2.5 text-sm text-quiet">{{ line }}</p>
       }
     </section>

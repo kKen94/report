@@ -57,6 +57,24 @@ describe('Given what comes next', () => {
     expect(soonAt(report, 19, true)).toEqual(['snow | 6:00 | Neve fino alle 9', 'appointment | 9:00 | Riunione']);
   });
 
+  it('Then what goes on past midnight has no hour under tomorrow, where it began the day before', () => {
+    expect.assertions(1);
+    const dinner = appointment('Cena', [21, 25]);
+    const night = sampleReport({
+      weather: sampleWeather(['cloud', 22], ['rain', 5], ['cloud', 45]),
+      days: [
+        { day: '2026-12-28', appointments: [dinner] },
+        { day: '2026-12-29', appointments: [dinner, appointment('Riunione', [33, 34])] },
+      ],
+    });
+
+    expect(soonAt(night, 18, true)).toEqual([
+      'appointment | - | Cena, fino all’una',
+      'rain | - | Pioggia fino alle 3',
+      'appointment | 9:00 | Riunione',
+    ]);
+  });
+
   it('Then without a forecast it is the appointments alone', () => {
     expect.assertions(1);
 

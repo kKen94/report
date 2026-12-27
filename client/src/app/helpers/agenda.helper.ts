@@ -71,7 +71,7 @@ function wordsOf(report: Report, now: number, timeZone: string): Sentence {
   const list = appointmentsOf(report, today);
   const going = list.find(({ time }) => time && time.start <= now && now < time.end);
   if (going?.time) {
-    return { lead: `${titleOf(going)},`, rest: `${untilEnd(going.time.end, today, timeZone)}.` };
+    return { lead: `${titleOf(going)},`, rest: `${untilEnd(going.time.end, today, today, timeZone)}.` };
   }
   const next = nextOf(report, now, today);
   if (next?.day === today) {
@@ -111,7 +111,7 @@ function lineOf(report: Report, now: number, timeZone: string): string {
   const { day: today } = wallClockOf(now, timeZone);
   const list = appointmentsOf(report, today);
   const going = list.find(({ time }) => time && time.start <= now && now < time.end);
-  if (going?.time) return `${titleOf(going)}, ${untilEnd(going.time.end, today, timeZone)}`;
+  if (going?.time) return `${titleOf(going)}, ${untilEnd(going.time.end, today, today, timeZone)}`;
   const next = nextOf(report, now, today);
   if (!next) return 'Nessun impegno in vista';
   const title = titleOf(next.appointment);

@@ -26,7 +26,7 @@ describe('Given the page of the agenda', () => {
       empty: 'Nessun impegno in calendario.',
       deadlines: [{ title: 'Pagare il bollo', detail: 'Domani' }],
     });
-    expect([page.week.length, page.stopped.length]).toEqual([7, 1]);
+    expect([page.week.length, page.notes.length]).toEqual([7, 1]);
   });
 
   it('Then it goes to the day chosen, and back to today once that is past', () => {

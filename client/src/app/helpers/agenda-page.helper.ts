@@ -2,7 +2,7 @@ import type { AgendaPage, Report } from '@models';
 import { dayTitleOf, eventRowsOf, weekOf } from './agenda-rows.helper';
 import { agendaOf } from './agenda.helper';
 import { deadlineRowsOf } from './deadlines.helper';
-import { stoppedCalendarsOf } from './freshness.helper';
+import { oldReportOf, stoppedCalendarsOf } from './freshness.helper';
 import { zoneOf } from './report.helper';
 import { wallClockOf } from './wall-clock.helper';
 
@@ -19,6 +19,7 @@ export function agendaPageOf(report: Report, now: number, chosen: string | undef
   const { day: today, minutes } = wallClockOf(now, timeZone);
   const week = weekOf(report, today);
   const day = week.find(each => each.day === chosen)?.day ?? today;
+  const old = report.calendars.length === 0 ? undefined : oldReportOf(report, now, timeZone);
   return {
     agenda: agendaOf(report, now, timeZone),
     minutes,
@@ -27,7 +28,7 @@ export function agendaPageOf(report: Report, now: number, chosen: string | undef
     dayTitle: dayTitleOf(day, today),
     events: eventRowsOf(report, day, now, timeZone),
     empty: report.calendars.length === 0 ? 'Nessun calendario collegato.' : 'Nessun impegno in calendario.',
-    stopped: stoppedCalendarsOf(report, now, timeZone),
+    notes: [...(old === undefined ? [] : [old]), ...stoppedCalendarsOf(report, now, timeZone)],
     deadlines: deadlineRowsOf(report.deadlines, today),
   };
 }

@@ -11,7 +11,7 @@ import { ApiError, type ApiErrorBody } from '@models';
 export function apiErrorOf(status: number, body: unknown): ApiError {
   // Before the body, which is then the browser's own error: the one of a request that took too long reads like the api's.
   if (status === 0) return new ApiError(0, 'NetworkError', 'No answer came: the network or the api is down.');
-  if (isErrorBody(body)) return new ApiError(body.code, body.name, body.message, body.errors);
+  if (isErrorBody(body)) return new ApiError(body.code, body.name, body.message, body.errors, true);
   return new ApiError(status, 'HttpError', `The answer was ${status} without the api's error body.`);
 }
 

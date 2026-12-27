@@ -48,6 +48,7 @@ describe('Given the error interceptor', () => {
         name: 'NotFoundError',
         message: 'No such deadline.',
         errors: { id: ['unknown'] },
+        isFromApi: true,
       });
     });
   });

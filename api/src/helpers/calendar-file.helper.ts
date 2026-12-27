@@ -2,6 +2,7 @@ import ICAL from 'ical.js';
 import { CONSTANTS } from '@constants';
 import type { AgendaWindow, Appointment, CalendarContent, OccurrenceDetails } from '@models';
 import { logger } from './logger.helper.ts';
+import { timeLimit } from './time-limit.helper.ts';
 import { addDays, isTimeZone, momentOf, startOfDay } from './zoned-time.helper.ts';
 
 /**
@@ -13,10 +14,17 @@ import { addDays, isTimeZone, momentOf, startOfDay } from './zoned-time.helper.t
  *
  * @param text - the file.
  * @param window - the days, and the zone for the hours that name none.
- * @returns the calendar's name and its appointments; the cancelled ones and the refused ones are left out.
- * @throws Error when the text is not a calendar.
+ * @param timeoutMs - how long one appointment may take, with its repeats.
+ * @returns the calendar's name and its appointments; the cancelled ones and the refused ones are left out, and so are
+ * the ones that cannot be read.
+ * @throws Error when the text is not a calendar, when no appointment of it can be read, or when one never ends.
  */
-export function calendarContentOf(text: string, window: AgendaWindow): CalendarContent {
+export function calendarContentOf(
+  text: string,
+  window: AgendaWindow,
+  timeoutMs: number = CONSTANTS.CALENDARS.APPOINTMENT_TIMEOUT_MS,
+): CalendarContent {
+  prepareLibrary();
   const root = componentOf(text);
   const name = textOf(root.getFirstPropertyValue('x-wr-calname'));
   const zone = textOf(root.getFirstPropertyValue('x-wr-timezone'));
@@ -30,18 +38,54 @@ export function calendarContentOf(text: string, window: AgendaWindow): CalendarC
   // By id: a repeated appointment moved from a time out of the days into them comes only from its own exception, and
   // one moved within them comes from both.
   const appointments = new Map<string, Appointment>();
-  for (const component of components) {
+  const cancelled: string[] = [];
+  const unread: Error[] = [];
+  const inTime = timeLimit(timeoutMs);
+  const readOne = (component: ICAL.Component, index: number): void => {
     const uid = textOf(component.getFirstPropertyValue('uid'));
     const event = new ICAL.Event(component, { exceptions: isException(component) ? [] : (exceptions.get(uid) ?? []) });
-    const found = event.isRecurring() ? repeatsOf(event, days) : [appointmentOf(event, days)];
-    for (const appointment of found) {
-      if (appointment !== null && !isLeftOut(event.component, name)) appointments.set(appointment.id, appointment);
-    }
+    // Not every calendar gives them an id: the place in the file tells one from the others.
+    event.uid = uid ?? `without-id-${index}`;
+    if (!isLeftOut(component, name)) {
+      const found = event.isRecurring() ? repeatsOf(event, days) : [appointmentOf(event, days)];
+      for (const appointment of found) if (appointment !== null) appointments.set(appointment.id, appointment);
+    } else if (isException(component)) cancelled.push(idOf(event));
+  };
+  for (const [index, component] of components.entries()) {
+    // One that never ends gives the whole reading up: left out as the others, it would hold the server at each one.
+    inTime(() => {
+      try {
+        readOne(component, index);
+      } catch (error: unknown) {
+        unread.push(error as Error);
+      }
+    });
   }
-  for (const component of [...exceptions.values()].flat().filter(exception => isLeftOut(exception, name))) {
-    appointments.delete(idOf(new ICAL.Event(component)));
+  for (const id of cancelled) appointments.delete(id);
+  const [first] = unread;
+  if (first !== undefined) {
+    // With none of them the calendar counts as not read, and the app keeps what it had.
+    if (unread.length === components.length) throw first;
+    logger.warn(`Appointments that cannot be read are left out: ${unread.length}`, { reason: first.message });
   }
   return { name, appointments: [...appointments.values()] };
+}
+
+/**
+ * Sets the library as this app needs it. A day written without saying that it is one (`DTSTART:20270106`) is read as a
+ * day, as other calendars do. And nothing is kept of the days it looks at, which it would hold in memory for good: a
+ * rule that matches none looks at millions of them.
+ */
+function prepareLibrary(): void {
+  ICAL.design.strict = false;
+  Object.defineProperties(ICAL.Time, { _dowCache: { get: nothingKept }, _wnCache: { get: nothingKept } });
+}
+
+/**
+ * @returns a store with nothing in it, whatever was put there before.
+ */
+function nothingKept(): object {
+  return {};
 }
 
 /**

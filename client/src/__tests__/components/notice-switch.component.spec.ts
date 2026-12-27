@@ -12,6 +12,7 @@ describe('Given the switch of the morning notice', () => {
   const time = signal('07:30');
   const ask = vi.fn<(time: string) => Promise<NoticeProblem | undefined>>();
   const stop = vi.fn<() => Promise<void>>();
+  const prepare = vi.fn<() => Promise<void>>();
   let fixture: ComponentFixture<NoticeSwitchComponent>;
   let element: HTMLElement;
 
@@ -41,7 +42,9 @@ describe('Given the switch of the morning notice', () => {
     time.set('07:30');
     ask.mockResolvedValue(undefined);
     stop.mockResolvedValue();
-    fixture = render(NoticeSwitchComponent, {}, [{ provide: NoticeService, useValue: { state, time, ask, stop } }]);
+    fixture = render(NoticeSwitchComponent, {}, [
+      { provide: NoticeService, useValue: { state, time, ask, stop, prepare } },
+    ]);
     element = fixture.nativeElement as HTMLElement;
   });
 
@@ -120,6 +123,47 @@ describe('Given the switch of the morning notice', () => {
     write('08:15');
 
     expect(ask).toHaveBeenCalledExactlyOnceWith('08:15');
+  });
+
+  it('Then a clock that changes at every stop of its wheels sends one time after the other, and the last one stays', async () => {
+    expect.assertions(4);
+    let end = (): void => undefined;
+    ask.mockImplementation(
+      asked =>
+        new Promise(resolve => {
+          end = (): void => {
+            time.set(asked);
+            resolve(undefined);
+          };
+        }),
+    );
+    state.set('on');
+    fixture.detectChanges();
+
+    write('08:30');
+    write('08:45');
+    write('08:15');
+
+    expect(ask).toHaveBeenCalledExactlyOnceWith('08:30');
+
+    end();
+    await settle();
+
+    expect(field().value).toBe('08:15');
+    expect(ask.mock.calls).toEqual([['08:30'], ['08:15']]);
+
+    end();
+    await settle();
+
+    expect(field().value).toBe('08:15');
+  });
+
+  it('Then who comes back to the app sees whether the notices have been allowed meanwhile', () => {
+    expect.assertions(1);
+
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    expect(prepare).toHaveBeenCalledOnce();
   });
 
   it('Then a new time that did not get through leaves the one the notice arrives at', async () => {

@@ -1,6 +1,7 @@
 import { DOCUMENT, provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { SwUpdate } from '@angular/service-worker';
+import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { API_RELEASE, PAGE_RELEASE, RESTART } from '@helpers';
@@ -11,10 +12,15 @@ describe('Given the app, built as one release', () => {
   const reload = vi.fn<() => void>();
   const replaceState = vi.fn<History['replaceState']>();
   const checkForUpdate = vi.fn<() => Promise<boolean>>();
+  const versionUpdates = new Subject<{ type: string }>();
+  /** Where the fingers are: the events of the page. */
+  const screen = new EventTarget();
   const minute = signal(0);
   const release = signal<string | null>(null);
   const page = {
     hidden: false,
+    addEventListener: screen.addEventListener.bind(screen),
+    removeEventListener: screen.removeEventListener.bind(screen),
     querySelector: vi.fn<(selector: string) => object | null>(),
     defaultView: {
       scrollY: 640,
@@ -35,13 +41,14 @@ describe('Given the app, built as one release', () => {
    *
    * @param restart - what it wrote down before it started again; nothing when somebody opens it.
    * @param ours - the release of the page.
+   * @param isEnabled - whether the browser has service workers.
    * @returns the service.
    */
-  const open = async (restart?: Restart, ours: string | undefined = 'old'): Promise<ReleaseService> => {
+  const open = async (restart?: Restart, ours = 'old', isEnabled = true): Promise<ReleaseService> => {
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
-        { provide: SwUpdate, useValue: { checkForUpdate } },
+        { provide: SwUpdate, useValue: { checkForUpdate, versionUpdates, isEnabled } },
         { provide: DOCUMENT, useValue: page },
         { provide: ClockService, useValue: { now: minute } },
         { provide: PAGE_RELEASE, useValue: ours },
@@ -52,6 +59,16 @@ describe('Given the app, built as one release', () => {
     const service = TestBed.inject(ReleaseService);
     await settle();
     return service;
+  };
+
+  /**
+   * Puts fingers on the screen, or takes them away.
+   *
+   * @param type - the event.
+   * @param count - how many are left on it.
+   */
+  const touch = (type: 'touchstart' | 'touchend' | 'touchcancel', count: number): void => {
+    screen.dispatchEvent(Object.assign(new Event(type), { touches: { length: count } }));
   };
 
   /** A minute goes by with the app open. */
@@ -123,9 +140,24 @@ describe('Given the app, built as one release', () => {
     expect(reload).toHaveBeenCalledExactlyOnceWith();
   });
 
-  it('Then it starts again even when the download fails, as with no service worker', async () => {
+  it('Then with no service worker it starts again at once: the server gives every page', async () => {
+    expect.assertions(2);
+    await open(undefined, 'old', false);
+
+    release.set('new');
+    await settle();
+
+    expect(checkForUpdate).not.toHaveBeenCalled();
+    expect(reload).toHaveBeenCalledExactlyOnceWith();
+  });
+
+  it('Then a release that is on the phone already is there to start again on', async () => {
     expect.assertions(1);
-    checkForUpdate.mockRejectedValue(new Error('No service worker.'));
+    checkForUpdate.mockImplementation(() => {
+      versionUpdates.next({ type: 'VERSION_DETECTED' });
+      versionUpdates.next({ type: 'NO_NEW_VERSION_DETECTED' });
+      return Promise.resolve(false);
+    });
     await open();
 
     release.set('new');
@@ -134,18 +166,27 @@ describe('Given the app, built as one release', () => {
     expect(reload).toHaveBeenCalledExactlyOnceWith();
   });
 
-  it('Then it does not wait for a download that never ends', async () => {
-    expect.assertions(2);
-    checkForUpdate.mockReturnValue(new Promise(() => undefined));
+  it.each([
+    ['breaks half way', (): Promise<boolean> => Promise.resolve(false)],
+    ['cannot begin', (): Promise<boolean> => Promise.reject(new Error('The worker is gone.'))],
+    ['never ends', (): Promise<boolean> => new Promise(() => undefined)],
+  ])('Then a download that %s leaves the page there, and is tried again later', async (_what, download) => {
+    expect.assertions(3);
+    checkForUpdate.mockImplementation(download);
     await open();
     release.set('new');
     await settle();
-
     await vi.advanceTimersByTimeAsync(CONSTANTS.DOWNLOAD_TIMEOUT_MS - 1);
+    await waitAMinute();
+
+    expect(checkForUpdate, 'the first one is not over').toHaveBeenCalledOnce();
+
+    await vi.advanceTimersByTimeAsync(1);
 
     expect(reload).not.toHaveBeenCalled();
 
-    await vi.advanceTimersByTimeAsync(1);
+    checkForUpdate.mockResolvedValue(true);
+    await waitAMinute();
 
     expect(reload).toHaveBeenCalledExactlyOnceWith();
   });
@@ -177,6 +218,26 @@ describe('Given the app, built as one release', () => {
     expect(reload).toHaveBeenCalledExactlyOnceWith();
   });
 
+  it.each(['touchend', 'touchcancel'] as const)(
+    'Then it waits as long as there is a finger on the screen, until the %s of the last one',
+    async ending => {
+      expect.assertions(2);
+      await open();
+      touch('touchstart', 2);
+      touch(ending, 1);
+      release.set('new');
+      await settle();
+      await waitAMinute();
+
+      expect(reload).not.toHaveBeenCalled();
+
+      touch(ending, 0);
+      await waitAMinute();
+
+      expect(reload).toHaveBeenCalledExactlyOnceWith();
+    },
+  );
+
   it('Then somebody who begins to use it during the download is not interrupted', async () => {
     expect.assertions(2);
     checkForUpdate.mockImplementation(() => {
@@ -189,7 +250,7 @@ describe('Given the app, built as one release', () => {
 
     expect(reload).not.toHaveBeenCalled();
 
-    checkForUpdate.mockResolvedValue(false);
+    checkForUpdate.mockResolvedValue(true);
     page.defaultView.navigator.userActivation.isActive = false;
     await waitAMinute();
 

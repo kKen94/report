@@ -14,6 +14,9 @@ export const PAGE_FILE = join(CLIENT_DIR, 'src/index.html');
 
 export const STYLES_FILE = join(CLIENT_DIR, 'src/styles.css');
 
+/** The licences the app carries because the build leaves them out: the ones of what is not a script. */
+export const LICENCES_DIR = join(CLIENT_DIR, 'public/licences');
+
 /** public/theme.js, the script index.html runs before the first paint. */
 export const THEME_FILE = join(CLIENT_DIR, 'public/theme.js');
 

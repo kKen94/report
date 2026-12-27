@@ -106,6 +106,24 @@ describe('Given the line of the day', () => {
     expect(fixture.componentInstance.peek()).toBeUndefined();
   });
 
+  it.each(['touchend', 'touchcancel', 'pointerup'])(
+    'Then a bar dragged and brought back where it was, which only a %s tells, comes back to now too',
+    ending => {
+      expect.assertions(2);
+      const fixture = draw(atHourOf(17));
+
+      drag(fixture, atHourOf(9));
+      drag(fixture, sunset);
+      barOf(fixture).dispatchEvent(new Event(ending));
+
+      expect(fixture.componentInstance.peek()).toBe(sunset);
+
+      vi.advanceTimersByTime(CONSTANTS.PEEK_MS);
+
+      expect(fixture.componentInstance.peek()).toBeUndefined();
+    },
+  );
+
   it('Then who takes the bar again meanwhile keeps it', () => {
     expect.assertions(1);
     const fixture = draw(middle);

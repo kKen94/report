@@ -63,4 +63,13 @@ describe('Given the appointments of a day', () => {
       { id: event.id, title: event.title, time, detail, isOver },
     ]);
   });
+
+  it('Then under another day «domani» is not the day after that one', () => {
+    expect.assertions(1);
+    const report = sampleReport({ days: [{ day: '2026-12-31', appointments: [appointment('Capodanno', [92, 99])] }] });
+
+    expect(eventRowsOf(report, '2026-12-31', atHourOf(10), 'Europe/Rome')[0]?.detail.replaceAll('\u00a0', ' ')).toBe(
+      'Fino a venerdì alle 3',
+    );
+  });
 });

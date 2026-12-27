@@ -153,8 +153,9 @@ export class ReportService {
         const { answer } = this.kept();
         this.keep({ ...(answer && { answer: { ...answer, deadlines } }), unsent: this.unsentWithout(id, done) });
       } catch (error) {
-        // Refused once it would be every time, and no other request would ever leave: the deadline is not there any more.
-        if (!(error instanceof ApiError) || (error.code !== 400 && error.code !== 404)) throw error;
+        // Refused once by the api it would be every time, and no other request would ever leave: the deadline is not
+        // there any more. The 404 of a proxy, while the api is away, is no refusal: the tick stays.
+        if (!(error instanceof ApiError) || !error.isFromApi || (error.code !== 400 && error.code !== 404)) throw error;
         this.keep({ ...this.kept(), unsent: this.unsentWithout(id, done) });
       }
     }

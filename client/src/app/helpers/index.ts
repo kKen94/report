@@ -1,7 +1,9 @@
 export { agendaPageOf } from './agenda-page.helper';
 export { apiErrorOf } from './api-error.helper';
 export { CLOCK } from './clock.helper';
+export { backFromServer, fromServer } from './from-server.helper';
 export { headerColorOf } from './header-color.helper';
+export { keptNoticeOf } from './kept-notice.helper';
 export { keptReportOf, tickedOf, unsentAfter } from './kept-report.helper';
 export { loadProblemOf } from './load-problem.helper';
 export { loaderOf } from './loader.helper';

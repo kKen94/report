@@ -13,7 +13,7 @@ export interface AgendaPage {
   events: readonly EventRow[];
   /** What to say instead of the appointments, when there are none. */
   empty: string;
-  /** The calendars that have stopped answering, each with since when. */
-  stopped: readonly string[];
+  /** How far to trust the appointments: since when nothing new has come, and which calendars have stopped answering. */
+  notes: readonly string[];
   deadlines: readonly DeadlineRow[];
 }

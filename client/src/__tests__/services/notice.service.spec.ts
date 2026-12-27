@@ -44,6 +44,16 @@ describe('Given the morning notice', () => {
   const settle = (): Promise<void> => new Promise(resolve => setTimeout(resolve));
 
   /**
+   * Has the browser keep a notice asked for on an earlier visit.
+   *
+   * @param time - when it arrives.
+   * @param endpoint - the address the api was given.
+   */
+  const keepNotice = (time: string, endpoint = DEVICE.endpoint): void => {
+    localStorage.setItem(CONSTANTS.NOTICE_STORAGE_KEY, JSON.stringify({ endpoint, time }));
+  };
+
+  /**
    * Answers the one request there is.
    *
    * @param body - the answer.
@@ -91,7 +101,7 @@ describe('Given the morning notice', () => {
 
     it('Then one asked for on an earlier visit is on, at its time', () => {
       expect.assertions(2);
-      localStorage.setItem(CONSTANTS.NOTICE_STORAGE_KEY, '06:45');
+      keepNotice('06:45');
       subscription.next(DEVICE);
 
       const notice = open();
@@ -100,15 +110,15 @@ describe('Given the morning notice', () => {
       expect(notice.time()).toBe('06:45');
     });
 
-    it.each([['6:45'], ['soon']])('Then a time that is not one (%s) counts as none', saved => {
+    it('Then one asked for at an address the browser has changed since is off, at the same time', () => {
       expect.assertions(2);
-      localStorage.setItem(CONSTANTS.NOTICE_STORAGE_KEY, saved);
+      keepNotice('06:45', 'https://push.example/before');
       subscription.next(DEVICE);
 
       const notice = open();
 
       expect(notice.state()).toBe('off');
-      expect(notice.time()).toBe('07:30');
+      expect(notice.time()).toBe('06:45');
     });
 
     it('Then a browser without notices says so', () => {
@@ -137,7 +147,7 @@ describe('Given the morning notice', () => {
 
     it('Then a browser that cannot say its address has none', () => {
       expect.assertions(1);
-      localStorage.setItem(CONSTANTS.NOTICE_STORAGE_KEY, '06:45');
+      keepNotice('06:45');
 
       expect(
         open(
@@ -149,6 +159,21 @@ describe('Given the morning notice', () => {
   });
 
   describe('When the settings open', () => {
+    it('Then notices allowed again in the settings of the phone are no longer said to be blocked', async () => {
+      expect.assertions(2);
+      vi.stubGlobal('Notification', { permission: 'denied' });
+      const notice = open(true);
+
+      expect(notice.state()).toBe('blocked');
+
+      vi.stubGlobal('Notification', { permission: 'granted' });
+      const ready = notice.prepare();
+      await answer({ publicKey: 'key' });
+      await ready;
+
+      expect(notice.state()).toBe('off');
+    });
+
     it('Then the key is asked for once, so the browser can put its question right after the tap', async () => {
       expect.assertions(4);
       const notice = open();
@@ -208,7 +233,10 @@ describe('Given the morning notice', () => {
       await expect(asked).resolves.toBeUndefined();
       expect(notice.state()).toBe('on');
       expect(notice.time()).toBe('07:00');
-      expect(localStorage.getItem(CONSTANTS.NOTICE_STORAGE_KEY)).toBe('07:00');
+      expect(JSON.parse(localStorage.getItem(CONSTANTS.NOTICE_STORAGE_KEY) ?? '')).toEqual({
+        endpoint: DEVICE.endpoint,
+        time: '07:00',
+      });
     });
 
     it.each([
@@ -287,7 +315,7 @@ describe('Given the morning notice', () => {
 
   describe('When the notice is stopped', () => {
     beforeEach(() => {
-      localStorage.setItem(CONSTANTS.NOTICE_STORAGE_KEY, '07:00');
+      keepNotice('07:00');
       subscription.next(DEVICE);
     });
 

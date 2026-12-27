@@ -145,6 +145,8 @@ export const CONSTANTS = {
     DAYS: 7,
     /** How many hours the report has, from the midnight today began at: today, tomorrow and the day after. */
     HOURS: 72,
+    /** From the beginning of a day of the forecast to its noon, more or less an hour when the clocks change. */
+    NOON_MS: 12 * HOUR_MS,
     /**
      * What each WMO code means here, but for a light rain: that is a `shower` when the sun gets through, a `drizzle`
      * when it does not (`LIGHT_RAIN`).
@@ -190,20 +192,26 @@ export const CONSTANTS = {
   JOINED_PREPOSITIONS: { a: 'all', da: 'dall', di: 'dell' },
   /** The sentences about the sky (helpers/headlines.helper.ts). */
   HEADLINES: {
-    /** How many days have them: today and tomorrow. */
-    DAYS: 2,
+    /** How many days have them: today and the two after, as long as the app may show a report without a network. */
+    DAYS: 3,
     /** From this hour on, what to do is about tomorrow. */
     LATE_HOUR: 20,
     /** From this hour on, the day has begun, even if the sun is not up yet: people read it to dress. */
     EARLY_HOUR: 5,
+    /** Until this hour most people sleep: what falls before it is of the night, and does not wet the day. */
+    UP_HOUR: 6,
     /** How long before the sunset it is time to go out for the last light. */
     LAST_LIGHT_MS: 70 * 60_000,
     /** How long before it begins the rain of an evening is worth a word: in the morning, the day comes first. */
     EVENING_NOTICE_MS: 6 * HOUR_MS,
     /** For how long it is worth saying that a rain is over. */
     OVER_MS: 3 * HOUR_MS,
+    /** How far ahead what begins in the small hours is still of this night, and not of the next one. */
+    THIS_NIGHT_MS: 12 * HOUR_MS,
     /** How far a night goes, from the evening, when it says whether it freezes. */
     NIGHT_MS: 14 * HOUR_MS,
+    /** After midnight, how long after the sunrise it can still freeze: the coldest hour is the one of the dawn. */
+    DAWN_FROST_MS: 2 * HOUR_MS,
     /** What falls, from the worst for who is outside. */
     WORST_FIRST: ['storm', 'snow', 'rain', 'fog', 'light'],
     /** What comes while people sleep, said in the evening, for each kind of spell. */
@@ -242,6 +250,12 @@ export const CONSTANTS = {
      * years, so only a rule that repeats by the minute or by the second stops here.
      */
     MAX_REPEATS: 20_000,
+    /**
+     * How long the api reads one appointment, with all its repeats, before it gives the calendar up: while it reads, it
+     * answers nobody. The one of every day for 54 years takes less than 2 seconds on a laptop, and a small server is a
+     * few times slower; a rule that matches no day, such as the 30th of February, never ends.
+     */
+    APPOINTMENT_TIMEOUT_MS: 10_000,
     /** What an appointment without a title is called. */
     UNTITLED: 'Impegno senza titolo',
   },
@@ -273,6 +287,11 @@ export const CONSTANTS = {
   },
   /** The time zone of the days until a place is chosen. */
   FIRST_TIME_ZONE: 'Europe/Rome',
+  /**
+   * What the name of a time zone looks like: `Europe/Rome`, `Etc/GMT+1`, `+01:00`. Temporal takes a date or a time for one
+   * too, when it says its zone: `2027-01-05T00:00Z`, `T10+01`.
+   */
+  TIME_ZONE_NAME: /^(?!T\d)(?:[A-Za-z][\w+/-]*|[+-]\d{2}:?\d{2})$/,
   /** The pool of connections to Postgres. */
   DATABASE: {
     /**

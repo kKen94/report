@@ -24,14 +24,18 @@ import { dayAt, hourAt, startOfDay } from './zoned-time.helper.ts';
  */
 export function weatherOf({ readAt, forecast }: SavedForecast, timeZone: string, now: Date): Weather | null {
   const today = startOfDay(dayAt(now, timeZone), timeZone);
-  const isFromToday = ({ at }: { at: number }): boolean => at * CONSTANTS.SECOND_MS >= today.getTime();
   const all = forecast.hours
-    .filter(isFromToday)
+    .filter(({ at }) => at * CONSTANTS.SECOND_MS >= today.getTime())
     .map((hour, index, hours) => withReading(weatherHourOf(hour, hours[index + 1]), forecast.current));
-  const days = forecast.days.filter(isFromToday).map(day => weatherDayOf(day, all, timeZone));
+  const days = forecast.days.map(day => weatherDayOf(day, all, timeZone)).filter(({ from }) => from >= today);
   if (all.length === 0 || days.length === 0) return null;
-  const hours = all.slice(0, CONSTANTS.WEATHER.HOURS);
-  return { readAt, hours, days, headlines: headlinesOf(hours, days, timeZone) };
+  return {
+    readAt,
+    hours: all.slice(0, CONSTANTS.WEATHER.HOURS),
+    days,
+    // From all the hours, and not only the ones of the report: its last evening speaks of the night after it.
+    headlines: headlinesOf(all, days, timeZone),
+  };
 }
 
 /**
@@ -72,7 +76,8 @@ function withReading(hour: WeatherHour, reading: ForecastMoment): WeatherHour {
 }
 
 /**
- * Reads a day.
+ * Reads a day. Its name comes from its noon, which is of the right day even past a clock change, when the forecast's
+ * midnight is not the one there.
  *
  * @param day - the day of the forecast.
  * @param hours - the hours of all the days.
@@ -80,8 +85,7 @@ function withReading(hour: WeatherHour, reading: ForecastMoment): WeatherHour {
  * @returns the day, with the word for its daytime.
  */
 function weatherDayOf(day: ForecastDay, hours: readonly WeatherHour[], timeZone: string): WeatherDay {
-  const from = new Date(day.at * CONSTANTS.SECOND_MS);
-  const name = dayAt(from, timeZone);
+  const name = dayAt(new Date(day.at * CONSTANTS.SECOND_MS + CONSTANTS.WEATHER.NOON_MS), timeZone);
   const { FROM, TO } = CONSTANTS.WEATHER.DAYTIME;
   const daytime = hours.filter(hour => {
     const clock = hourAt(hour.from, timeZone);
@@ -89,7 +93,7 @@ function weatherDayOf(day: ForecastDay, hours: readonly WeatherHour[], timeZone:
   });
   return {
     day: name,
-    from,
+    from: startOfDay(name, timeZone),
     condition: dayWordOf(daytime.map(({ condition }) => condition)),
     low: rounded(day.low),
     high: rounded(day.high),

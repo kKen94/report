@@ -50,10 +50,35 @@ describe('Given the report of the morning', () => {
       ['a whole day', [wholeDay('Ferie')], 'Oggi: Ferie.'],
       ['a whole day and an hour', [wholeDay('Ferie'), appointment('Cena', 20)], 'Oggi: Ferie.\nAlle 20:00 Cena.'],
       ['one that is over', [appointment('Turno di notte', 1, 6)], 'Nessun impegno oggi.'],
-    ])('Then with %s the notice says «%s»', (_case, appointments, expected) => {
+    ])('Then with %s the notice says it as it is', (_case, appointments, expected) => {
       expect.assertions(1);
 
       expect(bodyOf({ days: [{ day: '2027-01-04', appointments }] })).toBe(expected);
+    });
+
+    // The notice is written some seconds after its own minute.
+    it.each([
+      ['one that begins at that minute', [appointment('Riunione', 7, 8)], 'Alle 7:00 Riunione.'],
+      ['one of that minute that has no length', [appointment('Pillola', 7, 7)], 'Alle 7:00 Pillola.'],
+      ['one that is going on', [appointment('Turno', 6, 14)], 'Alle 6:00 Turno.'],
+      ['one that goes on from yesterday', [appointment('Fiera', -15, 42)], 'Oggi: Fiera.'],
+      ['one that ended in the night', [appointment('Concerto', -3, 0.5)], 'Nessun impegno oggi.'],
+      [
+        'one that is over and one to come',
+        [appointment('Palestra', 5, 6), appointment('Dentista', 9.5)],
+        'Alle 9:30 Dentista.',
+      ],
+      [
+        'one that is going on and one to come',
+        [appointment('Turno', 6, 14), appointment('Dentista', 16)],
+        'Alle 16:00 Dentista, e un altro impegno.',
+      ],
+    ])('Then with %s the notice says it as it is', (_case, appointments, expected) => {
+      expect.assertions(1);
+
+      const writtenAt = at(7 + 20 / 3_600);
+
+      expect(bodyOf({ writtenAt, days: [{ day: '2027-01-04', appointments }] })).toBe(expected);
     });
 
     it('Then the ones of tomorrow wait for tomorrow', () => {

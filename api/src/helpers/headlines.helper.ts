@@ -7,8 +7,8 @@ import { spellsOf, worstSpell } from './spells.helper.ts';
 import { addDays, startOfDay } from './zoned-time.helper.ts';
 
 /**
- * Writes the sentences of today and tomorrow: one for each moment, put together while it stays the same. Every page, the
- * morning notice and any screen to come say the same one.
+ * Writes the sentences of today and of the two days after: one for each moment, put together while it stays the same.
+ * Every page, the morning notice and any screen to come say the same one.
  *
  * @param hours - the hours, from the midnight today began at.
  * @param days - the days, from today.
@@ -49,17 +49,21 @@ function momentsOf(day: WeatherDay, sky: Sky): Moment[] {
  * @returns the two halves of the sentence.
  */
 function sentenceAt(now: Moment, sky: Sky): [string, string] {
-  const { at, hour, midnight } = now;
+  const { at, midnight } = now;
   const inside = sky.spells.find(({ from, to }) => from <= at && at < to);
   if (inside) return duringSpell(inside, now, sky);
 
   const next = sky.spells.filter(({ from }) => from > at);
-  const [first] = next;
-  if (first && isOfNight(first, now, sky) && (hour < CONSTANTS.HEADLINES.EARLY_HOUR || isDark(now))) {
-    return [CONSTANTS.HEADLINES.TONIGHT[first.kind], outlook(now, sky, first.kind)];
+  const beforeMidnight = next.filter(({ from }) => from < midnight);
+  const ofNight = next.filter(spell => isOfNight(spell, now, sky));
+  const tonight = worstSpell(ofNight);
+  // What comes before midnight is said first, unless it is the night that brings the storm, or the snow.
+  const isNightWorse = tonight !== undefined && isSevere(tonight) && !beforeMidnight.some(isSevere);
+  if (tonight && (ofNight[0] === next[0] || isNightWorse)) {
+    return [CONSTANTS.HEADLINES.TONIGHT[tonight.kind], outlook(now, sky, tonight.kind)];
   }
 
-  const later = worstSpell(next.filter(spell => spell.from < midnight && isWorthSaying(spell, now, sky)));
+  const later = worstSpell(beforeMidnight.filter(spell => isWorthSaying(spell, now, sky)));
   if (later) return beforeSpell(later, sky);
 
   const over = sky.spells.findLast(({ to }) => to <= at && at - to < CONSTANTS.HEADLINES.OVER_MS);
@@ -67,13 +71,23 @@ function sentenceAt(now: Moment, sky: Sky): [string, string] {
 }
 
 /**
- * @param spell - the next spell.
+ * @param spell - a spell still to come.
  * @param now - the moment.
  * @param sky - where it is.
- * @returns whether it begins this night, after midnight and before six.
+ * @returns whether it begins this night, while people sleep, and the evening has come already.
  */
 function isOfNight({ from }: Spell, now: Moment, sky: Sky): boolean {
-  return from - now.at < 12 * CONSTANTS.HOUR_MS && clockHour(from, sky) < 6;
+  const { EARLY_HOUR, UP_HOUR, THIS_NIGHT_MS } = CONSTANTS.HEADLINES;
+  if (now.hour >= EARLY_HOUR && !isDark(now)) return false;
+  return from - now.at < THIS_NIGHT_MS && clockHour(from, sky) < UP_HOUR;
+}
+
+/**
+ * @param spell - a spell.
+ * @returns whether it changes the plans of a whole day, wherever it is in it.
+ */
+function isSevere({ kind }: Spell): boolean {
+  return kind === 'storm' || kind === 'snow';
 }
 
 /**
@@ -83,13 +97,14 @@ function isOfNight({ from }: Spell, now: Moment, sky: Sky): boolean {
  * @returns whether to speak of it already: what comes in the evening waits for the afternoon, unless it is a storm or a
  * snowfall, which change the plans of the whole day.
  */
-function isWorthSaying({ kind, from }: Spell, now: Moment, sky: Sky): boolean {
-  if (kind === 'storm' || kind === 'snow' || !isLate(clockHour(from, sky))) return true;
-  return from - now.at <= CONSTANTS.HEADLINES.EVENING_NOTICE_MS || isDark(now);
+function isWorthSaying(spell: Spell, now: Moment, sky: Sky): boolean {
+  if (isSevere(spell) || !isLate(clockHour(spell.from, sky))) return true;
+  return spell.from - now.at <= CONSTANTS.HEADLINES.EVENING_NOTICE_MS || isDark(now);
 }
 
 /**
- * Says until when it lasts. Something worse that comes later today is said first; what is left of a storm is good news.
+ * Says until when it lasts. Something worse that comes later today, or this night, is said first; what is left of a
+ * storm is good news, unless another one is on its way.
  *
  * @param spell - the spell the moment is in.
  * @param now - the moment.
@@ -105,11 +120,14 @@ function duringSpell(spell: Spell, now: Moment, sky: Sky): [string, string] {
     light: [`Due gocce ${until}.`, 'Basta il cappuccio.'],
     fog: [`Nebbia ${until}.`, 'Se guidi, vai piano.'],
   }[spell.kind] as [string, string];
-  if (spell.kind !== 'storm' && spell.kind !== 'snow') {
-    const isWorse = ({ kind }: Spell): boolean => kind === 'storm' || kind === 'snow';
-    const worse = sky.spells.find(other => isWorse(other) && other.from >= spell.to && other.from < now.midnight);
-    if (worse) return [beforeSpell(worse, sky)[0], spell.kind === 'fog' ? 'Intanto c’è nebbia.' : 'Intanto piove.'];
-    if (sky.spells.some(({ kind, to }) => kind === 'storm' && to === spell.from)) return ['Il peggio è passato.', lead];
+  if (!isSevere(spell)) {
+    const worse = sky.spells.find(other => isSevere(other) && other.from >= spell.to);
+    if (worse && (worse.from < now.midnight || isOfNight(worse, now, sky))) {
+      return [beforeSpell(worse, sky)[0], spell.kind === 'fog' ? 'Intanto c’è nebbia.' : 'Intanto piove.'];
+    }
+    const isOver = worse === undefined || worse.from - now.at >= CONSTANTS.HEADLINES.THIS_NIGHT_MS;
+    const followsStorm = sky.spells.some(({ kind, to }) => kind === 'storm' && to === spell.from);
+    if (isOver && followsStorm) return ['Il peggio è passato.', lead];
   }
   return [lead, isLate(now.hour) ? outlook(now, sky, spell.kind) : advice];
 }

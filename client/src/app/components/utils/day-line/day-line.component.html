@@ -41,6 +41,9 @@
       [attr.aria-valuetext]="reading()"
       (input)="look($event)"
       (change)="letGo()"
+      (touchend)="letGo()"
+      (touchcancel)="letGo()"
+      (pointerup)="letGo()"
     />
     <i class="hand" [class.dragged]="peek() !== undefined" [style.--at]="share()"></i>
   }

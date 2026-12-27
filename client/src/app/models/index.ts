@@ -7,6 +7,7 @@ export type { Condition } from './condition.type';
 export type { DayLine, LinePart } from './day-line.model';
 export type { Deadline } from './deadline.type';
 export type { IconName } from './icon-name.type';
+export type { KeptNotice } from './kept-notice.model';
 export type { KeptReport } from './kept-report.model';
 export type { Light } from './light.type';
 export type { LoadProblem } from './load-problem.type';

@@ -24,7 +24,7 @@ export const CONSTANTS = {
   THEME_STORAGE_KEY: 'report.theme',
   /** Where the browser keeps the last report, with the ticks still to send: it is what is read without a network. */
   REPORT_STORAGE_KEY: 'report.last',
-  /** Where the browser keeps the time it asked the morning notice for. */
+  /** Where the browser keeps the time it asked the morning notice for, and the address it gave. */
   NOTICE_STORAGE_KEY: 'report.notice',
   /** The language the pages are written in. */
   LOCALE: 'it-IT',
@@ -42,8 +42,14 @@ export const CONSTANTS = {
   RECENT_MS: 30_000,
   /** The header in which every answer of the api says which release it comes from. */
   RELEASE_HEADER: 'X-Release',
-  /** How long another release may take to download before the app starts again on it anyway, in milliseconds. */
-  DOWNLOAD_TIMEOUT_MS: 10_000,
+  /** How long the app waits for another release to download, in milliseconds: past it, it looks again a minute later. */
+  DOWNLOAD_TIMEOUT_MS: 60_000,
+  /** What the page hears while there are fingers on the screen: how many are left on it. */
+  TOUCHES: ['touchstart', 'touchend', 'touchcancel'],
+  /** What a person is in the middle of: an open sheet, or a field on the page with something written in it. */
+  BUSY_WITH: 'dialog[open], input[type=search]:not(:placeholder-shown)',
+  /** What a page adds to its address to be asked to the server, and not to the copy on the phone (Angular's own word). */
+  FROM_SERVER: 'ngsw-bypass',
   /** After this long without an answer a calendar has stopped, in milliseconds: the api asks it every ten minutes. */
   STOPPED_MS: 60 * 60_000,
   /** How long the search waits after the last letter before it asks the api, in milliseconds. */

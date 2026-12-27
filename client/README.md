@@ -94,21 +94,24 @@ of its own, from the report and the time, which come as parameters: so a spec tr
 ## Installation
 
 - The production build adds Angular's service worker ([ngsw-config.json](ngsw-config.json)). It caches the app and never
-  the data. A page that opens asks the server first, so an expired login and a new release are seen at once; with no
-  network it opens from the copy on the phone, and so it does when the network has not answered in 3 seconds. That limit
-  is ours, in [service-worker.js](public/service-worker.js), the script the app registers and the one that starts
-  Angular's. A new release is ready for when there is no network a few seconds after it first opens.
+  the data, and every page opens from that copy, at once, whatever the signal is
+  ([ADR 0010](../docs/adr/0010-every-page-opens-from-the-phone.md)). The script the app registers is ours,
+  [service-worker.js](public/service-worker.js): it starts Angular's and puts a net under it, so the answer of a proxy
+  with no app behind, or a release that comes down in part, never takes the app away from the phone.
+- An expired login is seen from the first request, with a 401. «Entra di nuovo» then asks the server for the same page
+  (`?ngsw-bypass`, which the service worker leaves alone), and the login answers in its place.
 - A phone keeps an installed app in memory, and gives it back without loading anything. So the page carries the release
   it was built from (`<meta name="release">` in [index.html](src/index.html), which the [Dockerfile](../Dockerfile)
   writes), and every answer of the api says its own in `X-Release`. When the two differ, the app downloads the other one
-  and starts again on it by itself, on the same page and at the same height, but never under a finger or with a window
-  open ([release.service.ts](src/app/services/release.service.ts), and
-  [ADR 0008](../docs/adr/0008-the-app-starts-again-by-itself.md) for the reasons). On a developer's machine both say
+  and, once it is all there, starts again on it by itself, on the same page and at the same height, but never under a
+  finger, with a window open or with a field half written ([release.service.ts](src/app/services/release.service.ts),
+  and [ADR 0008](../docs/adr/0008-the-app-starts-again-by-itself.md) for the reasons). On a developer's machine both say
   `dev`, so nothing happens.
 - The manifest and the icons are in [public](public). An iPhone takes the icon when the app is added to the Home Screen,
   and keeps it: to change it there, remove the app and add it again.
-- The licences of the font and of the icons are in [public/licences](public/licences): the app has to carry them. The
-  Dockerfile adds the ones of the packages the app is made of.
+- The licences of the font, of the icons and of Tailwind CSS, whose rules are most of the stylesheet, are in
+  [public/licences](public/licences): the app has to carry them. The Dockerfile adds the ones of the packages the app is
+  made of.
 - The build warns when the first download, what a phone waits for the first time, goes over the 400 kB in
   [angular.json](angular.json). It is 383 kB, 104 on the wire. `npx ng build --stats-json` writes what fills it in
   `dist/browser-stats.json`.

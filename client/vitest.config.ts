@@ -1,6 +1,6 @@
 import angular from '@analogjs/vite-plugin-angular';
 import { configDefaults, defineConfig } from 'vitest/config';
-import { ARCHITECTURE_SPECS } from './src/__tests__/support/paths';
+import { ARCHITECTURE_SPECS } from './src/__tests__/support/paths.ts';
 
 // Fixed conditions for every test process, which inherits them from this one. The time zone is neither the app's
 // (Europe/Rome) nor UTC, and has a half-hour offset, so code that silently uses the device's zone fails here instead of

@@ -136,7 +136,9 @@ describe('Given the page of the agenda', () => {
 
       await page.lose();
 
-      expect(textsOf(page, '[role=status]')).toEqual(['Non arrivo al server. Le spunte partono appena torna. Riprova']);
+      expect(textsOf(page, '[role=status]')).toEqual([
+        'Non arrivo al server. Vedi l’ultima versione arrivata, e le spunte partono appena torna. Riprova',
+      ]);
       expect(boxesOf(page)).toHaveLength(2);
     });
   });
