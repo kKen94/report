@@ -17,6 +17,12 @@ describe('Given the words helper', () => {
     expect(capitalOf('')).toBe('');
   });
 
+  it('Then a name that has its capital letter second keeps it there', () => {
+    expect.assertions(1);
+
+    expect(['iPad mini', 'eReader', 'èÈ'].map(capitalOf)).toEqual(['iPad mini', 'eReader', 'èÈ']);
+  });
+
   it.each([
     ['a text that fits stays as it is', 'Mostra in centro', 16, 'Mostra in centro'],
     ['a longer one ends with a word', 'Mostra in centro', 12, 'Mostra in…'],

@@ -21,7 +21,8 @@ export function parcelRowsOf(parcels: readonly Parcel[], today: string): TickRow
 }
 
 /**
- * Says what there is to know first of the parcels.
+ * Says what there is to know first of the parcels: what comes next. One that is late says it only when no other has a
+ * day to come, or it would be all there is to read until somebody ticks it.
  *
  * @param parcels - the parcels, the nearest first.
  * @param today - the day it is, as `YYYY-MM-DD`.
@@ -30,11 +31,12 @@ export function parcelRowsOf(parcels: readonly Parcel[], today: string): TickRow
  */
 export function parcelWordsOf(parcels: readonly Parcel[], today: string): Sentence | undefined {
   const left = parcels.filter(({ arrived }) => !arrived);
-  const [first] = left;
+  const first =
+    left.find(({ step, day = '', keptUntil = '' }) => (step === 'ready' ? keptUntil : day) >= today) ?? left[0];
   if (first === undefined) return undefined;
   const when = whenOf(first, today);
   const next = left.filter(parcel => whenOf(parcel, today) === when);
-  const names = next.map(({ title }) => title.trim()).join(', ');
+  const names = next.map(({ title }) => title.trim().replace(/\.+$/, '')).join(', ');
   return {
     lead: `${next.length === 1 ? 'Un\u00a0pacco' : `${capitalOf(inLetters(next.length))}\u00a0pacchi`} ${when}.`,
     // A name that was cut already ends with its dots.
@@ -45,10 +47,11 @@ export function parcelWordsOf(parcels: readonly Parcel[], today: string): Senten
 /**
  * @param parcels - the parcels.
  * @param today - the day it is, as `YYYY-MM-DD`.
- * @returns whether one of them comes home today, or has arrived: the api tells of these only on the day they do.
+ * @returns whether one of them comes home today, and not to a place where it is picked up; or has arrived: the api tells
+ * of these only on the day they do.
  */
 export function isBoxDay(parcels: readonly Parcel[], today: string): boolean {
-  return parcels.some(({ arrived, day }) => arrived || day === today);
+  return parcels.some(({ arrived, day, where }) => arrived || (day === today && where === undefined));
 }
 
 /**

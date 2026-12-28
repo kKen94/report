@@ -11,6 +11,7 @@ import { ClockService, ReportService } from '@services';
 import { BOOTS, LAMP } from '../mocks/parcel.mock';
 import { TOKYO } from '../mocks/place.mock';
 import { DEADLINES_ANSWER } from '../mocks/report.mock';
+import { writeFromAnotherTab } from '../support/other-tab';
 import { atHourOf, isoAt } from '../support/sample-report';
 
 /**
@@ -368,6 +369,25 @@ describe('Given the report service', () => {
 
       await expect(answer(listed(true))).resolves.toEqual(['PATCH', '/api/parcels/1', { arrived: true }]);
       await expect(answer({ ...PARCELS_ANSWER, ...listed(true) })).resolves.toEqual(['GET', '/api/report', null]);
+    });
+
+    it('Then a tick of another tab, closed without a network, shows here and leaves with the ones of this one', async () => {
+      expect.assertions(4);
+      const kept = JSON.parse(localStorage.getItem(CONSTANTS.REPORT_STORAGE_KEY) ?? '{}') as object;
+
+      writeFromAnotherTab(CONSTANTS.REPORT_STORAGE_KEY, JSON.stringify({ ...kept, arrived: { 2: true } }));
+
+      expect(arrivals()).toEqual([false, true]);
+
+      service.refresh();
+
+      await expect(answer(listed(false, true))).resolves.toEqual(['PATCH', '/api/parcels/2', { arrived: true }]);
+      await expect(answer({ ...PARCELS_ANSWER, ...listed(false, true) })).resolves.toEqual([
+        'GET',
+        '/api/report',
+        null,
+      ]);
+      expect(arrivals()).toEqual([false, true]);
     });
 
     it('Then one that is not there any more is dropped, so what comes after can leave', async () => {

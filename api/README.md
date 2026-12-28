@@ -147,10 +147,14 @@ What holds everywhere:
   browser sends the address to call, and nobody can have the api call one of the network it is in. The keys that sign
   the notices are made at the first use and stay in the database: new ones would silence every browser.
 - **What a service outside answers is checked** before it is used, and has a limit on how long it takes and on how long
-  it is ([outside-request.helper.ts](src/helpers/outside-request.helper.ts)). What a site writes in its feed is a
-  stranger's: its texts lose their formatting, and a link that opens no page of the web is left out
-  ([news-feed.helper.ts](src/helpers/news-feed.helper.ts)). What Claude writes of a parcel comes from a stranger's mail:
-  a text with a web address in it is refused ([ADR 0014](../docs/adr/0014-parcels-from-the-mails.md)).
+  it is ([outside-request.helper.ts](src/helpers/outside-request.helper.ts)). When it only sends elsewhere, the api goes
+  on the same machine or, over HTTPS, on another one of the web, and never on the network it is in
+  ([outside-hop.helper.ts](src/helpers/outside-hop.helper.ts)). What a site writes in its feed is a stranger's: its
+  texts lose their formatting, a link that opens no page of the web is left out
+  ([news-feed.helper.ts](src/helpers/news-feed.helper.ts)), and there is a limit on its tags and on how long they take
+  to read, because each site is read by the one thread that answers everybody. What Claude writes of a parcel comes from
+  a stranger's mail: a text with a web address in it is refused
+  ([ADR 0014](../docs/adr/0014-parcels-from-the-mails.md)).
 
 ## Errors and logs
 
@@ -268,7 +272,9 @@ The suite:
   such as `ENOTFOUND` or `status 404`; the number is the calendar's place among the addresses in the file. The last good
   answer stays, and the api tries again after 3 minutes. A calendar that answers 404 has a new secret address.
 - **The log says "A site was not read for the news":** the reason is on the same line. A site that "has no feed the api
-  can read" answered with a page that does not name its feed: write the address of the feed itself.
+  can read" answered with a page that does not name its feed: write the address of the feed itself. One that "sends the
+  api to an address it may not call" has moved to an `http://` address, or to one of a network at home: write where the
+  feed is now.
 - **The log says "The services at home were not read":** it says it once, and tries again every minute. With
   `status 404` or `status 500` the status page of `REPORT_STATUS_PAGE_URL` does not exist, or is not published.
 - **The tests fail with "The database specs start Postgres with Docker":** Docker is not running; start it.

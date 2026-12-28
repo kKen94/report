@@ -57,6 +57,17 @@ describe('Given the feed of a site', () => {
     expect(storiesOf('<rss><channel><title>Il Fotogramma</title></channel></rss>', CINEMA)).toEqual([]);
   });
 
+  it('Then the stories are the ones of the feed or of its channel, and not one written inside another', () => {
+    expect.assertions(1);
+    const parts = (name: string): string =>
+      `<title>${name}</title><link>https://cinema.example/${name}</link><pubDate>2027-01-04</pubDate>`;
+    const feed =
+      `<rss><channel><item>${parts('fuori')}<item>${parts('dentro')}</item></item></channel>` +
+      `<item>${parts('accanto')}</item></rss>`;
+
+    expect(storiesOf(feed, CINEMA)?.map(({ title }) => title)).toEqual(['accanto', 'fuori']);
+  });
+
   it('Then the same story has the same id every day, and another one has another', () => {
     expect.assertions(2);
     const [film] = storiesOf(RSS, CINEMA) ?? [];
@@ -179,14 +190,28 @@ describe('Given the address of a story', () => {
     expect(storyWith(parts)?.link).toBe(link);
   });
 
-  it.each(['', 'javascript:alert(1)', 'https://', `https://cinema.example/${'a'.repeat(2_000)}`])(
-    'Then a story that opens no page of the web is left out: %.30s',
-    link => {
-      expect.assertions(1);
+  it.each([
+    '',
+    'javascript:alert(1)',
+    'https://',
+    `https://cinema.example/${'a'.repeat(2_000)}`,
+    // Short as it is written, and long once it is an address: each letter takes six characters.
+    `https://cinema.example/${'è'.repeat(1_000)}`,
+  ])('Then a story that opens no page of the web is left out: %.30s', link => {
+    expect.assertions(1);
 
-      expect(storyWith({ link })).toBeUndefined();
-    },
-  );
+    expect(storyWith({ link })).toBeUndefined();
+  });
+
+  it('Then one with thousands of what counts its readers is left out before anybody takes it off', () => {
+    expect.assertions(2);
+    const link = `https://cinema.example/due?${Array.from({ length: 20_000 }, (_, index) => `utm_${index}=x`).join('&amp;')}`;
+    const start = performance.now();
+
+    expect(storyWith({ link })).toBeUndefined();
+    // Taken off one at a time they would take almost half a minute.
+    expect(performance.now() - start).toBeLessThan(5_000);
+  });
 
   it('Then what only tells it from the others is not one', () => {
     expect.assertions(1);

@@ -40,6 +40,7 @@ describe('Given the news of the day', () => {
     [5, 160, ['0', '1', '2', '4'], 'Ne resta una, un minuto.'],
     [5, 160, ['0', '1', '2', '3', '4'], 'Lette tutte. Ci vediamo domattina.'],
     [5, 160, ['di ieri'], 'Cinque notizie, quattro minuti.'],
+    [1, 10, ['0'], 'Letta. Ci vediamo domattina.'],
   ])('Then of %i stories of %i words, with %j read, it says «%s»', (count, words, read, sentence) => {
     expect.assertions(1);
 
@@ -64,6 +65,17 @@ describe('Given the news of the day', () => {
       'Raccolte alle\u00a06:01, tocca un titolo per il riassunto',
     ]);
     expect(isConnected).toBe(true);
+  });
+
+  it.each([
+    ['one that somebody chose', NEWS.stories.slice(0, 1), 'Scelta per te', ', tocca il titolo per il riassunto'],
+    ['one with its title alone', NEWS.stories.slice(2), 'Dai tuoi siti', ''],
+  ])('Then with %s the list speaks of it alone', (_case, stories, title, hint) => {
+    expect.assertions(1);
+
+    const { list } = pageOf({ ...NEWS, stories });
+
+    expect([list?.title, list?.note]).toEqual([title, `Raccolta alle\u00a06:01${hint}`]);
   });
 
   it('Then the ones nobody chose are only the ones of the sites, and the ones of yesterday say so', () => {

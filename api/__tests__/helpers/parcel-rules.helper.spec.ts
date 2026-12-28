@@ -15,6 +15,9 @@ describe('Given what somebody tells of a parcel', () => {
     [{ title: 'Scarponi', step: 'arrived' as const, day: null, note: null }],
     [{ title: 'Scarponi', step: 'sent' as const, day: '2027-01-05', from: '00:00', to: '23:59' }],
     [{ title: 'Scarponi del www', step: 'sent' as const }],
+    [{ title: 'Scarponi', step: 'sent' as const, where: 'P.zza del Porto 3/A, int. 2/B' }],
+    [{ title: 'Scarponi', step: 'sent' as const, where: 'F.lli Vento S.r.l., Loc.Pianello, S.S.16/B km 3.5' }],
+    [{ title: 'Scarponi', step: 'sent' as const, note: 'Tra le 9.30 e le 10.30/11. Al portone, c/o Vento' }],
   ])('Then %j breaks no rule', draft => {
     expect.assertions(1);
 
@@ -37,6 +40,9 @@ describe('Given what somebody tells of a parcel', () => {
     [{ note: 'a'.repeat(501) }, 'note', 'has 501 characters: 500 is the most'],
     [{ note: 'Paga su HTTPS://corriere.example' }, 'note', 'has a web address'],
     [{ where: 'www.corriere.example' }, 'where', 'has a web address'],
+    [{ note: 'Paga 1,99 euro su sblocca-pacco.example/IT123' }, 'note', 'has a web address'],
+    [{ note: 'Vai su p.example/3xYz' }, 'note', 'has a web address'],
+    [{ title: 'Pacco fermo su Consegna-Lenta.com' }, 'title', 'of a shop write its name alone'],
   ])('Then %j has a problem, which says what to write', (told, field, problem) => {
     expect.assertions(2);
 
@@ -105,6 +111,20 @@ describe('Given the news of a parcel', () => {
       day: MONDAY,
       from: '11:00',
       to: '13:00',
+    });
+  });
+
+  it('Then they stay when the same day is told again, unless somebody takes them out', () => {
+    expect.assertions(2);
+    const there = sampleParcel({ day: MONDAY, from: '10:00', to: '13:00' });
+
+    expect(parcelAfter(there, { title: 'Scarponi', step: 'out', day: MONDAY }, now)).toMatchObject({
+      from: '10:00',
+      to: '13:00',
+    });
+    expect(parcelAfter(there, { title: 'Scarponi', step: 'out', day: MONDAY, to: null }, now)).toMatchObject({
+      from: '10:00',
+      to: null,
     });
   });
 

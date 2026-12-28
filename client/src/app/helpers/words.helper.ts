@@ -2,10 +2,10 @@ import { CONSTANTS } from '@constants';
 
 /**
  * @param text - a text.
- * @returns it with a capital letter at the beginning.
+ * @returns it with a capital letter at the beginning; as it is, when it begins with a name such as `iPad`.
  */
 export function capitalOf(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  return CONSTANTS.CAPITAL_SECOND.test(text) ? text : text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /**

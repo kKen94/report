@@ -71,7 +71,37 @@ describe('Given what there is to know first of the parcels', () => {
     ['one for today', [BOOTS, LAMP, BOOK], 'Un pacco oggi. Scarponi.'],
     ['two for today', [BOOTS, { ...BOOK, day: '2026-12-28' }, LAMP], 'Due pacchi oggi. Scarponi, Un libro.'],
     ['one for a day after', [{ ...BOOTS, day: '2026-12-31' }, BOOK], 'Un pacco tra 3 giorni. Scarponi.'],
+    [
+      'some whose names are not written as words',
+      [
+        { ...BOOTS, title: 'eReader' },
+        { ...BOOTS, title: 'Cavo 12 V.' },
+      ],
+      'Due pacchi oggi. eReader, Cavo 12 V.',
+    ],
     ['one that is late', [{ ...BOOTS, day: '2026-12-27' }], 'Un pacco in ritardo. Scarponi.'],
+    ['one that is late and one for today', [{ ...BOOK, day: '2026-12-24' }, BOOTS], 'Un pacco oggi. Scarponi.'],
+    [
+      'one that is late and one to pick up by today',
+      [
+        { ...BOOK, day: '2026-12-24' },
+        { ...LAMP, keptUntil: '2026-12-28' },
+      ],
+      'Un pacco da ritirare entro oggi. Lampada.',
+    ],
+    [
+      'one kept until yesterday and one for tomorrow',
+      [
+        { ...LAMP, keptUntil: '2026-12-27' },
+        { ...BOOTS, day: '2026-12-29' },
+      ],
+      'Un pacco domani. Scarponi.',
+    ],
+    [
+      'one that is late and one nobody knows when',
+      [{ ...BOOTS, day: '2026-12-27' }, BOOK],
+      'Un pacco in ritardo. Scarponi.',
+    ],
     ['one nobody knows when', [BOOK], 'Un pacco in arrivo. Un libro.'],
     ['one to pick up', [LAMP, BOOK], 'Un pacco da ritirare entro venerdì. Lampada.'],
     ['one kept until who knows when', [{ ...BOOK, step: 'ready' }], 'Un pacco da ritirare. Un libro.'],
@@ -87,13 +117,17 @@ describe('Given what there is to know first of the parcels', () => {
     expect(said(...parcels)).toBe(expected);
   });
 
-  it('Then there is a box at the door on the day one arrives, and not for the ones to pick up', () => {
+  it.each<[string, Parcel[], boolean]>([
+    ['one that arrives today', [BOOTS], true],
+    ['one that has arrived', [{ ...BOOK, arrived: true }], true],
+    ['one picked up today', [{ ...LAMP, arrived: true }], true],
+    ['one for tomorrow', [{ ...BOOTS, day: '2026-12-29' }], false],
+    ['one that arrives today where it is picked up', [{ ...BOOTS, where: 'Edicola' }], false],
+    ['one to pick up and one nobody knows when', [LAMP, BOOK], false],
+    ['none', [], false],
+  ])('Then with %s there is a box at the door: %#', (_case, parcels, hasBox) => {
     expect.assertions(1);
 
-    expect(
-      [[BOOTS], [{ ...BOOK, arrived: true }], [{ ...BOOTS, day: '2026-12-29' }], [LAMP, BOOK], []].map(parcels =>
-        isBoxDay(parcels, MONDAY),
-      ),
-    ).toEqual([true, true, false, false, false]);
+    expect(isBoxDay(parcels, MONDAY)).toBe(hasBox);
   });
 });

@@ -26,11 +26,11 @@ export class NewsRepository {
 
   /**
    * @param day - a day.
-   * @returns the ids of the stories chosen on the other ones.
+   * @returns the ids of the stories there were on the other ones.
    */
-  async chosenBesides(day: string): Promise<string[]> {
-    const others = await deps().database.select({ chosen: news.chosen }).from(news).where(ne(news.day, day));
-    return others.flatMap(({ chosen }) => chosen.map(({ id }) => id));
+  async besides(day: string): Promise<string[]> {
+    const others = await deps().database.select({ stories: news.stories }).from(news).where(ne(news.day, day));
+    return others.flatMap(({ stories }) => stories.map(({ id }) => id));
   }
 
   /**

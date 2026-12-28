@@ -34,17 +34,35 @@ describe('Given what the sites had in the morning', () => {
   it('Then the stories of all are together, the newest first, without the ones of days ago', () => {
     expect.assertions(1);
     const [cinema, books] = [
-      [story('film', 5), story('vecchio', -20.1), story('ieri', -20)],
+      [story('film', 5), story('vecchio', -26.1), story('ieri', -26)],
       [story('libro', 5.5), story('mostra', -3)],
     ];
 
-    expect(idsOf(gatheredOf([cinema, books], at(6)))).toEqual(['libro', 'film', 'mostra', 'ieri']);
+    expect(idsOf(gatheredOf([cinema, books], [], at(6)))).toEqual(['libro', 'film', 'mostra', 'ieri']);
+  });
+
+  it('Then one that says only its day, which is a midnight, is there the morning after', () => {
+    expect.assertions(1);
+    const days = ['Sun, 03 Jan 2027 00:00:00 +0100', '2027-01-03'].map((written, index) =>
+      story(String(index), 0, { publishedAt: new Date(written).toISOString() }),
+    );
+
+    expect(gatheredOf([days], [], at(6))).toHaveLength(2);
+  });
+
+  it('Then the ones that were there on another day are not given again, and leave their place', () => {
+    expect.assertions(1);
+    const many = Array.from({ length: CONSTANTS.NEWS.PER_SITE + 1 }, (_, index) => story(`film ${index}`, 5));
+
+    expect(idsOf(gatheredOf([many], ['film 0', 'film 2'], at(6)))).toEqual(
+      idsOf(many).filter(id => id !== 'film 0' && id !== 'film 2'),
+    );
   });
 
   it('Then one that says it is of later came out now', () => {
     expect.assertions(1);
 
-    expect(gatheredOf([[story('film', 7)]], at(6))[0]?.publishedAt).toBe(at(6).toISOString());
+    expect(gatheredOf([[story('film', 7)]], [], at(6))[0]?.publishedAt).toBe(at(6).toISOString());
   });
 
   it('Then the same story is there once, and the one of another with the same title too', () => {
@@ -54,7 +72,7 @@ describe('Given what the sites had in the morning', () => {
       [story('film', 3), story('altro', 3, { title: 'Il faro' }), story('libro', 2)],
     ];
 
-    expect(idsOf(gatheredOf([first, second], at(6)))).toEqual(['film', 'uguale', 'libro']);
+    expect(idsOf(gatheredOf([first, second], [], at(6)))).toEqual(['film', 'uguale', 'libro']);
   });
 
   it('Then of a site that writes a lot there are only the newest ones, and it does not push the others out', () => {
@@ -62,7 +80,7 @@ describe('Given what the sites had in the morning', () => {
     const { PER_SITE } = CONSTANTS.NEWS;
     const many = Array.from({ length: PER_SITE + 1 }, (_, index) => story(`film ${index}`, index / 10));
 
-    expect(idsOf(gatheredOf([many, [story('libro', -10)]], at(6)))).toEqual([
+    expect(idsOf(gatheredOf([many, [story('libro', -10)]], [], at(6)))).toEqual([
       ...idsOf(many.slice(1).reverse()),
       'libro',
     ]);
@@ -78,7 +96,7 @@ describe('Given the stories to read, when nobody has chosen them', () => {
     expect.assertions(1);
     const stories = [book('b1'), book('b2'), story('f1'), story('f2'), story('f3'), book('b3')];
 
-    expect(choiceOf(stories, topics, [])).toEqual(
+    expect(choiceOf(stories, topics)).toEqual(
       ['f1', 'b1', 'f2', 'b2', 'f3'].map(id => ({ id, summary: null, why: null })),
     );
   });
@@ -91,7 +109,7 @@ describe('Given the stories to read, when nobody has chosen them', () => {
   ])('Then when %s they are what there is', (_case, stories, ids) => {
     expect.assertions(1);
 
-    expect(idsOf(choiceOf(stories, topics, []))).toEqual(ids);
+    expect(idsOf(choiceOf(stories, topics))).toEqual(ids);
   });
 
   it('Then of two sites about the same thing they come from both', () => {
@@ -99,13 +117,7 @@ describe('Given the stories to read, when nobody has chosen them', () => {
     const other = { site: 'sala.example' };
     const stories = [story('f1'), story('f2'), story('s1', 0, other), story('s2', 0, other)];
 
-    expect(idsOf(choiceOf(stories, topics, []))).toEqual(['f1', 's1', 'f2', 's2']);
-  });
-
-  it('Then the ones of the days before are not given again', () => {
-    expect.assertions(1);
-
-    expect(idsOf(choiceOf([story('f1'), story('f2')], topics, ['f1']))).toEqual(['f2']);
+    expect(idsOf(choiceOf(stories, topics))).toEqual(['f1', 's1', 'f2', 's2']);
   });
 });
 

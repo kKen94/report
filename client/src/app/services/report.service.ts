@@ -1,8 +1,19 @@
 import { DOCUMENT, Injectable, Injector, computed, effect, inject, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type Observable, firstValueFrom, switchMap, timer } from 'rxjs';
 import { DeadlineController, ParcelController, PlaceController, ReportController } from '@api';
 import { CONSTANTS } from '@constants';
-import { CLOCK, arrivedOf, keptReportOf, loadProblemOf, loaderOf, reportOf, tickedOf, unsentAfter } from '@helpers';
+import {
+  CLOCK,
+  arrivedOf,
+  keptReportOf,
+  loadProblemOf,
+  loaderOf,
+  reportOf,
+  tickedOf,
+  unsentAfter,
+  writtenElsewhere,
+} from '@helpers';
 import { ApiError, type KeptReport, type LoadProblem, type Place, type ReportAnswer } from '@models';
 import { ClockService } from './clock.service';
 
@@ -53,6 +64,13 @@ export class ReportService {
   readonly problem = this.failure.asReadonly();
   /** The places found for the last name searched. */
   readonly found = this.searcher.state;
+
+  constructor() {
+    writtenElsewhere(this.document, CONSTANTS.REPORT_STORAGE_KEY)
+      .pipe(takeUntilDestroyed())
+      // Its ticks are to be known here too, or this tab would write over them.
+      .subscribe(() => this.kept.update(kept => ({ ...kept, ...this.saved() })));
+  }
 
   /**
    * From now on the report is asked for again every minute, while the app is in view. The api only reads what it has, so

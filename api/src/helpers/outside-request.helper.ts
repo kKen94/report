@@ -1,5 +1,6 @@
 import { CONSTANTS } from '@constants';
 import { HttpError, NotFoundError, type OutsideRequest, ServiceUnavailableError } from '@models';
+import { mayGoOn } from './outside-hop.helper.ts';
 
 /**
  * Asks a service outside for something and reads its answer, with a limit on how long it takes and on how long it is.
@@ -10,15 +11,13 @@ import { HttpError, NotFoundError, type OutsideRequest, ServiceUnavailableError 
  * @param request - the address, the service's name and the type of the answer.
  * @returns the answer's text.
  * @throws NotFoundError when it says that what is asked for does not exist, if the request tells how it says so.
- * @throws ServiceUnavailableError when it does not answer in time, answers with an error, or answers too much.
+ * @throws ServiceUnavailableError when it does not answer in time, answers with an error, answers too much, or sends the
+ * api where it may not go.
  */
-export async function askOutside({ url, name, accept, limit, missing }: OutsideRequest): Promise<string> {
-  const signal = AbortSignal.timeout(CONSTANTS.OUTSIDE.TIMEOUT_MS);
+export async function askOutside(request: OutsideRequest): Promise<string> {
+  const { name, limit, missing } = request;
   try {
-    const response = await fetch(url, {
-      signal,
-      headers: { Accept: accept, 'User-Agent': CONSTANTS.OUTSIDE.USER_AGENT },
-    });
+    const response = await answerOf(request, AbortSignal.timeout(CONSTANTS.OUTSIDE.TIMEOUT_MS));
     if (response.status === missing?.status) throw new NotFoundError(missing.message);
     if (!response.ok) throw new ServiceUnavailableError(`${name} answered with an error (status ${response.status})`);
     return await textUpTo(response, limit ?? CONSTANTS.OUTSIDE.MAX_BYTES, name);
@@ -26,6 +25,34 @@ export async function askOutside({ url, name, accept, limit, missing }: OutsideR
     if (error instanceof HttpError) throw error;
     throw new ServiceUnavailableError(`${name} does not answer (${reasonOf(error)})`);
   }
+}
+
+/**
+ * Asks at an address and, when the answer only sends to another one, asks there.
+ *
+ * @param request - the address, the service's name and the type of the answer.
+ * @param signal - stops it when its time is over, all the addresses together.
+ * @param hops - how many times it may still be sent elsewhere.
+ * @returns the answer.
+ * @throws ServiceUnavailableError when it is sent where the api may not go, or too many times.
+ */
+async function answerOf(
+  request: OutsideRequest,
+  signal: AbortSignal,
+  hops: number = CONSTANTS.OUTSIDE.MAX_HOPS,
+): Promise<Response> {
+  const { url, sentFrom, name, accept } = request;
+  if (sentFrom !== undefined && !(await mayGoOn(sentFrom, url))) {
+    throw new ServiceUnavailableError(`${name} sends the api to an address it may not call`);
+  }
+  const headers = { Accept: accept, 'User-Agent': CONSTANTS.OUTSIDE.USER_AGENT };
+  const response = await fetch(url, { signal, headers, redirect: 'manual' });
+  const next = response.headers.get('Location');
+  if (response.status < 300 || response.status > 399 || next === null) return response;
+  // Nobody reads it, and left there it would hold the connection.
+  await response.body?.cancel();
+  if (hops === 0) throw new ServiceUnavailableError(`${name} sends the api from one address to another without end`);
+  return answerOf({ ...request, url: new URL(next, url), sentFrom: url }, signal, hops - 1);
 }
 
 /**
@@ -72,6 +99,6 @@ function decoderOf(response: Response, body: Buffer): TextDecoder {
  * @returns the reason in a word: the system's code when there is one, or the kind of error.
  */
 function reasonOf(error: unknown): string {
-  const { cause, name } = error as { cause?: { code?: unknown }; name?: unknown };
-  return typeof cause?.code === 'string' ? cause.code : String(name);
+  const { cause, code, name } = error as { cause?: { code?: unknown }; code?: unknown; name?: unknown };
+  return String([cause?.code, code].find(each => typeof each === 'string') ?? name);
 }

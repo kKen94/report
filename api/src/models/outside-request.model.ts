@@ -1,6 +1,11 @@
 /** What to ask of a service outside. */
 export interface OutsideRequest {
   url: URL;
+  /**
+   * The address whose answer has given this one: the api goes on only to the same machine, or to another one of the web.
+   * None when the person has written it, or the api knows it.
+   */
+  sentFrom?: URL;
   /** What an error calls the service, instead of its address, which can be a secret. */
   name: string;
   /** The type of the answer the api reads. */

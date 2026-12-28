@@ -113,8 +113,9 @@ time, which come as parameters: so a spec tries any hour of any day.
   it was built from (`<meta name="release">` in [index.html](src/index.html), which the [Dockerfile](../Dockerfile)
   writes), and every answer of the api says its own in `X-Release`. When the two differ, the app downloads the other one
   and, once it is all there, starts again on it by itself, on the same page and at the same height, but never under a
-  finger, with a window open or with a field half written ([release.service.ts](src/app/services/release.service.ts),
-  and [ADR 0008](../docs/adr/0008-the-app-starts-again-by-itself.md) for the reasons). On a developer's machine both say
+  finger, with a window or a story open, or with a field half written
+  ([release.service.ts](src/app/services/release.service.ts), and
+  [ADR 0008](../docs/adr/0008-the-app-starts-again-by-itself.md) for the reasons). On a developer's machine both say
   `dev`, so nothing happens.
 - The manifest and the icons are in [public](public). An iPhone takes the icon when the app is added to the Home Screen,
   and keeps it: to change it there, remove the app and add it again.

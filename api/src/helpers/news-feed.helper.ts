@@ -14,10 +14,13 @@ import type { NewsSite, Story } from '@models';
  * @returns the stories, in the order of the feed; `null` when it is not a feed.
  */
 export function storiesOf(text: string, { topic, address }: NewsSite): Story[] | null {
-  const { ROOTS, ENTRIES, DATES, TEXTS, TITLE_LENGTH, TEXT_LENGTH, ID_LENGTH } = CONSTANTS.FEEDS;
+  const { ROOTS, CHANNEL, ENTRIES, DATES, TEXTS, TITLE_LENGTH, TEXT_LENGTH, ID_LENGTH } = CONSTANTS.FEEDS;
   const [root] = DomUtils.getElementsByTagName(isOneOf(ROOTS), parseDocument(text, { xmlMode: true }).children, false);
   if (root === undefined) return null;
-  return DomUtils.getElementsByTagName(isOneOf(ENTRIES), root.children).flatMap(entry => {
+  // Nowhere else: a story inside another is of no feed, and would be read once more for each one it is in.
+  const holders = [root, ...DomUtils.getElementsByTagName(CHANNEL, root.children, false)];
+  const entries = holders.flatMap(({ children }) => DomUtils.getElementsByTagName(isOneOf(ENTRIES), children, false));
+  return entries.flatMap(entry => {
     /** The parts of the story with a name, each as it is written: of one written in XHTML, its tags are its own. */
     const partsOf = (names: readonly string[]): { attribs: Record<string, string>; html: string }[] =>
       names.flatMap(name =>
@@ -100,11 +103,11 @@ function linkOf(
  * on the web.
  */
 function webAddressOf(written: string, base: string): string | null {
+  const { TRACKING, LINK_LENGTH } = CONSTANTS.FEEDS;
   const address = written.trim();
-  if (address === '' || !URL.canParse(address, base)) return null;
+  if (address === '' || address.length > LINK_LENGTH || !URL.canParse(address, base)) return null;
   const url = new URL(address, base);
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
-  const { TRACKING, LINK_LENGTH } = CONSTANTS.FEEDS;
   const tracking = [...url.searchParams.keys()].filter(name => TRACKING.test(name));
   for (const name of tracking) url.searchParams.delete(name);
   return url.href.length > LINK_LENGTH ? null : url.href;

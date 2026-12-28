@@ -19,3 +19,4 @@ export { rainDrops } from './scene.helper';
 export { scrollBackOnceDrawn } from './scroll.helper';
 export { momentOf, todayOf } from './today.helper';
 export { tripsPageOf } from './trips.helper';
+export { writtenElsewhere } from './written-elsewhere.helper';

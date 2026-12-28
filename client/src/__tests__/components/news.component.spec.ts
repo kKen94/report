@@ -60,7 +60,7 @@ describe('Given the page of the news', () => {
   });
 
   it('Then a story has been read once it is open, on the page and in its drawing, and stays so', async () => {
-    expect.assertions(4);
+    expect.assertions(6);
     const page = await openPage('/notizie');
     await page.give(sampleAnswer({ news: NEWS }));
     const story = find(page.element(), 'details') as HTMLDetailsElement;
@@ -68,6 +68,8 @@ describe('Given the page of the news', () => {
     story.open = true;
     await page.settle();
 
+    // Another release waits until it is closed: starting again would close it under the eyes of who reads.
+    expect(page.element().querySelector(CONSTANTS.BUSY_WITH)).toBe(story);
     expect(textsOf(page, 'report-hero p')).toEqual(['Ne restano due, un minuto.']);
     expect(textsOf(page, 'summary')[0]).toBe('Cinema Torna in sala «Il faro» , letta');
     expect(page.element().querySelectorAll('report-paper .fill-ink')).toHaveLength(1);
@@ -75,6 +77,7 @@ describe('Given the page of the news', () => {
     story.open = false;
     await page.settle();
 
+    expect(page.element().querySelector(CONSTANTS.BUSY_WITH)).toBeNull();
     expect(textsOf(page, 'report-hero p')).toEqual(['Ne restano due, un minuto.']);
   });
 

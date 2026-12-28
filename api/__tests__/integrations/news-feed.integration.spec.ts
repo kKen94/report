@@ -50,6 +50,39 @@ describe('Given a site to read', () => {
     );
   });
 
+  it('Then a feed on a machine of the home, which its page names, is not asked for', async () => {
+    expect.assertions(2);
+    answer({ 'https://libri.example/': HOME_PAGE.replace('/atom.xml', 'https://192.168.1.50/atom.xml') });
+
+    await expect(new NewsFeedIntegration().stories(BOOKS)).rejects.toThrow(
+      'libri.example sends the api to an address it may not call',
+    );
+    expect(addresses()).toEqual(['https://libri.example/']);
+  });
+
+  it('Then one that would take all the memory is not read', async () => {
+    expect.assertions(2);
+    const { MAX_MARKS } = CONSTANTS.FEEDS;
+    const stories = vi.fn<() => Promise<unknown>>(async () => new NewsFeedIntegration().stories(CINEMA));
+    answer({ [CINEMA.address]: `<rss>${'<a/>'.repeat(MAX_MARKS - 2)}</rss>` });
+
+    await expect(stories()).rejects.toThrow('cinema.example answered with more than 200000 tags');
+
+    answer({ [CINEMA.address]: `<rss>${'&amp;'.repeat(MAX_MARKS - 1)}</rss>` });
+
+    await expect(stories()).rejects.toThrow('cinema.example answered with more than 200000 tags');
+  });
+
+  it('Then one that would hold the api for minutes is left', async () => {
+    expect.assertions(1);
+    const depth = CONSTANTS.FEEDS.MAX_MARKS / 2 - 10;
+    answer({ [CINEMA.address]: `<rss>${'<a>'.repeat(depth)}${'</b>'.repeat(depth)}` });
+
+    await expect(new NewsFeedIntegration(50).stories(CINEMA)).rejects.toThrow(
+      'cinema.example cannot be read (Script execution timed out after 50ms)',
+    );
+  });
+
   it.each([
     ['that is not there', {}, 'libri.example answered with an error (status 404)'],
     ['without a feed', { 'https://libri.example/': '<p>Ciao</p>' }, 'libri.example has no feed the api can read'],

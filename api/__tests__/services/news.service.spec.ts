@@ -11,7 +11,7 @@ import {
   ServiceUnavailableError,
 } from '@models';
 import { newsRepository } from '@repositories';
-import { NewsService } from '@services';
+import { NewsService, placeService } from '@services';
 import { BOOK, BOOKS, CINEMA, FILM, NEWS_DAY } from '../mocks/news.mock.ts';
 import { at } from '../support/sample-weather.ts';
 
@@ -36,10 +36,11 @@ describe('Given the news service', () => {
     );
     vi.spyOn(newsRepository, 'last').mockResolvedValue(NEWS_DAY);
     vi.spyOn(newsRepository, 'has').mockResolvedValue(false);
-    vi.spyOn(newsRepository, 'chosenBesides').mockResolvedValue([]);
+    vi.spyOn(newsRepository, 'besides').mockResolvedValue([]);
     vi.spyOn(newsRepository, 'save').mockResolvedValue();
     vi.spyOn(newsRepository, 'choose').mockResolvedValue();
     vi.spyOn(newsRepository, 'forgetBefore').mockResolvedValue();
+    vi.spyOn(placeService, 'timeZone').mockResolvedValue('Europe/Rome');
   });
 
   afterEach(() => {
@@ -90,7 +91,7 @@ describe('Given the news service', () => {
         { id: BOOK.id, summary: null, why: null },
       ];
 
-      await expect(service.choose(choice)).resolves.toMatchObject([
+      await expect(service.choose(choice, at(7))).resolves.toMatchObject([
         { title: FILM.title, summary: 'Torna in 40 sale.', why: 'ti piace il cinema' },
         { title: BOOK.title, why: null },
       ]);
@@ -107,9 +108,38 @@ describe('Given the news service', () => {
         { id: FILM.id, summary: '  ', why: null },
       ];
 
-      await expect(service.choose(choice)).rejects.toBeInstanceOf(BadRequestError);
-      await expect(service.choose(choice)).rejects.toThrow(
+      await expect(service.choose(choice, at(7))).rejects.toBeInstanceOf(BadRequestError);
+      await expect(service.choose(choice, at(7))).rejects.toThrow(
         'stories.0.id is "nessuna", which is not one of the stories of the day; stories.1.summary is blank',
+      );
+      expect(newsRepository.choose).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['until its last minute', at(23.98), 'Europe/Rome'],
+      ['also by who has just come from further east, where it is still the day before', at(3), 'America/New_York'],
+    ])('Then the ones of the day are chosen %s', async (_case, now, timeZone) => {
+      expect.assertions(1);
+      vi.mocked(placeService.timeZone).mockResolvedValue(timeZone);
+
+      await service.choose([{ id: FILM.id, summary: null, why: null }], now);
+
+      expect(newsRepository.choose).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ['after midnight', at(24), 'Europe/Rome'],
+      ['before six in the morning', at(29.5), 'Europe/Rome'],
+      ['there where it is the day after already', at(20), 'Asia/Tokyo'],
+    ])('Then %s the ones of the day before are not: the choice would go with them', async (_case, now, timeZone) => {
+      expect.assertions(3);
+      vi.mocked(placeService.timeZone).mockResolvedValue(timeZone);
+
+      const choosing = service.choose([{ id: FILM.id, summary: null, why: null }], now);
+
+      await expect(choosing).rejects.toBeInstanceOf(BadRequestError);
+      await expect(choosing).rejects.toThrow(
+        `These are the news of 2027-01-04, and the ones of today take their place. The sites are asked from 6:00 on, ${timeZone} time`,
       );
       expect(newsRepository.choose).not.toHaveBeenCalled();
     });
@@ -146,14 +176,15 @@ describe('Given the news service', () => {
       expect(newsRepository.forgetBefore).toHaveBeenCalledExactlyOnceWith('2026-12-28');
     });
 
-    it('Then a story chosen on another day is not chosen again', async () => {
-      expect.assertions(2);
-      vi.mocked(newsRepository.chosenBesides).mockResolvedValue([FILM.id]);
+    it('Then a story of another day is not there again, neither for the rules nor for Claude', async () => {
+      expect.assertions(3);
+      vi.mocked(newsRepository.besides).mockResolvedValue([FILM.id]);
 
       await service.refresh('Europe/Rome', at(6.5));
 
+      expect(kept()[0]?.stories).toEqual([BOOK]);
       expect(kept()[0]?.chosen.map(({ id }) => id)).toEqual([BOOK.id]);
-      expect(newsRepository.chosenBesides).toHaveBeenCalledExactlyOnceWith('2027-01-04');
+      expect(newsRepository.besides).toHaveBeenCalledExactlyOnceWith('2027-01-04');
     });
 
     it.each([
@@ -161,6 +192,7 @@ describe('Given the news service', () => {
       ['from six on it is the day', at(6), 'Europe/Rome', '2027-01-04'],
       ['the hour is the one of the place', at(6), 'Asia/Tokyo', '2027-01-04'],
       ['far ahead it is the day after already', at(22), 'Asia/Tokyo', '2027-01-05'],
+      ['on a day an hour shorter it begins at six too', new Date('2027-03-28T04:00:00Z'), 'Europe/Rome', '2027-03-28'],
     ])('Then %s', async (_case, now, timeZone, day) => {
       expect.assertions(1);
 

@@ -29,9 +29,11 @@ ticked in the app.
 - What the page knows is as old as the last time Claude had a look: every morning, when it has a task for it. A parcel
   whose day has gone by says so, instead of going away.
 - **No link of a mail is ever kept or shown.** False mails of couriers, with a link to pay for a parcel that is held,
-  are everywhere, and Claude can be deceived as a person can. The api refuses a text with a web address in it, so the
-  most a false mail can do is to put a line on a page, with nothing to tap.
-- An old mail does not bring back a parcel that has arrived: it is remembered for two months, by its code.
+  are everywhere, and Claude can be deceived as a person can. The api refuses a text with a web address in it, also when
+  it is written without its beginning, so the most a false mail can do is to put a line on a page, with nothing to tap.
+- An old mail does not bring back a parcel that has arrived: it is remembered for two months, by its code. One without a
+  code could be another of the same name, and would be added again: Claude reads which ones have arrived, and is told to
+  write nothing for them.
 - The same parcel told twice is written once: it is the one with the same code, or with the same name while one of the
   two has no code yet.
 - The day of a parcel is counted in the place of the report, also on a trip, while the parcel is at home.

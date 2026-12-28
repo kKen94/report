@@ -25,8 +25,8 @@ api's in `X-Release`. When they differ, the app:
 - downloads the new release first, and starts again only once it is all on the phone: one that is late, or that breaks
   half way, is looked for again a minute later, and the page stays;
 - starts again on the same page, at the same height;
-- never does it while a finger is on the screen, a window is open or a field is half written: it looks again a minute
-  later;
+- never does it while a finger is on the screen, a window or a story is open, or a field is half written: it looks again
+  a minute later;
 - tries once per release until the person comes back, so a server that says something odd cannot make it start over and
   over.
 
@@ -37,7 +37,7 @@ api's in `X-Release`. When they differ, the app:
 - One that comes back changes as soon as the new release is all there: in less than 2 seconds in Chrome, on the machine
   that serves it, and after a minute at most when the first download fails. One that stays open changes in a minute or
   two.
-- What was being written is never lost: a new kind of field has to be among the ones that keep the app where it is
-  (`BUSY_WITH`, in the client's constants).
+- What was being written is never lost, and a story does not close under who reads it: a new kind of field, or of thing
+  that opens, has to be among the ones that keep the app where it is (`BUSY_WITH`, in the client's constants).
 - An image whose page does not carry its commit is not built, and the smoke test checks that the page and the api say
   the same one.

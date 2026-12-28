@@ -19,7 +19,8 @@ export { parcelAfter, parcelProblems, windowProblems } from './parcel-rules.help
 export { runInRequestContext } from './request-context.helper.ts';
 export { readCalendarAddresses, readMcpToken, readNewsSites } from './server-files.helper.ts';
 export { toHttpError } from './to-http-error.helper.ts';
+export { timeLimit } from './time-limit.helper.ts';
 export { tripProblems } from './trip-rules.helper.ts';
 export { unansweredError } from './unanswered-error.helper.ts';
 export { weatherOf } from './weather.helper.ts';
-export { addDays, dayAt, daysBetween, startOfDay, timeAt } from './zoned-time.helper.ts';
+export { addDays, dayAt, daysBetween, hourAt, startOfDay, timeAt } from './zoned-time.helper.ts';

@@ -1,21 +1,26 @@
+import dns from 'node:dns/promises';
 import { type Server, type ServerResponse, createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { askOutside } from '@helpers';
 import { NotFoundError, ServiceUnavailableError } from '@models';
+import { UNKNOWN_NAME } from '../mocks/error.mock.ts';
 import { ADDRESS_SECRET } from '../mocks/secret.mock.ts';
 
 describe('Given a service outside', () => {
   let server: Server;
-  let answer: (response: ServerResponse) => void;
+  let answer: (response: ServerResponse, path: string) => void;
   let headers: Record<string, unknown>;
+  let paths: string[];
   let url: URL;
 
   beforeEach(async () => {
+    paths = [];
     server = createServer((request, response) => {
       headers = request.headers;
-      answer(response);
+      paths.push(request.url ?? '');
+      answer(response, request.url ?? '');
     });
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
     url = new URL(`http://127.0.0.1:${(server.address() as AddressInfo).port}/${ADDRESS_SECRET}`);
@@ -87,6 +92,85 @@ describe('Given a service outside', () => {
       answer = (response): void => void response.writeHead(204).end();
 
       await expect(askOutside({ url, name: 'Shop', accept: 'text/plain' })).resolves.toBe('');
+    });
+  });
+
+  describe('When it sends elsewhere', () => {
+    /** Makes it answer with where to go, as many times as there are places, and then with its text. */
+    const sendTo = (...places: string[]): void => {
+      answer = (response): void => {
+        const next = places[paths.length - 1];
+        if (next === undefined) response.end('at last');
+        else response.writeHead(302, { Location: next }).end('Moved');
+      };
+    };
+
+    it('Then it is asked there, on the same machine, and calls itself in the same way', async () => {
+      expect.assertions(3);
+      sendTo('/new/', 'newer');
+
+      await expect(askOutside({ url, name: 'Shop', accept: 'text/plain' })).resolves.toBe('at last');
+      expect(paths).toEqual([`/${ADDRESS_SECRET}`, '/new/', '/new/newer']);
+      expect(headers).toMatchObject({ accept: 'text/plain', 'user-agent': 'report/1.0' });
+    });
+
+    it.each(['http://192.168.1.50/relay/0?turn=off', 'https://localhost/', 'https://192.168.1.50/'])(
+      'Then it is not followed to %s, and the error does not say where',
+      async place => {
+        expect.assertions(2);
+        sendTo(place);
+
+        const error = await failure();
+
+        expect(error).toBeInstanceOf(ServiceUnavailableError);
+        expect(error.message).toBe('Calendar 1 sends the api to an address it may not call');
+      },
+    );
+
+    it('Then it is left when it goes on doing it', async () => {
+      expect.assertions(2);
+      sendTo(...Array.from({ length: CONSTANTS.OUTSIDE.MAX_HOPS + 1 }, () => '/again'));
+
+      expect((await failure()).message).toBe('Calendar 1 sends the api from one address to another without end');
+      expect(paths).toHaveLength(CONSTANTS.OUTSIDE.MAX_HOPS + 1);
+    });
+
+    it.each([
+      [304, { Location: '/new' }, '/new'],
+      [302, {}, undefined],
+    ])('Then with the status %d and %j it goes on only when it says where', async (status, where, next) => {
+      expect.assertions(1);
+      answer = (response): void => {
+        if (paths.length === 1) response.writeHead(status, where).end();
+        else response.end('at last');
+      };
+
+      await askOutside({ url, name: 'Shop', accept: 'text/plain' }).catch(() => undefined);
+
+      expect(paths[1]).toBe(next);
+    });
+
+    it.each([
+      ['no address at all', 'https://', 'ERR_INVALID_URL'],
+      ['a name nobody knows', 'https://nessuno.example/', 'ENOTFOUND'],
+    ])('Then with %s it does not answer', async (_case, place, reason) => {
+      expect.assertions(1);
+      vi.spyOn(dns, 'lookup').mockRejectedValue(UNKNOWN_NAME);
+      sendTo(place);
+
+      expect((await failure()).message).toBe(`Calendar 1 does not answer (${reason})`);
+    });
+
+    it('Then an address a stranger has given is asked only when it may be', async () => {
+      expect.assertions(3);
+      answer = (response): void => void response.end('at last');
+      const request = { url, name: 'Shop', accept: 'text/plain' };
+
+      await expect(askOutside({ ...request, sentFrom: new URL('http://127.0.0.1/') })).resolves.toBe('at last');
+      await expect(askOutside({ ...request, sentFrom: new URL('https://shop.example/') })).rejects.toThrow(
+        'Shop sends the api to an address it may not call',
+      );
+      expect(paths).toHaveLength(1);
     });
   });
 

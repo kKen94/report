@@ -13,3 +13,6 @@ export const VALIDATION_BODY = {
 
 /** The body of an error the caller must learn nothing from. */
 export const GENERIC_500 = { code: 500, name: 'InternalServerError', message: 'Internal Server Error' };
+
+/** What the system answers for a name nobody has. */
+export const UNKNOWN_NAME = Object.assign(new Error('getaddrinfo ENOTFOUND nessuno.example'), { code: 'ENOTFOUND' });

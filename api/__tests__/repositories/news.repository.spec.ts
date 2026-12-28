@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { news } from '@db';
 import { deps, initDeps } from '@deps';
@@ -9,7 +10,7 @@ import { type TestDatabase, createTestDatabase } from '../support/test-database.
 // On a real Postgres: what matters here is which rows each query touches, and that the news come back as they were.
 describe('Given the news of the days', () => {
   const repository = new NewsRepository();
-  const before = { ...NEWS_DAY, day: '2027-01-03', chosen: [{ id: 'di ieri', summary: null, why: null }] };
+  const before = { ...NEWS_DAY, day: '2027-01-03', stories: [{ ...FILM, id: 'di ieri' }], chosen: [] };
   let bound: Deps;
   let testDatabase: TestDatabase;
 
@@ -36,7 +37,7 @@ describe('Given the news of the days', () => {
 
     await expect(repository.last()).resolves.toBeNull();
     await expect(repository.has(NEWS_DAY.day, NEWS_DAY.sites)).resolves.toBe(false);
-    await expect(repository.chosenBesides(NEWS_DAY.day)).resolves.toEqual([]);
+    await expect(repository.besides(NEWS_DAY.day)).resolves.toEqual([]);
   });
 
   it('Then the last day is given as it was kept, whatever order they came in', async () => {
@@ -67,13 +68,15 @@ describe('Given the news of the days', () => {
     await expect(repository.has(before.day, before.sites)).resolves.toBe(true);
   });
 
-  it('Then the stories chosen on the other days are known by their ids', async () => {
+  it('Then the stories of the other days are known by their ids, chosen or not', async () => {
     expect.assertions(2);
     await repository.save(before);
     await repository.save(NEWS_DAY);
 
-    await expect(repository.chosenBesides(NEWS_DAY.day)).resolves.toEqual(['di ieri']);
-    await expect(repository.chosenBesides('2027-01-05')).resolves.toHaveLength(3);
+    await expect(repository.besides(NEWS_DAY.day)).resolves.toEqual(['di ieri']);
+    await expect(repository.besides('2027-01-05')).resolves.toEqual(
+      expect.arrayContaining(['di ieri', FILM.id, BOOK.id]),
+    );
   });
 
   it('Then a choice is written on its day alone, and leaves the rest of it', async () => {
@@ -85,7 +88,10 @@ describe('Given the news of the days', () => {
     await repository.choose(NEWS_DAY.day, chosen);
 
     await expect(repository.last()).resolves.toEqual({ ...NEWS_DAY, chosen });
-    await expect(repository.chosenBesides(NEWS_DAY.day)).resolves.toEqual(['di ieri']);
+
+    await testDatabase.database.delete(news).where(eq(news.day, NEWS_DAY.day));
+
+    await expect(repository.last()).resolves.toEqual(before);
   });
 
   it('Then the days before one are forgotten, and that one stays', async () => {
@@ -97,7 +103,7 @@ describe('Given the news of the days', () => {
     await repository.forgetBefore(before.day);
 
     await expect(repository.has('2027-01-02', before.sites)).resolves.toBe(false);
-    await expect(repository.chosenBesides('2027-01-05')).resolves.toEqual(
+    await expect(repository.besides('2027-01-05')).resolves.toEqual(
       expect.arrayContaining(['di ieri', FILM.id, BOOK.id]),
     );
   });

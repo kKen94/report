@@ -12,7 +12,9 @@ export class ChooseNewsTool implements McpTool {
   readonly description =
     `Chooses the stories the person reads today in the app, ${CONSTANTS.NEWS.MOST} at most, in order, in place of the ` +
     'ones there are. Read them all with list_news first, and pick the ones that matter to this person, of different ' +
-    'topics: few, because they are meant to be finished. Say what each one says, and why the person has it.';
+    'topics: few, because they are meant to be finished. Say what each one says, and why the person has it. It takes ' +
+    'only the ones of today, which are there from ' +
+    `${CONSTANTS.NEWS.FIRST_HOUR} in the morning on, in the place of the report.`;
   readonly inputSchema = z
     .object({ stories: z.array(storyChoiceSchema).describe('The stories to read, in order.') })
     .strict();
@@ -24,7 +26,8 @@ export class ChooseNewsTool implements McpTool {
   /**
    * @param choice - the stories, in order.
    * @returns the stories, as the app has them.
-   * @throws BadRequestError when a rule is broken, such as a story that is not of the day: then nothing changes.
+   * @throws BadRequestError when a rule is broken, such as a story that is not of the day, or the news of today are not
+   * there yet: then nothing changes.
    * @throws NotFoundError when there are no news yet.
    */
   async run({ stories }: z.output<ChooseNewsTool['inputSchema']>): Promise<z.output<ChooseNewsTool['outputSchema']>> {

@@ -16,6 +16,11 @@ export function newsPageOf(report: Report, read: readonly string[], now: number)
   const { news } = report;
   const stories = (news?.stories ?? []).map(story => ({ ...story, isRead: read.includes(story.id) }));
   const when = news?.gatheredAt === undefined ? '' : sinceWhen(news.gatheredAt, now, zoneOf(report));
+  const isAlone = stories.length === 1;
+  // Some sites give nothing but the titles.
+  const hint = stories.some(({ summary }) => summary !== undefined)
+    ? `, tocca ${isAlone ? 'il' : 'un'} titolo per il riassunto`
+    : '';
   return {
     words: newsWordsOf(news, read),
     read: stories.map(({ isRead }) => isRead),
@@ -24,8 +29,10 @@ export function newsPageOf(report: Report, read: readonly string[], now: number)
         ? undefined
         : {
             // Without Claude they are only the newest ones.
-            title: stories.some(({ why }) => why !== undefined) ? 'Scelte per te' : 'Dai tuoi siti',
-            note: `Raccolte ${when}, tocca un titolo per il riassunto`,
+            title: stories.every(({ why }) => why === undefined)
+              ? 'Dai tuoi siti'
+              : `Scelt${isAlone ? 'a' : 'e'} per te`,
+            note: `Raccolt${isAlone ? 'a' : 'e'} ${when}${hint}`,
             stories,
           },
     isConnected: news !== undefined,
@@ -55,12 +62,12 @@ export function newsTileOf({ news }: Report, read: readonly string[]): NewsTile 
  * @returns the sentence: how many are left, and how long they take.
  */
 function newsWordsOf(news: News | undefined, read: readonly string[]): Sentence {
-  const { NOT_CONNECTED, WAITING, NOTHING, ALL_READ } = CONSTANTS.NEWS;
+  const { NOT_CONNECTED, WAITING, NOTHING, ALL_READ, ONE_READ } = CONSTANTS.NEWS;
   if (news === undefined) return NOT_CONNECTED;
   if (news.gatheredAt === undefined) return WAITING;
   if (news.stories.length === 0) return NOTHING;
   const left = news.stories.filter(({ id }) => !read.includes(id));
-  if (left.length === 0) return ALL_READ;
+  if (left.length === 0) return news.stories.length === 1 ? ONE_READ : ALL_READ;
   const count = inLetters(left.length);
   const rest = `${readingTimeOf(left)}.`;
   if (left.length < news.stories.length) {

@@ -33,11 +33,17 @@ There are five at most, one topic after the other, and never one that was there 
 ## Consequences
 
 - A site is asked once a day, from six in the morning on, with nothing that says who asks. The api asks the addresses in
-  the file, and where those sites send it, as a browser does: so the file decides whom the server talks to.
+  the file, and goes where those sites send it only on the same machine, or on another one of the web over HTTPS: a site
+  that is not what it was any more cannot have it call a device of the home.
 - What a site writes is text: it loses its formatting, it is cut, and its link opens a page of the web or it is left
-  out. Claude is told that it is there to be read, and never something to do; and the most a story that tries can get is
-  to be chosen, because the tools only list and choose the stories of the day.
+  out. A few megabytes written on purpose could take all the memory there is, or hold the api for minutes: past a number
+  of tags, or a few seconds, the site is one that does not answer. Claude is told that it is there to be read, and never
+  something to do; and the most a story that tries can get is to be chosen, because the tools only list and choose the
+  stories of the day.
 - The tools show Claude which sites somebody reads, besides the deadlines and the trips.
 - Which stories have been read is known to the browser alone, so each device has its own.
 - A site that does not answer in the morning is not there that day. When none answers, they are asked again.
-- The stories are kept for a week, to give none of them twice.
+- A story is of the first day it was there, chosen or not. The ones of each day are kept for a week, and left out of the
+  days after: neither the rules nor Claude can give one twice.
+- A choice is for one day. Before six the stories are still the ones of the day before, and a choice among them would go
+  away with them: it is refused, and Claude is told when to come back.

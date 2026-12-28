@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import { CONSTANTS } from '@constants';
 import { deps } from '@deps';
-import { addDays, choiceOf, choiceProblems, dayAt, gatheredOf, logger, refuseProblems } from '@helpers';
+import { addDays, choiceOf, choiceProblems, dayAt, gatheredOf, hourAt, logger, refuseProblems } from '@helpers';
 import { newsFeedIntegration } from '@integrations';
 import {
+  BadRequestError,
   type ChosenStory,
   type News,
   type NewsDay,
@@ -13,6 +14,7 @@ import {
   type StoryChoice,
 } from '@models';
 import { newsRepository } from '@repositories';
+import { placeService } from './place.service.ts';
 
 /**
  * The news of the day. Early in the morning the api asks the sites the person has written on the server for what they
@@ -31,7 +33,8 @@ export class NewsService {
   }
 
   /**
-   * @returns every story of the day, and which are to read.
+   * @returns every story of the day, and which are to read; until the sites are asked, in the morning, the ones of the
+   * day before.
    * @throws NotFoundError when there are none yet.
    */
   async list(): Promise<NewsDay> {
@@ -48,12 +51,22 @@ export class NewsService {
    * Chooses the stories to read today, in place of the ones chosen before.
    *
    * @param stories - the stories, in order, among the ones of the day.
+   * @param now - the moment they are chosen at.
    * @returns the stories to read.
-   * @throws BadRequestError when a rule is broken, such as a story that is not of the day: then nothing changes.
+   * @throws BadRequestError when a rule is broken, such as a story that is not of the day, or the news of today are not
+   * there yet, and the choice would go with the ones of the day before: then nothing changes.
    * @throws NotFoundError when there are no news yet.
    */
-  async choose(stories: readonly StoryChoice[]): Promise<ChosenStory[]> {
+  async choose(stories: readonly StoryChoice[], now = new Date()): Promise<ChosenStory[]> {
     const news = await this.list();
+    const timeZone = await placeService.timeZone();
+    // It can be of the day after, when the person has just come from further east.
+    if (news.day < dayAt(now, timeZone)) {
+      throw new BadRequestError(
+        `These are the news of ${news.day}, and the ones of today take their place. The sites are asked from ` +
+          `${CONSTANTS.NEWS.FIRST_HOUR}:00 on, ${timeZone} time: read list_news again after that, and choose then`,
+      );
+    }
     const chosen = stories.map(({ id, summary, why }) => ({
       id,
       summary: summary?.trim() ?? null,
@@ -75,15 +88,15 @@ export class NewsService {
   async refresh(timeZone: string, now = new Date()): Promise<boolean> {
     const { newsSites } = deps().environment;
     if (newsSites.length === 0) return true;
-    const day = dayAt(new Date(now.getTime() - CONSTANTS.NEWS.FIRST_HOUR_MS), timeZone);
+    const today = dayAt(now, timeZone);
+    const day = hourAt(now, timeZone) < CONSTANTS.NEWS.FIRST_HOUR ? addDays(today, -1) : today;
     const sites = createHash('sha256').update(JSON.stringify(newsSites)).digest('hex');
     if (await newsRepository.has(day, sites)) return true;
     const answers = await Promise.all(newsSites.map(async site => this.storiesOf(site)));
     const heard = answers.filter(answer => answer !== null);
     if (heard.length === 0) return false;
-    const stories = gatheredOf(heard, now);
-    const topics = [...new Set(newsSites.map(({ topic }) => topic))];
-    const chosen = choiceOf(stories, topics, await newsRepository.chosenBesides(day));
+    const stories = gatheredOf(heard, await newsRepository.besides(day), now);
+    const chosen = choiceOf(stories, [...new Set(newsSites.map(({ topic }) => topic))]);
     await newsRepository.save({ day, gatheredAt: now, sites, stories, chosen });
     await newsRepository.forgetBefore(addDays(day, -CONSTANTS.NEWS.DAYS_KEPT));
     return true;

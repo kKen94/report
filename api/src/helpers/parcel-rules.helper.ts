@@ -38,8 +38,9 @@ export function parcelAfter(there: Parcel | null, draft: ParcelDraft, now: Date)
   const { id: _id, ...held } = there ?? { id, ...CONSTANTS.PARCELS.UNKNOWN, title: told.title };
   if (held.arrivedAt !== null && (step === 'arrived' || id === undefined)) return held;
   const given = Object.fromEntries(Object.entries(told).filter(([, value]) => value !== undefined));
-  // The hours are the ones of a day: with another day they are to be told again.
-  const parcel = { ...held, ...(told.day !== undefined && { from: null, to: null }), ...given };
+  // The hours are the ones of a day: with another one they are to be told again, and not when a mail only repeats it.
+  const isAnotherDay = told.day !== undefined && told.day !== held.day;
+  const parcel = { ...held, ...(isAnotherDay && { from: null, to: null }), ...given };
   if (step === 'arrived') return { ...parcel, arrivedAt: now };
   const over = step === 'ready' ? { day: null, from: null, to: null } : { keptUntil: null };
   return { ...parcel, ...over, step, arrivedAt: null };
@@ -69,8 +70,13 @@ function textProblems(field: string, text: string | null | undefined, longest: n
   return [
     ...blankProblems(field, text),
     ...lengthProblems(field, text, longest),
-    ...(CONSTANTS.PARCELS.WEB_ADDRESS.test(text ?? '')
-      ? [{ field, problem: 'has a web address, and no parcel may: false mails of couriers live on them' }]
+    ...(CONSTANTS.PARCELS.WEB_ADDRESS.test((text ?? '').slice(0, longest))
+      ? [
+          {
+            field,
+            problem: 'has a web address, as those of false mails: take it out, and of a shop write its name alone',
+          },
+        ]
       : []),
   ];
 }

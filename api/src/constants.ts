@@ -129,6 +129,21 @@ export const CONSTANTS = {
     CHARSET: /\bcharset\s*=\s*"?([\w:.-]+)/i,
     XML_ENCODING: /^\W*<\?xml\b[^>]*?\bencoding\s*=\s*["']([\w:.-]+)["']/,
     XML_LINE_BYTES: 200,
+    /** How many times an answer may send the api elsewhere. */
+    MAX_HOPS: 5,
+    /** The addresses that are not of the web: of this machine, of the network it is in, or of nobody. */
+    NOT_ON_THE_WEB: [
+      { net: '0.0.0.0', prefix: 8, family: 'ipv4' },
+      { net: '10.0.0.0', prefix: 8, family: 'ipv4' },
+      { net: '100.64.0.0', prefix: 10, family: 'ipv4' },
+      { net: '127.0.0.0', prefix: 8, family: 'ipv4' },
+      { net: '169.254.0.0', prefix: 16, family: 'ipv4' },
+      { net: '172.16.0.0', prefix: 12, family: 'ipv4' },
+      { net: '192.168.0.0', prefix: 16, family: 'ipv4' },
+      { net: '::', prefix: 127, family: 'ipv6' },
+      { net: 'fc00::', prefix: 7, family: 'ipv6' },
+      { net: 'fe80::', prefix: 10, family: 'ipv6' },
+    ],
   },
   /** The places the report can be written for. */
   PLACES: {
@@ -309,8 +324,12 @@ export const CONSTANTS = {
     NOTE_LENGTH: 500,
     /** An hour of the day, as `HH:MM`. */
     CLOCK: /^([01]\d|2[0-3]):[0-5]\d$/,
-    /** A web address. No text may have one: false mails of couriers live on them, and the app would lend them its trust. */
-    WEB_ADDRESS: /https?:\/\/|\bwww\.\S/i,
+    /**
+     * A web address. No text may have one: false mails of couriers live on them, and the app would lend them its trust.
+     * They are often written without `https://`: with something after the name, or with one of the endings they have.
+     */
+    WEB_ADDRESS:
+      /https?:\/\/|\bwww\.\S|\b[a-z\d-]+\.[a-z]{2,}\/\S|\b[a-z\d-]{2,}\.(?:com|net|org|info|it|eu|io|co|ly|cc|me|app|biz|shop|store|site|online|live|top|vip|icu|xyz|click|link)\b/i,
     /** For how long one that has arrived is remembered, two months: a mail read late must not bring it back. */
     REMEMBERED_MS: 60 * 24 * HOUR_MS,
   },
@@ -331,12 +350,15 @@ export const CONSTANTS = {
   NEWS: {
     /** A line of the sites' file: what the site is about, and its address as the last word. */
     SITE_LINE: /^(\S.*?)\s+(https:\/\/\S+)$/,
-    /** How long after midnight, there, the day of the news begins: from then on the sites are asked for what they have. */
-    FIRST_HOUR_MS: 6 * HOUR_MS,
+    /** The hour, there, the day of the news begins at: from then on the sites are asked for what they have. */
+    FIRST_HOUR: 6,
     /** How long before asking again, when no site has answered. */
     RETRY_MS: 15 * 60_000,
-    /** How old a story can be: a day, and a little more for what comes out while the sites are asked. */
-    FRESH_MS: 26 * HOUR_MS,
+    /**
+     * How old a story can be: at six, the whole day before, because many sites write only its day, which is a midnight.
+     * It is 30 hours, one more when the clocks go back, and one for what comes late.
+     */
+    FRESH_MS: 32 * HOUR_MS,
     /** How many stories of each site are kept, at most: some write one every ten minutes. */
     PER_SITE: 15,
     /** How many days are kept before the last one: their stories are not given again. */
@@ -353,10 +375,21 @@ export const CONSTANTS = {
     ACCEPT: 'application/rss+xml, application/atom+xml, application/xml;q=0.9, text/html;q=0.8, */*;q=0.1',
     /** The longest answer the api reads, 5 MB: it asks all the sites at the same time, and has little memory. */
     MAX_BYTES: 5_000_000,
+    /**
+     * How many tags and entities it may have, and how long the api may take to read it: few megabytes of them, made on
+     * purpose, are more than its memory, or hold it for minutes. The most crowded of 37 real ones had 35,000.
+     */
+    MARK: /[<&]/,
+    MAX_MARKS: 200_000,
+    READING_MS: 5_000,
     /** The types with which a page says that a link is of its feed. */
     TYPES: /^application\/(?:rss|atom)\+xml\b/i,
-    /** The names of the parts: the feed, its stories, and of a story its moment and what it says, the best first. */
+    /**
+     * The names of the parts: the feed, what holds the stories in RSS 2.0, the stories, and of a story its moment and
+     * what it says, the best first.
+     */
     ROOTS: ['rss', 'rdf:RDF', 'feed'],
+    CHANNEL: 'channel',
     ENTRIES: ['item', 'entry'],
     DATES: ['pubDate', 'dc:date', 'published', 'updated'],
     TEXTS: ['description', 'summary', 'content:encoded', 'content'],

@@ -79,7 +79,7 @@ export class ReleaseService {
 
   /**
    * @returns whether starting again would interrupt the person, who is touching the app or has just done it, has a sheet
-   * open or has begun to write; or whether the app is out of view, where a phone may stop it half way.
+   * or a story open, or has begun to write; or whether the app is out of view, where a phone may stop it half way.
    */
   private isBusy(): boolean {
     const { hidden, defaultView } = this.document;

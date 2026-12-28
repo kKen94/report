@@ -1,6 +1,7 @@
 import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CONSTANTS } from '@constants';
-import { keptReadOf } from '@helpers';
+import { keptReadOf, writtenElsewhere } from '@helpers';
 
 /** Which stories of the news the person has read. Only this browser knows: the api never does. */
 @Injectable({ providedIn: 'root' })
@@ -10,6 +11,12 @@ export class ReadingService {
 
   /** The stories read, by their ids. */
   readonly read = this.ids.asReadonly();
+
+  constructor() {
+    writtenElsewhere(this.document, CONSTANTS.READ_STORAGE_KEY)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.ids.set(this.saved()));
+  }
 
   /**
    * Remembers that a story has been read.

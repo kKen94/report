@@ -60,8 +60,8 @@ export const CONSTANTS = {
   DOWNLOAD_TIMEOUT_MS: 60_000,
   /** What the page hears while there are fingers on the screen: how many are left on it. */
   TOUCHES: ['touchstart', 'touchend', 'touchcancel'],
-  /** What a person is in the middle of: an open sheet, or a field on the page with something written in it. */
-  BUSY_WITH: 'dialog[open], input[type=search]:not(:placeholder-shown)',
+  /** What a person is in the middle of: an open sheet, an open story, or a field with something written in it. */
+  BUSY_WITH: 'dialog[open], details[open], input[type=search]:not(:placeholder-shown)',
   /** What a page adds to its address to be asked to the server, and not to the copy on the phone (Angular's own word). */
   FROM_SERVER: 'ngsw-bypass',
   /** After this long without an answer a calendar has stopped, in milliseconds: the api asks it every ten minutes. */
@@ -184,6 +184,8 @@ export const CONSTANTS = {
   },
   /** The days around today that have a name, from the one before it. */
   NEAR_DAYS: ['ieri', 'oggi', 'domani'],
+  /** How a name begins that has its capital letter second, such as `iPad`: at the start of a sentence it stays so. */
+  CAPITAL_SECOND: /^\p{Ll}\p{Lu}/u,
   /** The numbers a sentence writes in letters, as they go with «ore» and «notti». */
   NUMBERS_IN_LETTERS: [
     'zero',
@@ -219,6 +221,8 @@ export const CONSTANTS = {
     /** What it says when the sites have nothing new, and when there is nothing left to read. */
     NOTHING: { lead: 'Niente di nuovo.', rest: 'Ci vediamo domattina.' },
     ALL_READ: { lead: 'Lette tutte.', rest: 'Ci vediamo domattina.' },
+    /** The same, on a day with one story alone. */
+    ONE_READ: { lead: 'Letta.', rest: 'Ci vediamo domattina.' },
     /** How fast a person reads. */
     WORDS_A_MINUTE: 200,
     /** How many of the stories read the browser remembers: many more than a day has. */

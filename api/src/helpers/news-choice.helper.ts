@@ -6,17 +6,18 @@ import { blankProblems, lengthProblems } from './field-problems.helper.ts';
  * Puts together what the sites have, for one day.
  *
  * @param answers - the stories of each site, in the order the person wrote the sites.
- * @param now - the moment they were asked at.
+ * @param past - the ids of the stories of the days before, which are not given again.
+ * @param now - the moment the sites were asked at.
  * @returns the stories of the last day, the newest first, each once; of a site that writes a lot, only the newest.
  */
-export function gatheredOf(answers: readonly (readonly Story[])[], now: Date): Story[] {
+export function gatheredOf(answers: readonly (readonly Story[])[], past: readonly string[], now: Date): Story[] {
   const { FRESH_MS, PER_SITE } = CONSTANTS.NEWS;
   const since = new Date(now.getTime() - FRESH_MS).toISOString();
   const fresh = answers.flatMap(stories =>
     stories
       // Some sites write the hour of their own clock as if it were of Greenwich: a story of later is of now.
       .map(story => ({ ...story, publishedAt: earliest(story.publishedAt, now.toISOString()) }))
-      .filter(({ publishedAt }) => publishedAt >= since)
+      .filter(({ id, publishedAt }) => publishedAt >= since && !past.includes(id))
       .sort(newestFirst)
       .slice(0, PER_SITE),
   );
@@ -35,17 +36,16 @@ export function gatheredOf(answers: readonly (readonly Story[])[], now: Date): S
  *
  * @param stories - the stories of the day, the newest first.
  * @param topics - what the sites are about, in the order the person wrote them.
- * @param read - the stories of the days before, which are not given again.
  * @returns the stories to read, in order.
  */
-export function choiceOf(stories: readonly Story[], topics: readonly string[], read: readonly string[]): StoryChoice[] {
+export function choiceOf(stories: readonly Story[], topics: readonly string[]): StoryChoice[] {
   const { MOST } = CONSTANTS.NEWS;
   const chosen: Story[] = [];
   const given = ({ site }: Story): number => chosen.filter(story => story.site === site).length;
   // Each topic has as many turns as there are stories to read: with one topic alone, they are all of it.
   for (const topic of Array.from({ length: MOST }, () => topics).flat()) {
     const [next] = stories
-      .filter(story => story.topic === topic && !read.includes(story.id) && !chosen.includes(story))
+      .filter(story => story.topic === topic && !chosen.includes(story))
       .sort((one, two) => given(one) - given(two));
     if (next !== undefined && chosen.length < MOST) chosen.push(next);
   }

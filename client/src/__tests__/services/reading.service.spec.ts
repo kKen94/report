@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { ReadingService } from '@services';
+import { writeFromAnotherTab } from '../support/other-tab';
 
 describe('Given which stories have been read', () => {
   beforeEach(() => {
@@ -35,6 +36,39 @@ describe('Given which stories have been read', () => {
 
     expect(reading.read()).toHaveLength(READ_KEPT);
     expect(reading.read()[0]).toBe('1');
+  });
+
+  it('Then the ones read in another tab are read here too, and none of them is lost', () => {
+    expect.assertions(3);
+    const reading = TestBed.inject(ReadingService);
+    reading.add('film');
+
+    writeFromAnotherTab(CONSTANTS.READ_STORAGE_KEY, '["film","libro","mostra"]');
+
+    expect(reading.read()).toEqual(['film', 'libro', 'mostra']);
+
+    reading.add('concerto');
+
+    expect(localStorage.getItem(CONSTANTS.READ_STORAGE_KEY)).toBe('["film","libro","mostra","concerto"]');
+
+    writeFromAnotherTab(CONSTANTS.READ_STORAGE_KEY, null);
+
+    expect(reading.read()).toEqual([]);
+  });
+
+  it('Then what another tab writes elsewhere changes nothing, and neither does anything once the app is closed', () => {
+    expect.assertions(2);
+    const reading = TestBed.inject(ReadingService);
+    reading.add('film');
+
+    writeFromAnotherTab(CONSTANTS.THEME_STORAGE_KEY, 'dark');
+
+    expect(reading.read()).toEqual(['film']);
+
+    TestBed.resetTestingModule();
+    writeFromAnotherTab(CONSTANTS.READ_STORAGE_KEY, '["libro"]');
+
+    expect(reading.read()).toEqual(['film']);
   });
 
   it('Then with a browser that refuses its storage they hold until the app closes', () => {
