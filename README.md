@@ -41,6 +41,13 @@ come one at a time: [where it stands](#where-it-stands) says how far it is. What
   [by itself](docs/adr/0007-releases-reach-the-server.md), and an open app
   [starts again on it](docs/adr/0008-the-app-starts-again-by-itself.md), where it was.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/pages-dark.png" />
+    <img src="docs/images/pages-light.png" alt="Three more pages, each of a colour of its own. Notizie says “Four stories, one minute”, over their titles. Viaggi says “Fjords in 39 days, when you arrive the sun is up for eight hours”, over the light of here and of there. Casa says “All is well, a parcel today”, over a house with its three windows lit and a box at the door" width="100%" />
+  </picture>
+</p>
+
 ## Where it stands
 
 | Piece                                                                                                           | State                                                                                         |
