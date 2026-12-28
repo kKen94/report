@@ -10,14 +10,12 @@
 #                                                                  morning notice ask who sends it
 #     REPORT_STATUS_PAGE_URL=https://<host>/status/<slug>          optional: the status page of Uptime Kuma that
 #                                                                  watches the services at home, for the page Casa
-#     REPORT_MENU_URL=http://<host>:<port>                         optional: where the app's container finds menu, the
-#                                                                  app of the recipes, for the page Cena
-#     REPORT_MENU_PAGES_URL=https://<host>                         optional: where a phone opens it, when that is
-#                                                                  another address
 #     REPORT_HEARTBEAT_URL=<address>                               optional: where scripts/update.sh says how it goes
 #     COMPOSE_PROJECT_NAME=<name>                                  only where another project is called `report`
-# - `mcp-token`, the token Claude sends to /mcp, which git never sees either. Only the image's user, `node`
-#   (uid 1000), reads it: `(umask 077 && openssl rand -hex 32 > mcp-token) && sudo chown 1000:1000 mcp-token`.
+# - `mcp-token`, the token an assistant sends to /mcp to write the deadlines, the trips and the parcels, which git never
+#   sees either. Only the image's user, `node` (uid 1000), reads it:
+#   `(umask 077 && openssl rand -hex 32 > mcp-token) && sudo chown 1000:1000 mcp-token`. An empty file is a report
+#   without an assistant: /mcp is off, and the pages it would write say what they wait for.
 # - `calendars`, the secret addresses of the calendars, one per line, which git never sees either: whoever has one
 #   reads that calendar. It belongs to `node` like the token; an empty file is a report without calendars. After a
 #   change, `docker compose up --detach --force-recreate app` reads it again.
@@ -33,10 +31,18 @@
 # scripts/update.sh keeps `app` on the newest release; docs/server.md says how to set everything up.
 name: report
 
+# How much log each service keeps: its last 30 MB. Docker sets no limit by itself.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
 services:
   app:
     image: ${REPORT_IMAGE:?Set REPORT_IMAGE in .env to the release to run, ghcr.io/kken94/report:<commit>@sha256:<digest>}
     restart: unless-stopped
+    logging: *logging
     depends_on:
       db:
         condition: service_healthy
@@ -46,8 +52,6 @@ services:
       REPORT_DATABASE_URL: postgres://report:${REPORT_DB_PASSWORD:?Set REPORT_DB_PASSWORD in .env}@db:5432/report
       REPORT_PUBLIC_URL: ${REPORT_PUBLIC_URL:?Set REPORT_PUBLIC_URL in .env to the address the app opens at}
       REPORT_STATUS_PAGE_URL: ${REPORT_STATUS_PAGE_URL:-}
-      REPORT_MENU_URL: ${REPORT_MENU_URL:-}
-      REPORT_MENU_PAGES_URL: ${REPORT_MENU_PAGES_URL:-}
     # Mounted under /run/secrets, where the image reads them (the *_FILE variables of the Dockerfile).
     secrets:
       - report_mcp_token
@@ -73,6 +77,7 @@ services:
     # app `menu` runs, so a server with both keeps, and updates, one Postgres image.
     image: pgvector/pgvector:0.8.7-pg18-trixie@sha256:ab49524d18df7200b74ac9a475e1db6297fc1eb57da4c214c63d10ecc4b754fa
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_USER: report
       POSTGRES_DB: report
@@ -96,6 +101,7 @@ services:
     # it into an empty database. The image is db's, so pg_dump always has the server's version.
     image: pgvector/pgvector:0.8.7-pg18-trixie@sha256:ab49524d18df7200b74ac9a475e1db6297fc1eb57da4c214c63d10ecc4b754fa
     restart: unless-stopped
+    logging: *logging
     depends_on:
       # The first copy waits for the tables, which the app creates when it starts.
       app:
@@ -151,7 +157,7 @@ volumes:
   data:
 
 secrets:
-  # The token Claude sends to /mcp, from the file next to this one (the top of this file says how to write it).
+  # The token an assistant sends to /mcp, from the file next to this one (the top of this file says how to write it).
   report_mcp_token:
     file: ./mcp-token
   # The calendars' addresses, from the file next to this one too.

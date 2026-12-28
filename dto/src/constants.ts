@@ -8,6 +8,4 @@ export const REPORT_VALUES = {
   DAYLIGHTS: ['sun', 'always', 'never'],
   SERVICE_STATES: ['up', 'down', 'maintenance', 'unwatched'],
   PARCEL_STEPS: ['ordered', 'sent', 'out', 'ready'],
-  AISLES: ['produce', 'dairy_and_eggs', 'shelf', 'meat_and_fish', 'asian_shop', 'at_home', 'not_bought'],
-  SHOPPING_STATUSES: ['to_check', 'to_buy'],
 } as const;

@@ -1,0 +1,20 @@
+<svg class="size-full" viewBox="0 0 162 156" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+  @for (column of columns; track column.x) {
+    <rect
+      class="origin-bottom animate-grow [transform-box:fill-box]"
+      [class]="$last ? 'fill-strong' : 'fill-shape'"
+      [style.--n]="$index"
+      [attr.x]="column.x"
+      [attr.y]="162 - column.height"
+      width="21"
+      [attr.height]="column.height"
+      rx="5"
+    />
+    @if ($index === $count - 2) {
+      <g [attr.transform]="'translate(' + (column.x + 10.5) + ' ' + (146 - column.height) + ')'">
+        <circle class="piece animate-pop fill-strong" style="--n: 6" r="12" />
+        <circle class="piece animate-pop fill-ground" style="--n: 7" r="5" />
+      </g>
+    }
+  }
+</svg>

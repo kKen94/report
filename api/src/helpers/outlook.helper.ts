@@ -1,27 +1,41 @@
 import { CONSTANTS } from '@constants';
-import type { Moment, Sky, Spell, WeatherDay } from '@models';
-import { addDays, dayAt, hourAt } from './zoned-time.helper.ts';
+import type { Moment, Sky, Spell, WeatherDay, WindSpell } from '@models';
+import { addDays, dayAt, hourAt, isByDay } from './zoned-time.helper.ts';
 
 /**
  * Says in a few words how the next day is: tomorrow or, after midnight, the day about to begin.
  *
  * @param now - the moment it is said.
- * @param sky - the days, and what falls in them.
+ * @param sky - the days, and what falls and blows in them.
  * @param falling - what the first half of the sentence is about, when it is a spell: the same again is `ancora`.
  * @returns the sentence.
  */
-export function outlook(now: Moment, sky: Sky, falling?: Spell['kind']): string {
+export function outlook(now: Moment, sky: Sky, falling?: (Spell | WindSpell)['kind']): string {
   const conditionOf = (name: string): WeatherDay['condition'] | undefined =>
     sky.days.find(({ day }) => day === name)?.condition;
-  const { day: today, condition } = now.day;
-  if (now.hour < CONSTANTS.HEADLINES.EARLY_HOUR) {
-    return `Oggi ${wordsFor(condition, conditionOf(addDays(today, -1)), falling, isDry(today, sky))}.`;
-  }
-  const tomorrow = addDays(today, 1);
-  const next = conditionOf(tomorrow);
-  return next === undefined
-    ? 'Domani si vedrà.'
-    : `Domani ${wordsFor(next, condition, falling, isDry(tomorrow, sky))}.`;
+  const [when, day] =
+    now.hour < CONSTANTS.HEADLINES.EARLY_HOUR ? ['Oggi', now.day.day] : ['Domani', addDays(now.day.day, 1)];
+  const condition = conditionOf(day);
+  if (condition === undefined) return `${when} si vedrà.`;
+  if (isWindy(day, condition, sky)) return `${when} vento forte.`;
+  return `${when} ${wordsFor(condition, conditionOf(addDays(day, -1)), falling, isDry(day, sky))}.`;
+}
+
+/**
+ * @param day - a day.
+ * @param condition - the word for its sky.
+ * @param sky - its hours, and the winds.
+ * @returns whether the wind is what to say of it: a severe one at any hour people are outside in, a strong one when it
+ * lasts and it does not rain; a storm and the snow are worse.
+ */
+function isWindy(day: string, condition: WeatherDay['condition'], { hours, winds, timeZone }: Sky): boolean {
+  if (condition === 'storm' || condition === 'snow') return false;
+  const blowing = hours.filter(
+    ({ from }) =>
+      isByDay(from, day, timeZone) && winds.some(wind => wind.from <= from.getTime() && from.getTime() < wind.to),
+  );
+  const isSevere = blowing.some(({ gusts }) => (gusts ?? 0) >= CONSTANTS.WIND.SEVERE);
+  return isSevere || (condition !== 'rain' && blowing.length >= CONSTANTS.WEATHER.DAY_WORD.WIND);
 }
 
 /**
@@ -48,7 +62,7 @@ function isDry(day: string, { hours, spells, timeZone }: Sky): boolean {
 function wordsFor(
   condition: WeatherDay['condition'],
   before: WeatherDay['condition'] | undefined,
-  falling: Spell['kind'] | undefined,
+  falling: (Spell | WindSpell)['kind'] | undefined,
   isDryDay: boolean,
 ): string {
   const isAgain = condition === before || condition === falling;

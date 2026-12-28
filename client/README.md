@@ -1,8 +1,9 @@
 # client
 
-The web app of report: Oggi, Agenda, Notizie, Viaggi, Casa and Cena, on zoneless Angular 22 with Tailwind 4, installable
-on the phone as a PWA. It reaches the api only through the SDK that orval generates from the approved contract,
-[api/openapi.json](../api/openapi.json). The pages are in Italian; the code, like the rest of the repo, is in English.
+The web app of report: Oggi, Agenda, Notizie, Casa and Viaggi, and the two pages that wait, Soldi and Salute, on
+zoneless Angular 22 with Tailwind 4, installable on the phone as a PWA. It reaches the api only through the SDK that
+orval generates from the approved contract, [api/openapi.json](../api/openapi.json). The pages are in Italian; the code,
+like the rest of the repo, is in English.
 
 ## Run it
 
@@ -41,7 +42,7 @@ facade (`services/`), the facade calls the SDK and gives the page signals, and e
 `ApiError`. Interfaces, types and enums live in [models](src/app/models), each in a file of its own (`*.model.ts`,
 `*.type.ts`, `*.enum.ts`), never at the top of a component or a facade. A component, a facade or an interceptor holds
 itself alone: a utility function goes in [helpers](src/app/helpers). A constant has a file of its own, never beside a
-function nor inside it: a fixed value is in [constants.ts](src/app/constants.ts), and what several specs share in
+function nor inside it: a fixed value is in [constants](src/app/constants), and what several specs share in
 [mocks](src/__tests__/mocks).
 
 Each kind of file has a golden example, the file to copy when you write a new one:
@@ -58,9 +59,9 @@ Each kind of file has a golden example, the file to copy when you write a new on
 
 To add a page: a folder in `components/views/` with the component and its template, a route in
 [app.routes.ts](src/app/app.routes.ts) that loads it with `loadComponent` and gives it a title, and its link in
-[constants.ts](src/app/constants.ts): in `NAV_LINKS` for one of the four sections of the bar, in `SIDE_LINKS` for one a
-tile of Oggi opens, which gets an arrow back. What it writes is made by a helper of its own, from the report and the
-time, which come as parameters: so a spec tries any hour of any day.
+[app.constants.ts](src/app/constants/app.constants.ts): in `NAV_LINKS` for one of the four sections of the bar, in
+`SIDE_LINKS` for one a tile of Oggi opens, which gets an arrow back. What it writes is made by a helper of its own, from
+the report and the time, which come as parameters: so a spec tries any hour of any day.
 
 ## The data on the pages
 
@@ -94,7 +95,7 @@ time, which come as parameters: so a spec tries any hour of any day.
   in day, twilight and night. A clear one has no clouds, heavy rain and storms have no sun, and the moon has its true
   phase ([moon.helper.ts](src/app/helpers/moon.helper.ts)).
 - **A tile opens into its page,** and the page closes back into it: the two share a name (`opening` in
-  [constants.ts](src/app/constants.ts)), and the browser moves one into the other.
+  [app.constants.ts](src/app/constants/app.constants.ts)), and the browser moves one into the other.
 - **The light of a trip** is computed ([sun.helper.ts](src/app/helpers/sun.helper.ts)), so there is one for every day
   and every place, also without a network ([ADR 0011](../docs/adr/0011-trips-are-written-from-a-chat.md)).
 - **Motion** stops for whoever asks the system for less of it.

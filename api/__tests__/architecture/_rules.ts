@@ -139,8 +139,11 @@ export const WEB_LINK = /^(?:[a-z][a-z\d+.-]*:|\/\/)/i;
 /** The code people write, by the end of the file's name: git lists it, and ignores what a tool generates. */
 export const CODE_FILE = /\.(?:ts|js|mjs)$/;
 
-/** The code of the app: there a fixed value is in constants.ts alone, so there is one place to look for it. */
+/** The code of the app: there a fixed value is with the constants alone, so there is one place to look for it. */
 export const APP_CODE = /^(?:api\/src|client\/src\/app|dto\/src)\//;
+
+/** That place: a file in the api and in the dto, a folder in the client, whose drawings and words are many. */
+export const CONSTANTS_FILE = /^(?:(?:api|dto)\/src\/constants|client\/src\/app\/constants\/[a-z-]+\.constants)\.ts$/;
 
 /** The files where a variable may stand beside the code, each with its reason. */
 export const VARIABLES_BESIDE_CODE: Readonly<Record<string, string>> = {

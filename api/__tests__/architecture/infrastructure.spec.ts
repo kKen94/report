@@ -54,6 +54,17 @@ describe('Given the files that say what runs and where', () => {
     );
   });
 
+  describe('When a service of production writes its log', () => {
+    it('Then the log has a limit, which Docker does not set by itself', () => {
+      expect.assertions(3);
+      const compose = read('compose.yaml');
+
+      expect(valuesOf(compose, 'max-size')).toEqual(['10m']);
+      expect(valuesOf(compose, 'image')).toHaveLength(3);
+      expect(valuesOf(compose, 'logging')).toEqual(['*logging', '*logging', '*logging']);
+    });
+  });
+
   describe('When the Dockerfile names its base image', () => {
     it('Then every stage starts from its Node image, pinned by digest', () => {
       expect.assertions(2);

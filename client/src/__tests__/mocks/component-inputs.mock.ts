@@ -1,4 +1,4 @@
-import { CONSTANTS } from '@constants';
+import { CONSTANTS, PAUSES } from '@constants';
 import { dayLineOf } from '../../app/helpers/day-line.helper';
 import { atHourOf, sampleReport } from '../support/sample-report';
 import { ROME } from './place.mock';
@@ -19,6 +19,7 @@ export const COMPONENT_INPUTS: Record<string, Record<string, unknown>> = {
   IconComponent: { name: 'sun' },
   LoadProblemComponent: { problem: 'offline' },
   PaperComponent: { read: [true, false] },
+  PauseComponent: { pause: PAUSES.TRIPS },
   RowListComponent: { section: { id: 'stays', title: 'Dove dormi', rows: [] } },
   SkyComponent: { sky: CONSTANTS.FIRST_SKY, condition: 'clear', now: atHourOf(12) },
   SwitchComponent: { label: 'Avviso del mattino', isOn: false },

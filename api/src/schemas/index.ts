@@ -6,9 +6,8 @@ export {
   deadlineTitleSchema,
 } from './deadline.schema.ts';
 export { environmentSchema } from './environment.schema.ts';
-export { planAnswerSchema, shoppingAnswerSchema } from './menu.schema.ts';
 export { stationsAnswerSchema } from './meteo-hub.schema.ts';
-export { chosenStorySchema, claudeStorySchema, storyChoiceSchema } from './news.schema.ts';
+export { chosenStorySchema, assistantStorySchema, storyChoiceSchema } from './news.schema.ts';
 export {
   forecastAnswerSchema,
   placeAnswerSchema,
@@ -18,7 +17,7 @@ export {
 export { parcelInputSchema, parcelSchema } from './parcel.schema.ts';
 export { addressesAnswerSchema, routesAnswerSchema } from './tomtom.schema.ts';
 export {
-  claudePlaceSchema,
+  assistantPlaceSchema,
   placeIdSchema,
   placeNameSchema,
   stayInputSchema,

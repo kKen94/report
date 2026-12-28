@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
-  "description": "A personal daily report: weather, appointments, deadlines, trips, parcels, a few news, the services at home and what is for dinner, with an MCP server so an assistant can write the deadlines, the parcels and the trips, and choose the news.",
+  "description": "A personal daily report: weather, appointments, deadlines, trips, parcels, a few news and the services at home, with an MCP server so an assistant can write the deadlines, the parcels and the trips, and choose the news.",
   "type": "module",
   "engines": {
     "node": ">=26.0.0"

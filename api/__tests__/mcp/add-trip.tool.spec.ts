@@ -9,7 +9,7 @@ describe('Given the add_trip tool', () => {
     vi.spyOn(tripService, 'add').mockResolvedValue({ id: 1, ...NEW_TRIP });
   });
 
-  it('Then a trip of which all is known is written, and Claude reads what to tell the person', async () => {
+  it('Then a trip of which all is known is written, and the assistant reads what to tell the person', async () => {
     expect.assertions(2);
     const stays = [
       { ...INN, where: 'Via del Porto 3', cancelBy: '2027-02-01', note: 'Chiavi al bar' },

@@ -1,5 +1,5 @@
 import { ParcelDto, ParcelListDto } from 'dto';
-import type { ClaudeParcel, Parcel } from '@models';
+import type { AssistantParcel, Parcel } from '@models';
 import { toWeekday } from './day.mapper.ts';
 
 /**
@@ -25,9 +25,9 @@ export function toParcelDto({ id, title, step, arrivedAt, ...rest }: Parcel): Pa
 
 /**
  * @param parcel - a parcel from ParcelService.
- * @returns what Claude reads of it: that it has arrived is its last step, and the day has its day of the week.
+ * @returns what the assistant reads of it: that it has arrived is its last step, and the day has its day of the week.
  */
-export function toClaudeParcel(parcel: Parcel): ClaudeParcel {
+export function toAssistantParcel(parcel: Parcel): AssistantParcel {
   const { arrived, step, day, ...rest } = toParcelDto(parcel);
   return { ...rest, step: arrived ? 'arrived' : step, ...(day !== undefined && { day, weekday: toWeekday(day) }) };
 }

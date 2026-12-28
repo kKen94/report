@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CONSTANTS } from '@constants';
+import { CONSTANTS, PAUSES } from '@constants';
 import { housePageOf } from '@helpers';
-import { houseTileOf } from '../../app/helpers/house.helper';
+import { houseTileOf, isHousePaused } from '../../app/helpers/house.helper';
 import { HOUSE } from '../mocks/house.mock';
 import { BOOK, BOOTS, LAMP } from '../mocks/parcel.mock';
 import { TOWN } from '../mocks/place.mock';
@@ -136,7 +136,7 @@ describe('Given the tile of the services at home', () => {
     ['something is down', HOUSE, 10, [BOOTS], 'Un guasto: Foto. Un pacco oggi', true],
     ['it was seen long ago', HOUSE, 15, [LAMP], 'Ultima risposta alle 9:58. Un pacco da ritirare entro venerdì', false],
     ['nobody watches', undefined, 10, [BOOTS], 'Un pacco oggi', true],
-    ['it has arrived', undefined, 10, [{ ...BOOTS, arrived: true }], 'Nessun controllo collegato', true],
+    ['it has arrived', undefined, 10, [{ ...BOOTS, arrived: true }], 'Nessun pacco in arrivo', true],
   ])('Then when %s the next parcel comes after it', (_case, house, hour, parcels, line, hasBox) => {
     expect.assertions(1);
 
@@ -146,11 +146,31 @@ describe('Given the tile of the services at home', () => {
   });
 
   it.each([
-    [undefined, 'Nessun controllo collegato'],
-    [{ address: HOUSE.address, groups: [] }, 'Uptime Kuma non risponde'],
-  ])('Then with %j nobody knows', (house, line) => {
+    [
+      'a status page that has never answered',
+      { house: { address: HOUSE.address, groups: [] } },
+      'Uptime Kuma non risponde',
+    ],
+    ['no status page and no parcel', {}, 'Nessun pacco in arrivo'],
+    ['nobody to write the parcels either', { assistant: false }, 'In pausa'],
+  ])('Then with %s it says so', (_case, change, line) => {
     expect.assertions(1);
 
-    expect(houseTileOf(sampleReport({ house }), atHourOf(10)).line).toBe(line);
+    expect(houseTileOf(sampleReport(change), atHourOf(10)).line).toBe(line);
+  });
+});
+
+describe('Given a home with nothing to show', () => {
+  it.each([
+    ['nothing connected, nothing written and nobody to write it', { assistant: false }, true],
+    ['a status page', { assistant: false, house: HOUSE }, false],
+    ['a parcel written before', { assistant: false, parcels: [BOOTS] }, false],
+    ['an assistant', {}, false],
+  ])('Then with %s it waits, or does not', (_case, change, isPaused) => {
+    expect.assertions(2);
+    const report = sampleReport(change);
+
+    expect(isHousePaused(report)).toBe(isPaused);
+    expect(housePageOf(report, atHourOf(10)).pause).toBe(isPaused ? PAUSES.HOUSE : undefined);
   });
 });

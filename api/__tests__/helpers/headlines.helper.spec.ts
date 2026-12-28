@@ -3,7 +3,7 @@ import { headlinesOf } from '@helpers';
 import type { Condition, WeatherDay, WeatherHour } from '@models';
 import { MIDNIGHT } from '../mocks/day.mock.ts';
 import { ROME } from '../mocks/place.mock.ts';
-import { at, daysOf, hoursOf } from '../support/sample-weather.ts';
+import { at, daysOf, hoursOf, withGusts } from '../support/sample-weather.ts';
 
 /**
  * @param hours - the hours.
@@ -85,8 +85,11 @@ describe('Given the sentences of the first three days', () => {
       ['into the night', 27, 14, 'Piove fino a stanotte. Prendi l’ombrello.'],
       ['into the night, said in the evening', 27, 21, 'Piove fino alle 3. Domani grigio, ma non piove.'],
       ['to the first hour', 25, 22, 'Piove fino all’una. Domani grigio, ma non piove.'],
-      ['to the next morning', 34, 14, 'Piove fino a domani. Prendi l’ombrello.'],
-      ['for more than a day', 60, 14, 'Piove fino a domani. Prendi l’ombrello.'],
+      ['to when people are up', 30, 14, 'Piove fino a stanotte. Prendi l’ombrello.'],
+      ['to the next morning', 31, 14, 'Piove fino a domani. Prendi l’ombrello.'],
+      ['to the midnight of tomorrow', 48, 14, 'Piove fino a domani. Prendi l’ombrello.'],
+      ['to the hour after it', 49, 14, 'Piove fino a mercoledì. Prendi l’ombrello.'],
+      ['for more than a day', 60, 14, 'Piove fino a mercoledì. Prendi l’ombrello.'],
     ])('Then a rain that goes on %s is said as a person would', (_case, end, when, expected) => {
       expect.assertions(1);
 
@@ -97,6 +100,58 @@ describe('Given the sentences of the first three days', () => {
       ]);
 
       expect(saidAt(hours, daysOf(['cloud', 'cloud', 'cloud']), when)).toBe(expected);
+    });
+
+    it('Then in the small hours the night to come is not called as the one there is', () => {
+      expect.assertions(1);
+
+      const hours = hoursOf([
+        ['rain', 51],
+        ['cloud', 21],
+      ]);
+
+      expect(saidAt(hours, daysOf(['rain', 'rain', 'cloud']), 25)).toBe(
+        'Piove fino alla prossima notte. Oggi piove ancora.',
+      );
+    });
+
+    it.each<[string, [Condition, number, number], [Condition, number, number], number, string]>([
+      ['a rain after some drops', ['drizzle', 8, 3], ['rain', 14, 3], 9, 'Piove dalle 14 alle 17. Intanto due gocce.'],
+      ['a long rain after the fog', ['fog', 8, 3], ['rain', 14, 6], 9, 'Piove dalle 14 alle 20. Intanto c’è nebbia.'],
+      ['the fog after some drops', ['drizzle', 8, 3], ['fog', 14, 3], 9, 'Nebbia dalle 14. Intanto due gocce.'],
+      ['a rain of the evening', ['drizzle', 8, 9], ['rain', 21, 2], 15.5, 'Stasera piove. Intanto due gocce.'],
+      ['a rain of the night', ['fog', 17, 4], ['rain', 26, 3], 19, 'Stanotte piove. Intanto c’è nebbia.'],
+    ])('Then %s is said first, because it is worse', (_case, now, later, when, expected) => {
+      expect.assertions(1);
+
+      const hours = hoursOf([
+        ['cloud', now[1]],
+        [now[0], now[2]],
+        ['cloud', later[1] - now[1] - now[2]],
+        [later[0], later[2]],
+        ['cloud', 72],
+      ]);
+
+      expect(saidAt(hours, daysOf(['cloud', 'cloud', 'cloud']), when)).toBe(expected);
+    });
+
+    it.each<[string, [Condition, number, number], [Condition, number, number], string]>([
+      ['a rain of the evening', ['drizzle', 8, 3], ['rain', 21, 2], 'Due gocce fino alle 11. Basta il cappuccio.'],
+      ['some drops after the fog', ['fog', 8, 3], ['drizzle', 14, 3], 'Nebbia fino alle 11. Se guidi, vai piano.'],
+      ['the fog after a rain', ['rain', 8, 3], ['fog', 14, 3], 'Piove fino alle 11. Prendi l’ombrello.'],
+      ['another rain', ['rain', 8, 3], ['rain', 14, 3], 'Piove fino alle 11. Prendi l’ombrello.'],
+    ])('Then in the morning %s waits', (_case, now, later, expected) => {
+      expect.assertions(1);
+
+      const hours = hoursOf([
+        ['cloud', now[1]],
+        [now[0], now[2]],
+        ['cloud', later[1] - now[1] - now[2]],
+        [later[0], later[2]],
+        ['cloud', 72],
+      ]);
+
+      expect(saidAt(hours, daysOf(['cloud', 'cloud', 'cloud']), 9)).toBe(expected);
     });
 
     it('Then a rain that stops for an hour comes and goes, and a light one that becomes real is one rain', () => {
@@ -117,9 +172,11 @@ describe('Given the sentences of the first three days', () => {
 
     it.each<[Condition, Condition, string]>([
       ['rain', 'storm', 'Temporale alle 17. Intanto piove.'],
-      ['drizzle', 'snow', 'Neve dalle 17. Intanto piove.'],
+      ['drizzle', 'snow', 'Neve dalle 17. Intanto due gocce.'],
       ['fog', 'storm', 'Temporale alle 17. Intanto c’è nebbia.'],
-    ])('Then in a %s, a %s that comes the same day is said first', (now, later, expected) => {
+      ['snow', 'storm', 'Temporale alle 17. Intanto nevica.'],
+      ['storm', 'snow', 'Temporale fino alle 17. Aspetta a uscire.'],
+    ])('Then in a %s, a %s that comes the same day is said first, unless it is not as bad', (now, later, expected) => {
       expect.assertions(1);
 
       const hours = hoursOf([
@@ -154,6 +211,7 @@ describe('Given the sentences of the first three days', () => {
   describe('When something is about to fall', () => {
     it.each<[Condition, number, number, string]>([
       ['storm', 10, 2, 'Temporale alle 10. Aspetta a uscire.'],
+      ['storm', 12, 2, 'Temporale alle 12. Rientra prima.'],
       ['storm', 17, 2, 'Temporale alle 17. Rientra prima.'],
       ['storm', 21, 1, 'Temporale alle 21. Rientra prima.'],
       ['snow', 13, 5, 'Neve dalle 13. Parti mezz’ora prima.'],
@@ -163,6 +221,7 @@ describe('Given the sentences of the first three days', () => {
       ['shower', 11, 2, 'Due gocce alle 11. Durano poco.'],
       ['drizzle', 11, 3, 'Due gocce alle 11. Basta il cappuccio.'],
       ['fog', 9, 2, 'Nebbia dalle 9. Se guidi, vai piano.'],
+      ['fog', 12, 2, 'Nebbia dalle 12. Meglio rientrare prima.'],
       ['fog', 18, 9, 'Nebbia dalle 18. Meglio rientrare prima.'],
     ])('Then at eight in the morning a %s from %i, for %i hours, is said', (condition, from, length, expected) => {
       expect.assertions(1);
@@ -242,6 +301,482 @@ describe('Given the sentences of the first three days', () => {
     });
   });
 
+  describe('When the wind is strong', () => {
+    const GREY = daysOf(['cloud', 'cloud', 'cloud']);
+
+    it.each<[string, [number, number, number][], number, string]>([
+      ['while it blows', [[8, 17, 72]], 9.5, 'Vento forte fino alle 17. Raffiche a 70 all’ora.'],
+      [
+        'after its worst hour',
+        [
+          [8, 9, 95],
+          [9, 17, 72],
+        ],
+        9.5,
+        'Vento forte fino alle 17. Raffiche a 70 all’ora.',
+      ],
+      ['until the day after', [[8, 34, 76]], 9.5, 'Vento forte fino a domani. Raffiche a 80 all’ora.'],
+      ['for more than a day', [[8, 60, 76]], 9.5, 'Vento forte fino a mercoledì. Raffiche a 80 all’ora.'],
+      ['late in the evening', [[20, 26, 72]], 22, 'Vento forte fino alle 2. Raffiche a 70 all’ora.'],
+      ['before it begins', [[14, 18, 88]], 9.5, 'Vento forte dalle 14 alle 18. Raffiche a 90 all’ora.'],
+      ['before one that goes on in the night', [[14, 26, 88]], 9.5, 'Vento forte dalle 14. Raffiche a 90 all’ora.'],
+      ['in the morning, for the evening', [[21, 23, 72]], 9.5, 'Grigio ma asciutto. Niente ombrello.'],
+      [
+        'in the afternoon, for the evening',
+        [[21, 23, 72]],
+        15.5,
+        'Vento forte dalle 21 alle 23. Raffiche a 70 all’ora.',
+      ],
+      [
+        'in the morning, for a severe evening',
+        [[21, 23, 90]],
+        9.5,
+        'Vento forte dalle 21 alle 23. Raffiche a 90 all’ora.',
+      ],
+      ['in the evening, for the night', [[26, 30, 72]], 21, 'Stanotte vento forte. Raffiche a 70 all’ora.'],
+      ['once it has dropped', [[8, 12, 72]], 12.5, 'Grigio ma asciutto. Niente ombrello.'],
+    ])('Then %s it is said as a person would', (_case, gusts, when, expected) => {
+      expect.assertions(1);
+
+      expect(saidAt(withGusts(hoursOf([['cloud', 72]]), gusts), GREY, when)).toBe(expected);
+    });
+
+    it.each<[Condition, number, string]>([
+      ['storm', 72, 'Temporale fino alle 17. Raffiche a 70 all’ora.'],
+      ['snow', 104, 'Nevica fino alle 17. Raffiche a 100 all’ora.'],
+      ['rain', 72, 'Piove fino alle 17. Raffiche a 70 all’ora.'],
+      ['rain', 90, 'Vento forte fino alle 18. Raffiche a 90 all’ora.'],
+      ['drizzle', 72, 'Vento forte fino alle 18. Raffiche a 70 all’ora.'],
+    ])(
+      'Then in a %s, with gusts at %i, the worst of the two is said, and how strong it blows',
+      (sky, gusts, expected) => {
+        expect.assertions(1);
+
+        const hours = hoursOf([
+          ['cloud', 8],
+          [sky, 9],
+          ['cloud', 55],
+        ]);
+
+        expect(saidAt(withGusts(hours, [[8, 18, gusts]]), GREY, 9.5)).toBe(expected);
+      },
+    );
+
+    it.each<[Condition, number, string]>([
+      ['storm', 17, 'Temporale alle 17. Raffiche a 70 all’ora.'],
+      ['snow', 13, 'Neve dalle 13. Raffiche a 70 all’ora.'],
+      ['rain', 13, 'Piove dalle 13 alle 18. Raffiche a 70 all’ora.'],
+      ['rain', 20, 'Stasera piove. Raffiche a 70 all’ora.'],
+      ['rain', 26, 'Stanotte piove. Raffiche a 70 all’ora.'],
+    ])('Then a %s from %i that brings the wind is said with it', (sky, from, expected) => {
+      expect.assertions(1);
+
+      const hours = hoursOf([
+        ['cloud', from],
+        [sky, 5],
+        ['cloud', 72],
+      ]);
+
+      expect(saidAt(withGusts(hours, [[from + 1, from + 4, 72]]), GREY, from === 13 ? 9.5 : 16.8)).toBe(expected);
+    });
+
+    it.each<[string, [Condition, number][], [number, number, number][], string]>([
+      [
+        'a severe wind in a rain',
+        [
+          ['rain', 20],
+          ['cloud', 52],
+        ],
+        [[14, 17, 90]],
+        'Vento forte dalle 14 alle 17. Intanto piove.',
+      ],
+      [
+        'a storm in a rain with the wind',
+        [
+          ['rain', 12],
+          ['cloud', 5],
+          ['storm', 2],
+          ['cloud', 53],
+        ],
+        [[8, 12, 72]],
+        'Temporale alle 17. Intanto piove e c’è vento.',
+      ],
+      [
+        'a storm in a rain with a severe wind',
+        [
+          ['rain', 12],
+          ['cloud', 5],
+          ['storm', 2],
+          ['cloud', 53],
+        ],
+        [[8, 19, 95]],
+        'Temporale alle 17. Intanto piove e c’è vento.',
+      ],
+    ])('Then %s, later the same day, is said first', (_case, spec, gusts, expected) => {
+      expect.assertions(1);
+
+      expect(saidAt(withGusts(hoursOf(spec), gusts), GREY, 9.5)).toBe(expected);
+    });
+
+    it.each<[string, [Condition, number, number], [number, number, number], number, string]>([
+      ['a storm of the afternoon', ['storm', 17, 2], [8, 12, 72], 9.5, 'Temporale alle 17. Intanto c’è vento forte.'],
+      ['a storm it blows in', ['storm', 17, 2], [8, 20, 72], 9.5, 'Temporale alle 17. Raffiche a 70 all’ora.'],
+      ['a storm, in a severe wind', ['storm', 17, 2], [8, 20, 95], 9.5, 'Temporale alle 17. Raffiche a 100 all’ora.'],
+      ['a snowfall of the afternoon', ['snow', 15, 1], [8, 12, 84], 9.5, 'Neve dalle 15. Intanto c’è vento forte.'],
+      ['a snowfall it blows in', ['snow', 15, 5], [5, 23, 72], 14.9, 'Neve dalle 15. Raffiche a 70 all’ora.'],
+      ['a rain it blows in', ['rain', 10, 8], [5, 23, 72], 7, 'Piove dalle 10 alle 18. Raffiche a 70 all’ora.'],
+      ['a rain after it', ['rain', 13, 7], [6, 12, 72], 7, 'Piove dalle 13 alle 20. Intanto c’è vento forte.'],
+      ['a rain of the evening', ['rain', 21, 2], [6, 19, 72], 16, 'Stasera piove. Intanto c’è vento forte.'],
+      ['a storm of the night', ['storm', 26, 2], [16, 23, 72], 21, 'Stanotte temporale. Intanto c’è vento forte.'],
+      ['a rain of the night', ['rain', 27, 3], [16, 32, 72], 25, 'Stanotte piove. Raffiche a 70 all’ora.'],
+    ])('Then while it blows, %s is said as if it did not, and the wind beside it', (_case, falls, wind, when, said) => {
+      expect.assertions(1);
+
+      const [sky, from, length] = falls;
+      const hours = hoursOf([
+        ['cloud', from],
+        [sky, length],
+        ['cloud', 72],
+      ]);
+
+      expect(saidAt(withGusts(hours, [wind]), GREY, when)).toBe(said);
+    });
+
+    it.each<[string, [Condition, number, number], [number, number, number], string]>([
+      ['a rain of the evening', ['rain', 21, 2], [6, 12, 72], 'Vento forte fino alle 12. Raffiche a 70 all’ora.'],
+      ['a light rain', ['drizzle', 13, 4], [6, 12, 72], 'Vento forte fino alle 12. Raffiche a 70 all’ora.'],
+      ['the fog', ['fog', 13, 4], [6, 12, 72], 'Vento forte fino alle 12. Raffiche a 70 all’ora.'],
+      ['a rain, when it is severe', ['rain', 10, 4], [6, 16, 95], 'Vento forte fino alle 16. Raffiche a 100 all’ora.'],
+      ['a storm of the next day', ['storm', 38, 2], [6, 12, 72], 'Vento forte fino alle 12. Raffiche a 70 all’ora.'],
+    ])('Then in the morning it is said before %s', (_case, [sky, from, length], wind, said) => {
+      expect.assertions(1);
+
+      const hours = hoursOf([
+        ['cloud', from],
+        [sky, length],
+        ['cloud', 72],
+      ]);
+
+      expect(saidAt(withGusts(hours, [wind]), GREY, 7)).toBe(said);
+    });
+
+    it('Then in a light rain the one of the evening is said as something else', () => {
+      expect.assertions(1);
+
+      const hours = hoursOf([
+        ['drizzle', 18],
+        ['cloud', 2],
+        ['rain', 3],
+        ['cloud', 49],
+      ]);
+
+      expect(saidAt(withGusts(hours, [[10, 19, 72]]), GREY, 16)).toBe(
+        'Stasera piove. Intanto due gocce e vento forte.',
+      );
+    });
+
+    it('Then the gusts of the days after are not the ones of what begins today', () => {
+      expect.assertions(3);
+
+      const drizzle = hoursOf([
+        ['cloud', 15],
+        ['drizzle', 40],
+        ['cloud', 17],
+      ]);
+      const growing = withGusts(hoursOf([['cloud', 72]]), [
+        [17, 40, 72],
+        [40, 50, 104],
+      ]);
+
+      expect(saidAt(withGusts(drizzle, [[36, 40, 72]]), GREY, 12)).toBe('Due gocce alle 15. Basta il cappuccio.');
+      expect(saidAt(growing, GREY, 12)).toBe('Vento forte dalle 17. Raffiche a 70 all’ora.');
+      expect(saidAt(growing, GREY, 18)).toBe('Vento forte fino a mercoledì. Raffiche a 100 all’ora.');
+    });
+
+    it('Then when a severe one comes in the night, the rain left after a storm is not the end of the worst', () => {
+      expect.assertions(3);
+
+      const hours = hoursOf([
+        ['storm', 10],
+        ['rain', 6],
+        ['cloud', 56],
+      ]);
+
+      expect(saidAt(hours, GREY, 14)).toBe('Il peggio è passato. Piove fino alle 16.');
+      expect(saidAt(withGusts(hours, [[24, 28, 95]]), GREY, 12)).toBe('Il peggio è passato. Piove fino alle 16.');
+      expect(saidAt(withGusts(hours, [[24, 28, 95]]), GREY, 14)).toBe('Piove fino alle 16. Prendi l’ombrello.');
+    });
+
+    it('Then once it has dropped, what comes later is said as on any other day', () => {
+      expect.assertions(1);
+
+      const hours = hoursOf([
+        ['cloud', 15],
+        ['snow', 1],
+        ['cloud', 56],
+      ]);
+
+      expect(saidAt(withGusts(hours, [[8, 12, 84]]), GREY, 12)).toBe('Neve dalle 15. Parti mezz’ora prima.');
+    });
+
+    it.each<[string, [number, number, number][], number, string]>([
+      [
+        'in the night before',
+        [
+          [3, 4, 92],
+          [4, 20, 66],
+        ],
+        7,
+        'Piove fino alle 20. Raffiche a 70 all’ora.',
+      ],
+      [
+        'the day after',
+        [
+          [4, 38, 66],
+          [38, 41, 95],
+        ],
+        12,
+        'Piove fino alle 20. Raffiche a 70 all’ora.',
+      ],
+      [
+        'later the same day',
+        [
+          [4, 18, 66],
+          [18, 19, 92],
+        ],
+        12,
+        'Vento forte fino alle 19. Raffiche a 90 all’ora.',
+      ],
+      [
+        'in the night to come, said in the evening',
+        [
+          [4, 27, 66],
+          [27, 28, 92],
+        ],
+        18,
+        'Vento forte fino a stanotte. Raffiche a 90 all’ora.',
+      ],
+      [
+        'the next morning, said in the evening',
+        [
+          [4, 30, 66],
+          [30, 31, 92],
+        ],
+        18,
+        'Piove fino alle 20. Raffiche a 70 all’ora.',
+      ],
+    ])('Then one that is severe %s goes before the rain only if that is still of today', (_case, gusts, when, said) => {
+      expect.assertions(1);
+
+      const hours = hoursOf([
+        ['cloud', 6],
+        ['rain', 14],
+        ['cloud', 52],
+      ]);
+
+      expect(saidAt(withGusts(hours, gusts), GREY, when)).toBe(said);
+    });
+
+    it.each<[Condition, [number, number, number], number, string]>([
+      ['drizzle', [12, 19, 72], 10, 'Vento forte dalle 12 alle 19. Intanto due gocce.'],
+      ['fog', [12, 19, 72], 10, 'Vento forte dalle 12 alle 19. Intanto c’è nebbia.'],
+      ['drizzle', [21, 23, 72], 10, 'Due gocce fino alle 20. Basta il cappuccio.'],
+      ['drizzle', [26, 29, 72], 18, 'Stanotte vento forte. Intanto due gocce.'],
+    ])('Then in a %s a wind still to come is said first, when it is time', (sky, gusts, when, said) => {
+      expect.assertions(1);
+
+      const hours = hoursOf([
+        ['cloud', 8],
+        [sky, 12],
+        ['cloud', 52],
+      ]);
+
+      expect(saidAt(withGusts(hours, [gusts]), GREY, when)).toBe(said);
+    });
+
+    it('Then a wind still to come waits for its time to be in the sentence of the rain', () => {
+      expect.assertions(2);
+
+      const hours = withGusts(
+        hoursOf([
+          ['cloud', 8],
+          ['rain', 12],
+          ['cloud', 52],
+        ]),
+        [[16, 19, 72]],
+      );
+
+      expect(saidAt(hours, GREY, 9.5)).toBe('Piove fino alle 20. Prendi l’ombrello.');
+      expect(saidAt(hours, GREY, 16.5)).toBe('Piove fino alle 20. Raffiche a 70 all’ora.');
+    });
+
+    it('Then with two winds in the same rain, each is said while it blows, and none between them', () => {
+      expect.assertions(4);
+
+      const hours = withGusts(
+        hoursOf([
+          ['cloud', 8],
+          ['rain', 12],
+          ['cloud', 52],
+        ]),
+        [
+          [8, 10, 72],
+          [14, 16, 84],
+        ],
+      );
+
+      expect(saidAt(hours, GREY, 8)).toBe('Piove fino alle 20. Raffiche a 80 all’ora.');
+      expect(saidAt(hours, GREY, 10)).toBe('Piove fino alle 20. Prendi l’ombrello.');
+      expect(saidAt(hours, GREY, 14)).toBe('Piove fino alle 20. Raffiche a 80 all’ora.');
+      expect(saidAt(hours, GREY, 16)).toBe('Piove fino alle 20. Prendi l’ombrello.');
+    });
+
+    it('Then a wind of the evening is said before a rain of the night', () => {
+      expect.assertions(1);
+
+      const hours = hoursOf([
+        ['cloud', 26],
+        ['rain', 3],
+        ['cloud', 43],
+      ]);
+
+      expect(saidAt(withGusts(hours, [[21, 23, 72]]), GREY, 19)).toBe(
+        'Vento forte dalle 21 alle 23. Raffiche a 70 all’ora.',
+      );
+    });
+
+    it('Then in a rain the worst of what is still to come is said, as on a dry day', () => {
+      expect.assertions(2);
+
+      const before = (later: [Condition, number][]): string =>
+        saidAt(withGusts(hoursOf([['cloud', 8], ['rain', 5], ...later]), [[14, 15, 95]]), GREY, 9.5);
+
+      expect(
+        before([
+          ['cloud', 3],
+          ['snow', 2],
+          ['storm', 1],
+          ['cloud', 53],
+        ]),
+      ).toBe('Temporale alle 18. Intanto piove.');
+      expect(before([['cloud', 59]])).toBe('Vento forte dalle 14 alle 15. Intanto piove.');
+    });
+
+    it('Then after a storm the worst is not over while it blows', () => {
+      expect.assertions(1);
+
+      const hours = hoursOf([
+        ['storm', 10],
+        ['rain', 3],
+        ['cloud', 59],
+      ]);
+
+      expect(saidAt(withGusts(hours, [[8, 13, 72]]), GREY, 11)).toBe('Piove fino alle 13. Raffiche a 70 all’ora.');
+    });
+
+    it('Then a rain that goes on tomorrow does not say an hour that would be taken for one of today', () => {
+      expect.assertions(2);
+
+      const rainFor = (length: number): string =>
+        saidAt(
+          withGusts(
+            hoursOf([
+              ['cloud', 14],
+              ['rain', length],
+              ['cloud', 58 - length],
+            ]),
+            [[15, 20, 72]],
+          ),
+          GREY,
+          9.5,
+        );
+
+      expect(rainFor(10)).toBe('Piove dalle 14 a mezzanotte. Raffiche a 70 all’ora.');
+      expect(rainFor(28)).toBe('Piove dalle 14. Raffiche a 70 all’ora.');
+    });
+
+    it('Then of a wind that grows by day the evening says how strong it is in the night', () => {
+      expect.assertions(2);
+
+      const hours = withGusts(hoursOf([['cloud', 72]]), [
+        [26, 30, 72],
+        [30, 36, 104],
+      ]);
+
+      expect(saidAt(hours, GREY, 21)).toBe('Stanotte vento forte. Raffiche a 70 all’ora.');
+      expect(saidAt(hours, GREY, 29)).toBe('Vento forte fino alle 12. Raffiche a 100 all’ora.');
+    });
+
+    it('Then the wind of the morning is not in the sentence of a rain of the night', () => {
+      expect.assertions(1);
+
+      const hours = hoursOf([
+        ['cloud', 26],
+        ['rain', 14],
+        ['cloud', 32],
+      ]);
+
+      expect(saidAt(withGusts(hours, [[34, 38, 72]]), GREY, 21)).toBe('Stanotte piove. Domani vento forte.');
+    });
+
+    it.each<[string, Condition, [number, number, number], string]>([
+      ['a strong wind', 'cloud', [34, 40, 72], 'Domani vento forte.'],
+      ['a strong wind in the sun', 'clear', [34, 40, 72], 'Domani vento forte.'],
+      ['the first two hours of the day', 'cloud', [31, 33, 72], 'Domani vento forte.'],
+      ['the last two hours of the day', 'cloud', [43, 45, 72], 'Domani vento forte.'],
+      ['a single hour of wind', 'cloud', [34, 35, 72], 'Domani grigio, ma non piove.'],
+      ['a wind that drops in the first hour of the day', 'cloud', [29, 32, 72], 'Domani grigio, ma non piove.'],
+      ['a wind that begins in the last one', 'cloud', [44, 48, 72], 'Domani grigio, ma non piove.'],
+      ['a wind of the day after', 'cloud', [58, 64, 95], 'Domani grigio, ma non piove.'],
+      ['a strong wind and the rain', 'rain', [34, 40, 72], 'Domani piove ancora.'],
+      ['a severe hour in the rain', 'rain', [34, 35, 95], 'Domani vento forte.'],
+      ['a severe wind and a storm', 'storm', [34, 40, 95], 'Domani temporali.'],
+      ['a severe wind and the snow', 'snow', [34, 40, 95], 'Domani nevica.'],
+    ])('Then of a tomorrow with %s the evening says the worst', (_case, tomorrow, gusts, expected) => {
+      expect.assertions(1);
+
+      const hours = hoursOf([
+        ['rain', 23],
+        ['cloud', 49],
+      ]);
+
+      expect(saidAt(withGusts(hours, [gusts]), daysOf(['rain', tomorrow, 'cloud']), 21)).toBe(
+        `Piove fino alle 23. ${expected}`,
+      );
+    });
+
+    it('Then neither its gusts after nine in the evening nor an hour nobody knows them of make tomorrow severe', () => {
+      expect.assertions(2);
+
+      const days = daysOf(['rain', 'rain', 'cloud']);
+      const hours = withGusts(
+        hoursOf([
+          ['rain', 23],
+          ['cloud', 49],
+        ]),
+        [
+          [34, 46, 72],
+          [46, 47, 95],
+        ],
+      );
+      const unknown = hours.map((hour, index) => (index === 36 ? { ...hour, gusts: null } : hour));
+
+      expect(saidAt(hours, days, 21)).toBe('Piove fino alle 23. Domani piove ancora.');
+      expect(saidAt(unknown, days, 21)).toBe('Piove fino alle 23. Domani piove ancora.');
+    });
+
+    it('Then after midnight it is the wind of the day about to begin', () => {
+      expect.assertions(1);
+
+      const hours = hoursOf([
+        ['rain', 2],
+        ['cloud', 70],
+      ]);
+
+      expect(saidAt(withGusts(hours, [[14, 18, 72]]), GREY, 1)).toBe('Piove fino alle 2. Oggi vento forte.');
+    });
+  });
+
   describe('When the night brings something worse than the evening', () => {
     it.each<[string, [Condition, number][], number, string]>([
       [
@@ -278,7 +813,7 @@ describe('Given the sentences of the first three days', () => {
           ['cloud', 44],
         ],
         21,
-        'Temporale alle 2. Intanto piove.',
+        'Stanotte temporale. Intanto piove.',
       ],
       [
         'a storm of the evening before the one of the night',
@@ -290,6 +825,20 @@ describe('Given the sentences of the first three days', () => {
           ['cloud', 44],
         ],
         20,
+        'Temporale alle 22. Rientra prima.',
+      ],
+      [
+        'a storm of the evening after the fog, before the one of the night',
+        [
+          ['cloud', 20],
+          ['fog', 1],
+          ['cloud', 1],
+          ['storm', 1],
+          ['cloud', 3],
+          ['storm', 2],
+          ['cloud', 44],
+        ],
+        19,
         'Temporale alle 22. Rientra prima.',
       ],
     ])('Then %s is said in the evening', (_case, spec, when, expected) => {
@@ -396,6 +945,48 @@ describe('Given the sentences of the first three days', () => {
 
       expect(saidAt(hours, days, 9)).toBe(expected);
       expect(saidAt(hours, days, 12)).not.toBe(expected);
+    });
+
+    it('Then the sun of the hour it is has come back, even if it does not stay', () => {
+      expect.assertions(1);
+
+      const hours = hoursOf([
+        ['cloud', 7],
+        ['rain', 2],
+        ['clear', 1],
+        ['cloud', 62],
+      ]);
+
+      expect(saidAt(hours, daysOf(['cloud', 'cloud', 'cloud']), 9)).toBe('Ha smesso di piovere. Torna il sole.');
+    });
+
+    it.each<[string, [Condition, number][], number]>([
+      [
+        'the hour that has just gone',
+        [
+          ['cloud', 7],
+          ['rain', 2],
+          ['clear', 1],
+          ['cloud', 62],
+        ],
+        10,
+      ],
+      [
+        'the hours after the sunset',
+        [
+          ['cloud', 10],
+          ['rain', 4],
+          ['cloud', 3],
+          ['clear', 55],
+        ],
+        15,
+      ],
+    ])('Then a clear sky of %s is not the sun that comes back', (_case, spec, when) => {
+      expect.assertions(1);
+
+      expect(saidAt(hoursOf(spec), daysOf(['cloud', 'cloud', 'cloud']), when)).toBe(
+        'Ha smesso di piovere. Ma resta grigio.',
+      );
     });
 
     it('Then in the evening it says how tomorrow is', () => {
@@ -594,6 +1185,19 @@ describe('Given the sentences of the first three days', () => {
       const days = daysOf(['cloud', 'cloud', 'cloud'], { daylight, sunrise: null, sunset: null });
 
       expect(saidAt(hoursOf([[condition, 72]]), days, 12)).toBe(expected);
+    });
+
+    it('Then after a rain it says how the next day is, that until five in the morning is the one about to begin', () => {
+      expect.assertions(2);
+
+      const days = daysOf(['cloud', 'clear', 'cloud'], { daylight: 'never', sunrise: null, sunset: null });
+      const hours = hoursOf([
+        ['rain', 3],
+        ['cloud', 69],
+      ]);
+
+      expect(saidAt(hours, days, 4)).toBe('Ha smesso di piovere. Oggi è grigio.');
+      expect(saidAt(hours, days, 5)).toBe('Ha smesso di piovere. Domani torna il sole.');
     });
   });
 });

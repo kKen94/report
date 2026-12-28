@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { toClaudePlace } from '@mappers';
+import { toAssistantPlace } from '@mappers';
 import type { McpTool } from '@models';
-import { claudePlaceSchema, placeNameSchema } from '@schemas';
+import { assistantPlaceSchema, placeNameSchema } from '@schemas';
 import { placeService } from '@services';
 
 /** `find_places`: the places of a name, with the id the trips take. */
@@ -14,7 +14,9 @@ export class FindPlacesTool implements McpTool {
     'gets the name alone, and saves nothing.';
   readonly inputSchema = z.object({ name: placeNameSchema }).strict();
   readonly outputSchema = z.object({
-    places: z.array(claudePlaceSchema).describe('The places, the most likely first; none when nothing has that name.'),
+    places: z
+      .array(assistantPlaceSchema)
+      .describe('The places, the most likely first; none when nothing has that name.'),
   });
   readonly annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
 
@@ -25,7 +27,7 @@ export class FindPlacesTool implements McpTool {
    */
   async run({ name }: z.output<FindPlacesTool['inputSchema']>): Promise<z.output<FindPlacesTool['outputSchema']>> {
     const places = await placeService.search(name);
-    return this.outputSchema.parse({ places: places.map(place => toClaudePlace(place)) });
+    return this.outputSchema.parse({ places: places.map(place => toAssistantPlace(place)) });
   }
 }
 

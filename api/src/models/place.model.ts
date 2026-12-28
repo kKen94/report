@@ -11,8 +11,8 @@ export interface Place {
   timeZone: string;
 }
 
-/** A place, as Claude reads it. */
-export interface ClaudePlace extends Pick<Place, 'id' | 'name' | 'timeZone'> {
+/** A place, as the assistant reads it. */
+export interface AssistantPlace extends Pick<Place, 'id' | 'name' | 'timeZone'> {
   area?: string;
 }
 

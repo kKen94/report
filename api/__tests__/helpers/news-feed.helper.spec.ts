@@ -137,6 +137,10 @@ describe('Given what a site says of a story', () => {
     ['Comincia qui [...]', 'Comincia qui…'],
     ['Il testo. The post Titolo appeared first on Il Fotogramma.', 'Il testo.'],
     ['Il testo. L&amp;#8217;articolo Titolo sembra essere il primo su Il Fotogramma.', 'Il testo.'],
+    ["Il testo. L'articolo Titolo è tratto da Il Fotogramma.", 'Il testo.'],
+    ['Una mostra racconta il faro &lt;a href="x"&gt;Leggi&lt;/a&gt;', 'Una mostra racconta il faro'],
+    ['What it does. &lt;a href="x"&gt;Source&lt;/a&gt;', 'What it does.'],
+    ['How a projector became Open Source', 'How a projector became Open Source'],
   ])('Then of %j one reads «%s»', (description, text) => {
     expect.assertions(1);
 
@@ -188,6 +192,17 @@ describe('Given the address of a story', () => {
     expect.assertions(1);
 
     expect(storyWith(parts)?.link).toBe(link);
+  });
+
+  it.each([
+    ['https://cinema.example/native/un-divano', undefined],
+    ['https://cinema.example/2027/Sponsored/un-divano/', undefined],
+    ['https://cinema.example/native-speakers', 'https://cinema.example/native-speakers'],
+    ['https://cinema.example/due?da=/promo/', 'https://cinema.example/due?da=/promo/'],
+  ])('Then a story that says it is paid for is left out, and no other: %s', (address, link) => {
+    expect.assertions(1);
+
+    expect(storyWith({ link: address })?.link).toBe(link);
   });
 
   it.each([

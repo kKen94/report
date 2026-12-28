@@ -5,8 +5,8 @@ import type { WindowLight } from './window-light.type';
 /** What comes next, on the page of the day. */
 export interface SoonRow {
   id: string;
-  /** What it marks: an appointment, the hour to leave for it, or a weather. */
-  mark: 'appointment' | 'departure' | Condition;
+  /** What it marks: an appointment, the hour to leave for it, the wind or a weather. */
+  mark: 'appointment' | 'departure' | 'wind' | Condition;
   /** When it starts; nothing when it takes the whole day, or it is now. */
   time: string | undefined;
   text: string;
@@ -22,6 +22,8 @@ export interface HourRow {
   temperature: string;
   /** How likely it is that something falls; nothing when it hardly is. */
   chance: string | undefined;
+  /** The strongest gust, in kilometres an hour; nothing when the wind is not strong. */
+  gusts: number | undefined;
 }
 
 /** A day of weather, as the page lists it. */

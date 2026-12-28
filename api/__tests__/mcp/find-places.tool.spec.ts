@@ -5,7 +5,7 @@ import { ISLAND, TOWN } from '../mocks/place.mock.ts';
 
 // The service is replaced here, at the tool's edge.
 describe('Given the find_places tool', () => {
-  it('Then Claude reads what tells a place from another, and not where it is on the map', async () => {
+  it('Then the assistant reads what tells a place from another, and not where it is on the map', async () => {
     expect.assertions(2);
     const search = vi.spyOn(placeService, 'search').mockResolvedValue([ISLAND, { ...TOWN, area: null }]);
 

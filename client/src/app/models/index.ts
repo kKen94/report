@@ -5,14 +5,13 @@ export { ApiError } from './api-error.model';
 export type { ConditionLook } from './condition-look.model';
 export type { Condition } from './condition.type';
 export type { DayLine, LinePart } from './day-line.model';
+export type { DayTile } from './day-tile.type';
 export type { Deadline } from './deadline.type';
 export type { HousePage, HouseTile } from './house-page.model';
 export type { House, ServiceGroup } from './house.model';
 export type { IconName } from './icon-name.type';
 export type { KeptNotice } from './kept-notice.model';
 export type { KeptReport } from './kept-report.model';
-export type { KitchenPage, KitchenTile } from './kitchen-page.model';
-export type { Kitchen, Meal, MealDay, ShoppingItem } from './kitchen.model';
 export type { Light } from './light.type';
 export type { LoadProblem } from './load-problem.type';
 export type { Loadable } from './loadable.model';
@@ -25,11 +24,11 @@ export type { NoticeProblem } from './notice-problem.type';
 export type { NoticeState } from './notice-state.type';
 export type { NoticeWishes } from './notice-wishes.model';
 export type { Parcel } from './parcel.type';
+export type { Pause } from './pause.model';
 export type { Place } from './place.type';
 export type {
   AppointmentAnswer,
   HouseAnswer,
-  KitchenAnswer,
   NewsAnswer,
   ReportAnswer,
   TripAnswer,

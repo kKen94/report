@@ -2,17 +2,10 @@ import { z } from 'zod';
 import { CONSTANTS } from '@constants';
 import { readCalendarAddresses, readDepartureSettings, readMcpToken, readNewsSites } from '@helpers';
 
-/** An address of menu, without the slash at its end; an empty one, as compose.yaml writes a variable nobody has set, is none. */
-const menuAddressSchema = z
-  .literal('')
-  .or(z.string().regex(CONSTANTS.KITCHEN.ADDRESS, 'Must be the address of menu, without a page: https://<host>'))
-  .transform(address => address.replace(/\/$/, '') || undefined)
-  .optional();
-
 /**
- * The variables the api reads. All of them are required, but for the files of the calendars, of the news sites and of the
- * departures, the status page, menu and, outside production, the client's folder and the MCP token's file: the values
- * for a developer's machine are in api/.env.local, the production ones in the image and the compose file, so a variable
+ * The variables the api reads. All of them are required, but for the files of the MCP token, of the calendars, of the
+ * news sites and of the departures, the status page and, outside production, the client's folder: the values for a
+ * developer's machine are in api/.env.local, the production ones in the image and the compose file, so a variable
  * missing in production stops the start instead of taking a value meant for somewhere else.
  */
 export const environmentSchema = z
@@ -29,7 +22,7 @@ export const environmentSchema = z
     REPORT_CLIENT_DIR: z.string().trim().min(1).optional(),
     // The file that holds the token the MCP server's callers send, read here, once. A secret goes in a file,
     // never in a variable: a container's variables are shown in clear by `docker inspect` and by the tools that manage
-    // containers. Outside production it may be left out, and /mcp is off.
+    // containers. An empty one is a report no assistant writes in: /mcp is off.
     REPORT_MCP_TOKEN_FILE: z.string().trim().min(1).transform(readMcpToken).optional(),
     // The file with the calendars' secret addresses, one per line, read here, once, like the token's. An empty one is a
     // report without calendars.
@@ -51,16 +44,8 @@ export const environmentSchema = z
           .regex(CONSTANTS.HOUSE.STATUS_PAGE, 'Must be a status page of Uptime Kuma: https://<host>/status/<slug>'),
       )
       .optional(),
-    // Where the api asks menu what there is to eat and to buy, and where a browser opens it when that is another
-    // address. Left empty, it is a report without them.
-    REPORT_MENU_URL: menuAddressSchema,
-    REPORT_MENU_PAGES_URL: menuAddressSchema,
   })
   .refine(variables => variables.NODE_ENV !== 'production' || variables.REPORT_CLIENT_DIR !== undefined, {
     message: "Required in production: the folder of the client's build, which the api serves",
     path: ['REPORT_CLIENT_DIR'],
-  })
-  .refine(variables => variables.NODE_ENV !== 'production' || variables.REPORT_MCP_TOKEN_FILE !== undefined, {
-    message: 'Required in production: the file with the token the MCP server’s callers send',
-    path: ['REPORT_MCP_TOKEN_FILE'],
   });

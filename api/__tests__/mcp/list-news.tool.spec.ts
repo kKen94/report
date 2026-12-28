@@ -5,7 +5,7 @@ import { BOOK, FILM, NEWS_DAY } from '../mocks/news.mock.ts';
 
 // The service is replaced here, at the tool's edge.
 describe('Given the list_news tool', () => {
-  it('Then Claude reads every story, whether it is to read, and no address: it cannot open them', async () => {
+  it('Then the assistant reads every story, whether it is to read, and no address: it cannot open them', async () => {
     expect.assertions(1);
     const { link: _film, ...film } = FILM;
     const { link: _book, text: _text, ...book } = BOOK;

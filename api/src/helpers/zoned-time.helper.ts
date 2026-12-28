@@ -42,6 +42,18 @@ export function timeAt(instant: Date, timeZone: string): string {
 }
 
 /**
+ * @param instant - a moment.
+ * @param day - a day, as `YYYY-MM-DD`.
+ * @param timeZone - the IANA name of a zone.
+ * @returns whether it is in the hours of that day, there, in which people are outside.
+ */
+export function isByDay(instant: Date, day: string, timeZone: string): boolean {
+  const { FROM, TO } = CONSTANTS.WEATHER.DAYTIME;
+  const hour = hourAt(instant, timeZone);
+  return hour >= FROM && hour < TO && dayAt(instant, timeZone) === day;
+}
+
+/**
  * @param day - a day, as `YYYY-MM-DD`.
  * @param timeZone - the IANA name of a zone.
  * @returns when the day begins there: its midnight or, where the clocks skip it, the first moment after.
@@ -105,4 +117,14 @@ export function isTimeZone(name: string): boolean {
  */
 export function momentOf(clock: Temporal.PlainDateTimeLike, timeZone: string): Date {
   return new Date(Temporal.PlainDateTime.from(clock).toZonedDateTime(timeZone).epochMilliseconds);
+}
+
+/**
+ * @param day - a day, as `YYYY-MM-DD`.
+ * @param hour - an hour, from 0 to 23.
+ * @param timeZone - the IANA name of the zone.
+ * @returns when the clock shows that hour there, on that day.
+ */
+export function atHour(day: string, hour: number, timeZone: string): Date {
+  return momentOf(Temporal.PlainDate.from(day).toPlainDateTime({ hour }), timeZone);
 }

@@ -16,7 +16,7 @@ describe('Given the choose_news tool', () => {
     ]);
   });
 
-  it('Then the stories are chosen in the order they come, and Claude reads what the app says of them', async () => {
+  it('Then the stories are chosen in the order they come, and the assistant reads what the app says of them', async () => {
     expect.assertions(2);
     const stories = [
       { id: FILM.id, why: 'ti piace il cinema' },

@@ -8,7 +8,7 @@ import { atHour, hourOf, untilEnd, wallClockOf } from './wall-clock.helper';
 import { capitalOf, degreesOf, lengthOf } from './words.helper';
 
 /**
- * Lists what comes next, under the line of the day: a few appointments, and the first thing that falls.
+ * Lists what comes next, under the line of the day: a few appointments, the first thing that falls and the wind.
  *
  * @param report - the report.
  * @param now - the moment it is.
@@ -52,8 +52,11 @@ export function soonRowsOf(report: Report, now: number, timeZone: string, isTomo
       text: `${leavingOf(leaving, beginsThen(leaving.at), now, timeZone)} (${lengthOf(leaving.minutes)} in auto)`,
     },
   };
-  const midnight = report.weather?.days.find(each => each.day === day)?.from ?? now;
-  const spell = wetSpells(report, Math.max(now, midnight), midnight + CONSTANTS.DAY_MS).at(0);
+  const days = report.weather?.days ?? [];
+  const midnight = days.find(each => each.day === day)?.from ?? now;
+  // The midnight after, and not a day later: when the clocks change, the day lasts an hour less or an hour more.
+  const end = days.find(({ from }) => from > midnight)?.from ?? midnight + CONSTANTS.DAY_MS;
+  const spell = wetSpells(report, Math.max(now, midnight), end).at(0);
   const falls = spell && {
     from: spell.from,
     row: {
@@ -63,7 +66,17 @@ export function soonRowsOf(report: Report, now: number, timeZone: string, isTomo
       text: `${capitalOf(CONSTANTS.CONDITIONS[spell.condition].word)} ${untilEnd(spell.to, day, today, timeZone)}`,
     },
   };
-  return [...appointments, ...(departure ? [departure] : []), ...(falls ? [falls] : [])]
+  const wind = report.weather?.winds.find(({ from, to }) => to > Math.max(now, midnight) && from < end);
+  const blows = wind && {
+    from: wind.from,
+    row: {
+      id: 'wind',
+      mark: 'wind' as const,
+      time: beginsThen(wind.from) ? hourOf(wind.from, timeZone) : undefined,
+      text: `Vento forte ${untilEnd(wind.to, day, today, timeZone)}`,
+    },
+  };
+  return [...appointments, ...[departure, falls, blows].filter(each => each !== undefined)]
     .sort((one, two) => one.from - two.from)
     .map(({ row }) => row);
 }
@@ -95,13 +108,15 @@ function leavingOf(
  */
 export function hourRowsOf(weather: Weather, now: number, timeZone: string): HourRow[] {
   const next = weather.hours.filter(({ from }) => from + CONSTANTS.HOUR_MS > now).slice(0, CONSTANTS.HOURS_SHOWN);
-  return next.map(({ from, condition, temperature, chance = 0 }) => ({
+  const isWindy = (from: number): boolean => weather.winds.some(wind => wind.from <= from && from < wind.to);
+  return next.map(({ from, condition, temperature, chance = 0, gusts }) => ({
     from,
     label: from <= now ? 'Ora' : hourOf(from, timeZone).replace(':00', ''),
     icon: iconOf(condition, isDark(weatherDayAt(weather, from), from)),
     word: CONSTANTS.CONDITIONS[condition].word,
     temperature: degreesOf(temperature),
     chance: chance >= CONSTANTS.LEAST_CHANCE ? `${chance}%` : undefined,
+    gusts: isWindy(from) ? gusts : undefined,
   }));
 }
 

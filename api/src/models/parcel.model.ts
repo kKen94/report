@@ -37,8 +37,8 @@ export interface ParcelDraft extends Pick<Parcel, 'title'>, Partial<Omit<NewParc
 /** What tells which parcel a draft is about. */
 export type ParcelKey = Pick<ParcelDraft, 'id' | 'title' | 'code'>;
 
-/** A parcel, as Claude reads it: what nobody has said is left out. */
-export interface ClaudeParcel extends Pick<Parcel, 'id' | 'title'> {
+/** A parcel, as the assistant reads it: what nobody has said is left out. */
+export interface AssistantParcel extends Pick<Parcel, 'id' | 'title'> {
   step: ParcelDraft['step'];
   day?: string;
   /** The day of the week it arrives, in Italian. */

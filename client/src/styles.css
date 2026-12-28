@@ -57,6 +57,8 @@
   --animate-across: across 0.9s cubic-bezier(0.22, 0.8, 0.2, 1) calc(var(--n, 0) * 0.11s) both;
   --animate-rise: rise 1.1s cubic-bezier(0.22, 0.8, 0.2, 1) both;
   --animate-slice: slice 1.4s cubic-bezier(0.22, 0.8, 0.2, 1) both;
+  --animate-grow: grow 0.9s cubic-bezier(0.22, 0.8, 0.2, 1) calc(var(--n, 0) * 0.11s) both;
+  --animate-breathe: breathe 2.4s ease-in-out calc(var(--n, 0) * 0.12s) both;
 
   @keyframes late {
     from {
@@ -98,6 +100,22 @@
   @keyframes slice {
     from {
       stroke-dasharray: 0 100;
+    }
+  }
+
+  @keyframes grow {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes breathe {
+    0% {
+      transform: scale(0.8);
+    }
+
+    55% {
+      transform: scale(1.07);
     }
   }
 }

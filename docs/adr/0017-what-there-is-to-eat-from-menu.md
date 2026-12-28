@@ -1,6 +1,6 @@
 # 0017. What there is to eat comes from menu
 
-- **Status:** accepted, 2026-12-28
+- **Status:** superseded by [0018](0018-what-there-is-to-eat-stays-in-menu.md)
 - **Criteria:** H3, D3, R1, W3
 
 ## Context

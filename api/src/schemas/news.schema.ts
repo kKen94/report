@@ -2,15 +2,15 @@ import { z } from 'zod';
 import { CONSTANTS } from '@constants';
 
 /**
- * The Zod schemas of the news, which their MCP tools share. The descriptions are what Claude reads; the rules, such as a
- * story that has to be of the day, are in the service alone.
+ * The Zod schemas of the news, which their MCP tools share. The descriptions are what the assistant reads; the rules,
+ * such as a story that has to be of the day, are in the service alone.
  */
 
 /** The id of a story. */
 const storyIdSchema = z.string().describe('The id of the story, as list_news gives it.');
 
-/** A story of the day, as Claude reads it. */
-export const claudeStorySchema = z.object({
+/** A story of the day, as the assistant reads it. */
+export const assistantStorySchema = z.object({
   id: storyIdSchema,
   topic: z.string().describe('What the person says its site is about.'),
   site: z.string().describe('The site it comes from.'),
@@ -20,7 +20,7 @@ export const claudeStorySchema = z.object({
   isChosen: z.boolean().describe('Whether it is one of the stories the person has to read today.'),
 });
 
-/** A story to read, as Claude writes it. */
+/** A story to read, as the assistant writes it. */
 export const storyChoiceSchema = z
   .object({
     id: storyIdSchema,

@@ -1,5 +1,5 @@
 import { NewsDto, StoryDto } from 'dto';
-import type { ChosenStory, ClaudeStory, News, NewsDay } from '@models';
+import type { AssistantStory, ChosenStory, News, NewsDay } from '@models';
 
 /**
  * @param news - the news of the report.
@@ -16,12 +16,12 @@ export function toNewsDto({ gatheredAt, stories }: News): NewsDto {
 
 /**
  * @param news - the news of a day, from NewsService.
- * @returns what Claude reads of them: every story, and whether it is one of those to read.
+ * @returns what the assistant reads of them: every story, and whether it is one of those to read.
  */
-export function toClaudeNews({ day, gatheredAt, stories, chosen }: NewsDay): {
+export function toAssistantNews({ day, gatheredAt, stories, chosen }: NewsDay): {
   day: string;
   gatheredAt: string;
-  stories: ClaudeStory[];
+  stories: AssistantStory[];
 } {
   return {
     day,
@@ -40,9 +40,9 @@ export function toClaudeNews({ day, gatheredAt, stories, chosen }: NewsDay): {
 
 /**
  * @param story - a story to read.
- * @returns what Claude checks of it.
+ * @returns what the assistant checks of it.
  */
-export function toClaudeChoice({ title, site, summary, why }: ChosenStory): {
+export function toAssistantChoice({ title, site, summary, why }: ChosenStory): {
   title: string;
   site: string;
   summary?: string;

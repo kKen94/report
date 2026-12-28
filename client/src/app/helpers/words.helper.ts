@@ -23,18 +23,6 @@ export function shortOf(text: string, letters: number): string {
 }
 
 /**
- * @param name - a name.
- * @returns it in small letters and with no accents, to tell whether two names are of the same thing.
- */
-export function plainOf(name: string): string {
-  return name
-    .normalize('NFD')
-    .replaceAll(/\p{Diacritic}/gu, '')
-    .trim()
-    .toLowerCase();
-}
-
-/**
  * @param degrees - a temperature, in whole degrees; nothing when it is not known.
  * @returns it with its sign, `−2°`; a dash for one nobody knows, which is never a zero.
  */

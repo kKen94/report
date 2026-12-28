@@ -1,16 +1,16 @@
 import type { z } from 'zod';
 
 /**
- * One tool of the MCP server: what Claude reads in `tools/list`, and what runs on `tools/call`. Each tool is
+ * One tool of the MCP server: what the assistant reads in `tools/list`, and what runs on `tools/call`. Each tool is
  * a class in mcp/ with the one instance the server registers. The MCP middleware registers every tool on each
  * request's server, and helpers/mcp-tool.helper.ts turns what a tool throws into a tool error.
  */
 export interface McpTool<Input extends z.ZodObject = z.ZodObject, Output extends z.ZodObject = z.ZodObject> {
-  /** The name Claude calls it by: lower-case words joined by `_`, 64 characters at most. */
+  /** The name the assistant calls it by: lower-case words joined by `_`, 64 characters at most. */
   readonly name: string;
   /** The name people read in the list of the connector's tools. */
   readonly title: string;
-  /** What it does, what it returns and what it does not do: Claude chooses a tool by it. */
+  /** What it does, what it returns and what it does not do: the assistant chooses a tool by it. */
   readonly description: string;
   /** Its arguments, strict, so the SDK refuses an unknown one before the tool runs. */
   readonly inputSchema: Input;

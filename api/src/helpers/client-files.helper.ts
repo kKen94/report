@@ -48,7 +48,7 @@ export async function loadClientFiles(dir: string): Promise<ClientFiles> {
  * (`/missing.js`) gets nothing, so it ends in a 404 instead of a page the browser would run as a script. Under the API
  * prefix and the MCP path nothing is chosen either: those answer only for themselves. Under `/.well-known` a file of the
  * build is served, but nothing else gets the page: it is where clients look for a site's metadata, such as the OAuth
- * login Claude looks for after a 401 from the MCP server, and the page there would read as an answer.
+ * login the assistant looks for after a 401 from the MCP server, and the page there would read as an answer.
  *
  * @param files - the client's build.
  * @param path - the request's path, as it arrived.

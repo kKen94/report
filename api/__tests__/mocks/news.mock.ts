@@ -85,7 +85,7 @@ export const BOOK: Story = {
   publishedAt: '2027-01-04T05:00:00.000Z',
 };
 
-/** The news of the first day of the samples, with one story chosen by the api and one by Claude. */
+/** The news of the first day of the samples, with one story chosen by the api and one by the assistant. */
 export const NEWS_DAY: NewsDay = {
   day: '2027-01-04',
   gatheredAt: new Date('2027-01-04T05:01:00Z'),

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { toClaudeDeadline } from '@mappers';
+import { toAssistantDeadline } from '@mappers';
 import type { McpTool } from '@models';
 import { deadlineSchema } from '@schemas';
 import { deadlineService } from '@services';
@@ -23,7 +23,7 @@ export class ListDeadlinesTool implements McpTool {
    */
   async run(): Promise<z.output<ListDeadlinesTool['outputSchema']>> {
     const deadlines = await deadlineService.list();
-    return this.outputSchema.parse({ deadlines: deadlines.map(deadline => toClaudeDeadline(deadline)) });
+    return this.outputSchema.parse({ deadlines: deadlines.map(deadline => toAssistantDeadline(deadline)) });
   }
 }
 

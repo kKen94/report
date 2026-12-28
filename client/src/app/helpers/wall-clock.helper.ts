@@ -82,7 +82,7 @@ export function itIs(instant: number, timeZone: string): string {
 }
 
 /**
- * Writes when something ends.
+ * Writes when something ends. A midnight is where a day ends, not a part of the next one.
  *
  * @param end - the moment it ends.
  * @param day - the day it is written under, as `YYYY-MM-DD`.
@@ -91,10 +91,9 @@ export function itIs(instant: number, timeZone: string): string {
  * @returns the end: `fino alle 16`, or the day when it is another one: `fino a domenica`, `fino al 3 marzo`.
  */
 export function untilEnd(end: number, day: string, today: string, timeZone: string): string {
-  const { day: lastDay, minutes } = wallClockOf(end, timeZone);
+  const { day: lastDay } = wallClockOf(end - 1, timeZone);
   const days = daysBetween(day, lastDay);
-  // Midnight is where a day ends, not a part of the next one.
-  if (days <= 0 || (days === 1 && minutes === 0)) return `fino ${atHour(end, timeZone)}`;
+  if (days <= 0) return `fino ${atHour(end, timeZone)}`;
   if (days === 1) return `fino a ${day === today ? 'domani' : weekdayOf(lastDay)} ${atHour(end, timeZone)}`;
   return days < 7 ? `fino a ${weekdayOf(lastDay)}` : `fino ${dateIn(lastDay, 'al')}`;
 }

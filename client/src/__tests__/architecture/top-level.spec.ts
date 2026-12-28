@@ -108,7 +108,7 @@ function placeOf(statement: ts.Statement): { what: string; where: string } {
     if (initializer !== undefined && isFunctionValue(initializer))
       return { what: `the function ${names}`, where: helpers };
     if (initializer !== undefined && isFixedValue(initializer, new Set())) {
-      return { what: `the fixed value ${names}`, where: 'fixed values go in CONSTANTS, in constants.ts' };
+      return { what: `the fixed value ${names}`, where: 'fixed values go in constants/' };
     }
     return { what: `the variable ${names}`, where: 'it goes in the file of what it is' };
   }
@@ -223,7 +223,7 @@ describe('Given the rules on what the top of a file holds', () => {
         'a fixed value above a component',
         'components/views/places/places.component.ts',
         'const PAGE_SIZE = 20;\nexport class PlacesComponent {}',
-        'the fixed value PAGE_SIZE beside its component: fixed values go in CONSTANTS',
+        'the fixed value PAGE_SIZE beside its component: fixed values go in constants/',
       ],
       [
         'an interface above a service',

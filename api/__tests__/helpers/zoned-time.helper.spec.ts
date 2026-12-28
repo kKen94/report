@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, dayAt, daysBetween, startOfDay, timeAt } from '@helpers';
-import { hourAt, isDay, isTimeZone, momentOf } from '../../src/helpers/zoned-time.helper.ts';
+import { atHour, hourAt, isByDay, isDay, isTimeZone, momentOf } from '../../src/helpers/zoned-time.helper.ts';
 
 describe('Given a moment and a place', () => {
   describe('When it is half past midnight there, and still the day before for the machine and in Greenwich', () => {
@@ -39,6 +39,25 @@ describe('Given a day', () => {
 
     // In the Azores, on 29 March 2026, one second after 23:59:59 it is 01:00.
     expect(startOfDay('2026-03-29', 'Atlantic/Azores').toISOString()).toBe('2026-03-29T01:00:00.000Z');
+  });
+
+  it('Then an hour of it is the one the clock shows, on the day the clocks change too', () => {
+    expect.assertions(2);
+
+    expect(atHour('2026-03-28', 6, 'Europe/Rome').toISOString()).toBe('2026-03-28T05:00:00.000Z');
+    expect(atHour('2026-03-29', 6, 'Europe/Rome').toISOString()).toBe('2026-03-29T04:00:00.000Z');
+  });
+
+  it.each([
+    ['before seven', '2027-01-04T05:59:59Z', false],
+    ['at seven', '2027-01-04T06:00:00Z', true],
+    ['before nine in the evening', '2027-01-04T19:59:59Z', true],
+    ['at nine in the evening', '2027-01-04T20:00:00Z', false],
+    ['at noon of the day after', '2027-01-05T11:00:00Z', false],
+  ])('Then people are outside from seven to nine in the evening of the place: %s', (_case, instant, expected) => {
+    expect.assertions(1);
+
+    expect(isByDay(new Date(instant), '2027-01-04', 'Europe/Rome')).toBe(expected);
   });
 
   it('Then the one of 23 hours and the one of 25 are counted as any other', () => {

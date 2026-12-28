@@ -40,7 +40,7 @@ describe('Given the parcel service', () => {
       expect(list.mock.calls).toEqual([[at(0)], [new Date('2027-01-03T15:00:00Z')]]);
     });
 
-    it('Then Claude has the ones of the last two months too', async () => {
+    it('Then the assistant has the ones of the last two months too', async () => {
       expect.assertions(2);
       const list = vi.spyOn(parcelRepository, 'list').mockResolvedValue([sampleParcel()]);
 

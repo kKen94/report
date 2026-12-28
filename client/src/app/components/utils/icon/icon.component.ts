@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { CONSTANTS } from '@constants';
+import { ICONS } from '@constants';
 import type { IconName } from '@models';
 
 /**
@@ -19,5 +19,5 @@ export class IconComponent {
   readonly size = input(24);
 
   /** The lines of the drawing. */
-  protected readonly drawing = computed(() => CONSTANTS.ICONS[this.name()]);
+  protected readonly drawing = computed(() => ICONS[this.name()]);
 }

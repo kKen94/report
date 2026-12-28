@@ -10,6 +10,8 @@ export interface WeatherHour {
   temperature: number | null;
   /** How likely it is that something falls, in hundredths. */
   chance: number | null;
+  /** The strongest gust, in km/h. */
+  gusts: number | null;
 }
 
 /** The light of a day the sun rises and sets in, as nearly everywhere. */
@@ -52,8 +54,11 @@ export interface Weather {
   readAt: Date;
   /** How many weather stations around have put its temperatures right; `null` when none has. */
   stations: number | null;
+  /** From the midnight today began at, as far as the forecast goes. */
   hours: WeatherHour[];
   days: WeatherDay[];
+  /** When the wind is strong, in those hours. */
+  winds: Wind[];
   headlines: Headline[];
 }
 
@@ -66,6 +71,19 @@ export interface Spell {
   to: number;
   /** Whether it stops for an hour in the middle. */
   broken: boolean;
+}
+
+/** A stretch of hours in which the wind is strong, whatever the sky does. */
+export interface Wind {
+  /** In milliseconds since 1970, like `to`, which is out of it. */
+  from: number;
+  to: number;
+}
+
+/** A wind, as grave as it is from a moment on. */
+export interface WindSpell extends Wind {
+  /** `gale` while a severe gust of it is still to come that day. */
+  kind: 'gale' | 'wind';
 }
 
 /** A moment a sentence is written for. */
@@ -85,5 +103,6 @@ export interface Sky {
   hours: readonly WeatherHour[];
   days: readonly WeatherDay[];
   spells: readonly Spell[];
+  winds: readonly WindSpell[];
   timeZone: string;
 }

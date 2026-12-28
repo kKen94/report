@@ -1,5 +1,6 @@
 import { ViewportScroller } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
   ChecklistComponent,
   DayLineComponent,
@@ -11,7 +12,6 @@ import {
   LoadProblemComponent,
   PaperComponent,
   PlacePickerComponent,
-  PlateComponent,
   SkyComponent,
   TileComponent,
   WeatherSourceComponent,
@@ -22,8 +22,8 @@ import type { Moment } from '@models';
 import { ClockService, ReadingService, ReportService, TintService } from '@services';
 
 /**
- * Oggi: the title of the day over its sky, the line of the day, what comes next, and the weather of the hours and of the
- * days. The page takes the colours of the sky. Until the person says where they are, it asks.
+ * Oggi: the title of the day over its sky, the line of the day, what comes next, the weather of the hours and of the
+ * days, and the pages on hold. The page takes the colours of the sky. Until the person says where they are, it asks.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,7 +38,7 @@ import { ClockService, ReadingService, ReportService, TintService } from '@servi
     LoadProblemComponent,
     PaperComponent,
     PlacePickerComponent,
-    PlateComponent,
+    RouterLink,
     SkyComponent,
     TileComponent,
     WeatherSourceComponent,
@@ -55,6 +55,7 @@ export class TodayComponent {
   /** Where the tiles lead. */
   protected readonly pages = CONSTANTS.PAGES;
   protected readonly deadlines = CONSTANTS.DEADLINES_LINK;
+  protected readonly paused = CONSTANTS.PAUSED;
   protected readonly now = inject(ClockService).now;
   protected readonly report = this.reports.report;
   protected readonly loading = this.reports.loading;

@@ -22,7 +22,7 @@
     "paths": {
       "@api": ["./src/app/api/generated/index.ts"],
       "@components": ["./src/app/components/utils/index.ts"],
-      "@constants": ["./src/app/constants.ts"],
+      "@constants": ["./src/app/constants/index.ts"],
       "@helpers": ["./src/app/helpers/index.ts"],
       "@interceptors": ["./src/app/interceptors/index.ts"],
       "@models": ["./src/app/models/index.ts"],

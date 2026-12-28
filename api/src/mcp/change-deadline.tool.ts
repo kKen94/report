@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { toClaudeDeadline } from '@mappers';
+import { toAssistantDeadline } from '@mappers';
 import type { McpTool } from '@models';
 import { deadlineDaySchema, deadlineIdSchema, deadlineNoteSchema, deadlineSchema, deadlineTitleSchema } from '@schemas';
 import { deadlineService } from '@services';
@@ -36,7 +36,7 @@ export class ChangeDeadlineTool implements McpTool {
   }: z.output<ChangeDeadlineTool['inputSchema']>): Promise<z.output<ChangeDeadlineTool['outputSchema']>> {
     const changed = await deadlineService.change(id, changes);
     return this.outputSchema.parse(
-      toClaudeDeadline(done === undefined ? changed : await deadlineService.setDone(id, done)),
+      toAssistantDeadline(done === undefined ? changed : await deadlineService.setDone(id, done)),
     );
   }
 }

@@ -71,7 +71,7 @@ describe('Given the rules on where each declaration lives', () => {
       ['an interface in a component', 'components/views/a/a.component.ts', 'interface Row { id: string }', 'Row'],
       ['a type in a facade', 'services/a.service.ts', "type Status = 'up' | 'down';", 'type Status'],
       ['a type inside a function', 'helpers/a.helper.ts', 'function f(): void { type Local = string; }', 'type Local'],
-      ['an enum in the constants', 'constants.ts', 'enum Level { Low }', 'enum Level'],
+      ['an enum in the constants', 'constants/a.constants.ts', 'enum Level { Low }', 'enum Level'],
       ['an interface in the shell', 'app.component.ts', 'interface Link { path: string }', 'interface Link'],
       ['a class in a helper', 'helpers/clock.helper.ts', 'export class Clock {}', 'class Clock'],
       ['a class in an interceptor', 'interceptors/a.interceptor.ts', 'const Holder = class {};', 'class (unnamed)'],

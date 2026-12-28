@@ -6,10 +6,10 @@ export interface NewsPage {
   words: Sentence;
   /** Whether each story has been read, in order. */
   read: readonly boolean[];
-  /** The stories; nothing when there are none to read. */
-  list: { title: string; note: string; stories: readonly StoryRow[] } | undefined;
-  /** Whether there are sites to read. */
-  isConnected: boolean;
+  /** The stories, and how they were chosen when nobody did; nothing when there are none to read. */
+  list: { title: string; note: string; stories: readonly StoryRow[]; rule: string | undefined } | undefined;
+  /** Why there is nothing to read, although there are sites: with neither this nor a list, no site is connected. */
+  empty: string | undefined;
 }
 
 /** A story, as the list shows it. */

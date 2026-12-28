@@ -17,6 +17,6 @@ export interface Story {
   link: string;
   /** What it says, in a few lines. */
   summary?: string | undefined;
-  /** Why the person has it; only when Claude has chosen it. */
+  /** Why the person has it; only when the assistant has chosen it. */
   why?: string | undefined;
 }

@@ -1,4 +1,4 @@
-import { CONSTANTS } from '@constants';
+import { CONSTANTS, PAUSES } from '@constants';
 import type { Report, Trip, TripsPage, TripsTile } from '@models';
 import { zoneOf } from './report.helper';
 import { sunWayAt } from './sun.helper';
@@ -13,7 +13,7 @@ import { sinceWhen, wallClockOf } from './wall-clock.helper';
  *
  * @param report - the report.
  * @param now - the moment it is.
- * @returns the page; without trips, how to tell one.
+ * @returns the page; without trips, how to tell one, or why nobody can write them yet.
  */
 export function tripsPageOf(report: Report, now: number): TripsPage {
   const timeZone = zoneOf(report);
@@ -29,12 +29,14 @@ export function tripsPageOf(report: Report, now: number): TripsPage {
       note: undefined,
       sections: [],
     };
-    return { words: CONSTANTS.NO_TRIP, way: wayHere(report, now), ...nothing };
+    const pause = report.hasAssistant ? undefined : PAUSES.TRIPS;
+    return { words: pause?.words ?? CONSTANTS.NO_TRIP, pause, way: wayHere(report, now), ...nothing };
   }
   const { place, weather, firstDay, lastDay } = trip;
   const isThere = today >= firstDay && report.place?.timeZone !== place.timeZone;
   return {
     words: tripWordsOf(trip, now, today),
+    pause: undefined,
     way: sunWayAt(now, place, weather),
     lights: lightRowsOf(report, trip, now),
     updated: weather && `Aggiornato ${sinceWhen(weather.readAt, now, timeZone)}`,
@@ -58,7 +60,10 @@ export function tripsTileOf(report: Report, now: number): TripsTile {
   const { day: today } = wallClockOf(now, timeZone);
   const trips = tripsLeft(report, today);
   const [trip] = trips;
-  if (!trip) return { line: 'Nessun viaggio in vista', way: wayHere(report, now) };
+  if (!trip) {
+    const line = report.hasAssistant ? 'Nessun viaggio in vista' : CONSTANTS.PAUSED;
+    return { line, way: wayHere(report, now) };
+  }
   return {
     line: closingStayOf(trips, now, timeZone) ?? tripLineOf(trip, now, today, timeZone),
     way: sunWayAt(now, trip.place, trip.weather),

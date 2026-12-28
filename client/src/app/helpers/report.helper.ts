@@ -4,8 +4,6 @@ import type {
   AppointmentAnswer,
   House,
   HouseAnswer,
-  Kitchen,
-  KitchenAnswer,
   News,
   NewsAnswer,
   Place,
@@ -46,8 +44,8 @@ export function reportOf(answer: ReportAnswer): Report {
     parcels: [...(answer.parcels ?? [])],
     trips: (answer.trips ?? []).map(trip => tripOf(trip)),
     house: answer.house && houseOf(answer.house),
-    kitchen: answer.kitchen && kitchenOf(answer.kitchen),
     news: answer.news && newsOf(answer.news),
+    hasAssistant: answer.assistant ?? false,
   };
 }
 
@@ -87,20 +85,6 @@ function houseOf({ address, readAt, groups }: HouseAnswer): House {
 }
 
 /**
- * @param answer - what there is to eat and to buy, as the api gives it.
- * @returns it.
- */
-function kitchenOf({ address, readAt, from, days, shopping }: KitchenAnswer): Kitchen {
-  return {
-    address,
-    readAt: readAt === undefined ? undefined : instantOf(readAt),
-    from,
-    days: [...days],
-    shopping: [...shopping],
-  };
-}
-
-/**
  * @param answer - the news, as the api gives them.
  * @returns the news.
  */
@@ -117,13 +101,15 @@ function weatherOf(answer: WeatherAnswer, place: Place): Weather {
   return {
     readAt: instantOf(answer.readAt),
     stations: answer.stations,
-    hours: answer.hours.map(({ from, condition, temperature, chance }) => ({
+    hours: answer.hours.map(({ from, condition, temperature, chance, gusts }) => ({
       from: instantOf(from),
       condition,
       temperature,
       chance,
+      gusts,
     })),
     days: answer.days.map(day => weatherDayOf(day, place)),
+    winds: (answer.winds ?? []).map(({ from, to }) => ({ from: instantOf(from), to: instantOf(to) })),
     headlines: answer.headlines.map(({ from, lead, rest }) => ({ from: instantOf(from), lead, rest })),
   };
 }

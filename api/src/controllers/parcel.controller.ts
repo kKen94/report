@@ -4,7 +4,10 @@ import { OpenAPI, ResponseSchema } from 'routing-controllers-openapi';
 import { toParcelListDto } from '@mappers';
 import { parcelService } from '@services';
 
-/** The parcels, as the app changes them: it only says that one has arrived. Claude writes them, through the MCP server. */
+/**
+ * The parcels, as the app changes them: it only says that one has arrived. An assistant writes them, through the MCP
+ * server.
+ */
 @JsonController('/parcels')
 export class ParcelController {
   /**

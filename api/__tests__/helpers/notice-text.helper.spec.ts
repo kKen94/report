@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { CONSTANTS } from '@constants';
-import { departureNotice, morningNotice, welcomeNotice } from '@helpers';
-import type { Appointment, House, Report, WatchedService } from '@models';
+import { departureNotice, headlinesOf, morningNotice, welcomeNotice } from '@helpers';
+import type { Appointment, Condition, House, Report, WatchedService } from '@models';
+import { windsOf } from '../../src/helpers/wind.helper.ts';
 import { HOUSE } from '../mocks/house.mock.ts';
 import { MOST_BYTES } from '../mocks/notice.mock.ts';
-import { COAST } from '../mocks/place.mock.ts';
+import { COAST, ROME } from '../mocks/place.mock.ts';
 import { HUT, INN } from '../mocks/trip.mock.ts';
 import {
   appointment,
@@ -14,7 +15,7 @@ import {
   sampleTrip,
   wholeDay,
 } from '../support/sample-report.ts';
-import { at, sampleWeather } from '../support/sample-weather.ts';
+import { at, daysOf, hoursOf, sampleWeather, withGusts } from '../support/sample-weather.ts';
 
 /**
  * @param changes - what the report has.
@@ -47,6 +48,211 @@ describe('Given the report of the morning', () => {
         title: 'Il rapporto di oggi è pronto.',
         body: 'Nessun impegno oggi.',
       });
+    });
+  });
+
+  describe('When the wind of the day is strong', () => {
+    /**
+     * @param from - the hour it begins at, from the first midnight.
+     * @param to - the hour it drops at.
+     * @returns the text of the notice of seven in the morning, under a title about the sun.
+     */
+    const bodyWith = (from: number, to: number): string =>
+      bodyOf({
+        weather: sampleWeather({
+          hours: withGusts(hoursOf([['clear', 72]]), [[from, to, 78]]),
+          winds: [{ from: at(from).getTime(), to: at(to).getTime() }],
+        }),
+      });
+
+    it.each([
+      ['later', 14, 18, 'Vento forte dalle 14 alle 18. Raffiche a 80 all’ora.'],
+      ['until midnight', 21, 24, 'Vento forte dalle 21 a mezzanotte. Raffiche a 80 all’ora.'],
+      ['into the night', 21, 27, 'Vento forte dalle 21. Raffiche a 80 all’ora.'],
+      ['already, until later', 3, 11, 'Vento forte fino alle 11. Raffiche a 80 all’ora.'],
+      ['from this very hour', 7, 11, 'Vento forte fino alle 11. Raffiche a 80 all’ora.'],
+      ['already, until the night', 3, 30, 'Vento forte fino a stanotte. Raffiche a 80 all’ora.'],
+      ['already, until tomorrow', 3, 34, 'Vento forte fino a domani. Raffiche a 80 all’ora.'],
+    ])('Then one that blows %s is said before the rest', (_case, from, to, expected) => {
+      expect.assertions(1);
+
+      expect(bodyWith(from, to)).toBe(`${expected}\nNessun impegno oggi.`);
+    });
+
+    it.each([
+      ['has dropped in the night', 1, 5],
+      ['drops at this very hour', 1, 7],
+      ['is of tomorrow', 24, 30],
+    ])('Then one that %s is not said', (_case, from, to) => {
+      expect.assertions(1);
+
+      expect(bodyWith(from, to)).toBe('Nessun impegno oggi.');
+    });
+
+    it.each<[string, number, [Condition, number][], [number, number, number][], string[]]>([
+      [
+        'one wind is all in it',
+        7,
+        [],
+        [[14, 18, 78]],
+        ['Vento forte dalle 14 alle 18. Raffiche a 80 all’ora.', 'Nessun impegno oggi.'],
+      ],
+      [
+        'the wind begins later, and grows the day after',
+        7,
+        [],
+        [
+          [17, 40, 72],
+          [40, 50, 104],
+        ],
+        ['Vento forte dalle 17. Raffiche a 70 all’ora.', 'Nessun impegno oggi.'],
+      ],
+      [
+        'another one as strong is not in it',
+        7,
+        [],
+        [
+          [6, 9, 70],
+          [15, 19, 72],
+        ],
+        ['Vento forte fino alle 9. Raffiche a 70 all’ora.', 'Vento forte dalle 15 alle 19.', 'Nessun impegno oggi.'],
+      ],
+      [
+        'a rain and its gusts are in it, and not until when it blows',
+        7,
+        [
+          ['cloud', 10],
+          ['rain', 8],
+        ],
+        [[5, 23, 72]],
+        ['Piove dalle 10 alle 18. Raffiche a 70 all’ora.', 'Vento forte fino alle 23.', 'Nessun impegno oggi.'],
+      ],
+      [
+        'the strongest of two winds in a rain is in it, without its hours',
+        8,
+        [
+          ['cloud', 8],
+          ['rain', 12],
+        ],
+        [
+          [8, 10, 72],
+          [14, 16, 84],
+        ],
+        [
+          'Piove fino alle 20. Raffiche a 80 all’ora.',
+          'Vento forte fino alle 10. Raffiche a 70 all’ora.',
+          'Vento forte dalle 14 alle 16.',
+          'Nessun impegno oggi.',
+        ],
+      ],
+      [
+        'a severe wind hides the rain that falls, and the light one of later',
+        7,
+        [
+          ['cloud', 6],
+          ['rain', 6],
+          ['cloud', 6],
+          ['drizzle', 2],
+        ],
+        [[5, 23, 95]],
+        [
+          'Vento forte fino alle 23. Raffiche a 100 all’ora.',
+          'Piove fino alle 12.',
+          'Due gocce alle 18.',
+          'Nessun impegno oggi.',
+        ],
+      ],
+      [
+        'a severe wind of the afternoon hides the rain of before, and not the one of tomorrow',
+        7,
+        [
+          ['cloud', 10],
+          ['rain', 2],
+          ['cloud', 14],
+          ['rain', 4],
+        ],
+        [[14, 18, 95]],
+        ['Vento forte dalle 14 alle 18. Raffiche a 100 all’ora.', 'Piove dalle 10 alle 12.', 'Nessun impegno oggi.'],
+      ],
+      [
+        'the rain of the evening waits',
+        7,
+        [
+          ['cloud', 21],
+          ['rain', 2],
+        ],
+        [[6, 9, 72]],
+        ['Vento forte fino alle 9. Raffiche a 70 all’ora.', 'Piove dalle 21 alle 23.', 'Nessun impegno oggi.'],
+      ],
+      [
+        'the wind of the small hours is in it, without its hours',
+        4,
+        [],
+        [[5, 9, 72]],
+        ['Stanotte vento forte. Raffiche a 70 all’ora.', 'Vento forte dalle 5 alle 9.', 'Nessun impegno oggi.'],
+      ],
+      [
+        'it is the evening, and the wind drops at one',
+        21.5,
+        [
+          ['cloud', 22],
+          ['storm', 1],
+        ],
+        [[8, 25, 72]],
+        ['Temporale alle 22. Raffiche a 70 all’ora.', 'Vento forte fino all’una.', 'Nessun impegno oggi.'],
+      ],
+      [
+        'the wind is stronger once the rain is over',
+        18,
+        [
+          ['cloud', 8],
+          ['rain', 11],
+        ],
+        [
+          [8, 24, 66],
+          [24, 27, 80],
+        ],
+        [
+          'Piove fino alle 19. Raffiche a 70 all’ora.',
+          'Vento forte fino a stanotte. Raffiche a 80 all’ora.',
+          'Nessun impegno oggi.',
+        ],
+      ],
+      [
+        'nothing blows, and it says all there is to say of the rain',
+        9,
+        [
+          ['cloud', 8],
+          ['rain', 12],
+        ],
+        [],
+        ['Piove fino alle 20. Prendi l’ombrello.', 'Nessun impegno oggi.'],
+      ],
+    ])('Then under the title, when %s, comes what it leaves out', (_case, when, sky, gusts, expected) => {
+      expect.assertions(1);
+
+      const hours = withGusts(hoursOf([...sky, ['cloud', 72]]), gusts);
+      const days = daysOf(['cloud', 'cloud', 'cloud']);
+      const weather = sampleWeather({ hours, days, winds: windsOf(hours), headlines: headlinesOf(hours, days, ROME) });
+      const { title, body } = morningNotice(sampleReport({ weather, writtenAt: at(when) })).notification;
+
+      expect([title, ...body.split('\n')]).toEqual(expected);
+    });
+  });
+
+  describe('When the wind was stronger in the night', () => {
+    it('Then the gusts are the ones still to come', () => {
+      expect.assertions(1);
+
+      const hours = withGusts(hoursOf([['clear', 72]]), [
+        [3, 5, 95],
+        [5, 11, 78],
+      ]);
+      const winds = [{ from: at(3).getTime(), to: at(11).getTime() }];
+
+      expect(bodyOf({ weather: sampleWeather({ hours, winds }) })).toBe(
+        'Vento forte fino alle 11. Raffiche a 80 all’ora.\nNessun impegno oggi.',
+      );
     });
   });
 

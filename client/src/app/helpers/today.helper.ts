@@ -4,8 +4,7 @@ import { agendaOf } from './agenda.helper';
 import { dayLineOf } from './day-line.helper';
 import { dayLabelOf } from './days.helper';
 import { deadlineLineOf } from './deadlines.helper';
-import { houseTileOf } from './house.helper';
-import { kitchenTileOf } from './kitchen.helper';
+import { houseTileOf, isHousePaused } from './house.helper';
 import { newsTileOf } from './news.helper';
 import { zoneOf } from './report.helper';
 import { skyAt } from './sky.helper';
@@ -25,20 +24,25 @@ import { capitalOf } from './words.helper';
 export function todayOf(report: Report, read: readonly string[], now: number): Today {
   const timeZone = zoneOf(report);
   const { day, minutes } = wallClockOf(now, timeZone);
-  const { place, weather, deadlines } = report;
+  const { place, weather, deadlines, hasAssistant } = report;
   const line = dayLineOf(report, now, timeZone);
+  const hours = weather ? hourRowsOf(weather, now, timeZone) : [];
   return {
     title: [capitalOf(dayLabelOf(day)), ...(place ? [place.name] : [])].join(', '),
     minutes,
     line,
     soon: soonRowsOf(report, now, timeZone, line?.isTomorrow ?? false),
+    ...partsOf(report),
     agenda: agendaOf(report, now, timeZone),
-    deadlines: { line: deadlineLineOf(deadlines, day), done: deadlines.map(({ done }) => done) },
+    deadlines: {
+      line: hasAssistant || deadlines.length > 0 ? deadlineLineOf(deadlines, day) : CONSTANTS.PAUSED,
+      done: deadlines.map(({ done }) => done),
+    },
     news: newsTileOf(report, read),
     trips: tripsTileOf(report, now),
     house: houseTileOf(report, now),
-    kitchen: kitchenTileOf(report, now),
-    hours: weather ? hourRowsOf(weather, now, timeZone) : [],
+    hours,
+    isWindy: hours.some(({ gusts }) => gusts !== undefined),
     days: weather ? dayRowsOf(weather, now) : [],
     updated: weather && `Aggiornato ${sinceWhen(weather.readAt, now, timeZone)}`,
     stations: weather?.stations,
@@ -66,6 +70,20 @@ export function momentOf(report: Report, now: number, peek: number | undefined):
       ? tomorrowReading(weather, now)
       : (peek === undefined ? `Adesso ${reading}` : `${reading} ${atHour(peek, timeZone)}`).trim(),
   };
+}
+
+/**
+ * @param report - the report.
+ * @returns the tiles of the day, and the links to what has none because it waits for an assistant at home.
+ */
+function partsOf(report: Report): Pick<Today, 'tiles' | 'paused'> {
+  const { TILES, PAUSED_LINKS, DEADLINES_LINK, PARCELS_LINK, PAGES } = CONSTANTS;
+  const { deadlines, trips, hasAssistant } = report;
+  // What was written before is there in any case.
+  if (hasAssistant || deadlines.length > 0 || trips.length > 0) return { tiles: TILES.ALL, paused: PAUSED_LINKS };
+  return isHousePaused(report)
+    ? { tiles: TILES.FEW, paused: [DEADLINES_LINK, PARCELS_LINK, PAGES.TRIPS, ...PAUSED_LINKS] }
+    : { tiles: TILES.FIRST, paused: [DEADLINES_LINK, PAGES.TRIPS, ...PAUSED_LINKS] };
 }
 
 /**

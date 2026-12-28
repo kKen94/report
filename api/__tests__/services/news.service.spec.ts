@@ -48,12 +48,12 @@ describe('Given the news service', () => {
   });
 
   describe('When the report asks for them', () => {
-    it('Then they are the ones to read, in order, each with the words of Claude or of its site', async () => {
+    it('Then they are the ones to read, in order, each with the words of the assistant or of its site', async () => {
       expect.assertions(1);
       const { text, publishedAt: _film, ...film } = FILM;
       const { text: _text, publishedAt: _book, ...book } = BOOK;
 
-      await expect(service.read()).resolves.toEqual({
+      await expect(service.read('Europe/Rome', at(9))).resolves.toEqual({
         gatheredAt: NEWS_DAY.gatheredAt,
         stories: [
           { ...book, summary: 'Era in una scatola, dopo un trasloco.', why: 'ti piacciono gli inediti' },
@@ -66,18 +66,33 @@ describe('Given the news service', () => {
       expect.assertions(1);
       vi.mocked(newsRepository.last).mockResolvedValue(null);
 
-      await expect(service.read()).resolves.toEqual({ gatheredAt: null, stories: [] });
+      await expect(service.read('Europe/Rome')).resolves.toEqual({ gatheredAt: null, stories: [] });
+    });
+
+    it.each([
+      ['with nothing new it is known until the next day begins', [], at(24 + 5.99), 'Europe/Rome', true],
+      ['with nothing new it is not of the next day, until a site answers', [], at(24 + 6), 'Europe/Rome', false],
+      ['with nothing new the hour is the one of the place', [], at(24 - 2), 'Asia/Tokyo', false],
+      ['with some stories it stays until a site answers', NEWS_DAY.chosen, at(48), 'Europe/Rome', true],
+    ])('Then a day %s', async (_case, chosen, now, timeZone, isKnown) => {
+      expect.assertions(2);
+      vi.mocked(newsRepository.last).mockResolvedValue({ ...NEWS_DAY, chosen });
+
+      const news = await service.read(timeZone, now);
+
+      expect(news?.gatheredAt).toEqual(isKnown ? NEWS_DAY.gatheredAt : null);
+      expect(news?.stories).toHaveLength(chosen.length);
     });
 
     it('Then without sites there is nothing to say, not even of the days they were there', async () => {
       expect.assertions(1);
       reading();
 
-      await expect(service.read()).resolves.toBeNull();
+      await expect(service.read('Europe/Rome')).resolves.toBeNull();
     });
   });
 
-  describe('When Claude chooses them', () => {
+  describe('When the assistant chooses them', () => {
     it('Then it reads every story of the day', async () => {
       expect.assertions(1);
 
@@ -176,7 +191,7 @@ describe('Given the news service', () => {
       expect(newsRepository.forgetBefore).toHaveBeenCalledExactlyOnceWith('2026-12-28');
     });
 
-    it('Then a story of another day is not there again, neither for the rules nor for Claude', async () => {
+    it('Then a story of another day is not there again, neither for the rules nor for the assistant', async () => {
       expect.assertions(3);
       vi.mocked(newsRepository.besides).mockResolvedValue([FILM.id]);
 

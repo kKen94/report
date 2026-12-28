@@ -26,7 +26,7 @@ import { ROUTING_OPTIONS } from '@routing';
  * 7. the client's build, last, so a route always wins over a page and a request nothing answers still ends in a 404.
  *
  * @param options - the client's build, the MCP server's settings and the release. Without the build the app serves only
- * the api, and without the settings `/mcp` answers 404, as on a developer's machine.
+ * the api, as on a developer's machine, and without the settings `/mcp` answers 404.
  * @returns a new app: server.ts listens on it, and each spec builds its own.
  */
 export function createApp(options: AppOptions = {}): Koa {

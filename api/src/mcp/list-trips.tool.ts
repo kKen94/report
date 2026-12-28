@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { toClaudeTrip } from '@mappers';
+import { toAssistantTrip } from '@mappers';
 import type { McpTool } from '@models';
 import { tripSchema } from '@schemas';
 import { tripService } from '@services';
@@ -21,7 +21,7 @@ export class ListTripsTool implements McpTool {
    */
   async run(): Promise<z.output<ListTripsTool['outputSchema']>> {
     const trips = await tripService.list();
-    return this.outputSchema.parse({ trips: trips.map(trip => toClaudeTrip(trip)) });
+    return this.outputSchema.parse({ trips: trips.map(trip => toAssistantTrip(trip)) });
   }
 }
 

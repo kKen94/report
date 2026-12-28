@@ -16,6 +16,8 @@ export interface ForecastMoment {
 export interface ForecastHour extends ForecastMoment {
   /** How likely it is that something fell in the hour before, in hundredths. */
   chance: number | null;
+  /** The strongest gust in the hour before, in km/h; none in a forecast that an older release has saved. */
+  gusts?: number | null;
 }
 
 /** A day of a forecast. */

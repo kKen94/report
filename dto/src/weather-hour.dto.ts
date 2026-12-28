@@ -20,4 +20,9 @@ export class WeatherHourDto {
   @IsOptional()
   @IsInt()
   chance?: number;
+
+  /** The strongest gust of wind during the hour, in kilometres an hour. */
+  @IsOptional()
+  @IsInt()
+  gusts?: number;
 }

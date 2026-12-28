@@ -9,7 +9,7 @@ describe('Given the add_deadline tool', () => {
     [undefined, null],
     ['Alle poste', 'Alle poste'],
   ])(
-    'Then it is written, with the note %j or without, and Claude reads it with its day of the week',
+    'Then it is written, with the note %j or without, and the assistant reads it with its day of the week',
     async (note, written) => {
       expect.assertions(2);
       const add = vi.spyOn(deadlineService, 'add').mockResolvedValue(sampleDeadline({ note: written }));

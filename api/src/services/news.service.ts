@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { CONSTANTS } from '@constants';
 import { deps } from '@deps';
-import { addDays, choiceOf, choiceProblems, dayAt, gatheredOf, hourAt, logger, refuseProblems } from '@helpers';
+import { addDays, choiceOf, choiceProblems, dayAt, gatheredOf, logger, newsDayAt, refuseProblems } from '@helpers';
 import { newsFeedIntegration } from '@integrations';
 import {
   BadRequestError,
@@ -18,18 +18,23 @@ import { placeService } from './place.service.ts';
 
 /**
  * The news of the day. Early in the morning the api asks the sites the person has written on the server for what they
- * have, and picks a few stories; Claude can pick them better, and say what each is about. They stay the same all day, so
- * they can be finished.
+ * have, and picks a few stories; an assistant can pick them better, and say what each is about. They stay the same all
+ * day, so they can be finished.
  */
 export class NewsService {
   /**
+   * @param timeZone - the zone of the place, for the hour the day of the news begins at.
+   * @param now - the moment they are read at.
    * @returns the news to read, as they were last gathered; `null` when there are no sites.
    */
-  async read(): Promise<News | null> {
+  async read(timeZone: string, now = new Date()): Promise<News | null> {
     if (deps().environment.newsSites.length === 0) return null;
     const last = await newsRepository.last();
     if (last === null) return { gatheredAt: null, stories: [] };
-    return { gatheredAt: last.gatheredAt, stories: this.toRead(last) };
+    const stories = this.toRead(last);
+    // The stories of the day before stay until a site answers. That there were none says nothing of the day after.
+    const isOver = stories.length === 0 && last.day < newsDayAt(now, timeZone);
+    return { gatheredAt: isOver ? null : last.gatheredAt, stories };
   }
 
   /**
@@ -88,8 +93,7 @@ export class NewsService {
   async refresh(timeZone: string, now = new Date()): Promise<boolean> {
     const { newsSites } = deps().environment;
     if (newsSites.length === 0) return true;
-    const today = dayAt(now, timeZone);
-    const day = hourAt(now, timeZone) < CONSTANTS.NEWS.FIRST_HOUR ? addDays(today, -1) : today;
+    const day = newsDayAt(now, timeZone);
     const sites = createHash('sha256').update(JSON.stringify(newsSites)).digest('hex');
     if (await newsRepository.has(day, sites)) return true;
     const answers = await Promise.all(newsSites.map(async site => this.storiesOf(site)));
@@ -117,7 +121,8 @@ export class NewsService {
 
   /**
    * @param news - the news of a day.
-   * @returns the stories to read, in order, each with what it says: what the site does, unless Claude has said it better.
+   * @returns the stories to read, in order, each with what it says: what the site does, unless the assistant has said it
+   * better.
    */
   private toRead({ stories, chosen }: Pick<NewsDay, 'stories' | 'chosen'>): ChosenStory[] {
     return chosen.flatMap(({ id, summary, why }) =>

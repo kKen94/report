@@ -32,7 +32,7 @@ It answers 200 with `{"status":"ok","version":"dev","database":"ok"}`, or 503 wh
 
 The api does not start, and says which variable is wrong, when one is missing or invalid
 ([environment.config.ts](src/configs/environment.config.ts)). The first six always have to be there, `REPORT_CLIENT_DIR`
-and `REPORT_MCP_TOKEN_FILE` in production, and the others only for what they switch on.
+in production, and the others only for what they switch on.
 
 | Variable                 | Values                                                                                                                               | In `.env.local`       |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------- |
@@ -43,10 +43,8 @@ and `REPORT_MCP_TOKEN_FILE` in production, and the others only for what they swi
 | `REPORT_DATABASE_URL`    | `postgres://user:password@host:port/database`; never logged                                                                          | the dev database      |
 | `REPORT_PUBLIC_URL`      | the `https://` address the app opens at: the services that carry the notices ask who sends them                                      | `https://report.test` |
 | `REPORT_CLIENT_DIR`      | the folder of the client's build, which the api serves                                                                               | not set               |
-| `REPORT_MCP_TOKEN_FILE`  | the file with the MCP server's token: 32 characters or more of letters, digits and `-._~+/`; never logged                            | not set               |
+| `REPORT_MCP_TOKEN_FILE`  | the file with the MCP server's token: 32 characters or more of letters, digits and `-._~+/`, never logged; empty is no MCP server    | not set               |
 | `REPORT_STATUS_PAGE_URL` | the status page of Uptime Kuma that watches the services at home, `https://<host>/status/<slug>`; empty is none                      | not set               |
-| `REPORT_MENU_URL`        | where the api finds menu, which knows what there is to eat and to buy, `http://<host>:<port>`; empty is none                         | not set               |
-| `REPORT_MENU_PAGES_URL`  | where a phone opens menu, for the links to its pages, when it is another address; empty is the same one                              | not set               |
 | `REPORT_CALENDARS_FILE`  | the file with the calendars' secret addresses, `https://` or `webcal://`, one per line; `#` begins a comment                         | not set               |
 | `REPORT_DEPARTURES_FILE` | the file with what it takes to say when to leave: the key of TomTom and, on the next line, the address one leaves from; never logged | not set               |
 | `REPORT_NEWS_FILE`       | the file with the sites of the news, one per line: what the site is about, then the `https://` address of its feed or of its page    | not set               |
@@ -58,7 +56,8 @@ except under `/.well-known`, where clients look for a site's metadata, and a fil
 carries a `Content-Security-Policy`: the browser loads and runs the app's own files alone, so a text that comes from a
 stranger's site stays a text, and no other site can show the app in a frame.
 
-Without `REPORT_MCP_TOKEN_FILE` the api does not serve the MCP server, and `/mcp` gets the api's 404. The token and the
+Without `REPORT_MCP_TOKEN_FILE`, or with nothing in that file, the api does not serve the MCP server: `/mcp` gets the
+api's 404, and the report says that there is no assistant, so the app says what waits for one. The token and the
 calendars' addresses are secrets, so `.env.local` has neither ([The MCP server](#the-mcp-server)).
 
 ## How the code is organised
@@ -116,8 +115,8 @@ migration that is not generated, such as one that installs an extension, starts 
 | `POST /api/notices/stop`   | stops them                                                                                                                       |
 
 What each takes and answers is in [the contract](#the-contract). Every answer under `/api` carries
-`Cache-Control: no-store`, so what Claude has just written is there at the next request, and `X-Release`, the version
-that answers: an open app that was built from another one starts again on it
+`Cache-Control: no-store`, so what an assistant has just written is there at the next request, and `X-Release`, the
+version that answers: an open app that was built from another one starts again on it
 ([ADR 0008](../docs/adr/0008-the-app-starts-again-by-itself.md)).
 
 ## The report
@@ -135,12 +134,10 @@ whatever the services outside do. Asking them is the work of
 - **The weather where the next trip goes** is asked for once an hour, however far the trip is.
 - **The services at home** are asked for every minute, on a status page of Uptime Kuma
   ([ADR 0012](../docs/adr/0012-the-services-at-home-from-a-status-page.md)). What it says stays in memory.
-- **What there is to eat and to buy** is asked for every minute too, to menu
-  ([ADR 0017](../docs/adr/0017-what-there-is-to-eat-from-menu.md)): the plan of seven days, and the shopping list. It
-  stays in memory, and when only one of the two arrives both stay as they were.
 - **The news** are gathered once a day, from six in the morning on, and again when the sites are others
   ([ADR 0013](../docs/adr/0013-a-few-news-that-end.md)). When no site answers they are asked for again after 15 minutes.
-  Rules pick a few of them, one topic after the other, until Claude chooses.
+  Rules pick a few of them, one topic after the other, until an assistant chooses. A story whose address says that it is
+  paid for is left out.
 - **The morning notice** leaves once a day for each browser, at the time it asked for. One that cannot leave is tried
   again for an hour, and then it is too late for a morning notice.
 - **The notice of when to leave** goes to the browsers that want it, ten minutes before the hour, once for each
@@ -154,7 +151,9 @@ What holds everywhere:
   name of a zone.
 - **The sentences** about the sky are a list, each from a moment on
   ([headlines.helper.ts](src/helpers/headlines.helper.ts)): the app shows the one of the moment it looks at, and the
-  notice the one of the morning, so the two say the same.
+  notice the one of the morning, so the two say the same. The rain, the snow and the fog come from the weather of each
+  hour, and the wind from its gusts ([wind.helper.ts](src/helpers/wind.helper.ts),
+  [ADR 0019](../docs/adr/0019-a-strong-wind-is-told-by-its-gusts.md)).
 - **A calendar's address is a secret.** It is in its file alone: the database knows the calendar by a digest of it, and
   the log by its line in the file.
 - **A notice goes only to the servers of the browsers' makers,** `NOTICES.HOSTS` in [constants.ts](src/constants.ts): a
@@ -166,8 +165,8 @@ What holds everywhere:
   ([outside-hop.helper.ts](src/helpers/outside-hop.helper.ts)). What a site writes in its feed is a stranger's: its
   texts lose their formatting, a link that opens no page of the web is left out
   ([news-feed.helper.ts](src/helpers/news-feed.helper.ts)), and there is a limit on its tags and on how long they take
-  to read, because each site is read by the one thread that answers everybody. What Claude writes of a parcel comes from
-  a stranger's mail: a text with a web address in it is refused
+  to read, because each site is read by the one thread that answers everybody. What an assistant writes of a parcel
+  comes from a stranger's mail: a text with a web address in it is refused
   ([ADR 0014](../docs/adr/0014-parcels-from-the-mails.md)).
 
 ## Errors and logs
@@ -201,10 +200,11 @@ openapi.ts.
 ## The MCP server
 
 [mcp.middleware.ts](src/middlewares/mcp.middleware.ts) serves the MCP server on `/mcp`, before the routes, with the
-official SDK. It speaks the 2026-07-28 protocol and the 2025 one, which some Claude connections still open with, both
-without sessions: each request gets a server of its own. Before the SDK reads anything:
+official SDK, when there is a token: it is the way in of an assistant, any program with an AI that speaks MCP. It speaks
+the 2026-07-28 protocol and the 2025 one, which some connections of Claude still open with, both without sessions: each
+request gets a server of its own. Before the SDK reads anything:
 
-- a request with an `Origin` header gets 403: it comes from a web page, and Claude calls from its servers;
+- a request with an `Origin` header gets 403: it comes from a web page, and an assistant is not one;
 - a request without the token in `Authorization: Bearer <token>` gets 401, with `WWW-Authenticate: Bearer`. The token is
   compared in constant time, and it never reaches the SDK or the log;
 - a body over 1 MiB gets 413, before it is read.
@@ -235,14 +235,14 @@ Every answer of `/mcp` carries `Cache-Control: no-store`, so no cache keeps it; 
 A tool is a class in [mcp](src/mcp), and [check-service.tool.ts](src/mcp/check-service.tool.ts) is the one to copy: a
 name in snake_case, a `title`, a description that says what the tool does, what it returns and what it does not do,
 strict Zod schemas for what it takes and what it returns, the four hints, and `run()`, which calls the services. The
-tool goes in `MCP_TOOLS`, in [mcp/index.ts](src/mcp/index.ts). Whatever it throws reaches Claude as a tool error with a
-hint for what to do next and the message an HttpError carries, which is written for the caller; an unexpected error
-reaches it as its status text alone, and its message goes to the log
+tool goes in `MCP_TOOLS`, in [mcp/index.ts](src/mcp/index.ts). Whatever it throws reaches the assistant as a tool error
+with a hint for what to do next and the message an HttpError carries, which is written for the caller; an unexpected
+error reaches it as its status text alone, and its message goes to the log
 ([mcp-tool.helper.ts](src/helpers/mcp-tool.helper.ts)).
 
 To try it on this machine, write a token in `mcp-token`, at the root of the repo, which git ignores:
 `openssl rand -hex 32 > mcp-token`. Then `REPORT_MCP_TOKEN_FILE=../mcp-token` in `api/.env`, `npm run dev -w api`, and,
-from the root of the repo,
+with Claude Code for example, from the root of the repo,
 `claude mcp add --transport http report-dev http://localhost:3010/mcp --header "Authorization: Bearer $(cat mcp-token)"`,
 which keeps the token out of the shell's history. The calendars, the news and when to leave go in the same way: what
 they need in `calendars`, in `news` and in `departures`, at the root, which git ignores too, with
@@ -291,10 +291,8 @@ The suite:
   feed is now.
 - **The log says "The services at home were not read":** it says each reason once, and tries again every minute. With
   `status 404` or `status 500` the status page of `REPORT_STATUS_PAGE_URL` does not exist, or is not published.
-- **The log says "menu was not read":** it says each reason once, and tries again every minute. With `status 401`, or
-  "sends the api to an address it may not call", the address of `REPORT_MENU_URL` is one with a login in front of it.
-  With `status 404` menu is of a release that has no plan of the week yet. With "answered something else than what was
-  asked" it is one or the other: a page of a login, or a menu that has changed its answers since.
+- **The log says "Not serving the MCP server":** there is no token, which is right without an assistant. With one, write
+  it in the file of `REPORT_MCP_TOKEN_FILE`.
 - **The tests fail with "The database specs start Postgres with Docker":** Docker is not running; start it.
 - **`migrations.spec.ts` fails, "nothing is left to generate":** a change to the schema has no migration yet; generate
   it as in [How the code is organised](#how-the-code-is-organised).

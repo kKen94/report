@@ -1,4 +1,4 @@
-import { CONSTANTS } from '@constants';
+import { CONSTANTS, PAUSES } from '@constants';
 import type { AgendaPage, Report } from '@models';
 import { dayTitleOf, eventRowsOf, weekOf } from './agenda-rows.helper';
 import { agendaOf } from './agenda.helper';
@@ -39,5 +39,19 @@ export function agendaPageOf(report: Report, now: number, chosen: string | undef
       ...(leaves ? [CONSTANTS.AGENDA.DEPARTURES_NOTE] : []),
     ],
     deadlines: deadlineRowsOf(report.deadlines, today),
+    noDeadlines: noDeadlinesOf(report.hasAssistant, isConnected),
   };
+}
+
+/**
+ * Says how to have a deadline, when there is none.
+ *
+ * @param hasAssistant - whether an assistant can write one.
+ * @param isConnected - whether a calendar is connected, where one can be written until then.
+ * @returns the line.
+ */
+function noDeadlinesOf(hasAssistant: boolean, isConnected: boolean): string {
+  const { DEADLINES, IN_CALENDAR, NO_CALENDAR } = PAUSES;
+  if (hasAssistant) return CONSTANTS.AGENDA.NO_DEADLINES;
+  return `${DEADLINES} ${isConnected ? IN_CALENDAR : NO_CALENDAR}`;
 }

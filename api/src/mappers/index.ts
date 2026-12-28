@@ -1,8 +1,8 @@
-export { toClaudeDeadline, toDeadlineListDto } from './deadline.mapper.ts';
+export { toAssistantDeadline, toDeadlineListDto } from './deadline.mapper.ts';
 export { toHealthDto } from './health.mapper.ts';
-export { toClaudeChoice, toClaudeNews } from './news.mapper.ts';
-export { toClaudeParcel, toParcelListDto } from './parcel.mapper.ts';
-export { toClaudePlace, toPlace, toPlaceListDto } from './place.mapper.ts';
+export { toAssistantChoice, toAssistantNews } from './news.mapper.ts';
+export { toAssistantParcel, toParcelListDto } from './parcel.mapper.ts';
+export { toAssistantPlace, toPlace, toPlaceListDto } from './place.mapper.ts';
 export { toReportDto } from './report.mapper.ts';
 export { toStay } from './stay.mapper.ts';
-export { toClaudeTrip } from './trip.mapper.ts';
+export { toAssistantTrip } from './trip.mapper.ts';

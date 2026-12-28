@@ -6,7 +6,7 @@ import { at } from '../support/sample-weather.ts';
 
 // The service is replaced here, at the tool's edge.
 describe('Given the list_deadlines tool', () => {
-  it('Then Claude reads each with its day of the week, and without what is empty', async () => {
+  it('Then the assistant reads each with its day of the week, and without what is empty', async () => {
     expect.assertions(1);
     vi.spyOn(deadlineService, 'list').mockResolvedValue([
       sampleDeadline({ note: 'Alle poste' }),

@@ -2,8 +2,8 @@ import { z } from 'zod';
 import { CONSTANTS } from '@constants';
 
 /**
- * The Zod schemas of the parcels, which their MCP tools share. The descriptions are what Claude reads; the rules, such as
- * a day that has not gone by, are in the service alone.
+ * The Zod schemas of the parcels, which their MCP tools share. The descriptions are what the assistant reads; the rules,
+ * such as a day that has not gone by, are in the service alone.
  */
 
 /** The id of a parcel. */
@@ -17,7 +17,7 @@ const parcelStepSchema = z
       'to be picked up, "arrived" when the person has it.',
   );
 
-/** A parcel, as Claude writes it. */
+/** A parcel, as the assistant writes it. */
 export const parcelInputSchema = z
   .object({
     id: parcelIdSchema
@@ -71,7 +71,7 @@ export const parcelInputSchema = z
   })
   .strict();
 
-/** A parcel, as Claude reads it. */
+/** A parcel, as the assistant reads it. */
 export const parcelSchema = z.object({
   id: parcelIdSchema,
   title: z.string().describe('What is in it.'),

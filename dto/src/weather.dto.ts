@@ -3,6 +3,7 @@ import { IsISO8601, IsInt, IsOptional, ValidateNested } from 'class-validator';
 import { HeadlineDto } from './headline.dto.ts';
 import { WeatherDayDto } from './weather-day.dto.ts';
 import { WeatherHourDto } from './weather-hour.dto.ts';
+import { WindDto } from './wind.dto.ts';
 
 /** The weather of the place, as Open-Meteo last forecast it, and as the weather stations around have put it right. */
 export class WeatherDto {
@@ -24,6 +25,11 @@ export class WeatherDto {
   @ValidateNested({ each: true })
   @Type(() => WeatherDayDto)
   days!: WeatherDayDto[];
+
+  /** When the wind is strong, from the same midnight to the last of the days; empty when it never is. */
+  @ValidateNested({ each: true })
+  @Type(() => WindDto)
+  winds!: WindDto[];
 
   /** The sentences of today and of the two days after, in order. */
   @ValidateNested({ each: true })

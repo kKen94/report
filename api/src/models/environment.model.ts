@@ -1,6 +1,5 @@
 import type { CONSTANTS } from '@constants';
 import type { DepartureSettings } from './departure.model.ts';
-import type { MenuSettings } from './kitchen.model.ts';
 import type { NewsSite } from './news.model.ts';
 
 /** The api's configuration, read from the environment once, at startup. */
@@ -22,8 +21,7 @@ export interface Environment {
   clientDir?: string;
   /**
    * The token the MCP server's callers send in `Authorization: Bearer <token>`, read from the file `REPORT_MCP_TOKEN_FILE`
-   * names; required in production. Left out on a developer's machine, where `/mcp` is then off. A secret: never logged,
-   * never sent back.
+   * names; nothing when it is left out, or empty, and then `/mcp` is off. A secret: never logged, never sent back.
    */
   mcpToken?: string;
   /**
@@ -42,6 +40,4 @@ export interface Environment {
   publicUrl: string;
   /** The status page of Uptime Kuma that watches the services at home, `https://<host>/status/<slug>`. */
   statusPageUrl?: string;
-  /** Where menu is, which knows what there is to eat and to buy; nothing when it is left out. */
-  menu?: MenuSettings;
 }

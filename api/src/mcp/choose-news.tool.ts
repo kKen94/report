@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { CONSTANTS } from '@constants';
-import { toClaudeChoice } from '@mappers';
+import { toAssistantChoice } from '@mappers';
 import type { McpTool } from '@models';
 import { chosenStorySchema, storyChoiceSchema } from '@schemas';
 import { newsService } from '@services';
@@ -34,7 +34,7 @@ export class ChooseNewsTool implements McpTool {
     const chosen = await newsService.choose(
       stories.map(({ id, summary, why }) => ({ id, summary: summary ?? null, why: why ?? null })),
     );
-    return this.outputSchema.parse({ stories: chosen.map(story => toClaudeChoice(story)) });
+    return this.outputSchema.parse({ stories: chosen.map(story => toAssistantChoice(story)) });
   }
 }
 

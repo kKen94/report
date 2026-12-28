@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { toClaudeDeadline } from '@mappers';
+import { toAssistantDeadline } from '@mappers';
 import type { McpTool } from '@models';
 import { deadlineDaySchema, deadlineNoteSchema, deadlineSchema, deadlineTitleSchema } from '@schemas';
 import { deadlineService } from '@services';
@@ -33,7 +33,7 @@ export class AddDeadlineTool implements McpTool {
     day,
     note,
   }: z.output<AddDeadlineTool['inputSchema']>): Promise<z.output<AddDeadlineTool['outputSchema']>> {
-    return this.outputSchema.parse(toClaudeDeadline(await deadlineService.add({ title, day, note: note ?? null })));
+    return this.outputSchema.parse(toAssistantDeadline(await deadlineService.add({ title, day, note: note ?? null })));
   }
 }
 

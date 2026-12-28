@@ -1,8 +1,8 @@
 import { StayDto, TripDto } from 'dto';
-import type { ClaudeTrip, ReportTrip, Trip } from '@models';
+import type { AssistantTrip, ReportTrip, Trip } from '@models';
 import { toWeekday } from './day.mapper.ts';
 import { toPlaceDto } from './place.mapper.ts';
-import { toClaudeStay } from './stay.mapper.ts';
+import { toAssistantStay } from './stay.mapper.ts';
 import { toWeatherDto } from './weather.mapper.ts';
 
 /**
@@ -17,16 +17,16 @@ export function toTripDto({ id, name, place, firstDay, lastDay, note, stays, wea
     firstDay,
     lastDay,
     note: note ?? undefined,
-    stays: stays.map(stay => Object.assign(new StayDto(), toClaudeStay(stay))),
+    stays: stays.map(stay => Object.assign(new StayDto(), toAssistantStay(stay))),
     weather: weather === null ? undefined : toWeatherDto(weather),
   } satisfies TripDto);
 }
 
 /**
  * @param trip - a trip from TripService.
- * @returns what Claude reads of it: with the days of the week, and with how many nights each stay is.
+ * @returns what the assistant reads of it: with the days of the week, and with how many nights each stay is.
  */
-export function toClaudeTrip({ id, name, place, firstDay, lastDay, note, stays }: Trip): ClaudeTrip {
+export function toAssistantTrip({ id, name, place, firstDay, lastDay, note, stays }: Trip): AssistantTrip {
   return {
     id,
     name,
@@ -37,7 +37,7 @@ export function toClaudeTrip({ id, name, place, firstDay, lastDay, note, stays }
     lastWeekday: toWeekday(lastDay),
     note: note ?? undefined,
     stays: stays.map(stay => ({
-      ...toClaudeStay(stay),
+      ...toAssistantStay(stay),
       nights: Temporal.PlainDate.from(stay.from).until(stay.to).days,
     })),
   };

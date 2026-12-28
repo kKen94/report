@@ -5,7 +5,7 @@ import { NEW_TRIP } from '../mocks/trip.mock.ts';
 
 // The service is replaced here, at the tool's edge.
 describe('Given the remove_trip tool', () => {
-  it('Then the trip is taken out, and Claude reads the one that was there', async () => {
+  it('Then the trip is taken out, and the assistant reads the one that was there', async () => {
     expect.assertions(2);
     const remove = vi.spyOn(tripService, 'remove').mockResolvedValue({ id: 1, ...NEW_TRIP });
 

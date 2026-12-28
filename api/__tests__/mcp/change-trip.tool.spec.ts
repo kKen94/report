@@ -9,7 +9,7 @@ describe('Given the change_trip tool', () => {
     vi.spyOn(tripService, 'change').mockResolvedValue({ id: 1, ...NEW_TRIP, note: null });
   });
 
-  it('Then only what Claude gives is changed', async () => {
+  it('Then only what the assistant gives is changed', async () => {
     expect.assertions(2);
 
     await expect(new ChangeTripTool().run({ id: 1, lastDay: '2027-02-11', note: null })).resolves.toMatchObject({

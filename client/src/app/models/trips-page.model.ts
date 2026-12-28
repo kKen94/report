@@ -1,9 +1,12 @@
+import type { Pause } from './pause.model';
 import type { Sentence } from './report.model';
 import type { DayRow, RowSection } from './rows.model';
 
 /** The page of the trips at the minute it is, ready to be drawn. */
 export interface TripsPage {
   words: Sentence;
+  /** Why there are no trips; nothing when somebody can write them, or has. */
+  pause: Pause | undefined;
   /** How far the sun is on its way there: 0 as it rises, 1 as it sets; nothing by night. */
   way: number | undefined;
   /** The light of the day here and there; there alone once they are there. */

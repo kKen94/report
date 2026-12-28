@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { toClaudeParcel } from '@mappers';
+import { toAssistantParcel } from '@mappers';
 import type { McpTool } from '@models';
 import { parcelSchema } from '@schemas';
 import { parcelService } from '@services';
@@ -22,7 +22,7 @@ export class ListParcelsTool implements McpTool {
    */
   async run(): Promise<z.output<ListParcelsTool['outputSchema']>> {
     const parcels = await parcelService.listAll();
-    return this.outputSchema.parse({ parcels: parcels.map(parcel => toClaudeParcel(parcel)) });
+    return this.outputSchema.parse({ parcels: parcels.map(parcel => toAssistantParcel(parcel)) });
   }
 }
 

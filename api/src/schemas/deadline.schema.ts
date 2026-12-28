@@ -2,14 +2,14 @@ import { z } from 'zod';
 import { CONSTANTS } from '@constants';
 
 /**
- * The Zod schemas of the deadlines, which their MCP tools share. The descriptions are what Claude reads; the rules, such
- * as a day that has not gone by, are in the service alone.
+ * The Zod schemas of the deadlines, which their MCP tools share. The descriptions are what the assistant reads; the
+ * rules, such as a day that has not gone by, are in the service alone.
  */
 
 /** The id of a deadline. */
 export const deadlineIdSchema = z.int().describe('The id of the deadline, as list_deadlines gives it.');
 
-/** What a deadline is about, as Claude writes it. */
+/** What a deadline is about, as the assistant writes it. */
 export const deadlineTitleSchema = z
   .string()
   .describe('What to do, in Italian, short, as the app shows it: "Pagare il bollo dell’auto".')
@@ -24,7 +24,7 @@ export const deadlineNoteSchema = z
   .describe('What helps to do it, in Italian: an amount, a place, what to bring.')
   .meta({ maxLength: CONSTANTS.DEADLINES.NOTE_LENGTH });
 
-/** A deadline, as Claude reads it. */
+/** A deadline, as the assistant reads it. */
 export const deadlineSchema = z.object({
   id: deadlineIdSchema,
   title: z.string().describe('What to do.'),

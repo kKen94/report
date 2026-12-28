@@ -33,7 +33,23 @@ export function hoursOf(spec: readonly [Condition, number][], changes: Partial<W
     condition: conditions[index] ?? last,
     temperature: 8,
     chance: 0,
+    gusts: 10,
     ...changes,
+  }));
+}
+
+/**
+ * @param hours - some hours.
+ * @param gusts - from which hour of them to which one, and how strong the gusts are in the meantime.
+ * @returns the hours, with those gusts.
+ */
+export function withGusts(
+  hours: readonly WeatherHour[],
+  gusts: readonly [from: number, to: number, gusts: number][],
+): WeatherHour[] {
+  return hours.map((hour, index) => ({
+    ...hour,
+    gusts: gusts.find(([from, to]) => from <= index && index < to)?.[2] ?? hour.gusts,
   }));
 }
 
@@ -70,6 +86,7 @@ export function sampleWeather(changes: Partial<Weather> = {}): Weather {
     stations: null,
     hours: hoursOf([['clear', 72]]),
     days: daysOf(['clear', 'clear', 'clear']),
+    winds: [],
     headlines,
     ...changes,
   };
@@ -95,6 +112,7 @@ export function sampleForecast(
       clouds: 0,
       temperature: 8.4,
       chance: 0,
+      gusts: 10.4,
       ...change(index),
     })),
     days: Array.from({ length: 7 }, (_, index) => ({

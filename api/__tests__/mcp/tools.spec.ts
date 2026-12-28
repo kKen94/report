@@ -22,7 +22,7 @@ function undescribedFields(schema: z.core.JSONSchema._JSONSchema, path = ''): st
 
 // What Claude's connector directory asks of every tool.
 describe('Given the MCP server’s tools', () => {
-  describe('When Claude lists them', () => {
+  describe('When the assistant lists them', () => {
     it('Then there are fewer than 15, as the guides advise', () => {
       expect.assertions(1);
 

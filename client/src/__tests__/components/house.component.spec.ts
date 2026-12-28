@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { CONSTANTS } from '@constants';
+import { CONSTANTS, PAUSES } from '@constants';
 import { HOUSE } from '../mocks/house.mock';
 import { BOOK, BOOTS } from '../mocks/parcel.mock';
 import { type OpenPage, openPage } from '../support/open-page';
@@ -66,15 +66,28 @@ describe('Given the page of the services at home', () => {
     ]);
   });
 
-  it('Then without a status page it says how to connect one', async () => {
+  it('Then without a status page it is of the parcels alone', async () => {
     expect.assertions(3);
     const page = await openPage('/oggi/casa');
 
     await page.give(sampleAnswer());
 
-    expect(textsOf(page, 'h2')).toEqual(['Pacchi', 'Collega i servizi']);
-    expect(textsOf(page, 'code')).toEqual(['REPORT_STATUS_PAGE_URL']);
+    expect(textsOf(page, 'report-hero p')).toEqual(['Nessun pacco in arrivo. Niente da aspettare.']);
+    expect(textsOf(page, 'h2')).toEqual(['Pacchi']);
     expect(page.element().querySelector('[data-automation=status-page]')).toBeNull();
+  });
+
+  it('Then with nothing in it, and nobody to write it, it says why, what it waits for and what there will be', async () => {
+    expect.assertions(3);
+    const page = await openPage('/oggi/casa');
+
+    await page.give(sampleAnswer({ assistant: false }));
+
+    expect(textsOf(page, 'report-hero p')).toEqual(['Pacchi in pausa. Aspettano un’AI in casa.']);
+    expect(textsOf(page, 'h2')).toEqual(['Perché è in pausa', 'Cosa aspettiamo', 'Cosa ci troverai']);
+    expect(textsOf(page, '[aria-labelledby=promised] li')).toEqual(
+      PAUSES.HOUSE.promised.map(({ title, detail }) => `${title} ${detail}`),
+    );
   });
 
   it('Then a parcel has its road, and is ticked when it has arrived', async () => {
@@ -107,15 +120,16 @@ describe('Given the page of the services at home', () => {
     expect(textsOf(page, '[aria-labelledby=parcels] li')).toEqual(['Scarponi Arrivato', 'Un libro In viaggio']);
   });
 
-  it('Then without parcels it says who can look for them', async () => {
+  it.each([
+    ['who can look for them', true, 'Nessun pacco in arrivo. L’assistente può cercarli nelle tue mail.'],
+    ['that they wait for an assistant, when there is none', false, PAUSES.PARCELS],
+  ])('Then without parcels it says %s', async (_case, assistant, line) => {
     expect.assertions(1);
     const page = await openPage('/oggi/casa');
 
-    await page.give(sampleAnswer());
+    await page.give(sampleAnswer({ assistant, house: HOUSE }));
 
-    expect(textsOf(page, '[aria-labelledby=parcels] :is(p, li)')).toEqual([
-      'Nessun pacco in arrivo. Claude può cercarli nelle tue mail.',
-    ]);
+    expect(textsOf(page, '[aria-labelledby=parcels] :is(p, li)')).toEqual([line]);
   });
 
   it('Then when the report does not arrive it says why, and tries again when asked', async () => {

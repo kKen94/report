@@ -3,7 +3,6 @@ import { causesOf, logger } from '@helpers';
 import { calendarService } from './calendar.service.ts';
 import { departureService } from './departure.service.ts';
 import { houseService } from './house.service.ts';
-import { kitchenService } from './kitchen.service.ts';
 import { newsService } from './news.service.ts';
 import { noticeService } from './notice.service.ts';
 import { placeService } from './place.service.ts';
@@ -11,9 +10,9 @@ import { tripService } from './trip.service.ts';
 import { weatherService } from './weather.service.ts';
 
 /**
- * What the api does by itself: it keeps the weather, the calendars, the hours to leave at, the services at home and what
- * there is to eat fresh, gathers the news of the day, and sends the morning notice. It looks once a minute whether there
- * is something to do, one look at a time, from when server.ts starts it to when it stops it.
+ * What the api does by itself: it keeps the weather, the calendars, the hours to leave at and the services at home fresh,
+ * gathers the news of the day, and sends the morning notice. It looks once a minute whether there is something to do, one
+ * look at a time, from when server.ts starts it to when it stops it.
  */
 export class BackgroundService {
   private timer: NodeJS.Timeout | undefined;
@@ -81,7 +80,6 @@ export class BackgroundService {
           this.nextNews = at + CONSTANTS.NEWS.RETRY_MS;
         })(),
         houseService.refresh(now),
-        kitchenService.refresh(timeZone, now),
         departureService.refresh(current, now),
       ]);
       await noticeService.sendDue(now);

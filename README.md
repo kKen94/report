@@ -9,9 +9,9 @@
 
 <p align="center">Free and open source · it runs on a server of your own · the app speaks Italian</p>
 
-**It is young.** Six pages work, Oggi (today), Agenda, Notizie (news), Viaggi (trips), Casa (home) and Cena (dinner),
-and the others come one at a time: [where it stands](#where-it-stands) says how far it is. What you see in the pictures
-is made up.
+**It is young.** Oggi (today), Agenda, Notizie (news) and Casa (home) work by themselves, Viaggi (trips) works with an
+assistant that writes them, and the others come one at a time: [where it stands](#where-it-stands) says how far it is.
+What you see in the pictures is made up.
 
 ## How it works
 
@@ -19,12 +19,13 @@ is made up.
    change the place, and the whole app follows.
 2. **Give it your calendars.** It reads them, and never writes in them. With a free key of
    [TomTom](https://developer.tomtom.com/) it also says when to leave for an appointment, by car and with the traffic.
-3. **Tell Claude what is due,** such as “renew the identity card by 8 January”. It becomes a deadline in the app, to
-   tick off when it is done. Tell it where you are going, and it becomes a trip: the light there, where you sleep, the
-   last day to cancel. Let it read the mails of the couriers, and the page of home says what comes today.
-4. **Write down the sites you read.** Every morning there are five stories at most, of different topics. Ask Claude to
-   choose them, and each comes with a summary and the reason why it is there.
-5. **Read the sentence in the morning.** It comes as a notice, at the time you choose.
+3. **Write down the sites you read.** Every morning there are five stories at most, of different topics.
+4. **Read the sentence in the morning.** It comes as a notice, at the time you choose.
+5. **Give it an assistant, if you have one:** any program with an AI that speaks [MCP](https://modelcontextprotocol.io),
+   one that runs at home too. Tell it what is due, such as “renew the identity card by 8 January”, and it becomes a
+   deadline in the app, to tick off when it is done. Tell it where you are going, and it becomes a trip: the light
+   there, where you sleep, the last day to cancel. Without one, what it would write says what it waits for, and the rest
+   works the same.
 
 ## What makes it different
 
@@ -35,6 +36,8 @@ is made up.
   to see any other hour.
 - **The sky behind it is the one outside.** The sun moves along its way, the moon has its true phase, and when it rains
   there, it rains in the app.
+- **It works without an AI.** What only an AI can do is optional, and until there is one each of its pages says
+  [what it waits for](docs/adr/0020-what-an-ai-does-waits-for-one-at-home.md).
 - **The news end.** Five a day at most, from the sites you chose, with the minutes they take: «Cinque notizie, due
   minuti». When you have read them, that is it until tomorrow.
 - **It opens without a network,** with the last report, and says how old the weather is.
@@ -45,26 +48,26 @@ is made up.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/pages-dark.png" />
-    <img src="docs/images/pages-light.png" alt="Four more pages, each of a colour of its own. Notizie says “Four stories, one minute”, over their titles. Viaggi says “Fjords in 39 days, when you arrive the sun is up for eight hours”, over the light of here and of there. Casa says “All is well, a parcel today”, over a house with its three windows lit and a box at the door. Cena says “Gnocchi with pesto, two things are missing”, over a plate and the shopping list" width="100%" />
+    <img src="docs/images/pages-light.png" alt="Four phones, each of a colour of its own. Notizie says “Four stories, one minute”, over their titles. Casa says “All is well, a parcel today”, over a house with its three windows lit and a box at the door. Viaggi says “Fjords in 39 days, when you arrive the sun is up for eight hours”, over the light of here and of there. Oggi, at night, says “Strong wind until 10 pm, gusts at 80 an hour”, under the moon and the stars" width="100%" />
   </picture>
 </p>
 
 ## Where it stands
 
-| Piece                                                                                                           | State                                                                                         |
-| --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Oggi: the sentence, the line, the next hours and the next days                                                  | works                                                                                         |
-| Agenda: the appointments of the week, and the deadlines                                                         | works                                                                                         |
-| When to leave for an appointment that has an address, from [TomTom](https://developer.tomtom.com/)              | tried on made-up answers, not with a true key yet                                             |
-| Viaggi: the light and the weather there, the bookings, readable without a network                               | works                                                                                         |
-| Casa: what is not working at home, from a status page of [Uptime Kuma](https://github.com/louislam/uptime-kuma) | works; tried on three public status pages                                                     |
-| Parcels, on the page Casa: what is on its way, which Claude reads in the mails of the couriers                  | tried with made-up parcels, not from real mails yet                                           |
-| Cena: what there is for dinner and what is left to buy, from [menu](https://github.com/kKen94/menu)             | works; tried with a released menu                                                             |
-| Notizie: a few stories a day, from the feeds of the sites you read, chosen by rules or by Claude                | works                                                                                         |
-| Writing the deadlines, the trips and the parcels from a chat with Claude                                        | works, through an [MCP](https://modelcontextprotocol.io) server inside the api                |
-| Notices: the morning one and, for who wants it, one ten minutes before leaving for an appointment               | work; seen in Firefox on a computer, not on an iPhone yet                                     |
-| The app on the Home Screen                                                                                      | tried on a simulated iPhone, not on a real one yet                                            |
-| Money and health                                                                                                | drawn, not built: [the pages, in order](docs/idea-criteria-constraints.md#the-pages-in-order) |
+| Piece                                                                                                           | State                                                                                        |
+| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Oggi: the sentence, the line, the next hours with the rain and the wind, and the next days                      | works                                                                                        |
+| Agenda: the appointments of the week                                                                            | works                                                                                        |
+| When to leave for an appointment that has an address, from [TomTom](https://developer.tomtom.com/)              | tried on made-up answers, not with a true key yet                                            |
+| Notizie: a few stories a day, from the feeds of the sites you read, one topic after the other                   | works                                                                                        |
+| Casa: what is not working at home, from a status page of [Uptime Kuma](https://github.com/louislam/uptime-kuma) | works; tried on three public status pages                                                    |
+| Notices: the morning one and, for who wants it, one ten minutes before leaving for an appointment               | work; seen in Firefox on a computer, not on an iPhone yet                                    |
+| The app on the Home Screen                                                                                      | tried on a simulated iPhone, not on a real one yet                                           |
+| The deadlines, in Agenda                                                                                        | work, written from a chat with an assistant                                                  |
+| Viaggi: the light and the weather there, the bookings, readable without a network                               | works, written from a chat with an assistant                                                 |
+| Parcels, in Casa: what is on its way, from the mails of the couriers                                            | tried with an assistant and made-up parcels, not from real mails yet                         |
+| The news chosen by an assistant, with a summary and a reason for each                                           | works                                                                                        |
+| Soldi and Salute: the money and the health                                                                      | [their pages say what they wait for](docs/adr/0020-what-an-ai-does-waits-for-one-at-home.md) |
 
 ## Your data stays with you
 
@@ -75,8 +78,8 @@ is made up.
   for at its own address; the notice goes through the maker of your browser, encrypted, so only your browser reads it;
   and the sites of the news are asked for what they have, once a day, without a word on who asks. Only if you give the
   app a key for it, TomTom gets the address you leave from and the ones of your next appointments, without their titles.
-- **Claude sees the deadlines, the trips, the parcels and the news,** and nothing else: not the appointments, nor where
-  you are.
+- **An assistant, if you connect one, sees the deadlines, the trips, the parcels and the news,** and nothing else: not
+  the appointments, nor where you are. What it sees goes where it runs.
 - **The code is public, the data is not.** What the app knows of you is in its database, and the secrets are in files on
   your server: [the rule](docs/adr/0009-public-code-private-data.md) is one of the decisions of the project.
 

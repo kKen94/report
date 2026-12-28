@@ -2,8 +2,8 @@ import { z } from 'zod';
 import { CONSTANTS } from '@constants';
 
 /**
- * The Zod schemas of the trips, which their MCP tools share. The descriptions are what Claude reads; the rules, such as a
- * stay inside the days of its trip, are in the service alone.
+ * The Zod schemas of the trips, which their MCP tools share. The descriptions are what the assistant reads; the rules,
+ * such as a stay inside the days of its trip, are in the service alone.
  */
 
 /** The name to look for a place by. */
@@ -22,8 +22,8 @@ export const placeIdSchema = z
   .int()
   .describe('The id of the place they arrive at, as find_places gives it: the hour and the light are the ones there.');
 
-/** A place, as Claude reads it. */
-export const claudePlaceSchema = z.object({
+/** A place, as the assistant reads it. */
+export const assistantPlaceSchema = z.object({
   id: z.int().describe('The id add_trip and change_trip take.'),
   name: z.string().describe('Its name.'),
   area: z.string().optional().describe('Where it is, to tell it from others of the same name.'),
@@ -49,7 +49,7 @@ export const tripNoteSchema = z
   .describe('What helps to have at hand on the trip, in Italian: a booking code, a number to call, what to bring.')
   .meta({ maxLength: CONSTANTS.TRIPS.NOTE_LENGTH });
 
-/** A place to sleep, as Claude writes it. */
+/** A place to sleep, as the assistant writes it. */
 export const stayInputSchema = z
   .object({
     name: z
@@ -78,7 +78,7 @@ export const stayInputSchema = z
   })
   .strict();
 
-/** A trip, as Claude reads it. */
+/** A trip, as the assistant reads it. */
 export const tripSchema = z.object({
   id: tripIdSchema,
   name: z.string().describe('What the person calls it.'),

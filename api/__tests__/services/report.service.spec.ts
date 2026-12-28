@@ -1,12 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Trip } from '@models';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { deps, initDeps } from '@deps';
+import type { Deps, Trip } from '@models';
 import {
   ReportService,
   calendarService,
   deadlineService,
   departureService,
   houseService,
-  kitchenService,
   newsService,
   parcelService,
   placeService,
@@ -14,8 +14,8 @@ import {
   weatherService,
 } from '@services';
 import { HOUSE } from '../mocks/house.mock.ts';
-import { KITCHEN } from '../mocks/kitchen.mock.ts';
 import { ISLAND, TOWN } from '../mocks/place.mock.ts';
+import { TOKEN } from '../mocks/secret.mock.ts';
 import { NEW_TRIP } from '../mocks/trip.mock.ts';
 import { sampleDeadline, sampleParcel, sampleReport, sampleTrip, wholeDay } from '../support/sample-report.ts';
 import { at, sampleWeather } from '../support/sample-weather.ts';
@@ -25,8 +25,10 @@ describe('Given the report service', () => {
   const { calendars } = sampleReport();
   const days = [{ day: '2027-01-04', appointments: [wholeDay('Ferie')] }];
   const deadlines = [sampleDeadline()];
+  let bound: Deps;
 
   beforeEach(() => {
+    bound = deps();
     vi.spyOn(calendarService, 'list').mockResolvedValue(calendars);
     vi.spyOn(calendarService, 'agenda').mockResolvedValue(days);
     vi.spyOn(departureService, 'on').mockImplementation(agenda => agenda);
@@ -35,12 +37,15 @@ describe('Given the report service', () => {
     vi.spyOn(weatherService, 'read').mockResolvedValue(sampleWeather());
     vi.spyOn(tripService, 'list').mockResolvedValue([]);
     vi.spyOn(houseService, 'read').mockReturnValue(HOUSE);
-    vi.spyOn(kitchenService, 'read').mockReturnValue(KITCHEN);
     vi.spyOn(newsService, 'read').mockResolvedValue({ gatheredAt: null, stories: [] });
   });
 
+  afterEach(() => {
+    initDeps(bound);
+  });
+
   it('Then it has everything, for the place and the days there', async () => {
-    expect.assertions(6);
+    expect.assertions(7);
     const tokyo = { ...TOWN, id: 2, timeZone: 'Asia/Tokyo' };
     vi.spyOn(placeService, 'list').mockResolvedValue({ current: tokyo, recent: [TOWN] });
 
@@ -56,8 +61,8 @@ describe('Given the report service', () => {
       parcels: [sampleParcel()],
       trips: [],
       house: HOUSE,
-      kitchen: KITCHEN,
       news: { gatheredAt: null, stories: [] },
+      assistant: false,
     });
     expect(weatherService.read).toHaveBeenCalledExactlyOnceWith(tokyo, at(18));
     expect(calendarService.agenda).toHaveBeenCalledExactlyOnceWith({
@@ -68,6 +73,7 @@ describe('Given the report service', () => {
     expect(deadlineService.list).toHaveBeenCalledExactlyOnceWith(at(18));
     expect(parcelService.list).toHaveBeenCalledExactlyOnceWith(at(18));
     expect(tripService.list).toHaveBeenCalledExactlyOnceWith(at(18));
+    expect(newsService.read).toHaveBeenCalledExactlyOnceWith('Asia/Tokyo', at(18));
   });
 
   it('Then the appointments have when to leave for them, from where the person is', async () => {
@@ -78,6 +84,17 @@ describe('Given the report service', () => {
 
     await expect(new ReportService().write(at(18))).resolves.toMatchObject({ days: said });
     expect(departureService.on).toHaveBeenCalledExactlyOnceWith(days, TOWN);
+  });
+
+  it.each([
+    ['is one, when the MCP server has its token', TOKEN, true],
+    ['is none, when it has not', undefined, false],
+  ])('Then it says that there %s, among who writes in it', async (_case, mcpToken, assistant) => {
+    expect.assertions(1);
+    initDeps({ ...bound, environment: { ...bound.environment, mcpToken } });
+    vi.spyOn(placeService, 'list').mockResolvedValue({ current: null, recent: [] });
+
+    await expect(new ReportService().write(at(18))).resolves.toMatchObject({ assistant });
   });
 
   it('Then of the trips only the next one has the weather there', async () => {

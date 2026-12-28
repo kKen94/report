@@ -199,7 +199,7 @@ describe('Given the rules on what each module of the client may import', () => {
             specifiers: ['dto', '@constants', './icon-name.type'],
             typeOnly: ['dto', '@constants'],
           },
-          { file: 'constants.ts', specifiers: ['@models'], typeOnly: ['@models'] },
+          { file: 'constants/app.constants.ts', specifiers: ['@models'], typeOnly: ['@models'] },
           { file: 'helpers/days.helper.ts', specifiers: ['@angular/core', '@constants', '@models'] },
         ],
         aliasTargets,
@@ -242,7 +242,7 @@ describe('Given the rules on what each module of the client may import', () => {
       ['a file in an unknown module', 'shared/a.ts', '@models', "'shared' is not a module"],
       ['a model loading a module', 'models/a.model.ts', '@constants', 'import types alone'],
       ['a model loading a library', 'models/a.model.ts', 'rxjs', 'import types alone'],
-      ['a constant loading the models', 'constants.ts', '@models', 'import types alone'],
+      ['a constant loading the models', 'constants/a.constants.ts', '@models', 'import types alone'],
       ['a model naming the facades’ types', 'models/a.model.ts', '@services', 'models may not import', true],
       ['a helper importing a facade', 'helpers/a.helper.ts', '@services', 'helpers may not import services'],
       [

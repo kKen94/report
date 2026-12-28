@@ -33,6 +33,7 @@ export const PACKAGE_RULES: readonly { specifiers: RegExp; label: string; module
 
 /** The suffix of the files in each folder of src/app/, so a file's name says what kind of file it is. */
 export const SUFFIXES: Record<string, RegExp> = {
+  constants: /\.constants\.ts$/,
   helpers: /\.helper\.ts$/,
   interceptors: /\.interceptor\.ts$/,
   models: /\.(model|type|enum)\.ts$/,
@@ -52,7 +53,7 @@ export const CLASS_MODULES: readonly string[] = ['models', 'views', 'utils', 'se
 
 /**
  * The files that hold one unit each, known by their suffix. A unit file holds its unit alone: a utility function goes
- * in helpers/, a fixed value in constants.ts, a type in models/ (docs/architecture.md).
+ * in helpers/, a fixed value in constants/, a type in models/ (docs/architecture.md).
  */
 export const UNITS: readonly { suffix: string; kind: string; shape: 'class' | 'function' }[] = [
   { suffix: '.component.ts', kind: 'component', shape: 'class' },

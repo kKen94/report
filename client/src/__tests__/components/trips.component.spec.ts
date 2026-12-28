@@ -103,7 +103,9 @@ describe('Given the page of the trips', () => {
 
     await page.give(sampleAnswer());
 
-    expect(textsOf(page, '[data-automation=headline]')).toEqual(['Nessun viaggio in vista. Raccontane uno a Claude.']);
+    expect(textsOf(page, '[data-automation=headline]')).toEqual([
+      'Nessun viaggio in vista. Raccontane uno all’assistente.',
+    ]);
     expect(textsOf(page, 'h2')).toEqual([]);
     expect(page.element().querySelector('report-horizon')).not.toBeNull();
   });

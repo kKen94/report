@@ -1,10 +1,13 @@
 import { CONSTANTS } from '@constants';
-import type { Appointment, Departure, NoticePayload, NoticeWishes, Parcel, Report } from '@models';
+import type { Appointment, Departure, Headline, NoticePayload, NoticeWishes, Parcel, Report, Wind } from '@models';
+import { clockHour, gustsIn, spellWords } from './hour-words.helper.ts';
+import { spellsOf } from './spells.helper.ts';
 import { addDays, dayAt, daysBetween, startOfDay, timeAt } from './zoned-time.helper.ts';
 
 /**
- * Writes the morning notice: the sentence of the moment, then the first appointment, when to leave for the first one to
- * move for, what is to do by today, what arrives, what a trip asks for and what has stopped at home.
+ * Writes the morning notice: the sentence of the moment, then what it leaves out of the sky, the first appointment, when
+ * to leave for the first one to move for, what is to do by today, what arrives, what a trip asks for and what has stopped
+ * at home.
  *
  * @param report - the report of the day.
  * @returns the notice.
@@ -16,6 +19,7 @@ export function morningNotice(report: Report): NoticePayload {
   const headline = weather?.headlines.findLast(({ from }) => from <= writtenAt);
   const title = headline ? `${headline.lead} ${headline.rest}` : 'Il rapporto di oggi è pronto.';
   const lines = [
+    ...skyLines(report, headline, today, timeZone),
     ...appointmentLines(report, today, timeZone),
     ...deadlineLines(report, today),
     ...parcelLines(report, today),
@@ -77,6 +81,43 @@ function noticeOf(title: string, body: string, { page, tag }: { page: string; ta
       data: { onActionClick: { default: { operation: 'navigateLastFocusedOrOpen', url: page } } },
     },
   };
+}
+
+/**
+ * Says what the title leaves out of the sky of the day: each strong wind, with its hours and its gusts, and what falls when
+ * the title is about the wind.
+ *
+ * @param report - the report of the day.
+ * @param headline - the title, if there is one.
+ * @param today - the day it is there.
+ * @param timeZone - the zone of the place.
+ * @returns a line for each, as they begin, without what the title says with the same words.
+ */
+function skyLines(
+  { weather, writtenAt }: Report,
+  headline: Headline | undefined,
+  today: string,
+  timeZone: string,
+): string[] {
+  if (weather === null) return [];
+  const { hours, winds } = weather;
+  const at = writtenAt.getTime();
+  const now = { at, hour: clockHour(at, { timeZone }), midnight: startOfDay(addDays(today, 1), timeZone).getTime() };
+  const isLeft = ({ from, to }: Wind): boolean => to > at && from < now.midnight;
+  const blows = winds.filter(isLeft).map(({ from, to }) => {
+    const wind = { kind: 'wind' as const, from, to };
+    return { from, says: [spellWords(wind, now, { timeZone }), gustsIn(wind, now, { hours, timeZone })] };
+  });
+  const ofWind = [CONSTANTS.HEADLINES.TONIGHT.wind, ...blows.map(({ says }) => says[0])];
+  const falls = ofWind.includes(headline?.lead)
+    ? spellsOf(hours)
+        .filter(isLeft)
+        .map(spell => ({ from: spell.from, says: [spellWords(spell, now, { timeZone })] }))
+    : [];
+  return [...blows, ...falls]
+    .sort((one, two) => one.from - two.from)
+    .map(({ says }) => says.filter(words => words !== headline?.lead && words !== headline?.rest).join(' '))
+    .filter(line => line !== '');
 }
 
 /**

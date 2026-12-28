@@ -5,8 +5,8 @@ import { parcelRepository } from '@repositories';
 import { placeService } from './place.service.ts';
 
 /**
- * What is on its way to the person: Claude writes it, from what they say or from the mails of the shops and of the
- * couriers, and the app says when it has arrived.
+ * What is on its way to the person: the assistant writes it, from what they say or from the mails of the shops and of
+ * the couriers, and the app says when it has arrived.
  */
 export class ParcelService {
   /**

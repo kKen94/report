@@ -61,6 +61,7 @@ describe('Given the shell', () => {
       ['Oggi', null],
       ['Agenda', 'page'],
       ['Notizie', null],
+      ['Soldi', null],
     ];
 
     expect(linksOf(element.querySelector('header nav'))).toEqual(expected);
@@ -87,6 +88,7 @@ describe('Given the shell', () => {
       ['Oggi', 'page'],
       ['Agenda', null],
       ['Notizie', null],
+      ['Soldi', null],
     ]);
   });
 

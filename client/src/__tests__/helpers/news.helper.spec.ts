@@ -52,7 +52,7 @@ describe('Given the news of the day', () => {
   it('Then the list says which are read, when they were gathered, and that somebody chose them', () => {
     expect.assertions(4);
 
-    const { list, read, isConnected } = pageOf(NEWS, ['libro']);
+    const { list, read, empty } = pageOf(NEWS, ['libro']);
 
     expect(list?.stories.map(({ id, isRead }) => [id, isRead])).toEqual([
       ['film', false],
@@ -64,7 +64,17 @@ describe('Given the news of the day', () => {
       'Scelte per te',
       'Raccolte alle\u00a06:01, tocca un titolo per il riassunto',
     ]);
-    expect(isConnected).toBe(true);
+    expect(empty).toBeUndefined();
+  });
+
+  it.each([
+    ['the rule, when nobody can choose', NEWS.stories.slice(2), false, CONSTANTS.NEWS.RULE],
+    ['nothing of it, when an assistant has not had a look yet', NEWS.stories.slice(2), true, undefined],
+    ['nothing of it, once they have been chosen', NEWS.stories, false, undefined],
+  ])('Then of how they are picked it says %s', (_case, stories, assistant, rule) => {
+    expect.assertions(1);
+
+    expect(newsPageOf(sampleReport({ news: { ...NEWS, stories }, assistant }), [], atHourOf(10)).list?.rule).toBe(rule);
   });
 
   it.each([
@@ -91,13 +101,13 @@ describe('Given the news of the day', () => {
   });
 
   it.each([
-    ['no site is connected', undefined, CONSTANTS.NEWS.NOT_CONNECTED, false],
-    ['nobody has asked the sites yet', { stories: [] }, CONSTANTS.NEWS.WAITING, true],
-    ['they have nothing new', { ...NEWS, stories: [] }, CONSTANTS.NEWS.NOTHING, true],
-  ])('Then when %s the page says it, without a list', (_case, news, words, isConnected) => {
+    ['no site is connected', undefined, CONSTANTS.NEWS.NOT_CONNECTED, undefined],
+    ['no site has answered yet', { stories: [] }, CONSTANTS.NEWS.WAITING, CONSTANTS.NEWS.WAITING_WHY],
+    ['they have nothing new', { ...NEWS, stories: [] }, CONSTANTS.NEWS.NOTHING, CONSTANTS.NEWS.NOTHING_WHY],
+  ])('Then when %s the page says it, and why, without a list', (_case, news, words, empty) => {
     expect.assertions(1);
 
-    expect(pageOf(news)).toEqual({ words, read: [], list: undefined, isConnected });
+    expect(pageOf(news)).toEqual({ words, read: [], list: undefined, empty });
   });
 
   it.each<[typeof NEWS | undefined, readonly string[], string]>([

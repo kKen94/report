@@ -13,7 +13,8 @@ import type {
 } from '@models';
 import { headlinesOf } from './headlines.helper.ts';
 import { correctedForecast } from './station-correction.helper.ts';
-import { dayAt, hourAt, startOfDay } from './zoned-time.helper.ts';
+import { windsOf } from './wind.helper.ts';
+import { dayAt, isByDay, startOfDay } from './zoned-time.helper.ts';
 
 /**
  * Turns the last forecast of a place into its weather, from today on: the numbers become the words of the report.
@@ -27,24 +28,24 @@ export function weatherOf({ readAt, forecast: saved }: SavedForecast, timeZone: 
   const { correction } = saved;
   const forecast = correction === undefined ? saved : correctedForecast(saved, correction);
   const today = startOfDay(dayAt(now, timeZone), timeZone);
-  const all = forecast.hours
+  const hours = forecast.hours
     .filter(({ at }) => at * CONSTANTS.SECOND_MS >= today.getTime())
-    .map((hour, index, hours) => withReading(weatherHourOf(hour, hours[index + 1]), forecast.current));
-  const days = forecast.days.map(day => weatherDayOf(day, all, timeZone)).filter(({ from }) => from >= today);
-  if (all.length === 0 || days.length === 0) return null;
+    .map((hour, index, all) => withReading(weatherHourOf(hour, all[index + 1]), forecast.current));
+  const days = forecast.days.map(day => weatherDayOf(day, hours, timeZone)).filter(({ from }) => from >= today);
+  if (hours.length === 0 || days.length === 0) return null;
   return {
     readAt,
     stations: correction?.stations ?? null,
-    hours: all.slice(0, CONSTANTS.WEATHER.HOURS),
+    hours,
     days,
-    // From all the hours, and not only the ones of the report: its last evening speaks of the night after it.
-    headlines: headlinesOf(all, days, timeZone),
+    winds: windsOf(hours),
+    headlines: headlinesOf(hours, days, timeZone),
   };
 }
 
 /**
- * Reads what happens in an hour. What falls in it is told by the next moment of the forecast, which counts what fell
- * before it; the clouds, the fog and the temperature are the ones of the moment it begins.
+ * Reads what happens in an hour. What falls in it, and how the wind blows, is told by the next moment of the forecast,
+ * which counts what there was before it; the clouds, the fog and the temperature are the ones of the moment it begins.
  *
  * @param hour - the moment the hour begins at.
  * @param next - the moment it ends at; none for the last one, of which nobody knows whether it rains.
@@ -59,6 +60,7 @@ function weatherHourOf(hour: ForecastHour, next: ForecastHour | undefined): Weat
     condition: conditionOf(code, falls ? (next.clouds ?? hour.clouds) : hour.clouds, chance),
     temperature: rounded(hour.temperature),
     chance,
+    gusts: rounded(next?.gusts ?? null),
   };
 }
 
@@ -90,11 +92,7 @@ function withReading(hour: WeatherHour, reading: ForecastMoment): WeatherHour {
  */
 function weatherDayOf(day: ForecastDay, hours: readonly WeatherHour[], timeZone: string): WeatherDay {
   const name = dayAt(new Date(day.at * CONSTANTS.SECOND_MS + CONSTANTS.WEATHER.NOON_MS), timeZone);
-  const { FROM, TO } = CONSTANTS.WEATHER.DAYTIME;
-  const daytime = hours.filter(hour => {
-    const clock = hourAt(hour.from, timeZone);
-    return clock >= FROM && clock < TO && dayAt(hour.from, timeZone) === name;
-  });
+  const daytime = hours.filter(({ from }) => isByDay(from, name, timeZone));
   return {
     day: name,
     from: startOfDay(name, timeZone),

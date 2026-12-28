@@ -4,7 +4,6 @@ export { DeadlineService, deadlineService } from './deadline.service.ts';
 export { DepartureService, departureService } from './departure.service.ts';
 export { HealthService, healthService } from './health.service.ts';
 export { HouseService, houseService } from './house.service.ts';
-export { KitchenService, kitchenService } from './kitchen.service.ts';
 export { NewsService, newsService } from './news.service.ts';
 export { NoticeService, noticeService } from './notice.service.ts';
 export { ParcelService, parcelService } from './parcel.service.ts';

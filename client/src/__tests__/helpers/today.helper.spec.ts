@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { momentOf, todayOf } from '@helpers';
+import { HOUSE } from '../mocks/house.mock';
+import { BOOTS } from '../mocks/parcel.mock';
+import { TRIP } from '../mocks/trip.mock';
 import { appointment, atHourOf, sampleAnswer, sampleReport, sampleWeather } from '../support/sample-report';
 
 /**
@@ -34,11 +37,55 @@ describe('Given the page of the day', () => {
       agenda: { words: { rest: 'poi Cena.' } },
       deadlines: { line: 'Pagare il bollo domani', done: [false, true] },
       trips: { line: 'Nessun viaggio in vista' },
-      house: { line: 'Nessun controllo collegato' },
-      kitchen: { line: 'Nessun menu collegato' },
+      house: { line: 'Nessun pacco in arrivo' },
+      tiles: ['agenda', 'deadlines', 'news', 'trips', 'house'],
+      paused: [{ label: 'Soldi' }, { label: 'Salute' }],
     });
     expect([today.hours.length, today.days.length, plain(today.updated)]).toEqual([12, 6, 'Aggiornato alle 9:45']);
   });
+
+  it.each([
+    ['nothing to say of home', {}, ['agenda', 'news'], ['Scadenze', 'Pacchi', 'Viaggi', 'Soldi', 'Salute']],
+    ['the services at home', { house: HOUSE }, ['agenda', 'house', 'news'], ['Scadenze', 'Viaggi', 'Soldi', 'Salute']],
+    [
+      'a parcel written before',
+      { parcels: [BOOTS] },
+      ['agenda', 'house', 'news'],
+      ['Scadenze', 'Viaggi', 'Soldi', 'Salute'],
+    ],
+  ])('Then without an assistant, and with %s, the rest is among what waits', (_case, change, tiles, paused) => {
+    expect.assertions(2);
+
+    const today = todayOf(sampleReport({ assistant: false, ...change }), [], atHourOf(10));
+
+    expect(today.tiles).toEqual(tiles);
+    expect(today.paused.map(({ label }) => label)).toEqual(paused);
+  });
+
+  it.each([
+    [
+      'a deadline',
+      { deadlines: [{ id: 3, title: 'Sapone', day: '2026-12-29', done: false }] },
+      'Sapone domani',
+      'In pausa',
+    ],
+    ['a trip', { trips: [TRIP] }, 'In pausa', 'Giro dell’isola tra 40 giorni. Là sono le\u00a08:00'],
+  ])(
+    'Then without an assistant, and with %s written before, every tile is there, and says what it waits for',
+    (_case, change, due, trip) => {
+      expect.assertions(2);
+
+      const today = todayOf(sampleReport({ assistant: false, ...change }), [], atHourOf(10));
+
+      expect(today).toMatchObject({
+        tiles: CONSTANTS.TILES.ALL,
+        deadlines: { line: due },
+        trips: { line: trip },
+        house: { line: 'In pausa' },
+      });
+      expect(today.paused.map(({ label }) => label)).toEqual(['Soldi', 'Salute']);
+    },
+  );
 
   it.each([
     ['the stations that have put the weather right', { ...sampleWeather(), stations: 12 }, 12],

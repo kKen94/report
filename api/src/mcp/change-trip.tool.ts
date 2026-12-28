@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { toClaudeTrip, toStay } from '@mappers';
+import { toAssistantTrip, toStay } from '@mappers';
 import type { McpTool } from '@models';
 import {
   placeIdSchema,
@@ -51,7 +51,7 @@ export class ChangeTripTool implements McpTool {
     ...changes
   }: z.output<ChangeTripTool['inputSchema']>): Promise<z.output<ChangeTripTool['outputSchema']>> {
     const changed = await tripService.change(id, { ...changes, stays: stays?.map(stay => toStay(stay)) });
-    return this.outputSchema.parse(toClaudeTrip(changed));
+    return this.outputSchema.parse(toAssistantTrip(changed));
   }
 }
 

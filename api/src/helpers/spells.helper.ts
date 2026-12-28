@@ -1,5 +1,5 @@
 import { CONSTANTS } from '@constants';
-import type { Spell, WeatherHour } from '@models';
+import type { Spell, WeatherHour, WindSpell } from '@models';
 
 /**
  * Puts together the hours in which something falls, or the fog stays. A dry hour between two wet ones does not end a
@@ -28,10 +28,10 @@ export function spellsOf(hours: readonly WeatherHour[]): Spell[] {
 }
 
 /**
- * @param spells - some spells.
+ * @param spells - some spells, and some winds.
  * @returns the worst for who is outside, the first of them when two are alike; none when there is none.
  */
-export function worstSpell(spells: readonly Spell[]): Spell | undefined {
+export function worstSpell(spells: readonly (Spell | WindSpell)[]): Spell | WindSpell | undefined {
   return CONSTANTS.HEADLINES.WORST_FIRST.map(kind => spells.find(spell => spell.kind === kind)).find(
     spell => spell !== undefined,
   );

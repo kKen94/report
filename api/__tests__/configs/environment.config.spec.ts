@@ -59,23 +59,6 @@ describe('Given the environment variables the api reads', () => {
       expect(loadEnvironment({ ...valid, REPORT_STATUS_PAGE_URL: value }).statusPageUrl).toBe(address);
     });
 
-    it.each([
-      [
-        { REPORT_MENU_URL: 'http://192.0.2.7:8080/' },
-        { address: 'http://192.0.2.7:8080', pages: 'http://192.0.2.7:8080' },
-      ],
-      [
-        { REPORT_MENU_URL: 'http://192.0.2.7:8080', REPORT_MENU_PAGES_URL: 'https://menu.example.com/' },
-        { address: 'http://192.0.2.7:8080', pages: 'https://menu.example.com' },
-      ],
-      [{ REPORT_MENU_URL: '', REPORT_MENU_PAGES_URL: '' }, undefined],
-      [{ REPORT_MENU_PAGES_URL: 'https://menu.example.com' }, undefined],
-    ])('Then with %j menu is %j: a phone opens it where the api asks it, unless it is said', (variables, menu) => {
-      expect.assertions(1);
-
-      expect(loadEnvironment({ ...valid, ...variables }).menu).toEqual(menu);
-    });
-
     it('Then a postgresql:// address is accepted too', () => {
       expect.assertions(1);
 
@@ -99,13 +82,16 @@ describe('Given the environment variables the api reads', () => {
     });
   });
 
-  describe('When the MCP token’s file is left out outside production', () => {
-    it.each(['development', 'test'])('Then NODE_ENV=%s starts without it, with /mcp off', nodeEnv => {
+  describe('When no assistant writes in the report', () => {
+    it.each([
+      ['left out', undefined],
+      ['empty', secretFile('no-token', '')],
+      ['only a line break', secretFile('no-token-line', '\n')],
+      ['only line breaks written on Windows', secretFile('no-token-lines', '\r\n\r\n')],
+    ])('Then with the MCP token’s file %s the api starts, with /mcp off', (_case, path) => {
       expect.assertions(1);
 
-      expect(
-        loadEnvironment({ ...valid, NODE_ENV: nodeEnv, REPORT_MCP_TOKEN_FILE: undefined }).mcpToken,
-      ).toBeUndefined();
+      expect(loadEnvironment({ ...valid, REPORT_MCP_TOKEN_FILE: path }).mcpToken).toBeUndefined();
     });
   });
 
@@ -125,7 +111,7 @@ describe('Given the environment variables the api reads', () => {
   });
 
   describe('When one is missing', () => {
-    it.each(Object.keys(valid))('Then the api does not start, and the error names %s', key => {
+    it.each(Object.keys(ENVIRONMENT))('Then the api does not start, and the error names %s', key => {
       expect.assertions(2);
       const source = { ...valid, [key]: undefined };
 
@@ -166,10 +152,6 @@ describe('Given the environment variables the api reads', () => {
       ['REPORT_STATUS_PAGE_URL', 'ftp://uptime.example.com/status/casa'],
       ['REPORT_STATUS_PAGE_URL', 'https://uptime.example.com/status/casa?a=1'],
       ['REPORT_STATUS_PAGE_URL', 'https://uptime.example.com/status/casa/../../api'],
-      ['REPORT_MENU_URL', 'menu.example.com'],
-      ['REPORT_MENU_URL', 'https://menu.example.com/oggi'],
-      ['REPORT_MENU_URL', 'https://somebody@menu.example.com'],
-      ['REPORT_MENU_PAGES_URL', 'javascript:alert(1)'],
     ])('Then %s=%j stops the start, and the error names it', (key, value) => {
       expect.assertions(1);
 
@@ -209,9 +191,8 @@ describe('Given the environment variables the api reads', () => {
 
   describe('When the MCP token’s file holds no valid token', () => {
     it.each([
-      ['empty', ''],
-      ['only a line break', '\n'],
       ['31 characters', 'x'.repeat(31)],
+      ['only a space', ' '],
       ['a space after the token', `${'x'.repeat(32)} `],
       ['a space inside the token', `${'x'.repeat(16)} ${'x'.repeat(16)}`],
       ['two tokens on two lines', `${'x'.repeat(32)}\n${'y'.repeat(32)}`],

@@ -1,5 +1,5 @@
 import { DeadlineDto, DeadlineListDto } from 'dto';
-import type { ClaudeDeadline, Deadline } from '@models';
+import type { AssistantDeadline, Deadline } from '@models';
 import { toWeekday } from './day.mapper.ts';
 
 /**
@@ -18,9 +18,9 @@ export function toDeadlineDto({ id, title, day, note, doneAt }: Deadline): Deadl
 
 /**
  * @param deadline - a deadline from DeadlineService.
- * @returns what Claude reads of it: the day of the week too, which tells a wrong day at a glance.
+ * @returns what the assistant reads of it: the day of the week too, which tells a wrong day at a glance.
  */
-export function toClaudeDeadline({ id, title, day, note, doneAt }: Deadline): ClaudeDeadline {
+export function toAssistantDeadline({ id, title, day, note, doneAt }: Deadline): AssistantDeadline {
   return { id, title, day, weekday: toWeekday(day), note: note ?? undefined, done: doneAt !== null };
 }
 

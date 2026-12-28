@@ -3,7 +3,7 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { REPO_ROOT } from '../support/paths.ts';
 import { repoFiles, syntaxOf } from './_helpers.ts';
-import { APP_CODE, CODE_FILE, VARIABLES_BESIDE_CODE } from './_rules.ts';
+import { APP_CODE, CODE_FILE, CONSTANTS_FILE, VARIABLES_BESIDE_CODE } from './_rules.ts';
 import { isExported, isFixedValue, isFunctionValue, parse, unwrap } from './_syntax.ts';
 
 // A constant has a file of its own. Beside a function it is in the file of something else, and it grows there until it
@@ -104,13 +104,13 @@ function misplacedConstantsOf(file: string, source: ts.SourceFile): string[] {
     const shared = [...atTheTop.map(({ name }) => name.getText()), ...inside];
     return shared.map(name => `${file} declares ${name} for its tests: what they share goes in a file of mocks/.`);
   }
-  const home = APP_CODE.test(file) ? 'constants.ts' : 'a file of constants';
+  const home = APP_CODE.test(file) ? 'the constants of the app' : 'a file of constants';
   const beside = source.statements.some(isCode) ? atTheTop : [];
   const elsewhere = atTheTop.filter(
     declaration =>
       !beside.includes(declaration) &&
       APP_CODE.test(file) &&
-      !file.endsWith('/constants.ts') &&
+      !CONSTANTS_FILE.test(file) &&
       declaration.initializer !== undefined &&
       isFixedValue(declaration.initializer),
   );
@@ -127,6 +127,7 @@ describe('Given the rule that a constant has a file of its own', () => {
   describe('When it checks files written to pass it', () => {
     it.each([
       ['api/src/constants.ts', 'export const CONSTANTS = { PAGE_SIZE: 20 } as const;'],
+      ['client/src/app/constants/icons.constants.ts', "export const ICONS = { sun: 'M8 12' } as const;"],
       ['api/src/schemas/place.schema.ts', 'export const placeSchema = z.object({ name: z.string() });'],
       [
         'api/src/services/place.service.ts',
@@ -205,16 +206,22 @@ describe('Given the rule that a constant has a file of its own', () => {
         'declares NAMES beside its code',
       ],
       [
-        'a fixed value alone, outside constants.ts',
+        'a fixed value alone, outside the constants',
         'api/src/db/pool.db.ts',
         'export const POOL_SIZE = 5;',
-        'the fixed value POOL_SIZE: it goes in constants.ts',
+        'the fixed value POOL_SIZE: it goes in the constants of the app',
+      ],
+      [
+        'a fixed value alone, beside the folder of the constants',
+        'client/src/app/helpers/icons.constants.ts',
+        "export const ICONS = { sun: 'M8 12' };",
+        'the fixed value ICONS: it goes in the constants of the app',
       ],
       [
         'a number inside a function',
         'api/src/db/pool.db.ts',
         'export function poolSize(): number { const size = 5; return size; }',
-        'the fixed value size inside a function: it goes in constants.ts',
+        'the fixed value size inside a function: it goes in the constants of the app',
       ],
       [
         'a table made with a name of the function',

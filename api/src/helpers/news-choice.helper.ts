@@ -1,6 +1,17 @@
 import { CONSTANTS } from '@constants';
 import type { FieldProblem, Story, StoryChoice } from '@models';
 import { blankProblems, lengthProblems } from './field-problems.helper.ts';
+import { addDays, dayAt, hourAt } from './zoned-time.helper.ts';
+
+/**
+ * @param now - a moment.
+ * @param timeZone - the zone of the place.
+ * @returns the day whose news are read then, as `YYYY-MM-DD`: until its first hour, the one before.
+ */
+export function newsDayAt(now: Date, timeZone: string): string {
+  const today = dayAt(now, timeZone);
+  return hourAt(now, timeZone) < CONSTANTS.NEWS.FIRST_HOUR ? addDays(today, -1) : today;
+}
 
 /**
  * Puts together what the sites have, for one day.

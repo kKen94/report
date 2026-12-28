@@ -44,20 +44,20 @@ export interface ReportTrip extends Trip {
   weather: Weather | null;
 }
 
-/** A place to sleep, as Claude writes it: what nobody has said is left out. */
-export interface ClaudeStay extends Pick<Stay, 'name' | 'from' | 'to'> {
+/** A place to sleep, as the assistant writes it: what nobody has said is left out. */
+export interface AssistantStay extends Pick<Stay, 'name' | 'from' | 'to'> {
   where?: string;
   cancelBy?: string;
   note?: string;
 }
 
-/** A trip, as Claude reads it. */
-export interface ClaudeTrip extends Pick<Trip, 'id' | 'name' | 'firstDay' | 'lastDay'> {
+/** A trip, as the assistant reads it. */
+export interface AssistantTrip extends Pick<Trip, 'id' | 'name' | 'firstDay' | 'lastDay'> {
   /** The place, with where it is. */
   place: string;
   /** The days of the week it begins and ends on, in Italian. */
   firstWeekday: string;
   lastWeekday: string;
   note?: string;
-  stays: (ClaudeStay & { nights: number })[];
+  stays: (AssistantStay & { nights: number })[];
 }

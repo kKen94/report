@@ -4,6 +4,7 @@ import {
   HeroComponent,
   HorizonComponent,
   LoadProblemComponent,
+  PauseComponent,
   RowListComponent,
   WeatherSourceComponent,
 } from '@components';
@@ -13,7 +14,7 @@ import { ClockService, ReportService, TintService } from '@services';
 
 /**
  * Viaggi: how far the next trip is, the light there and here, where to sleep and until when it can be cancelled, and what
- * comes after. Claude writes the trips. When it is night there, the page is dark.
+ * comes after. An assistant writes the trips: until there is one the page says so. When it is night there, it is dark.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,6 +23,7 @@ import { ClockService, ReportService, TintService } from '@services';
     HeroComponent,
     HorizonComponent,
     LoadProblemComponent,
+    PauseComponent,
     RowListComponent,
     WeatherSourceComponent,
   ],

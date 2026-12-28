@@ -89,11 +89,7 @@
 
     <section id="scadenze" class="animate-enter" style="--n: 3" aria-labelledby="deadlines" tabindex="-1">
       <h2 id="deadlines" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Scadenze</h2>
-      <report-tick-list
-        empty="Nessuna scadenza. Dettane una a Claude."
-        [rows]="page.deadlines"
-        (ticked)="setDone($event)"
-      />
+      <report-tick-list [empty]="page.noDeadlines" [rows]="page.deadlines" (ticked)="setDone($event)" />
     </section>
 
     @if (!page.isConnected) {

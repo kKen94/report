@@ -27,7 +27,7 @@ describe('Given the check_service tool', () => {
     });
   });
 
-  describe('When Claude reads its definition', () => {
+  describe('When the assistant reads its definition', () => {
     it('Then it takes no arguments, and refuses any', () => {
       expect.assertions(2);
       const tool = new CheckServiceTool();

@@ -7,14 +7,14 @@ import type { NewsSite, Story } from '@models';
  * Reads the stories of a feed: RSS, RDF or Atom.
  *
  * What a site writes is a stranger's: its texts lose their formatting, and a story whose address opens no page of the
- * web is left out, as one that does not say what it is or when it came out.
+ * web is left out, as one that does not say what it is or when it came out, and one that is paid for.
  *
  * @param text - what the site answers with.
  * @param site - the site.
  * @returns the stories, in the order of the feed; `null` when it is not a feed.
  */
 export function storiesOf(text: string, { topic, address }: NewsSite): Story[] | null {
-  const { ROOTS, CHANNEL, ENTRIES, DATES, TEXTS, TITLE_LENGTH, TEXT_LENGTH, ID_LENGTH } = CONSTANTS.FEEDS;
+  const { ROOTS, CHANNEL, ENTRIES, DATES, TEXTS, TITLE_LENGTH, TEXT_LENGTH, ID_LENGTH, PAID } = CONSTANTS.FEEDS;
   const [root] = DomUtils.getElementsByTagName(isOneOf(ROOTS), parseDocument(text, { xmlMode: true }).children, false);
   if (root === undefined) return null;
   // Nowhere else: a story inside another is of no feed, and would be read once more for each one it is in.
@@ -34,7 +34,7 @@ export function storiesOf(text: string, { topic, address }: NewsSite): Story[] |
     const at = partsOf(DATES)
       .map(({ html }) => Date.parse(html))
       .find(moment => !Number.isNaN(moment));
-    if (link === null || title === '' || at === undefined) return [];
+    if (link === null || title === '' || at === undefined || PAID.test(new URL(link).pathname)) return [];
     const said = partsOf(TEXTS)
       .map(({ html }) => shortened(unsigned(plainTextOf(html)), TEXT_LENGTH))
       // One word, such as «Comments», or the title once more, says nothing of it.
@@ -154,11 +154,11 @@ function plainTextOf(html: string): string {
 
 /**
  * @param text - what a site says of a story.
- * @returns the text without the line some sites add by themselves under every story, which says where it comes from.
+ * @returns the text without what some sites add by themselves under every story: where it comes from, or its link.
  */
 function unsigned(text: string): string {
-  const { SIGNED_LENGTH, SIGNATURE, GOES_ON } = CONSTANTS.FEEDS;
-  return text.slice(0, SIGNED_LENGTH).replace(SIGNATURE, '').replace(GOES_ON, '…').trim();
+  const { SIGNED_LENGTH, SIGNATURE, LAST_LINK, GOES_ON } = CONSTANTS.FEEDS;
+  return text.slice(0, SIGNED_LENGTH).replace(SIGNATURE, '').replace(LAST_LINK, '').replace(GOES_ON, '…');
 }
 
 /**

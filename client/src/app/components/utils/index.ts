@@ -1,5 +1,6 @@
 export { BackLinkComponent } from './back-link/back-link.component';
 export { ChecklistComponent } from './checklist/checklist.component';
+export { ColumnsComponent } from './columns/columns.component';
 export { DayLineComponent } from './day-line/day-line.component';
 export { DayListComponent } from './day-list/day-list.component';
 export { DialComponent } from './dial/dial.component';
@@ -9,8 +10,9 @@ export { HorizonComponent } from './horizon/horizon.component';
 export { IconComponent } from './icon/icon.component';
 export { LoadProblemComponent } from './load-problem/load-problem.component';
 export { PaperComponent } from './paper/paper.component';
+export { PauseComponent } from './pause/pause.component';
 export { PlacePickerComponent } from './place-picker/place-picker.component';
-export { PlateComponent } from './plate/plate.component';
+export { RingsComponent } from './rings/rings.component';
 export { RowListComponent } from './row-list/row-list.component';
 export { SettingsComponent } from './settings/settings.component';
 export { SkyComponent } from './sky/sky.component';

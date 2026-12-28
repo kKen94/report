@@ -3,7 +3,6 @@ import type { Report } from '@models';
 import { toAgendaDayDto, toCalendarDto } from './agenda.mapper.ts';
 import { toDeadlineDto } from './deadline.mapper.ts';
 import { toHouseDto } from './house.mapper.ts';
-import { toKitchenDto } from './kitchen.mapper.ts';
 import { toNewsDto } from './news.mapper.ts';
 import { toParcelDto } from './parcel.mapper.ts';
 import { toPlaceDto } from './place.mapper.ts';
@@ -15,8 +14,20 @@ import { toWeatherDto } from './weather.mapper.ts';
  * @returns the dto the client draws every page from.
  */
 export function toReportDto(report: Report): ReportDto {
-  const { writtenAt, place, recentPlaces, weather, calendars, days, deadlines } = report;
-  const { parcels, trips, house, kitchen, news } = report;
+  const {
+    writtenAt,
+    place,
+    recentPlaces,
+    weather,
+    calendars,
+    days,
+    deadlines,
+    parcels,
+    trips,
+    house,
+    news,
+    assistant,
+  } = report;
   return Object.assign(new ReportDto(), {
     writtenAt: writtenAt.toISOString(),
     place: place === null ? undefined : toPlaceDto(place),
@@ -28,7 +39,7 @@ export function toReportDto(report: Report): ReportDto {
     parcels: parcels.map(parcel => toParcelDto(parcel)),
     trips: trips.map(trip => toTripDto(trip)),
     house: house === null ? undefined : toHouseDto(house),
-    kitchen: kitchen === null ? undefined : toKitchenDto(kitchen),
     news: news === null ? undefined : toNewsDto(news),
+    assistant,
   } satisfies ReportDto);
 }

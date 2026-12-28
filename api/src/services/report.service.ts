@@ -1,11 +1,11 @@
 import { CONSTANTS } from '@constants';
+import { deps } from '@deps';
 import { addDays, dayAt } from '@helpers';
 import type { Report, ReportTrip } from '@models';
 import { calendarService } from './calendar.service.ts';
 import { deadlineService } from './deadline.service.ts';
 import { departureService } from './departure.service.ts';
 import { houseService } from './house.service.ts';
-import { kitchenService } from './kitchen.service.ts';
 import { newsService } from './news.service.ts';
 import { parcelService } from './parcel.service.ts';
 import { placeService } from './place.service.ts';
@@ -32,7 +32,7 @@ export class ReportService {
       deadlineService.list(now),
       parcelService.list(now),
       this.trips(now),
-      newsService.read(),
+      newsService.read(timeZone, now),
     ]);
     return {
       writtenAt: now,
@@ -45,8 +45,8 @@ export class ReportService {
       parcels,
       trips,
       house: houseService.read(),
-      kitchen: kitchenService.read(),
       news,
+      assistant: deps().environment.mcpToken !== undefined,
     };
   }
 

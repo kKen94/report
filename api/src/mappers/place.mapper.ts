@@ -1,5 +1,5 @@
 import { PlaceDto, PlaceListDto } from 'dto';
-import type { ClaudePlace, Place } from '@models';
+import type { AssistantPlace, Place } from '@models';
 
 /**
  * @param place - a place.
@@ -11,9 +11,9 @@ export function toPlaceDto({ area, ...place }: Place): PlaceDto {
 
 /**
  * @param place - a place.
- * @returns what Claude reads of it: what tells it from another, and not where it is on the map.
+ * @returns what the assistant reads of it: what tells it from another, and not where it is on the map.
  */
-export function toClaudePlace({ id, name, area, timeZone }: Place): ClaudePlace {
+export function toAssistantPlace({ id, name, area, timeZone }: Place): AssistantPlace {
   return { id, name, area: area ?? undefined, timeZone };
 }
 

@@ -2,17 +2,15 @@ import { ViewportScroller } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CONSTANTS } from '@constants';
+import { CONSTANTS, ICONS } from '@constants';
 import { DENTIST } from '../mocks/appointment.mock';
 import { HOUSE } from '../mocks/house.mock';
-import { KITCHEN } from '../mocks/kitchen.mock';
 import { NEWS } from '../mocks/news.mock';
 import { TOWN } from '../mocks/place.mock';
 import { TODAY_ANSWER } from '../mocks/report.mock';
 import { type OpenPage, openPage } from '../support/open-page';
 import { find, textOf } from '../support/render';
-import { dinnerOfDishes } from '../support/sample-kitchen';
-import { atHourOf, sampleAnswer, sampleWeather } from '../support/sample-report';
+import { atHourOf, sampleAnswer, sampleWeather, windyWeather } from '../support/sample-report';
 
 /**
  * @param page - the page.
@@ -60,9 +58,11 @@ describe('Given the page of the day', () => {
 
     await page.give(TODAY_ANSWER);
 
-    expect(textsOf(page, 'ul li')).toEqual(['11:30 Videochiamata', '14:00 Pioggia fino alle 18']);
+    expect(textsOf(page, 'section:first-child ul li')).toEqual(['11:30 Videochiamata', '14:00 Pioggia fino alle 18']);
     // The appointment has a dot, the rain its drawing.
-    expect([...page.element().querySelectorAll('ul li')].map(row => !!row.querySelector('svg'))).toEqual([false, true]);
+    expect(
+      [...page.element().querySelectorAll('section:first-child ul li')].map(row => !!row.querySelector('svg')),
+    ).toEqual([false, true]);
   });
 
   it('Then before an appointment with a way to go there is the hour to leave, with its drawing', async () => {
@@ -71,31 +71,32 @@ describe('Given the page of the day', () => {
 
     await page.give({ ...TODAY_ANSWER, days: [{ day: '2026-12-28', appointments: [DENTIST] }] });
 
-    expect(textsOf(page, 'ul li').slice(0, 2)).toEqual(['11:15 Si parte (25 minuti in auto)', '12:00 Dentista']);
-    expect(page.element().querySelector('ul li path')?.getAttribute('d')).toBe(CONSTANTS.ICONS.car);
+    expect(textsOf(page, 'section:first-child ul li').slice(0, 2)).toEqual([
+      '11:15 Si parte (25 minuti in auto)',
+      '12:00 Dentista',
+    ]);
+    expect(page.element().querySelector('section:first-child ul li path')?.getAttribute('d')).toBe(ICONS.car);
   });
 
   it('Then its tiles say how things are, and each opens its page', async () => {
     expect.assertions(3);
     localStorage.setItem(CONSTANTS.READ_STORAGE_KEY, '["film"]');
     const page = await openPage('/oggi');
-    await page.give({ ...TODAY_ANSWER, house: HOUSE, kitchen: KITCHEN, news: NEWS });
+    await page.give({ ...TODAY_ANSWER, house: HOUSE, news: NEWS });
 
-    expect(textsOf(page, 'a.tile')).toEqual([
+    expect(textsOf(page, 'report-tile a')).toEqual([
       'Agenda Videochiamata alle 11:30',
       'Scadenze Pagare il bollo domani',
       'Notizie Ne restano due, un minuto',
       'Viaggi Nessun viaggio in vista',
       'Casa Un guasto: Foto',
-      'Cena Gnocchi al pesto. Mancano due cose',
     ]);
-    expect([...page.element().querySelectorAll('a.tile')].map(tile => tile.getAttribute('href'))).toEqual([
+    expect([...page.element().querySelectorAll('report-tile a')].map(tile => tile.getAttribute('href'))).toEqual([
       '/agenda',
       '/agenda#scadenze',
       '/notizie',
       '/oggi/viaggi',
       '/oggi/casa',
-      '/oggi/cena',
     ]);
 
     find(page.element(), '[data-automation=agenda-tile] a').click();
@@ -106,18 +107,82 @@ describe('Given the page of the day', () => {
     expect(router.url).toBe('/agenda');
   });
 
-  it('Then the plate of Cena is full when a dinner is planned, and empty when none is', async () => {
-    expect.assertions(2);
+  it('Then the pages that wait are listed after the rest, each with its colour', async () => {
+    expect.assertions(3);
     const page = await openPage('/oggi');
 
-    for (const [kitchen, leaves] of [
-      [KITCHEN, 2],
-      [dinnerOfDishes(), 0],
-    ] as const) {
-      await page.give({ ...TODAY_ANSWER, kitchen });
+    await page.give(TODAY_ANSWER);
+    const links = [...page.element().querySelectorAll<HTMLElement>('[aria-labelledby=paused] a')];
 
-      expect(page.element().querySelectorAll('[data-automation=kitchen-tile] path.fill-strong')).toHaveLength(leaves);
-    }
+    expect(textsOf(page, '[aria-labelledby=paused] :is(h2, p)')).toEqual(['In pausa', 'Aspettano un’AI in casa']);
+    expect(links.map(link => [textOf(link), link.getAttribute('href')])).toEqual([
+      ['Soldi', '/soldi'],
+      ['Salute', '/oggi/salute'],
+    ]);
+    expect(links.map(({ style }) => style.getPropertyValue('--h'))).toEqual([
+      String(CONSTANTS.PAGES.MONEY.hue),
+      String(CONSTANTS.PAGES.HEALTH.hue),
+    ]);
+  });
+
+  it('Then without an assistant what only one writes waits with them, and the agenda has the row for itself', async () => {
+    expect.assertions(4);
+    const page = await openPage('/oggi');
+
+    await page.give(sampleAnswer({ assistant: false }));
+
+    expect(textsOf(page, 'report-tile h2')).toEqual(['Agenda', 'Notizie']);
+    expect(find(page.element(), '[data-automation=agenda-tile]').classList).toContain('col-span-2');
+    expect(
+      [...page.element().querySelectorAll('[aria-labelledby=paused] a')].map(link => link.getAttribute('href')),
+    ).toEqual(['/agenda#scadenze', '/oggi/casa', '/oggi/viaggi', '/soldi', '/oggi/salute']);
+
+    // What was written before is there in any case.
+    await page.give({ ...TODAY_ANSWER, assistant: false });
+
+    expect(textsOf(page, 'report-tile a')).toEqual([
+      'Agenda Videochiamata alle 11:30',
+      'Scadenze Pagare il bollo domani',
+      'Notizie Nessun sito collegato',
+      'Viaggi In pausa',
+      'Casa In pausa',
+    ]);
+  });
+
+  it('Then with the services at home they are beside the agenda', async () => {
+    expect.assertions(3);
+    const page = await openPage('/oggi');
+
+    await page.give(sampleAnswer({ assistant: false, house: HOUSE }));
+
+    expect(textsOf(page, 'report-tile h2')).toEqual(['Agenda', 'Casa', 'Notizie']);
+    expect(
+      ['agenda', 'house'].map(tile =>
+        find(page.element(), `[data-automation=${tile}-tile]`).classList.contains('col-span-2'),
+      ),
+    ).toEqual([false, false]);
+    expect(textsOf(page, '[aria-labelledby=paused] a')).toEqual(['Scadenze', 'Viaggi', 'Soldi', 'Salute']);
+  });
+
+  it('Then a strong wind is in the list of what comes next and in its hours, with its drawing', async () => {
+    expect.assertions(5);
+    const page = await openPage('/oggi');
+
+    await page.give(sampleAnswer({ weather: windyWeather(12, 14) }));
+
+    expect(textsOf(page, 'section:first-child ul li')).toEqual(['12:00 Vento forte fino alle 14']);
+    expect(textsOf(page, '[aria-labelledby=hours] li').slice(1, 4)).toEqual([
+      '11 nuvole 6°',
+      '12 nuvole 6° raffiche a 72 all’ora',
+      '13 nuvole 6° raffiche a 72 all’ora',
+    ]);
+    // One in the list, two in the hours and one that says what the numbers are.
+    expect(page.element().querySelectorAll(`path[d="${ICONS.wind}"]`)).toHaveLength(4);
+    expect(textsOf(page, '[aria-labelledby=hours] p')).toContain('Le raffiche, in km/h');
+
+    await page.give(TODAY_ANSWER);
+
+    expect(textsOf(page, '[aria-labelledby=hours] p')).toEqual(['Aggiornato alle 9:45 da Open-Meteo.com']);
   });
 
   it('Then it has the weather of the hours and of the days', async () => {
@@ -195,8 +260,9 @@ describe('Given the page of the day', () => {
       'Scadenze Nessuna scadenza',
       'Notizie Nessun sito collegato',
       'Viaggi Nessun viaggio in vista',
-      'Casa Nessun controllo collegato',
-      'Cena Nessun menu collegato',
+      'Casa Nessun pacco in arrivo',
+      'Soldi',
+      'Salute',
     ]);
     expect(page.element().querySelector('report-day-line, report-sky, [aria-labelledby=hours], ol')).toBeNull();
   });

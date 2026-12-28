@@ -6,7 +6,7 @@ import { sampleParcel } from '../support/sample-report.ts';
 
 // The service is replaced here, at the tool's edge.
 describe('Given the save_parcel tool', () => {
-  it('Then the parcel is written as it is told, and Claude reads what is there now', async () => {
+  it('Then the parcel is written as it is told, and the assistant reads what is there now', async () => {
     expect.assertions(2);
     const tool = new SaveParcelTool();
     const save = vi.spyOn(parcelService, 'save').mockResolvedValue(sampleParcel({ day: '2027-01-04' }));

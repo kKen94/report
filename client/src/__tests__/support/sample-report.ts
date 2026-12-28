@@ -30,7 +30,13 @@ export function sampleWeather(...spells: [Condition, number][]): WeatherAnswer {
   const conditions = Array.from({ length: 72 }, (_, hour) => listed[hour] ?? listed.at(-1) ?? 'cloud');
   return {
     readAt: isoAt(9.75),
-    hours: conditions.map((condition, hour) => ({ from: isoAt(hour), condition, temperature: 6, chance: 0 })),
+    hours: conditions.map((condition, hour) => ({
+      from: isoAt(hour),
+      condition,
+      temperature: 6,
+      chance: 0,
+      gusts: 10,
+    })),
     days: WEEK.map((day, index) => ({
       day,
       from: isoAt(24 * index),
@@ -41,6 +47,7 @@ export function sampleWeather(...spells: [Condition, number][]): WeatherAnswer {
       sunrise: isoAt(24 * index + SUNRISE_HOUR),
       sunset: isoAt(24 * index + SUNSET_HOUR),
     })),
+    winds: [],
     headlines: [
       { from: isoAt(0), lead: 'Grigio ma asciutto.', rest: 'Niente ombrello.' },
       { from: isoAt(17), lead: 'Notte nuvolosa.', rest: 'Domani sole.' },
@@ -49,7 +56,23 @@ export function sampleWeather(...spells: [Condition, number][]): WeatherAnswer {
 }
 
 /**
- * Makes the report of that Monday, as the api writes it: a town, clouds, a calendar and nothing else.
+ * Makes the weather of that Monday with a strong wind.
+ *
+ * @param from - the hour the wind begins at.
+ * @param to - the hour it drops at.
+ * @returns the weather, with clouds and gusts at 72 in the meantime.
+ */
+export function windyWeather(from: number, to: number): WeatherAnswer {
+  const weather = sampleWeather();
+  return {
+    ...weather,
+    hours: weather.hours.map((hour, index) => (index >= from && index < to ? { ...hour, gusts: 72 } : hour)),
+    winds: [{ from: isoAt(from), to: isoAt(to) }],
+  };
+}
+
+/**
+ * Makes the report of that Monday, as the api writes it: a town, clouds, a calendar, an assistant and nothing else.
  *
  * @param change - what is different.
  * @returns the report.
@@ -63,6 +86,7 @@ export function sampleAnswer(change: Partial<ReportAnswer> = {}): ReportAnswer {
     calendars: [{ name: 'Casa', readAt: isoAt(9.9) }],
     days: [],
     deadlines: [],
+    assistant: true,
     ...change,
   };
 }

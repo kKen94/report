@@ -21,12 +21,12 @@ export class StoryDto {
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   link!: string;
 
-  /** What it says, in a few lines; none when neither the site nor Claude has said. */
+  /** What it says, in a few lines; none when neither the site nor the assistant has said. */
   @IsOptional()
   @IsString()
   summary?: string;
 
-  /** Why the person has it, after `Perché la vedi`; only when Claude has chosen it. */
+  /** Why the person has it, after `Perché la vedi`; only when the assistant has chosen it. */
   @IsOptional()
   @IsString()
   why?: string;

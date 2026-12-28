@@ -1,0 +1,20 @@
+<div
+  class="grid grid-cols-[minmax(0,1fr)] gap-[34px] px-4 pt-7 desk:grid-cols-[repeat(2,minmax(0,1fr))] desk:gap-11 desk:px-0 desk:pt-[34px]"
+>
+  <div class="grid content-start gap-[34px]">
+    <section class="animate-enter" style="--n: 1" aria-labelledby="why">
+      <h2 id="why" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Perché è in pausa</h2>
+      <p class="mt-1.5 text-pretty">{{ pause().why }}</p>
+    </section>
+    <report-row-list
+      class="animate-enter"
+      style="--n: 2"
+      [section]="{ id: 'awaited', title: 'Cosa aspettiamo', rows: pause().awaited }"
+    />
+  </div>
+  <report-row-list
+    class="animate-enter"
+    style="--n: 3"
+    [section]="{ id: 'promised', title: 'Cosa ci troverai', rows: pause().promised }"
+  />
+</div>

@@ -8,6 +8,7 @@ export const FORECAST_ANSWER = {
     weather_code: [3, 61],
     cloud_cover: [100, 95],
     precipitation_probability: [0, 55],
+    wind_gusts_10m: [31.7, null],
   },
   daily: {
     time: [1_799_017_200],

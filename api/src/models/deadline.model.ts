@@ -9,8 +9,8 @@ export interface Deadline {
   doneAt: Date | null;
 }
 
-/** A deadline, as Claude reads it. */
-export interface ClaudeDeadline extends Pick<Deadline, 'id' | 'title' | 'day'> {
+/** A deadline, as the assistant reads it. */
+export interface AssistantDeadline extends Pick<Deadline, 'id' | 'title' | 'day'> {
   /** The day of the week, in Italian. */
   weekday: string;
   note?: string;

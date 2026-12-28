@@ -60,7 +60,7 @@ describe('Given the services at home', () => {
       'Un guasto: Tapparelle e luci del…. Il resto funziona.',
     ],
     ['nothing in the page', houseWith({}), 'La pagina di stato è vuota. Aggiungi i servizi da guardare.'],
-    ['no page', undefined, 'Casa non è collegata. Serve una pagina di stato.'],
+    ['no page', undefined, 'Nessun pacco in arrivo. Niente da aspettare.'],
   ])('Then with %s it says so', (_case, house, expected) => {
     expect.assertions(1);
 

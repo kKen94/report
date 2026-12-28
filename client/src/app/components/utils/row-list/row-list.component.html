@@ -1,24 +1,22 @@
 <section [attr.aria-labelledby]="section().id">
   <h2 class="text-xl leading-tight font-[620] tracking-[-0.01em]" [id]="section().id">{{ section().title }}</h2>
   <ng-content />
-  @if (section().rows.length > 0) {
-    <ul class="mt-2.5">
-      @for (row of section().rows; track row.id) {
-        <li class="row">
-          <span
-            class="grid size-[38px] shrink-0 place-items-center rounded-xl"
-            [class]="
-              row.light === 'lit' ? 'bg-lit text-unlit' : row.light === 'unlit' ? 'bg-unlit text-lit' : 'bg-ground'
-            "
-          >
-            <report-icon [name]="row.icon" [size]="21" />
-          </span>
-          <span class="min-w-0 flex-1">
-            <b class="block font-[580] wrap-anywhere">{{ row.title }}</b>
-            <small class="block text-sm leading-snug wrap-anywhere text-quiet">{{ row.detail }}</small>
-          </span>
-        </li>
-      }
-    </ul>
-  }
+  <ul class="mt-2.5">
+    @for (row of section().rows; track row.id) {
+      <li class="row">
+        <span
+          class="grid size-[38px] shrink-0 place-items-center rounded-xl"
+          [class]="
+            row.light === 'lit' ? 'bg-lit text-unlit' : row.light === 'unlit' ? 'bg-unlit text-lit' : 'bg-ground'
+          "
+        >
+          <report-icon [name]="row.icon" [size]="21" />
+        </span>
+        <span class="min-w-0 flex-1">
+          <b class="block font-[580] wrap-anywhere">{{ row.title }}</b>
+          <small class="block text-sm leading-snug wrap-anywhere text-quiet">{{ row.detail }}</small>
+        </span>
+      </li>
+    }
+  </ul>
 </section>

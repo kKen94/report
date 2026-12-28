@@ -6,7 +6,7 @@ import { HUT, INN, NEW_TRIP } from '../mocks/trip.mock.ts';
 
 // The service is replaced here, at the tool's edge.
 describe('Given the list_trips tool', () => {
-  it('Then Claude reads each with the days of the week and the nights, and without what is empty', async () => {
+  it('Then the assistant reads each with the days of the week and the nights, and without what is empty', async () => {
     expect.assertions(1);
     vi.spyOn(tripService, 'list').mockResolvedValue([
       { id: 1, ...NEW_TRIP },

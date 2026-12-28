@@ -12,7 +12,7 @@ describe('Given the change_deadline tool', () => {
     vi.spyOn(deadlineService, 'setDone').mockResolvedValue(sampleDeadline({ doneAt: at(9) }));
   });
 
-  it('Then only what Claude gives is changed', async () => {
+  it('Then only what the assistant gives is changed', async () => {
     expect.assertions(3);
 
     await expect(new ChangeDeadlineTool().run({ id: 1, day: '2027-01-08', note: null })).resolves.toMatchObject({

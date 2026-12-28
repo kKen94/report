@@ -17,6 +17,7 @@ export function newsPageOf(report: Report, read: readonly string[], now: number)
   const stories = (news?.stories ?? []).map(story => ({ ...story, isRead: read.includes(story.id) }));
   const when = news?.gatheredAt === undefined ? '' : sinceWhen(news.gatheredAt, now, zoneOf(report));
   const isAlone = stories.length === 1;
+  const isChosen = stories.some(({ why }) => why !== undefined);
   // Some sites give nothing but the titles.
   const hint = stories.some(({ summary }) => summary !== undefined)
     ? `, tocca ${isAlone ? 'il' : 'un'} titolo per il riassunto`
@@ -28,14 +29,12 @@ export function newsPageOf(report: Report, read: readonly string[], now: number)
       stories.length === 0
         ? undefined
         : {
-            // Without Claude they are only the newest ones.
-            title: stories.every(({ why }) => why === undefined)
-              ? 'Dai tuoi siti'
-              : `Scelt${isAlone ? 'a' : 'e'} per te`,
+            title: isChosen ? `Scelt${isAlone ? 'a' : 'e'} per te` : 'Dai tuoi siti',
             note: `Raccolt${isAlone ? 'a' : 'e'} ${when}${hint}`,
             stories,
+            rule: isChosen || report.hasAssistant ? undefined : CONSTANTS.NEWS.RULE,
           },
-    isConnected: news !== undefined,
+    empty: news !== undefined && stories.length === 0 ? whyEmpty(news) : undefined,
   };
 }
 
@@ -52,6 +51,14 @@ export function newsTileOf({ news }: Report, read: readonly string[]): NewsTile 
     line: news === undefined ? 'Nessun sito collegato' : `${lead} ${rest}`.replace(/\.$/, ''),
     read: (news?.stories ?? []).map(({ id }) => read.includes(id)),
   };
+}
+
+/**
+ * @param news - the news of a day without stories.
+ * @returns why there are none, and when there may be some.
+ */
+function whyEmpty(news: News): string {
+  return news.gatheredAt === undefined ? CONSTANTS.NEWS.WAITING_WHY : CONSTANTS.NEWS.NOTHING_WHY;
 }
 
 /**

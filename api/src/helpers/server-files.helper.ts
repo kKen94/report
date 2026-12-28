@@ -7,17 +7,16 @@ import type { DepartureSettings, NewsSite, ProblemList } from '@models';
  *
  * @param path - the token's file.
  * @param problems - where to say what is wrong with it.
- * @returns the token, without the line breaks after it; worth nothing when there is a problem.
+ * @returns the token, without the line breaks after it; nothing when the file is empty, and there is no MCP server.
  */
-export function readMcpToken(path: string, problems: ProblemList): string {
+export function readMcpToken(path: string, problems: ProblemList): string | undefined {
   const { MIN_LENGTH, PATTERN, FILE_LINE_BREAKS } = CONSTANTS.MCP.TOKEN;
-  const text = textOf("The token's file", path, problems);
-  if (text === undefined) return '';
-  const token = text.replace(FILE_LINE_BREAKS, '');
+  const token = (textOf("The token's file", path, problems) ?? '').replace(FILE_LINE_BREAKS, '');
+  if (token === '') return undefined;
   if (token.length < MIN_LENGTH || !PATTERN.test(token)) {
     problems.addIssue(
       `The token's file ${path} must hold one token of ${MIN_LENGTH} characters or more, ` +
-        'made of letters, digits and -._~+/ (openssl rand -hex 32 > the file writes one)',
+        'made of letters, digits and -._~+/ (openssl rand -hex 32 > the file writes one); or nothing',
     );
   }
   return token;

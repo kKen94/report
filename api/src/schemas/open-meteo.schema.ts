@@ -19,6 +19,7 @@ export const forecastAnswerSchema = z.object({
     weather_code: z.array(measureSchema),
     cloud_cover: z.array(measureSchema),
     precipitation_probability: z.array(measureSchema),
+    wind_gusts_10m: z.array(measureSchema),
   }),
   daily: z.object({
     time: z.array(z.number()).min(1),

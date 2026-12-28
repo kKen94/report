@@ -5,7 +5,8 @@ consequences. It avoids reopening, or silently undoing, a choice whose reason ha
 
 - **The number never changes.** A decision that changes is not rewritten: a new one is written, and the old one becomes
   "superseded by NNNN".
-- **Statuses:** _proposed_ (waiting for a yes), _accepted_, _superseded by NNNN_, _rejected_.
+- **Statuses:** _proposed_ (waiting for a yes), _accepted_, _on hold_ (accepted, and waiting for something else),
+  _superseded by NNNN_, _rejected_.
 - **The criteria** cited in the ADRs (D1, W2…) are the ones in
   [idea, criteria and constraints](../idea-criteria-constraints.md).
 
@@ -21,13 +22,16 @@ consequences. It avoids reopening, or silently undoing, a choice whose reason ha
 | [0008](0008-the-app-starts-again-by-itself.md)                | An open app starts again on a new release by itself            | accepted, 2026-12-27 |
 | [0009](0009-public-code-private-data.md)                      | The code is public, the data is not                            | accepted, 2026-12-27 |
 | [0010](0010-every-page-opens-from-the-phone.md)               | Every page opens from the phone                                | accepted, 2026-12-28 |
-| [0011](0011-trips-are-written-from-a-chat.md)                 | Trips are written from a chat, and their light is computed     | accepted, 2026-12-28 |
+| [0011](0011-trips-are-written-from-a-chat.md)                 | Trips are written from a chat, and their light is computed     | on hold, by 0020     |
 | [0012](0012-the-services-at-home-from-a-status-page.md)       | The services at home come from a status page                   | accepted, 2026-12-28 |
 | [0013](0013-a-few-news-that-end.md)                           | A few news a day, from the sites one reads                     | accepted, 2026-12-28 |
-| [0014](0014-parcels-from-the-mails.md)                        | Parcels come from the mails, and Claude reads them             | accepted, 2026-12-28 |
+| [0014](0014-parcels-from-the-mails.md)                        | Parcels come from the mails, and Claude reads them             | on hold, by 0020     |
 | [0015](0015-temperatures-put-right-by-the-stations-around.md) | The temperatures are put right by the stations around          | accepted, 2026-12-28 |
 | [0016](0016-when-to-leave-by-car-from-home.md)                | When to leave is asked to TomTom, by car and from home         | accepted, 2026-12-28 |
-| [0017](0017-what-there-is-to-eat-from-menu.md)                | What there is to eat comes from menu                           | accepted, 2026-12-28 |
+| [0017](0017-what-there-is-to-eat-from-menu.md)                | What there is to eat comes from menu                           | superseded by 0018   |
+| [0018](0018-what-there-is-to-eat-stays-in-menu.md)            | What there is to eat stays in menu                             | accepted, 2026-12-28 |
+| [0019](0019-a-strong-wind-is-told-by-its-gusts.md)            | A strong wind is told by its gusts                             | accepted, 2026-12-28 |
+| [0020](0020-what-an-ai-does-waits-for-one-at-home.md)         | What an AI does waits for one at home                          | accepted, 2026-12-28 |
 
 The map of the modules, their dependencies and the folders are in [architecture](../architecture.md).
 

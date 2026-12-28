@@ -1,7 +1,7 @@
 import type {
   Condition,
   ConditionLook,
-  IconName,
+  DayTile,
   Light,
   LinePart,
   LoadProblem,
@@ -9,14 +9,13 @@ import type {
   NoticeState,
   NoticeWishes,
   Parcel,
-  ShoppingItem,
   Sky,
   ThemeOption,
   Tint,
 } from '@models';
 
 /** The hue of each page, on the wheel of oklch; the one of the day changes with the sky. */
-const HUES = { DAY: 250, AGENDA: 305, NEWS: 95, TRIPS: 205, HOUSE: 55, KITCHEN: 130 } as const;
+const HUES = { DAY: 250, AGENDA: 305, NEWS: 95, TRIPS: 205, HOUSE: 55, MONEY: 165, HEALTH: 5 } as const;
 
 /** The pages, by what they are of: the sections, and the ones a tile of the day opens. */
 const PAGES = {
@@ -25,12 +24,13 @@ const PAGES = {
   NEWS: { path: '/notizie', label: 'Notizie', icon: 'news', hue: HUES.NEWS, isBright: true, opening: 'opening-news' },
   TRIPS: { path: '/oggi/viaggi', label: 'Viaggi', icon: 'plane', hue: HUES.TRIPS, opening: 'opening-trips' },
   HOUSE: { path: '/oggi/casa', label: 'Casa', icon: 'home', hue: HUES.HOUSE, opening: 'opening-house' },
-  KITCHEN: { path: '/oggi/cena', label: 'Cena', icon: 'kitchen', hue: HUES.KITCHEN, opening: 'opening-kitchen' },
+  MONEY: { path: '/soldi', label: 'Soldi', icon: 'coin', hue: HUES.MONEY, opening: 'opening-money' },
+  HEALTH: { path: '/oggi/salute', label: 'Salute', icon: 'heart', hue: HUES.HEALTH, opening: 'opening-health' },
 } as const satisfies Record<string, NavLink>;
 
 /**
- * The client's fixed values: the same on every device. Every fixed value is here, even one that a single file reads, so
- * each file holds one kind of thing: the architecture spec fails on a fixed value declared anywhere else.
+ * The client's fixed values: the same on every device. Every fixed value is in this folder, even one that a single file
+ * reads, so each file holds one kind of thing: the architecture spec fails on a fixed value declared anywhere else.
  */
 export const CONSTANTS = {
   /** Where the chosen theme is saved in the browser; public/theme.js reads the same key before the first paint. */
@@ -85,9 +85,13 @@ export const CONSTANTS = {
   HEADER_SPACE_PX: 84,
   PAGES,
   /** The sections: in the header on a wide screen, in the bar at the bottom on a phone. Each has a colour of its own. */
-  NAV_LINKS: [PAGES.TODAY, PAGES.AGENDA, PAGES.NEWS] satisfies readonly NavLink[],
-  /** The pages a tile of the day opens, and that lead back to it: the day stays the section they are in. */
-  SIDE_LINKS: [PAGES.TRIPS, PAGES.HOUSE, PAGES.KITCHEN] satisfies readonly NavLink[],
+  NAV_LINKS: [PAGES.TODAY, PAGES.AGENDA, PAGES.NEWS, PAGES.MONEY] satisfies readonly NavLink[],
+  /** The pages the day opens, and that lead back to it: the day stays the section they are in. */
+  SIDE_LINKS: [PAGES.TRIPS, PAGES.HOUSE, PAGES.HEALTH] satisfies readonly NavLink[],
+  /** The line of a tile that waits for an assistant at home, and the title of what has no tile. */
+  PAUSED: 'In pausa',
+  /** The pages that wait for an assistant at home, whatever is connected now. */
+  PAUSED_LINKS: [PAGES.MONEY, PAGES.HEALTH] satisfies readonly NavLink[],
   /** The deadlines, which are a part of the agenda. */
   DEADLINES_LINK: {
     path: PAGES.AGENDA.path,
@@ -96,6 +100,17 @@ export const CONSTANTS = {
     icon: 'deadlines',
     hue: HUES.AGENDA,
   } satisfies NavLink,
+  /** The parcels, which are a part of the page of home. */
+  PARCELS_LINK: { ...PAGES.HOUSE, label: 'Pacchi', icon: 'box' } satisfies NavLink,
+  /**
+   * The tiles of the day, in order: the ones there are in any case, the same with home when it has something to say, and
+   * all of them once somebody writes the others.
+   */
+  TILES: {
+    FEW: ['agenda', 'news'],
+    FIRST: ['agenda', 'house', 'news'],
+    ALL: ['agenda', 'deadlines', 'news', 'trips', 'house'],
+  } satisfies Record<string, readonly DayTile[]>,
   /** The colours of the agenda, and of the news. */
   AGENDA_TINT: { hue: HUES.AGENDA, chroma: 1, night: false } satisfies Tint,
   NEWS_TINT: { hue: HUES.NEWS, chroma: 1, night: false, isBright: true } satisfies Tint,
@@ -188,6 +203,8 @@ export const CONSTANTS = {
     SLICE_MS: 12 * 3_600_000,
     /** What the hours to leave at are made of, under the appointments that have one. */
     DEPARTURES_NOTE: 'Per l’ora di partenza conto il traffico previsto da TomTom, e 10 minuti per parcheggiare.',
+    /** What it says when nothing is due. */
+    NO_DEADLINES: 'Nessuna scadenza. Dettane una all’assistente.',
   },
   /** The days around today that have a name, from the one before it. */
   NEAR_DAYS: ['ieri', 'oggi', 'domani'],
@@ -222,14 +239,21 @@ export const CONSTANTS = {
     'ventiquattro',
   ],
   NEWS: {
-    /** What the page says when no site is connected, and until the first time the sites are asked. */
+    /** What the page says when no site is connected, and until one of them answers. */
     NOT_CONNECTED: { lead: 'Nessun sito collegato.', rest: 'Dimmi quali leggi.' },
     WAITING: { lead: 'Le sto raccogliendo,', rest: 'torna tra poco.' },
+    /** Why there is nothing then: NEWS.RETRY_MS in the api is the quarter of an hour. */
+    WAITING_WHY: 'I tuoi siti non hanno ancora risposto. Finché non lo fa almeno uno, ci riprovo ogni quarto d’ora.',
     /** What it says when the sites have nothing new, and when there is nothing left to read. */
     NOTHING: { lead: 'Niente di nuovo.', rest: 'Ci vediamo domattina.' },
     ALL_READ: { lead: 'Lette tutte.', rest: 'Ci vediamo domattina.' },
     /** The same, on a day with one story alone. */
     ONE_READ: { lead: 'Letta.', rest: 'Ci vediamo domattina.' },
+    /** Why there is nothing new: NEWS.FIRST_HOUR in the api is the hour. */
+    NOTHING_WHY:
+      'Nei siti che hanno risposto non c’è niente dell’ultimo giorno. Li guardo tutti ogni mattina, dopo le 6.',
+    /** How they are chosen without an assistant (choiceOf in the api). */
+    RULE: 'Per ora con una regola: la più nuova di ogni argomento, a turno, cinque al massimo. Quando in casa ci sarà un’AI, sceglierà quelle che ti interessano.',
     /** How fast a person reads. */
     WORDS_A_MINUTE: 200,
     /** How many of the stories read the browser remembers: many more than a day has. */
@@ -250,7 +274,7 @@ export const CONSTANTS = {
   /** The days whose sun can light a day, from it: the one before, the day itself, and the one after. */
   SUNS_OF_A_DAY: [-1, 0, 1],
   /** What the page of the trips says when there is none. */
-  NO_TRIP: { lead: 'Nessun viaggio in vista.', rest: 'Raccontane uno a Claude.' },
+  NO_TRIP: { lead: 'Nessun viaggio in vista.', rest: 'Raccontane uno all’assistente.' },
   /** The stars over the horizon drawn for the trips, by night. */
   HORIZON_STARS: [
     { x: 58, y: 84, radius: 2 },
@@ -266,8 +290,7 @@ export const CONSTANTS = {
     /** What the page says when all is well, and when nothing answers. */
     ALL_WELL: { lead: 'Tutto funziona.', rest: 'Non c’è niente da fare.' },
     ALL_DOWN: { lead: 'È tutto fermo.', rest: 'Guarda prima la rete.' },
-    /** What the page says when no status page is connected, and when the one connected has nothing in it. */
-    NOT_CONNECTED: { lead: 'Casa non è collegata.', rest: 'Serve una pagina di stato.' },
+    /** What the page says when the status page has nothing in it. */
     EMPTY: { lead: 'La pagina di stato è vuota.', rest: 'Aggiungi i servizi da guardare.' },
     /** What the page says when nobody looks at the services any more. */
     ALL_UNWATCHED: { lead: 'Non so come sta casa.', rest: 'Uptime Kuma non controlla più i servizi.' },
@@ -279,33 +302,6 @@ export const CONSTANTS = {
     /** The windows of the house until somebody says how many they are. */
     WINDOWS: 4,
   },
-  KITCHEN: {
-    /** What the page says when menu is not connected, and when nothing is planned for the evening. */
-    NOT_CONNECTED: { lead: 'Cena non è collegata.', rest: 'Serve l’app menu.' },
-    NOT_PLANNED: 'Stasera si improvvisa.',
-    /** And when nobody knows, because menu does not answer. */
-    UNKNOWN: 'Non so cosa si mangia.',
-    /** What it says of the next days, when nothing is planned for them and when nobody knows. */
-    NOTHING_AHEAD: 'Per i prossimi giorni non c’è ancora niente.',
-    UNKNOWN_AHEAD: 'Dei prossimi giorni non so ancora niente.',
-    /** How many days the plan has, from the first one menu told of. */
-    DAYS: 7,
-    /** The minute of the day after which the lunch of today is over. */
-    LUNCH_ENDS: 15 * 60,
-    /** The most letters of the main dish in the sentence, and of what goes with it next to its time. */
-    DISH_LETTERS: 48,
-    SIDES_LETTERS: 44,
-    /** The parts of a shop, in the order of the list, and how menu calls them. */
-    PLACES: {
-      produce: { title: 'Frutta e verdura', icon: 'carrot' },
-      dairy_and_eggs: { title: 'Latticini, formaggi e uova', icon: 'egg' },
-      shelf: { title: 'Scaffale', icon: 'basket' },
-      meat_and_fish: { title: 'Carne e pesce', icon: 'fish' },
-      asian_shop: { title: 'Negozio asiatico', icon: 'bowl' },
-    } satisfies Partial<Record<ShoppingItem['aisle'], { title: string; icon: IconName }>>,
-    /** Where to look for what is usually at home, before it is bought. */
-    AT_HOME: { title: 'Da controllare in casa', icon: 'home' },
-  },
   PARCELS: {
     /** How far a parcel is, in order, and how the page says it: its road has a bar for each. */
     STEPS: {
@@ -316,7 +312,12 @@ export const CONSTANTS = {
     } satisfies Record<Parcel['step'], string>,
     /** The most letters of their names in a sentence. */
     NAMES_LETTERS: 60,
+    /** What the page says when none is on its way: in its list, and at its top when home has nothing else to say. */
+    NONE: 'Nessun pacco in arrivo. L’assistente può cercarli nelle tue mail.',
+    NOTHING: { lead: 'Nessun pacco in arrivo.', rest: 'Niente da aspettare.' },
   },
+  /** The columns drawn for the money: where the first starts, how far the next one is, and how tall each is. */
+  COLUMNS: { LEFT: 14, STEP: 28, HEIGHTS: [52, 68, 58, 80, 96] },
   /** The front of the house: where its windows can be, the part of its place each takes, and the widest one. */
   FACADE: { LEFT: 84, TOP: 97, WIDTH: 56, HEIGHT: 52, SHARE: 8 / 13, WIDEST: 24 },
   /** The lines of the sheet drawn for the deadlines: how far down each is, and how long. */
@@ -408,47 +409,4 @@ export const CONSTANTS = {
       { along: 0.94, radius: 23, warm: false },
     ],
   },
-  /** The drawings of the icons, on a square of 24 (Tabler Icons, MIT; `shower`, `drizzle` and `storm` redrawn). */
-  ICONS: {
-    sun: 'M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M3 12h1m8-9v1m8 8h1m-9 8v1M5.6 5.6l.7.7m12.1-.7l-.7.7m0 11.4l.7.7m-12.1-.7l-.7.7',
-    moon: 'M12 3h.393a7.5 7.5 0 0 0 7.92 12.446A9 9 0 1 1 12 2.992z',
-    partly:
-      'M12 3v1M18.4 5.6l-.7.7M21 12h-1M5.6 5.6l.7.7M8.2 10.2a4 4 0 0 1 7.6 1.1M7.5 20a3.5 3.5 0 0 1 0-7a4.3 4.3 0 0 1 8.2 1h.8a3 3 0 0 1 0 6z',
-    cloud:
-      'M6.657 18C4.085 18 2 15.993 2 13.517s2.085-4.482 4.657-4.482c.393-1.762 1.794-3.2 3.675-3.773s3.956-.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486S20.449 18 18.535 18z',
-    drizzle: 'M7 18a4.6 4.4 0 0 1 0-9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7M10.5 15l-.5 2M14.5 17.5l-.5 2',
-    shower:
-      'M12 2v1M18.4 4.6l-.7.7M21 11h-1M5.6 4.6l.7.7M8.2 9.2a4 4 0 0 1 7.6 1.1M7.5 17.5a3 3 0 0 1 0-6a4.3 3.9 0 0 1 8.2.9h.8a2.55 2.55 0 0 1 0 5.1zM10 20.5L9.5 22M14.5 20.5L14 22',
-    rain: 'M7 18a4.6 4.4 0 0 1 0-9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7M11 13v2m0 3v2m4-5v2m0 3v2',
-    storm: 'M7 18a4.6 4.4 0 0 1 0-9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1M13 14l-2 4h3l-2 4',
-    snow: 'M7 18a4.6 4.4 0 0 1 0-9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7M11 15v.01m0 3v.01m0 3v.01m4-4v.01m0 3v.01',
-    fog: 'M5 5h3m4 0h9M3 10h11m4 0h1M5 15h5m4 0h7M3 20h9m4 0h3',
-    calendar:
-      'M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM16 3v4M8 3v4M4 11h16M11 15h1M12 15v3',
-    deadlines: 'M3.5 5.5L5 7l2.5-2.5M3.5 11.5L5 13l2.5-2.5M3.5 17.5L5 19l2.5-2.5M11 6h9M11 12h9M11 18h9',
-    news: 'M16 6h3a1 1 0 0 1 1 1v11a2 2 0 0 1-4 0V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v12a3 3 0 0 0 3 3h11M8 8h4M8 12h4M8 16h4',
-    tune: 'M12 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0M4 6h8M16 6h4M6 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M4 12h2M10 12h10M15 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M4 18h11M19 18h1',
-    close: 'M18 6L6 18M6 6l12 12',
-    search: 'M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6',
-    contrast: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 3v18M12 9l4.65-4.65M12 14.3l7.37-7.37M12 19.6l8.85-8.85',
-    back: 'M5 12h14M5 12l6 6M5 12l6-6',
-    plane: 'M16 10h4a2 2 0 0 1 0 4h-4l-4 7H9l2-7H7l-2 2H2l2-4l-2-4h3l2 2h4L9 3h3z',
-    car: 'M5 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0M15 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0M5 17H3v-6l2-5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0H9m-6-6h15m-6 0V6',
-    bed: 'M5 9a2 2 0 1 0 4 0a2 2 0 1 0-4 0M22 17v-3H2M2 8v9M12 14h10v-2a3 3 0 0 0-3-3h-7z',
-    note: 'M13 20l7-7M13 20v-6a1 1 0 0 1 1-1h6V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z',
-    home: 'M5 12H3l9-9l9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6',
-    kitchen: 'M19 3v12h-5c-.023-3.681 .184-7.406 5-12m0 12v6h-1v-3m-10-14v17m-3-17v3a3 3 0 1 0 6 0v-3',
-    carrot:
-      'M3 21s9.834-3.489 12.684-6.34a4.487 4.487 0 0 0 0-6.344a4.483 4.483 0 0 0-6.342 0c-2.86 2.861-6.347 12.689-6.347 12.689l.005-.005M9 13l-1.5-1.5M16 14l-2-2M22 8s-1.14-2-3-2c-1.406 0-3 2-3 2s1.14 2 3 2s3-2 3-2M16 2s-2 1.14-2 3s2 3 2 3s2-1.577 2-3c0-1.86-2-3-2-3',
-    egg: 'M19 14.083c0 4.154-2.966 6.74-7 6.917c-4.2 0-7-2.763-7-6.917c0-5.538 3.5-11.09 7-11.083c3.5 .007 7 5.545 7 11.083',
-    basket:
-      'M10 14a2 2 0 1 0 4 0a2 2 0 0 0-4 0M5.001 8h13.999a2 2 0 0 1 1.977 2.304l-1.255 7.152a3 3 0 0 1-2.966 2.544h-9.512a3 3 0 0 1-2.965-2.544l-1.255-7.152a2 2 0 0 1 1.977-2.304M17 10l-2-6M7 10l2-6',
-    fish: 'M16.69 7.44a6.973 6.973 0 0 0-1.69 4.56c0 1.747 .64 3.345 1.699 4.571M2 9.504c7.715 8.647 14.75 10.265 20 2.498c-5.25-7.761-12.285-6.142-20 2.504M18 11v.01M11.5 10.5c-.667 1-.667 2 0 3',
-    bowl: 'M4 11h16a1 1 0 0 1 1 1v.5c0 1.5-2.517 5.573-4 6.5v1a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-1c-1.687-1.054-4-5-4-6.5v-.5a1 1 0 0 1 1-1zM19 7l-14 1M19 2l-14 3',
-    window: 'M12 3c-3.866 0-7 3.272-7 7v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10c0-3.728-3.134-7-7-7M5 13h14M12 3v18',
-    out: 'M17 7L7 17M8 7h9v9',
-    down: 'M6 9l6 6l6-6',
-    offline:
-      'M12 18h.01M9.172 15.172a4 4 0 0 1 5.656 0M6.343 12.343a7.963 7.963 0 0 1 3.864-2.14m4.163.155a7.965 7.965 0 0 1 3.287 2M3.515 9.515A12 12 0 0 1 7.059 7.06m3.101-.92a12 12 0 0 1 10.325 3.374M3 3l18 18',
-  } satisfies Record<IconName, string>,
 } as const;

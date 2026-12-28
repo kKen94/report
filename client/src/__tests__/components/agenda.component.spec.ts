@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { CONSTANTS } from '@constants';
+import { CONSTANTS, PAUSES } from '@constants';
 import { DENTIST } from '../mocks/appointment.mock';
 import { AGENDA_ANSWER } from '../mocks/report.mock';
 import { type OpenPage, openPage } from '../support/open-page';
@@ -126,13 +126,36 @@ describe('Given the page of the agenda', () => {
     expect(textsOf(page, '#calendars')).toEqual(expected);
   });
 
-  it('Then without deadlines it says how to have one', async () => {
+  it.each([
+    ['how to have one', true, [], 'Nessuna scadenza. Dettane una all’assistente.'],
+    [
+      'that they wait for an assistant, and that until then they can go in the calendar',
+      false,
+      AGENDA_ANSWER.calendars,
+      `${PAUSES.DEADLINES} Intanto segnale in calendario: le trovi tra gli impegni.`,
+    ],
+    [
+      'to connect a calendar first, when there is none for them to go in',
+      false,
+      [],
+      `${PAUSES.DEADLINES} Intanto collega un calendario, e segnale lì.`,
+    ],
+  ])('Then without deadlines it says %s', async (_case, assistant, calendars, line) => {
     expect.assertions(1);
     const page = await openPage('/agenda');
 
-    await page.give(sampleAnswer());
+    await page.give(sampleAnswer({ assistant, calendars }));
 
-    expect(textsOf(page, '#scadenze li')).toEqual(['Nessuna scadenza. Dettane una a Claude.']);
+    expect(textsOf(page, '#scadenze li')).toEqual([line]);
+  });
+
+  it('Then the ones written before are there without an assistant too', async () => {
+    expect.assertions(1);
+    const page = await openPage('/agenda');
+
+    await page.give({ ...AGENDA_ANSWER, assistant: false });
+
+    expect(textsOf(page, '#scadenze li')).toEqual(['Pagare il bollo Domani', 'Libri Fatta. Sono tre']);
   });
 
   describe('When the report does not arrive', () => {

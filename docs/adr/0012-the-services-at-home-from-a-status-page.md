@@ -35,3 +35,6 @@ house: lit when nothing in it is down.
   stopped the page says that nobody looks at it, and not that it is down, nor that it is well.
 - Nothing is saved: after a restart the first look asks again, within a second.
 - When Uptime Kuma itself does not answer, the page and the morning notice say so, and no window is lit.
+- Whoever gets the alarms of Uptime Kuma on the phone may not need them twice. Without a status page nothing in the app
+  asks for one: Casa is the page of the parcels alone, and while these are on hold too it has no tile, and waits with
+  the rest ([0020](0020-what-an-ai-does-waits-for-one-at-home.md)).

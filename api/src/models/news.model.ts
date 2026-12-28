@@ -47,7 +47,7 @@ export interface NewsDay {
 
 /** The news in the report. */
 export interface News {
-  /** `null` until the sites have been asked for the first time. */
+  /** `null` until a site answers: the first time, and on the morning after a day without stories. */
   gatheredAt: Date | null;
   stories: ChosenStory[];
 }
@@ -58,8 +58,8 @@ export interface ChosenStory extends Omit<Story, 'text' | 'publishedAt'> {
   why: string | null;
 }
 
-/** A story of the day, as Claude reads it: what the site has not said is left out. */
-export interface ClaudeStory extends Pick<Story, 'id' | 'topic' | 'site' | 'title' | 'publishedAt'> {
+/** A story of the day, as the assistant reads it: what the site has not said is left out. */
+export interface AssistantStory extends Pick<Story, 'id' | 'topic' | 'site' | 'title' | 'publishedAt'> {
   text?: string;
   /** Whether it is one of the ones to read. */
   isChosen: boolean;

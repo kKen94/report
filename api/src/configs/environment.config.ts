@@ -23,7 +23,6 @@ export function loadEnvironment(source: Readonly<Record<string, string | undefin
   }
   const { NODE_ENV, PORT, LOG_LEVEL, APP_VERSION, REPORT_DATABASE_URL, REPORT_CLIENT_DIR, REPORT_PUBLIC_URL } =
     parsed.data;
-  const { REPORT_MENU_URL, REPORT_MENU_PAGES_URL } = parsed.data;
   return {
     nodeEnv: NODE_ENV,
     port: PORT,
@@ -38,9 +37,5 @@ export function loadEnvironment(source: Readonly<Record<string, string | undefin
     publicUrl: REPORT_PUBLIC_URL,
     // An empty one is none.
     statusPageUrl: parsed.data.REPORT_STATUS_PAGE_URL || undefined,
-    menu:
-      REPORT_MENU_URL === undefined
-        ? undefined
-        : { address: REPORT_MENU_URL, pages: REPORT_MENU_PAGES_URL ?? REPORT_MENU_URL },
   };
 }

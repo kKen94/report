@@ -1,4 +1,4 @@
-import { CONSTANTS } from '@constants';
+import { CONSTANTS, PAUSES } from '@constants';
 import type { House, HousePage, HouseTile, Report, RowSection, ServiceGroup, WindowLight } from '@models';
 import { isFresh, updatedOf } from './freshness.helper';
 import { groupLineOf, houseWordsOf, isStopped, isUnwatched } from './house-words.helper';
@@ -11,18 +11,21 @@ import { sinceWhen, wallClockOf } from './wall-clock.helper';
  *
  * @param report - the report.
  * @param now - the moment it is.
- * @returns the page; without a status page, that one is needed.
+ * @returns the page; without a status page it is of the parcels alone.
  */
 export function housePageOf(report: Report, now: number): HousePage {
   const timeZone = zoneOf(report);
   const { house, parcels } = report;
   const { day: today } = wallClockOf(now, timeZone);
   const windows = windowsOf(house, now);
+  const pause = isHousePaused(report) ? PAUSES.HOUSE : undefined;
   const page = {
-    words: houseWordsOf(house, now, timeZone, parcelWordsOf(parcels, today)),
+    words: pause?.words ?? houseWordsOf(house, now, timeZone, parcelWordsOf(parcels, today)),
+    pause,
     windows,
     hasBox: isBoxDay(parcels, today),
     parcels: parcelRowsOf(parcels, today),
+    noParcels: report.hasAssistant ? CONSTANTS.PARCELS.NONE : PAUSES.PARCELS,
   };
   if (!house) return { ...page, fact: undefined, services: undefined, updated: undefined, address: undefined };
   const { address, groups, readAt } = house;
@@ -55,7 +58,8 @@ export function houseTileOf(report: Report, now: number): HouseTile {
   const timeZone = zoneOf(report);
   const { day: today } = wallClockOf(now, timeZone);
   const next = parcelWordsOf(parcels, today)?.lead;
-  const lines = house === undefined ? [next ?? 'Nessun controllo collegato.'] : [stateOf(house, now, timeZone), next];
+  const nothing = isHousePaused(report) ? CONSTANTS.PAUSED : CONSTANTS.PARCELS.NOTHING.lead;
+  const lines = house === undefined ? [next ?? nothing] : [stateOf(house, now, timeZone), next];
   return {
     line: lines
       .filter(line => line !== undefined)
@@ -64,6 +68,16 @@ export function houseTileOf(report: Report, now: number): HouseTile {
     windows: windowsOf(house, now),
     hasBox: isBoxDay(parcels, today),
   };
+}
+
+/**
+ * Says whether home has nothing to show: no status page is connected, no parcel was written, and nobody can write one.
+ *
+ * @param report - the report.
+ * @returns whether it waits, with what else needs an assistant.
+ */
+export function isHousePaused({ house, parcels, hasAssistant }: Report): boolean {
+  return house === undefined && parcels.length === 0 && !hasAssistant;
 }
 
 /**

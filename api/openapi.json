@@ -26,11 +26,11 @@
     },
     {
       "name": "Deadline",
-      "description": "What there is to do by a day: Claude writes it, the app ticks it off."
+      "description": "What there is to do by a day: the assistant writes it, the app ticks it off."
     },
     {
       "name": "Parcel",
-      "description": "What is on its way: Claude writes it, the app says when it has arrived."
+      "description": "What is on its way: the assistant writes it, the app says when it has arrived."
     },
     {
       "name": "Notice",
@@ -695,26 +695,6 @@
           "deadlines"
         ]
       },
-      "DishDto": {
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "minutes": {
-            "minimum": 0,
-            "type": "integer"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "title",
-          "minutes"
-        ]
-      },
       "HeadlineDto": {
         "properties": {
           "from": {
@@ -869,141 +849,6 @@
           "code",
           "name",
           "message"
-        ]
-      },
-      "MealDto": {
-        "properties": {
-          "servings": {
-            "minimum": 1,
-            "type": "integer"
-          },
-          "dishes": {
-            "items": {
-              "$ref": "#/components/schemas/DishDto"
-            },
-            "type": "array"
-          }
-        },
-        "type": "object",
-        "required": [
-          "servings",
-          "dishes"
-        ]
-      },
-      "MealDayDto": {
-        "properties": {
-          "day": {
-            "oneOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "format": "date-time",
-                "type": "string"
-              }
-            ]
-          },
-          "lunch": {
-            "$ref": "#/components/schemas/MealDto"
-          },
-          "dinner": {
-            "$ref": "#/components/schemas/MealDto"
-          }
-        },
-        "type": "object",
-        "required": [
-          "day"
-        ]
-      },
-      "ShoppingItemDto": {
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "namePlural": {
-            "type": "string"
-          },
-          "pieces": {
-            "type": "number"
-          },
-          "aisle": {
-            "type": "string",
-            "enum": [
-              "produce",
-              "dairy_and_eggs",
-              "shelf",
-              "meat_and_fish",
-              "asian_shop",
-              "at_home",
-              "not_bought"
-            ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "to_check",
-              "to_buy"
-            ]
-          },
-          "recipeId": {
-            "type": "string"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "aisle",
-          "status"
-        ]
-      },
-      "KitchenDto": {
-        "properties": {
-          "address": {
-            "type": "string"
-          },
-          "readAt": {
-            "oneOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "format": "date-time",
-                "type": "string"
-              }
-            ]
-          },
-          "from": {
-            "oneOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "format": "date-time",
-                "type": "string"
-              }
-            ]
-          },
-          "days": {
-            "items": {
-              "$ref": "#/components/schemas/MealDayDto"
-            },
-            "type": "array"
-          },
-          "shopping": {
-            "items": {
-              "$ref": "#/components/schemas/ShoppingItemDto"
-            },
-            "type": "array"
-          }
-        },
-        "type": "object",
-        "required": [
-          "address",
-          "days",
-          "shopping"
         ]
       },
       "StoryDto": {
@@ -1399,12 +1244,48 @@
           },
           "chance": {
             "type": "integer"
+          },
+          "gusts": {
+            "type": "integer"
           }
         },
         "type": "object",
         "required": [
           "from",
           "condition"
+        ]
+      },
+      "WindDto": {
+        "properties": {
+          "from": {
+            "oneOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "format": "date-time",
+                "type": "string"
+              }
+            ]
+          },
+          "to": {
+            "oneOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "format": "date-time",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "from",
+          "to"
         ]
       },
       "WeatherDto": {
@@ -1436,6 +1317,12 @@
             },
             "type": "array"
           },
+          "winds": {
+            "items": {
+              "$ref": "#/components/schemas/WindDto"
+            },
+            "type": "array"
+          },
           "headlines": {
             "items": {
               "$ref": "#/components/schemas/HeadlineDto"
@@ -1448,6 +1335,7 @@
           "readAt",
           "hours",
           "days",
+          "winds",
           "headlines"
         ]
       },
@@ -1552,11 +1440,11 @@
           "house": {
             "$ref": "#/components/schemas/HouseDto"
           },
-          "kitchen": {
-            "$ref": "#/components/schemas/KitchenDto"
-          },
           "news": {
             "$ref": "#/components/schemas/NewsDto"
+          },
+          "assistant": {
+            "type": "boolean"
           }
         },
         "type": "object",
@@ -1567,7 +1455,8 @@
           "days",
           "deadlines",
           "parcels",
-          "trips"
+          "trips",
+          "assistant"
         ]
       }
     }

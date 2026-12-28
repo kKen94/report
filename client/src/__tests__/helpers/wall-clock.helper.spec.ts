@@ -58,10 +58,12 @@ describe('Given the clock on the wall of a place', () => {
     [24, 'fino a mezzanotte'],
     [25, 'fino a domani all’una'],
     [33, 'fino a domani alle 9'],
-    [48, 'fino a mercoledì'],
-    [24 * 6, 'fino a domenica'],
-    [24 * 7, 'fino al 4 gennaio'],
-    [24 * 11, 'fino all’8 gennaio'],
+    [48, 'fino a domani a mezzanotte'],
+    [49, 'fino a mercoledì'],
+    [24 * 3, 'fino a mercoledì'],
+    [24 * 7, 'fino a domenica'],
+    [24 * 7 + 1, 'fino al 4 gennaio'],
+    [24 * 12, 'fino all’8 gennaio'],
   ])('Then something that ends at hour %i of Monday goes on %s', (hour, text) => {
     expect.assertions(1);
 

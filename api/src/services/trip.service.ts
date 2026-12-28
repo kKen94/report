@@ -4,7 +4,7 @@ import { NotFoundError, type Trip, type TripChanges, type TripDraft } from '@mod
 import { tripRepository } from '@repositories';
 import { placeService } from './place.service.ts';
 
-/** The trips: Claude writes them, from what the person says or from a booking, and the app shows them. */
+/** The trips: the assistant writes them, from what the person says or from a booking, and the app shows them. */
 export class TripService {
   /**
    * @param now - the moment they are read at.

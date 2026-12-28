@@ -18,7 +18,9 @@
   />
 }
 
-@if (page(); as page) {
+@if (page()?.pause; as pause) {
+  <report-pause [pause]="pause" />
+} @else if (page(); as page) {
   <div
     class="grid grid-cols-[minmax(0,1fr)] gap-[34px] px-4 pt-7 desk:grid-cols-[repeat(2,minmax(0,1fr))] desk:gap-11 desk:px-0 desk:pt-[34px]"
   >

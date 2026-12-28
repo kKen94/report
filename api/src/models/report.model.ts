@@ -1,7 +1,6 @@
 import type { AgendaDay, Calendar } from './appointment.model.ts';
 import type { Deadline } from './deadline.model.ts';
 import type { House } from './house.model.ts';
-import type { Kitchen } from './kitchen.model.ts';
 import type { News } from './news.model.ts';
 import type { Parcel } from './parcel.model.ts';
 import type { Place } from './place.model.ts';
@@ -27,8 +26,8 @@ export interface Report {
   trips: ReportTrip[];
   /** `null` when no status page is connected. */
   house: House | null;
-  /** `null` when menu is not connected. */
-  kitchen: Kitchen | null;
   /** `null` when there are no sites to read. */
   news: News | null;
+  /** Whether an assistant is connected, over MCP: it writes the deadlines, the parcels and the trips. */
+  assistant: boolean;
 }

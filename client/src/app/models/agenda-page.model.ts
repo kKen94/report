@@ -21,4 +21,6 @@ export interface AgendaPage {
    */
   notes: readonly string[];
   deadlines: readonly TickRow[];
+  /** What to say instead of the deadlines, when there are none. */
+  noDeadlines: string;
 }

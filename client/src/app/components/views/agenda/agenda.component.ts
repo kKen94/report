@@ -7,7 +7,7 @@ import { ClockService, ReportService, TintService } from '@services';
 
 /**
  * Agenda: how much time is free and what comes next, the appointments of the week a day at a time, and the deadlines,
- * which Claude writes and the person ticks.
+ * which an assistant writes and the person ticks.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,

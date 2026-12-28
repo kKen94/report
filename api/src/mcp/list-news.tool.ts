@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { CONSTANTS } from '@constants';
-import { toClaudeNews } from '@mappers';
+import { toAssistantNews } from '@mappers';
 import type { McpTool } from '@models';
-import { claudeStorySchema } from '@schemas';
+import { assistantStorySchema } from '@schemas';
 import { newsService } from '@services';
 
 /** `list_news`: what the person's sites had this morning. */
@@ -19,7 +19,7 @@ export class ListNewsTool implements McpTool {
   readonly outputSchema = z.object({
     day: z.string().describe('The day they are of, as YYYY-MM-DD.'),
     gatheredAt: z.string().describe('When the sites were asked, in ISO 8601.'),
-    stories: z.array(claudeStorySchema).describe('The stories, the newest first.'),
+    stories: z.array(assistantStorySchema).describe('The stories, the newest first.'),
   });
   readonly annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
 
@@ -28,7 +28,7 @@ export class ListNewsTool implements McpTool {
    * @throws NotFoundError when there are none yet.
    */
   async run(): Promise<z.output<ListNewsTool['outputSchema']>> {
-    return this.outputSchema.parse(toClaudeNews(await newsService.list()));
+    return this.outputSchema.parse(toAssistantNews(await newsService.list()));
   }
 }
 

@@ -1,6 +1,6 @@
 import type { NewsAnswer } from '@models';
 
-/** The news of the Monday of the samples, gathered a minute after six: Claude has chosen the first one. */
+/** The news of the Monday of the samples, gathered a minute after six: somebody has chosen the first one. */
 export const NEWS: NewsAnswer = {
   gatheredAt: '2026-12-28T05:01:00.000Z',
   stories: [

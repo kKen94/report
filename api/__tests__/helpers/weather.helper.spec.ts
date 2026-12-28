@@ -28,19 +28,21 @@ function between(from: number, to: number, hour: Partial<ForecastHour>): (index:
 
 describe('Given a forecast', () => {
   describe('When it is turned into the weather', () => {
-    it('Then it has 72 hours and all its days, from the midnight of today, rounded as people say them', () => {
-      expect.assertions(5);
+    it('Then it has all its hours and its days, from the midnight of today, rounded as people say them', () => {
+      expect.assertions(6);
 
       const { readAt, hours, days, headlines } = read(sampleForecast());
 
       expect(readAt).toEqual(at(8));
-      expect(hours).toHaveLength(72);
-      expect(hours[0]).toEqual({ from: at(0), condition: 'clear', temperature: 8, chance: 0 });
+      expect(hours).toHaveLength(168);
+      expect(hours[0]).toEqual({ from: at(0), condition: 'clear', temperature: 8, chance: 0, gusts: 10 });
       expect(days.map(({ day, low, high }) => ({ day, low, high })).slice(0, 2)).toEqual([
         { day: '2027-01-04', low: 2, high: 9 },
         { day: '2027-01-05', low: 2, high: 9 },
       ]);
       expect(headlines.at(0)).toEqual({ from: at(0), lead: 'Cielo pulito stanotte.', rest: 'Oggi c’è il sole.' });
+      // The sentences are of three days: the sunset of the third is the last thing that changes them.
+      expect(headlines.at(-1)?.from).toEqual(at(48 + 16.75));
     });
 
     it('Then a temperature just below zero is a zero, and not a negative one', () => {
@@ -54,12 +56,12 @@ describe('Given a forecast', () => {
 
       const { hours, days } = read(
         sampleForecast(
-          () => ({ temperature: null, chance: null, clouds: null, code: null }),
+          () => ({ temperature: null, chance: null, clouds: null, code: null, gusts: null }),
           () => ({ low: null, high: null }),
         ),
       );
 
-      expect(hours[20]).toEqual({ from: at(20), condition: 'cloud', temperature: null, chance: null });
+      expect(hours[20]).toEqual({ from: at(20), condition: 'cloud', temperature: null, chance: null, gusts: null });
       expect(days[0]).toMatchObject({ low: null, high: null });
       expect(hours.at(-1)?.chance).toBeNull();
     });
@@ -128,6 +130,48 @@ describe('Given a forecast', () => {
       expect.assertions(1);
 
       expect(weatherOf({ readAt: at(8), forecast: sampleForecast() }, ROME, at(8 * 24))).toBeNull();
+    });
+  });
+
+  describe('When the wind is strong', () => {
+    /**
+     * @param gusts - the strongest gust of each hour from the noon on, in km/h.
+     * @returns the winds of that weather: the hours from the first midnight they begin and end at.
+     */
+    const windsWith = (gusts: readonly number[]): [number, number][] =>
+      // The moment 13:00 has the strongest gust from 12:00 to 13:00.
+      read(sampleForecast(index => ({ gusts: gusts[index - 13] ?? 10 }))).winds.map(({ from, to }) => [
+        (from - at(0).getTime()) / CONSTANTS.HOUR_MS,
+        (to - at(0).getTime()) / CONSTANTS.HOUR_MS,
+      ]);
+
+    it.each<[string, number[], [number, number][]]>([
+      ['a gust just under it', [61.4], []],
+      ['a strong hour', [61.6], [[12, 13]]],
+      ['weaker hours in the middle, that do not let it drop', [30, 65, 50, 50, 65, 50], [[13, 17]]],
+      ['more than three days of it', Array.from({ length: 80 }, () => 65), [[12, 92]]],
+      [
+        'an hour in which it drops',
+        [65, 49, 65],
+        [
+          [12, 13],
+          [14, 15],
+        ],
+      ],
+    ])('Then with %s it says from when to when', (_case, gusts, expected) => {
+      expect.assertions(1);
+
+      expect(windsWith(gusts)).toEqual(expected);
+    });
+
+    it('Then a forecast saved by a release that did not ask for the gusts has none, and no wind', () => {
+      expect.assertions(2);
+
+      const { hours, ...rest } = sampleForecast();
+      const { hours: read72, winds } = read({ ...rest, hours: hours.map(({ gusts: _, ...hour }) => hour) });
+
+      expect(read72.every(({ gusts }) => gusts === null)).toBe(true);
+      expect(winds).toEqual([]);
     });
   });
 
@@ -231,7 +275,13 @@ describe('Given a forecast', () => {
         current: { at: at(9.25).getTime() / 1_000, code: null, clouds: null, temperature: null },
       };
 
-      expect(read(forecast).hours[9]).toEqual({ from: at(9), condition: 'clear', temperature: 8, chance: 0 });
+      expect(read(forecast).hours[9]).toEqual({
+        from: at(9),
+        condition: 'clear',
+        temperature: 8,
+        chance: 0,
+        gusts: 10,
+      });
     });
   });
 

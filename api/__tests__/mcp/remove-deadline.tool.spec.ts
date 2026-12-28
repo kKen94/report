@@ -5,7 +5,7 @@ import { sampleDeadline } from '../support/sample-report.ts';
 
 // The service is replaced here, at the tool's edge.
 describe('Given the remove_deadline tool', () => {
-  it('Then the deadline is taken out, and Claude reads the one that was there', async () => {
+  it('Then the deadline is taken out, and the assistant reads the one that was there', async () => {
     expect.assertions(2);
     const remove = vi.spyOn(deadlineService, 'remove').mockResolvedValue(sampleDeadline());
 

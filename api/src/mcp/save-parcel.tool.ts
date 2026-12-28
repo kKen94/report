@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import { toClaudeParcel } from '@mappers';
+import { toAssistantParcel } from '@mappers';
 import type { McpTool } from '@models';
 import { parcelInputSchema, parcelSchema } from '@schemas';
 import { parcelService } from '@services';
@@ -28,7 +28,7 @@ export class SaveParcelTool implements McpTool {
    * @throws NotFoundError when there is none with that id, or the one that is said to have arrived was never written.
    */
   async run(parcel: z.output<SaveParcelTool['inputSchema']>): Promise<z.output<SaveParcelTool['outputSchema']>> {
-    return this.outputSchema.parse(toClaudeParcel(await parcelService.save(parcel)));
+    return this.outputSchema.parse(toAssistantParcel(await parcelService.save(parcel)));
   }
 }
 

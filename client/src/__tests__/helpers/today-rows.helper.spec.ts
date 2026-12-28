@@ -3,7 +3,7 @@ import type { Report, Weather } from '@models';
 import { dayRowsOf, hourRowsOf, readingAt, soonRowsOf, tomorrowReading } from '../../app/helpers/today-rows.helper';
 import { CALL, CHECK_UP, DENTIST, NIGHT_TRAIN, PARTY, TOMORROW } from '../mocks/appointment.mock';
 import { ROME } from '../mocks/place.mock';
-import { appointment, atHourOf, isoAt, sampleReport, sampleWeather } from '../support/sample-report';
+import { appointment, atHourOf, isoAt, sampleReport, sampleWeather, windyWeather } from '../support/sample-report';
 
 /**
  * @param report - a report.
@@ -156,6 +156,72 @@ describe('Given what comes next', () => {
     ]);
   });
 
+  it.each([
+    ['to come', 10, false, ['appointment | 11:30 | Chiamata', 'wind | 14:00 | Vento forte fino a domani alle 2']],
+    ['that blows already', 15, false, ['wind | - | Vento forte fino a domani alle 2']],
+    ['of the night, under tomorrow', 19, true, ['wind | - | Vento forte fino alle 2']],
+    ['that drops at this very hour', 26, false, []],
+    ['that has dropped', 27, false, []],
+  ])('Then a strong wind %s has its line', (_case, hour, isTomorrow, rows) => {
+    expect.assertions(1);
+    const windy = sampleReport({
+      weather: windyWeather(14, 26),
+      days: [{ day: '2026-12-28', appointments: [appointment('Chiamata', [11.5, 12])] }],
+    });
+
+    expect(soonAt(windy, hour, isTomorrow)).toEqual(rows);
+  });
+
+  it('Then a wind that begins at midnight is of the day after', () => {
+    expect.assertions(2);
+    const windy = sampleReport({ weather: windyWeather(24, 30), days: [] });
+
+    expect(soonAt(windy, 19)).toEqual([]);
+    expect(soonAt(windy, 19, true)).toEqual(['wind | 0:00 | Vento forte fino alle 6']);
+  });
+
+  it.each([
+    [
+      'an hour less, what begins at the midnight after is of tomorrow',
+      { day: '2027-03-28', from: '2027-03-27T23:00:00Z' },
+      { day: '2027-03-29', from: '2027-03-28T22:00:00Z' },
+      '2027-03-28T22:00:00Z',
+      [],
+    ],
+    [
+      'an hour more, what begins in its last one is still of today',
+      { day: '2027-10-31', from: '2027-10-30T22:00:00Z' },
+      { day: '2027-11-01', from: '2027-10-31T23:00:00Z' },
+      '2027-10-31T22:00:00Z',
+      ['rain | 23:00 | Pioggia fino a domani alle 4', 'wind | 23:00 | Vento forte fino a domani alle 4'],
+    ],
+  ])('Then on a day that lasts %s', (_case, day, dayAfter, start, rows) => {
+    expect.assertions(1);
+    const midnight = Date.parse(day.from);
+    const begins = Date.parse(start);
+    const ends = begins + 5 * 3_600_000;
+    const weather = sampleWeather();
+    const [sample] = weather.days;
+    const changed = sampleReport({
+      weather: {
+        ...weather,
+        hours: weather.hours.map((hour, index) => {
+          const from = midnight + index * 3_600_000;
+          const falls = from >= begins && from < ends;
+          return { ...hour, from: new Date(from).toISOString(), condition: falls ? 'rain' : 'cloud' };
+        }),
+        days: sample ? [day, dayAfter].map(each => ({ ...sample, ...each })) : [],
+        winds: [{ from: start, to: new Date(ends).toISOString() }],
+      },
+    });
+
+    const soon = soonRowsOf(changed, midnight + 10 * 3_600_000, ROME, false);
+
+    expect(soon.map(({ mark, time, text }) => `${mark} | ${time ?? '-'} | ${text.replaceAll('\u00a0', ' ')}`)).toEqual(
+      rows,
+    );
+  });
+
   it('Then without a forecast it is the appointments alone', () => {
     expect.assertions(1);
 
@@ -192,7 +258,18 @@ describe('Given the weather hour by hour', () => {
       word: 'sereno',
       temperature: '6°',
       chance: undefined,
+      gusts: undefined,
     });
+  });
+
+  it('Then the hours of a strong wind say their gusts, and the others do not', () => {
+    expect.assertions(1);
+    const weather = weatherOf(sampleReport({ weather: windyWeather(12, 14) }));
+
+    expect(hourRowsOf(weather, atHourOf(10.5), ROME).map(({ gusts }) => gusts)).toEqual([
+      ...[undefined, undefined, 72, 72],
+      ...Array.from({ length: 8 }, () => undefined),
+    ]);
   });
 
   it('Then an hour says how likely it is that something falls, when it is not next to nothing', () => {

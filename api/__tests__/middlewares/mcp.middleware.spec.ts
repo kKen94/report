@@ -50,14 +50,15 @@ function modernCall(name: string, args: Record<string, unknown>): { headers: Rec
   };
 }
 
-// Through the real app, on a real port, with the SDK's own client: what Claude does. Only the database is replaced.
+// Through the real app, on a real port, with the SDK's own client: what an assistant does. Only the database is
+// replaced.
 describe('Given the api app with the MCP server on', () => {
   let server: Server;
   let bound: Deps;
   let url: URL;
 
   /**
-   * Connects the SDK's client, as Claude does.
+   * Connects the SDK's client, as the assistant does.
    *
    * @param modern - whether the client asks for the 2026-07-28 protocol first, or opens with the 2025 `initialize`.
    * @param authorization - the `Authorization` header it sends.

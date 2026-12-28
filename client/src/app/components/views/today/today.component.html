@@ -48,6 +48,8 @@
                     <span class="size-2 rounded-full bg-ink"></span>
                   } @else if (row.mark === 'departure') {
                     <report-icon name="car" [size]="16" />
+                  } @else if (row.mark === 'wind') {
+                    <report-icon name="wind" [size]="16" />
                   } @else {
                     <report-icon [name]="icons[row.mark].icon" [size]="16" />
                   }
@@ -71,33 +73,79 @@
   </section>
 
   @if (day(); as day) {
-    <report-tile style="--n: 1" [link]="pages.AGENDA" [line]="day.agenda.line" data-automation="agenda-tile">
-      <report-dial class="absolute inset-0" [minutes]="day.minutes" [slice]="day.agenda.slice" />
-    </report-tile>
-    <report-tile style="--n: 2" [link]="deadlines" [line]="day.deadlines.line" data-automation="deadlines-tile">
-      <report-checklist class="absolute inset-0" [done]="day.deadlines.done" />
-    </report-tile>
-    <report-tile beside wide style="--n: 3" [link]="pages.NEWS" [line]="day.news.line" data-automation="news-tile">
-      <report-paper class="absolute inset-0" [read]="day.news.read" />
-    </report-tile>
-    <report-tile wide style="--n: 4" [link]="pages.TRIPS" [line]="day.trips.line" data-automation="trips-tile">
-      <!-- On a phone the sun and the moon stay under the three lines the words can take. -->
-      <report-horizon
-        class="absolute right-0 bottom-0 h-[150px] w-full max-w-[400px] desk:aspect-[335/156] desk:h-full desk:w-auto desk:max-w-none"
-        [way]="day.trips.way"
-        [now]="now()"
-      />
-    </report-tile>
-    <report-tile grows style="--n: 5" [link]="pages.HOUSE" [line]="day.house.line" data-automation="house-tile">
-      <report-facade
-        class="absolute right-0 bottom-0 h-[135px] w-full wide:h-[160px]"
-        [windows]="day.house.windows"
-        [box]="day.house.hasBox"
-      />
-    </report-tile>
-    <report-tile grows style="--n: 6" [link]="pages.KITCHEN" [line]="day.kitchen.line" data-automation="kitchen-tile">
-      <report-plate class="absolute right-0 bottom-0 h-[135px] w-full wide:h-[160px]" [full]="day.kitchen.hasDinner" />
-    </report-tile>
+    @for (tile of day.tiles; track tile) {
+      @switch (tile) {
+        @case ('agenda') {
+          <!-- When home has no tile it has the row for itself. -->
+          <report-tile
+            [beside]="day.tiles[1] === 'news'"
+            [wide]="day.tiles[1] === 'news'"
+            [style.--n]="$index + 1"
+            [link]="pages.AGENDA"
+            [line]="day.agenda.line"
+            data-automation="agenda-tile"
+          >
+            <report-dial class="absolute inset-0" [minutes]="day.minutes" [slice]="day.agenda.slice" />
+          </report-tile>
+        }
+        @case ('deadlines') {
+          <report-tile
+            [style.--n]="$index + 1"
+            [link]="deadlines"
+            [line]="day.deadlines.line"
+            data-automation="deadlines-tile"
+          >
+            <report-checklist class="absolute inset-0" [done]="day.deadlines.done" />
+          </report-tile>
+        }
+        @case ('news') {
+          <report-tile
+            beside
+            wide
+            [style.--n]="$index + 1"
+            [link]="pages.NEWS"
+            [line]="day.news.line"
+            data-automation="news-tile"
+          >
+            <report-paper class="absolute inset-0" [read]="day.news.read" />
+          </report-tile>
+        }
+        @case ('trips') {
+          <report-tile
+            wide
+            [style.--n]="$index + 1"
+            [link]="pages.TRIPS"
+            [line]="day.trips.line"
+            data-automation="trips-tile"
+          >
+            <!-- On a phone the sun and the moon stay under the three lines the words can take. -->
+            <report-horizon
+              class="absolute right-0 bottom-0 h-[150px] w-full max-w-[400px] desk:aspect-[335/156] desk:h-full desk:w-auto desk:max-w-none"
+              [way]="day.trips.way"
+              [now]="now()"
+            />
+          </report-tile>
+        }
+        @case ('house') {
+          <!-- The last one has a row for itself on a phone, and half of one on a wide screen. -->
+          <report-tile
+            [beside]="$last"
+            [grows]="!$last"
+            [wide]="$last"
+            [style.--n]="$index + 1"
+            [link]="pages.HOUSE"
+            [line]="day.house.line"
+            data-automation="house-tile"
+          >
+            <report-facade
+              class="absolute right-0 bottom-0 h-[135px] w-full wide:h-[160px]"
+              [windows]="day.house.windows"
+              [box]="day.house.hasBox"
+            />
+          </report-tile>
+        }
+      }
+    }
   }
 </div>
 
@@ -126,15 +174,28 @@
           aria-labelledby="hours"
         >
           @for (hour of day.hours; track hour.from) {
-            <li class="grid shrink-0 grow basis-[58px] justify-items-center gap-[7px] text-sm desk:basis-[46px]">
+            <li
+              class="grid shrink-0 grow basis-[58px] content-start justify-items-center gap-[7px] text-sm desk:basis-[46px]"
+            >
               <span>{{ hour.label }}</span>
               <report-icon [name]="hour.icon" [size]="25" />
               <span class="sr-only">{{ hour.word }}</span>
               <b class="text-[17px] font-[580]">{{ hour.temperature }}</b>
               <small class="min-h-[1.42em] text-[13px] text-quiet">{{ hour.chance }}</small>
+              @if (hour.gusts) {
+                <small class="flex items-center gap-[3px] text-[13px] font-[580]">
+                  <report-icon name="wind" [size]="14" />
+                  <span class="sr-only">raffiche a</span> {{ hour.gusts }} <span class="sr-only">all’ora</span>
+                </small>
+              }
             </li>
           }
         </ol>
+        @if (day.isWindy) {
+          <p class="mt-2 flex items-center gap-1 text-[13px] text-quiet">
+            <report-icon name="wind" [size]="14" />Le raffiche, in km/h
+          </p>
+        }
       </section>
     }
     @if (day.days.length > 0) {
@@ -148,6 +209,26 @@
       </section>
     }
   </div>
+  <section class="animate-enter px-4 pt-[34px] desk:px-0" style="--n: 5" aria-labelledby="paused">
+    <h2 id="paused" class="text-xl leading-tight font-[620] tracking-[-0.01em]">{{ paused }}</h2>
+    <p class="mt-0.5 text-sm text-quiet">Aspettano un’AI in casa</p>
+    <ul class="mt-2.5 grid grid-cols-2 gap-3 desk:grid-cols-[repeat(auto-fit,minmax(132px,1fr))]">
+      @for (link of day.paused; track link.label) {
+        <!-- An odd one at the end has the row for itself on a phone. -->
+        <li class="max-desk:last:odd:col-span-2">
+          <a
+            class="tile flex min-h-[54px] items-center gap-[7px] text-[17px] font-[620] tint"
+            [style.--h]="link.hue"
+            [style.view-transition-name]="link.opening"
+            [routerLink]="link.path"
+            [fragment]="link.fragment"
+          >
+            <report-icon [name]="link.icon" [size]="21" />{{ link.label }}
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
 } @else if (report()) {
   <section class="px-4 pt-6 desk:max-w-[520px] desk:px-0" aria-label="Scegli il posto">
     <report-place-picker (moved)="showDay()" />

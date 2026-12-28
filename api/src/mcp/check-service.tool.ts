@@ -4,8 +4,8 @@ import type { McpTool } from '@models';
 import { healthService } from '@services';
 
 /**
- * `check_service`: whether the report’s service and its database answer, and which version runs. It tells Claude a
- * connector that cannot reach the service from a service that is down.
+ * `check_service`: whether the report’s service and its database answer, and which version runs. It tells the assistant
+ * a connector that cannot reach the service from a service that is down.
  *
  * Golden example of an MCP tool: a class with the one instance mcp/index.ts registers; strict schemas, with a
  * description on every field; the four hints set; and the work in a service and a mapper, as a controller does.

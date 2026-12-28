@@ -12,7 +12,8 @@ import { capitalOf, inLetters, shortOf } from './words.helper';
  * @param now - the moment it is.
  * @param timeZone - the time zone of the place.
  * @param next - what there is to know first of the parcels; nothing when none is on its way.
- * @returns the sentence: what is down, or that all is well and what comes next, or that nobody knows.
+ * @returns the sentence: what is down, or that all is well and what comes next, or that nobody knows. Without a status
+ * page it is of the parcels alone: what is not connected is not missed.
  */
 export function houseWordsOf(
   house: House | undefined,
@@ -20,8 +21,8 @@ export function houseWordsOf(
   timeZone: string,
   next: Sentence | undefined,
 ): Sentence {
-  const { NOT_CONNECTED, EMPTY, ALL_WELL, ALL_DOWN, ALL_UNWATCHED } = CONSTANTS.HOUSE;
-  if (house === undefined) return next ?? NOT_CONNECTED;
+  const { EMPTY, ALL_WELL, ALL_DOWN, ALL_UNWATCHED } = CONSTANTS.HOUSE;
+  if (house === undefined) return next ?? CONSTANTS.PARCELS.NOTHING;
   const { readAt, groups } = house;
   if (!isFresh(house, now)) {
     const rest =

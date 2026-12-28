@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { toClaudeTrip } from '@mappers';
+import { toAssistantTrip } from '@mappers';
 import type { McpTool } from '@models';
 import { tripIdSchema, tripSchema } from '@schemas';
 import { tripService } from '@services';
@@ -21,7 +21,7 @@ export class RemoveTripTool implements McpTool {
    * @throws NotFoundError when there is none with that id.
    */
   async run({ id }: z.output<RemoveTripTool['inputSchema']>): Promise<z.output<RemoveTripTool['outputSchema']>> {
-    return this.outputSchema.parse(toClaudeTrip(await tripService.remove(id)));
+    return this.outputSchema.parse(toAssistantTrip(await tripService.remove(id)));
   }
 }
 

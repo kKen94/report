@@ -1,10 +1,9 @@
 import { Type } from 'class-transformer';
-import { IsISO8601, IsOptional, ValidateNested } from 'class-validator';
+import { IsBoolean, IsISO8601, IsOptional, ValidateNested } from 'class-validator';
 import { AgendaDayDto } from './agenda-day.dto.ts';
 import { CalendarDto } from './calendar.dto.ts';
 import { DeadlineDto } from './deadline.dto.ts';
 import { HouseDto } from './house.dto.ts';
-import { KitchenDto } from './kitchen.dto.ts';
 import { NewsDto } from './news.dto.ts';
 import { ParcelDto } from './parcel.dto.ts';
 import { PlaceDto } from './place.dto.ts';
@@ -65,15 +64,13 @@ export class ReportDto {
   @Type(() => HouseDto)
   house?: HouseDto;
 
-  /** What there is to eat and to buy; none when menu is not connected. */
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => KitchenDto)
-  kitchen?: KitchenDto;
-
   /** The news of the day; none when there are no sites to read. */
   @IsOptional()
   @ValidateNested()
   @Type(() => NewsDto)
   news?: NewsDto;
+
+  /** Whether an assistant is connected: without one, what only an assistant writes waits for it. */
+  @IsBoolean()
+  assistant!: boolean;
 }

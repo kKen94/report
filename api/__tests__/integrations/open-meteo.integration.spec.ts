@@ -35,7 +35,7 @@ describe('Given Open-Meteo', () => {
         timeformat: 'unixtime',
         forecast_days: '7',
         current: 'temperature_2m,weather_code,cloud_cover',
-        hourly: 'temperature_2m,weather_code,cloud_cover,precipitation_probability',
+        hourly: 'temperature_2m,weather_code,cloud_cover,precipitation_probability,wind_gusts_10m',
         daily: 'temperature_2m_min,temperature_2m_max,sunrise,sunset,daylight_duration',
       });
     });
@@ -47,8 +47,8 @@ describe('Given Open-Meteo', () => {
       await expect(new OpenMeteoIntegration().forecast(TOWN)).resolves.toEqual({
         current: { at: 1_799_053_200, code: 3, clouds: 100, temperature: 4.6 },
         hours: [
-          { at: 1_799_017_200, code: 3, clouds: 100, temperature: 3.1, chance: 0 },
-          { at: 1_799_020_800, code: 61, clouds: 95, temperature: null, chance: 55 },
+          { at: 1_799_017_200, code: 3, clouds: 100, temperature: 3.1, chance: 0, gusts: 31.7 },
+          { at: 1_799_020_800, code: 61, clouds: 95, temperature: null, chance: 55, gusts: null },
         ],
         days: [
           {
@@ -65,7 +65,13 @@ describe('Given Open-Meteo', () => {
 
     it('Then a list shorter than the hours, or than the days, leaves the rest unknown', async () => {
       expect.assertions(1);
-      const none = { temperature_2m: [], weather_code: [], cloud_cover: [], precipitation_probability: [] };
+      const none = {
+        temperature_2m: [],
+        weather_code: [],
+        cloud_cover: [],
+        precipitation_probability: [],
+        wind_gusts_10m: [],
+      };
       const nothing = {
         temperature_2m_min: [],
         temperature_2m_max: [],
@@ -76,7 +82,7 @@ describe('Given Open-Meteo', () => {
       answer({ ...FORECAST_ANSWER, hourly: { time: [1], ...none }, daily: { time: [1], ...nothing } });
 
       await expect(new OpenMeteoIntegration().forecast(TOWN)).resolves.toMatchObject({
-        hours: [{ at: 1, code: null, clouds: null, temperature: null, chance: null }],
+        hours: [{ at: 1, code: null, clouds: null, temperature: null, chance: null, gusts: null }],
         days: [{ at: 1, low: null, high: null, sunrise: null, sunset: null, daylight: null }],
       });
     });

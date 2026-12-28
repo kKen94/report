@@ -36,7 +36,7 @@ export class OpenMeteoIntegration {
       timeformat: 'unixtime',
       forecast_days: String(CONSTANTS.WEATHER.DAYS),
       current: 'temperature_2m,weather_code,cloud_cover',
-      hourly: 'temperature_2m,weather_code,cloud_cover,precipitation_probability',
+      hourly: 'temperature_2m,weather_code,cloud_cover,precipitation_probability,wind_gusts_10m',
       daily: 'temperature_2m_min,temperature_2m_max,sunrise,sunset,daylight_duration',
     }).toString();
     const { current, hourly, daily } = this.read(
@@ -56,6 +56,7 @@ export class OpenMeteoIntegration {
         clouds: hourly.cloud_cover[index] ?? null,
         temperature: hourly.temperature_2m[index] ?? null,
         chance: hourly.precipitation_probability[index] ?? null,
+        gusts: hourly.wind_gusts_10m[index] ?? null,
       })),
       days: daily.time.map((at, index) => ({
         at,

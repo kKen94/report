@@ -41,7 +41,7 @@ describe('Given the page of the news', () => {
       'Libri Un inedito nel cassetto',
       'Cinema I manifesti del muto in mostra',
     ]);
-    // What the site or Claude did not say is left out.
+    // What the site or the assistant did not say is left out.
     expect(textsOf(page, 'summary + div')).toEqual([
       'Il film del 1962 torna restaurato, da giovedì in quaranta sale. ' +
         'Perché la vedi: ti piacciono i film restaurati Leggi su cinema.example',
@@ -92,6 +92,16 @@ describe('Given the page of the news', () => {
     expect(textsOf(page, 'report-hero p')).toEqual(['Tre notizie, un minuto.']);
   });
 
+  it('Then without an assistant it says how they are chosen', async () => {
+    expect.assertions(2);
+    const page = await openPage('/notizie');
+
+    await page.give(sampleAnswer({ news: { ...NEWS, stories: NEWS.stories.slice(1) }, assistant: false }));
+
+    expect(textsOf(page, 'section > h2')).toEqual(['Dai tuoi siti', 'Come le scelgo']);
+    expect(textsOf(page, '[aria-labelledby=rule] p')).toEqual([CONSTANTS.NEWS.RULE]);
+  });
+
   it('Then without sites it says how to connect them', async () => {
     expect.assertions(3);
     const page = await openPage('/notizie');
@@ -103,14 +113,15 @@ describe('Given the page of the news', () => {
     expect(textsOf(page, 'code')).toEqual(['news']);
   });
 
-  it('Then with nothing new there is nothing under the sentence', async () => {
-    expect.assertions(2);
+  it('Then with nothing new it says why, and when there may be something', async () => {
+    expect.assertions(3);
     const page = await openPage('/notizie');
 
     await page.give(sampleAnswer({ news: { ...NEWS, stories: [] } }));
 
     expect(textsOf(page, '.headline')).toEqual(['Niente di nuovo. Ci vediamo domattina.']);
-    expect(page.element().querySelector('h2, details')).toBeNull();
+    expect(textsOf(page, 'h2')).toEqual(['Perché è vuota']);
+    expect(textsOf(page, '[aria-labelledby=empty] p')).toEqual([CONSTANTS.NEWS.NOTHING_WHY]);
   });
 
   it('Then when the report does not arrive it says why, and tries again when asked', async () => {

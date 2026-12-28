@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
   ChecklistComponent,
+  ColumnsComponent,
   DialComponent,
   FacadeComponent,
   HorizonComponent,
   IconComponent,
   PaperComponent,
-  PlateComponent,
+  RingsComponent,
   SkyComponent,
 } from '@components';
-import { CONSTANTS } from '@constants';
+import { CONSTANTS, ICONS } from '@constants';
 import { moonAgeAt, moonShadeOf } from '@helpers';
 import type { Condition, Sky, WindowLight } from '@models';
 import { CLEAR_NOON } from '../mocks/sky.mock';
@@ -32,7 +33,7 @@ describe('Given an icon', () => {
 
     const element = render(IconComponent, { name: 'rain', size: 16 }).nativeElement as HTMLElement;
 
-    expect(find(element, 'path').getAttribute('d')).toBe(CONSTANTS.ICONS.rain);
+    expect(find(element, 'path').getAttribute('d')).toBe(ICONS.rain);
     expect(find(element, 'svg').getAttribute('width')).toBe('16');
     expect(find(element, 'svg').getAttribute('aria-hidden')).toBe('true');
   });
@@ -298,16 +299,31 @@ describe('Given the sky', () => {
   });
 });
 
-describe('Given the plate', () => {
-  it.each([
-    [true, 2],
-    [false, 0],
-  ])('Then it has a sprig on it when there is a dinner: %s', (full, leaves) => {
-    expect.assertions(2);
+describe('Given the drawing of the money', () => {
+  it('Then the last column is the one that stands out, and the coin is on the one before', () => {
+    expect.assertions(4);
 
-    const element = render(PlateComponent, { full }).nativeElement as HTMLElement;
+    const element = render(ColumnsComponent, {}).nativeElement as HTMLElement;
 
-    expect(element.querySelectorAll('circle')).toHaveLength(2);
-    expect(element.querySelectorAll('path')).toHaveLength(leaves);
+    expect(attributesOf(element, 'rect', 'x')).toEqual(['14', '42', '70', '98', '126']);
+    expect(attributesOf(element, 'rect.fill-strong', 'x')).toEqual(['126']);
+    // The coin is over the middle of its column, which is 21 wide and 80 high.
+    expect(attributesOf(element, 'g', 'transform')).toEqual(['translate(108.5 66)']);
+    // Every column stands on the bottom of the drawing.
+    expect(
+      [...element.querySelectorAll('rect')].map(
+        column => Number(column.getAttribute('y')) + Number(column.getAttribute('height')),
+      ),
+    ).toEqual(CONSTANTS.COLUMNS.HEIGHTS.map(() => 162));
+  });
+});
+
+describe('Given the drawing of the health', () => {
+  it('Then its circles are one in the other', () => {
+    expect.assertions(1);
+
+    const element = render(RingsComponent, {}).nativeElement as HTMLElement;
+
+    expect(attributesOf(element, 'circle', 'r')).toEqual(['54', '35', '15']);
   });
 });

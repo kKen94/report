@@ -22,15 +22,15 @@ export const CONSTANTS = {
   MINUTE_MS: 60_000,
   HOUR_MS,
   /**
-   * Where a site keeps its metadata (RFC 8615), which is never a page of the client: a client that looks there for an
-   * OAuth login, as Claude does after a 401 from the MCP server, gets the api's 404 from the app, never its page.
+   * Where a site keeps its metadata (RFC 8615), which is never a page of the client: whoever looks there for an OAuth
+   * login, as an assistant does after a 401 from the MCP server, gets the api's 404 from the app, never its page.
    */
   WELL_KNOWN_PREFIX: '/.well-known',
-  /** The MCP server, Claude's way in. */
+  /** The MCP server, the way in of an assistant: the program with an AI that writes what the app shows. */
   MCP: {
     /** Its path, outside the api's prefix: the client's pages never answer under it. */
     PATH: '/mcp',
-    /** The name the server gives itself to Claude, beside the running version. */
+    /** The name the server gives itself, beside the running version. */
     SERVER_NAME: 'report',
     /** The token the callers send in `Authorization: Bearer <token>`, never in the URL, which ends up in logs. */
     TOKEN: {
@@ -52,7 +52,7 @@ export const CONSTANTS = {
      * since one that compresses a stream of events holds them back.
      */
     CACHE_CONTROL: 'no-store, no-transform',
-    /** What a tool's error adds to its message, so Claude knows whether calling again can help. */
+    /** What a tool's error adds to its message, so the assistant knows whether calling again can help. */
     ERROR_HINTS: {
       /** The call was refused, a 4xx: the same arguments get the same answer. */
       REQUEST: 'Change the arguments before calling the tool again.',
@@ -119,7 +119,7 @@ export const CONSTANTS = {
   /**
    * The cache rule of every error answer and of the api's data: never kept, by the browser, the service worker or a
    * cache on the way. So a 404 for a file the next release adds, or a 503 while the database restarts, does not outlive
-   * the moment, and a deadline Claude has just written shows on the next reading.
+   * the moment, and a deadline the assistant has just written shows on the next reading.
    */
   CACHE_NEVER: 'no-store',
   /** The header that carries a request's id: read from the caller when it is well formed, always sent back. */
@@ -233,7 +233,7 @@ export const CONSTANTS = {
     /** The hours, there, a day's word is made of: from 7 to 21, when people are outside. */
     DAYTIME: { FROM: 7, TO: 21 },
     /** How many hours of the daytime it takes for the day to be called after them. */
-    DAY_WORD: { SNOW: 2, RAIN: 2, WET: 3, FOG: 5 },
+    DAY_WORD: { SNOW: 2, RAIN: 2, WET: 3, FOG: 5, WIND: 2 },
   },
   /**
    * The weather stations around the place, which Meteo-Hub gathers (https://meteohub.agenziaitaliameteo.it), and how much
@@ -344,12 +344,32 @@ export const CONSTANTS = {
     NIGHT_MS: 14 * HOUR_MS,
     /** After midnight, how long after the sunrise it can still freeze: the coldest hour is the one of the dawn. */
     DAWN_FROST_MS: 2 * HOUR_MS,
-    /** What falls, from the worst for who is outside. */
-    WORST_FIRST: ['storm', 'snow', 'rain', 'fog', 'light'],
+    /** What falls or blows, from the worst for who is outside. */
+    WORST_FIRST: ['storm', 'snow', 'gale', 'rain', 'wind', 'fog', 'light'],
+    /** How each is called once it has begun, before until when. */
+    BEGUN: {
+      storm: 'Temporale',
+      snow: 'Nevica',
+      gale: 'Vento forte',
+      rain: 'Piove',
+      wind: 'Vento forte',
+      fog: 'Nebbia',
+      light: 'Due gocce',
+    },
+    /** What to do in the meantime. */
+    ADVICE: {
+      storm: 'Aspetta a uscire.',
+      snow: 'Parti mezz’ora prima.',
+      rain: 'Prendi l’ombrello.',
+      fog: 'Se guidi, vai piano.',
+      light: 'Basta il cappuccio.',
+    },
     /** What comes while people sleep, said in the evening, for each kind of spell. */
     TONIGHT: {
       storm: 'Stanotte temporale.',
       snow: 'Stanotte nevica.',
+      gale: 'Stanotte vento forte.',
+      wind: 'Stanotte vento forte.',
       rain: 'Stanotte piove.',
       light: 'Stanotte due gocce.',
       fog: 'Stanotte c’è nebbia.',
@@ -373,6 +393,17 @@ export const CONSTANTS = {
     /** The high of a day nobody knows it of, in degrees: neither cold nor hot. */
     MILD: 20,
   },
+  /** The gusts that are worth a word, in kilometres an hour: docs/adr/0019-a-strong-wind-is-told-by-its-gusts.md. */
+  WIND: {
+    /** From here on the wind is a strong one. */
+    STRONG: 62,
+    /** Down to here a strong wind has not dropped yet. */
+    STILL: 50,
+    /** From here on it changes the plans of a whole day, as a storm does. */
+    SEVERE: 90,
+    /** Nobody says a gust to the unit. */
+    ROUNDED_TO: 10,
+  },
   /** The calendars, read from their secret iCal addresses. */
   CALENDARS: {
     /** The appointments kept go from yesterday, there, to this many days ahead. */
@@ -395,9 +426,9 @@ export const CONSTANTS = {
   NEAR_DAYS: ['oggi', 'domani', 'dopodomani'],
   /** The days the report has the appointments of, today included. */
   AGENDA_DAYS: 60,
-  /** What a deadline may hold: Claude writes them. */
+  /** What a deadline may hold: an assistant writes them. */
   DEADLINES: { TITLE_LENGTH: 200, NOTE_LENGTH: 1_000 },
-  /** What a trip may hold: Claude writes them too. */
+  /** What a trip may hold: the assistant writes them too. */
   TRIPS: {
     NAME_LENGTH: 100,
     NOTE_LENGTH: 2_000,
@@ -406,7 +437,7 @@ export const CONSTANTS = {
     /** The places to sleep of a trip: how many at most, and what each may hold. */
     STAYS: { MOST: 30, NAME_LENGTH: 200, WHERE_LENGTH: 300, NOTE_LENGTH: 1_000 },
   },
-  /** What a parcel may hold: Claude writes them too, from what the shops and the couriers say. */
+  /** What a parcel may hold: the assistant writes them too, from what the shops and the couriers say. */
   PARCELS: {
     /** How far one is: ordered, given to the courier, out for delivery, or waiting where it is picked up. */
     STEPS: ['ordered', 'sent', 'out', 'ready'],
@@ -452,18 +483,6 @@ export const CONSTANTS = {
     /** For how long what it said last is worth a line in the morning notice. */
     FRESH_MS: 10 * 60_000,
   },
-  /** What there is to eat and to buy, as menu, the app of the recipes, says (https://github.com/kKen94/menu). */
-  KITCHEN: {
-    /** The address of menu, without a page: `https://<host>`. */
-    ADDRESS: /^https?:\/\/[^/?#@\s]+\/?$/,
-    /** Where in the shop a thing is, as menu says it, and the aisle of the ones it says in a way nobody knows. */
-    AISLES: ['produce', 'dairy_and_eggs', 'shelf', 'meat_and_fish', 'asian_shop', 'at_home', 'not_bought'],
-    ANY_AISLE: 'shelf',
-    /** The units of what is weighed or poured: a thing with any other one is counted. */
-    MEASURES: ['g', 'ml'],
-    /** The lines of the list still to look at: the others are taken. */
-    STATUSES: ['to_check', 'to_buy'],
-  },
   /** The news: a few stories a day, from the sites the person has written on the server. */
   NEWS: {
     /** A line of the sites' file: what the site is about, and its address as the last word. */
@@ -483,7 +502,7 @@ export const CONSTANTS = {
     DAYS_KEPT: 7,
     /** How many stories there are to read, at most: they are meant to be finished. */
     MOST: 5,
-    /** What Claude may write of each. */
+    /** What the assistant may write of each. */
     SUMMARY_LENGTH: 600,
     WHY_LENGTH: 150,
   },
@@ -542,8 +561,12 @@ export const CONSTANTS = {
     NOT_FORMATTING: /<(?!\/?(?:a|abbr|b|br|cite|code|em|i|mark|q|small|span|strong|sub|sup|u)\b[^<>]*>)/gi,
     /** The line WordPress adds under a text, in Italian and in English; it is looked for in texts up to that long. */
     SIGNATURE:
-      /\s*(?:L['’]articolo .{1,300}? (?:proviene da|sembra essere il primo su) .{1,100}|The post .{1,300}? (?:appeared first on|first appeared on) .{1,100})$/u,
+      /\s*(?:L['’]articolo .{1,300}? (?:proviene da|è tratto da|sembra essere il primo su) .{1,100}|The post .{1,300}? (?:appeared first on|first appeared on) .{1,100})$/u,
     SIGNED_LENGTH: 5_000,
+    /** The link to the story some sites leave after a text; in English after a whole sentence, or «Open Source» is cut. */
+    LAST_LINK: /\s+(?:Leggi|(?<=[.!?…]\s+)(?:Source|Read more))$/u,
+    /** The part of an address with which a site says that a story is paid for by who it speaks of. */
+    PAID: /\/(?:adv|advertorial|branded-content|native|promo|sponsored|sponsorizzato)\//i,
     /** The dots with which it says that a text goes on. */
     GOES_ON: /\s*\[(?:…|\.{3})\]/g,
   },
@@ -621,8 +644,8 @@ export const CONSTANTS = {
     { name: 'Health', description: 'The api’s own state: whether it and its database are up.' },
     { name: 'Report', description: 'The report of the day, whole: what every page is drawn from.' },
     { name: 'Place', description: 'Where the person is: the places to choose from, and the choice.' },
-    { name: 'Deadline', description: 'What there is to do by a day: Claude writes it, the app ticks it off.' },
-    { name: 'Parcel', description: 'What is on its way: Claude writes it, the app says when it has arrived.' },
+    { name: 'Deadline', description: 'What there is to do by a day: the assistant writes it, the app ticks it off.' },
+    { name: 'Parcel', description: 'What is on its way: the assistant writes it, the app says when it has arrived.' },
     { name: 'Notice', description: 'The morning notice: which browsers want it, and when.' },
   ],
 } as const;

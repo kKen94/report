@@ -37,16 +37,13 @@ what Docker can.
      [Uptime Kuma](https://github.com/louislam/uptime-kuma), `https://<host>/status/<slug>`, for the page Casa: each
      group of the status page is a window of the house. The app's container has to reach it, and whoever reaches it
      reads it, since a status page asks for no login;
-   - `REPORT_MENU_URL`, optional: the address the app's container finds [menu](https://github.com/kKen94/menu) at, for
-     the page Cena, such as `http://<host>:<port>`. It has to be one with no login in the way: not the public one, which
-     the reverse proxy keeps behind it;
-   - `REPORT_MENU_PAGES_URL`, only next to the one above: the `https://` address a phone opens menu at, which the links
-     of the page lead to;
    - `REPORT_HEARTBEAT_URL`, optional: the address of a push monitor of Uptime Kuma, which hears from every update and
      raises the alarm when one fails or none comes;
    - `COMPOSE_PROJECT_NAME`, only where Docker Compose already runs a project called `report`: another name for this
      one, or Docker takes the containers of the two for the same ones, and replaces them.
-3. `mcp-token`, the token Claude sends to the MCP server, which only the image's user (uid 1000) reads:
+3. `mcp-token`, the token an assistant sends to the MCP server, which only the image's user (uid 1000) reads. Without an
+   assistant an empty file is enough, `touch mcp-token && sudo chown 1000:1000 mcp-token`: the MCP server is off, and
+   what only an assistant writes, the deadlines, the trips and the parcels, says what it waits for. With one,
    `(umask 077 && openssl rand -hex 32 > mcp-token) && sudo chown 1000:1000 mcp-token`.
 4. `calendars`, the secret address of each calendar, one per line, which only that same user reads:
    `(umask 077 && nano calendars) && sudo chown 1000:1000 calendars`. In Google Calendar it is in the settings of a
@@ -71,7 +68,7 @@ what Docker can.
     [scripts/smoke-test.sh](../scripts/smoke-test.sh) `<address> <commit>`, where `<folder>` is the server's folder of
     the steps above, against the address the reverse proxy reaches the app at: the public address asks for the login
     first, everywhere but on `/mcp`. A token that could not be read leaves the variable empty, and the smoke test stops
-    there.
+    there; when the file is empty, and the MCP server off, it goes on and says so.
 11. In the server's scheduler, `bash <folder>/scripts/update.sh` every 5 minutes, as the user of the folder. GitHub
     answers 60 questions an hour to an address without an account, and a run asks one. The push monitor waits 20
     minutes, with no retries: a release that has to go back takes longer than a run with nothing to do.
@@ -118,20 +115,23 @@ of the last 3 first days of the month, plus the last 5 taken before a release.
 6. on each device that gets the notices, switch them off and on again in the app's settings: the copy may not have its
    address, and the app cannot know.
 
-## The reverse proxy and Claude
+## The reverse proxy and the assistant
 
-The reverse proxy sends `/mcp` to the app without the login, because Claude sends the token instead, and every other
-path through it. In claude.ai the MCP server is a custom connector: its URL is the public address followed by `/mcp`,
-with the request header `authorization` set to `Bearer <token>`. In Claude Code, `read -rs REPORT_MCP_TOKEN` takes the
-token without showing it or keeping it in the shell's history; then
+The reverse proxy sends every path through the login. With an assistant, `/mcp` alone goes to the app without it,
+because the assistant sends the token instead; without one there is no reason to open that door.
+
+Any program that speaks [MCP](https://modelcontextprotocol.io) can be the assistant, one that runs at home too: it needs
+the public address followed by `/mcp`, and the request header `authorization` set to `Bearer <token>`. In claude.ai that
+is a custom connector. In Claude Code, `read -rs REPORT_MCP_TOKEN` takes the token without showing it or keeping it in
+the shell's history; then
 `claude mcp add --transport http report <address>/mcp --header "Authorization: Bearer ${REPORT_MCP_TOKEN}"` and
 `unset REPORT_MCP_TOKEN`. To change the token, write `mcp-token` again (`sudo rm mcp-token` first), run
-`docker compose up --detach --force-recreate app`, and give the connector the new header.
+`docker compose up --detach --force-recreate app`, and give the assistant the new header.
 
-What Claude writes in the app is there as long as somebody asks for it. For what changes every day, give it a task for
-the morning, after six there where the report is, when the news of the day are in, such as: «Read the mails of the
-couriers and of the shops that came since yesterday, and write in report the parcels on their way. Then choose the news
-of the day.» For the parcels it needs its own connector to the mailbox.
+An assistant writes in the app when somebody asks it to. For what changes every day, give it a task for the morning,
+after six there where the report is, when the news of the day are in, such as: «Read the mails of the couriers and of
+the shops that came since yesterday, and write in report the parcels on their way. Then choose the news of the day.» For
+the parcels it needs its own way into the mailbox.
 
 ## The production image on this machine
 

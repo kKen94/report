@@ -7,7 +7,7 @@ import { at } from '../support/sample-weather.ts';
 
 // The service is replaced here, at the tool's edge.
 describe('Given the list_parcels tool', () => {
-  it('Then Claude reads each with its day of the week, whether it has arrived, and without what is empty', async () => {
+  it('Then the assistant reads each with its day of the week, whether it has arrived, and without what is empty', async () => {
     expect.assertions(1);
     const { arrivedAt: _arrivedAt, day: _day, from: _from, to: _to, ...lamp } = LAMP;
     vi.spyOn(parcelService, 'listAll').mockResolvedValue([

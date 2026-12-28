@@ -45,7 +45,7 @@ async function start(): Promise<void> {
     );
     logger.info(
       mcp === undefined
-        ? 'Not serving the MCP server: REPORT_MCP_TOKEN_FILE is not set'
+        ? 'Not serving the MCP server: REPORT_MCP_TOKEN_FILE is not set, or empty'
         : `Serving the MCP server on ${CONSTANTS.MCP.PATH}`,
     );
     logger.info(

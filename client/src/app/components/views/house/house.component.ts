@@ -4,6 +4,7 @@ import {
   HeroComponent,
   IconComponent,
   LoadProblemComponent,
+  PauseComponent,
   RowListComponent,
   TickListComponent,
 } from '@components';
@@ -13,13 +14,22 @@ import type { TickRow } from '@models';
 import { ClockService, ReportService, TintService } from '@services';
 
 /**
- * Casa: the services at home, as a status page of Uptime Kuma sees them, and the parcels, which Claude reads in the
- * mails of who brings them. The house has a window for each group of services, dark while something in the group is
- * down, and a box at the door on the day a parcel arrives.
+ * Casa: the services at home, as a status page of Uptime Kuma sees them, and the parcels, which an assistant reads in
+ * the mails of who brings them. The house has a window for each group of services, dark while something in the group is
+ * down, and a box at the door on the day a parcel arrives. Without a status page it is of the parcels alone, and with
+ * nobody to write them it says what it waits for.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FacadeComponent, HeroComponent, IconComponent, LoadProblemComponent, RowListComponent, TickListComponent],
+  imports: [
+    FacadeComponent,
+    HeroComponent,
+    IconComponent,
+    LoadProblemComponent,
+    PauseComponent,
+    RowListComponent,
+    TickListComponent,
+  ],
   selector: 'report-house',
   templateUrl: './house.component.html',
 })

@@ -4,7 +4,7 @@ import { OpenAPI, ResponseSchema } from 'routing-controllers-openapi';
 import { toDeadlineListDto } from '@mappers';
 import { deadlineService } from '@services';
 
-/** The deadlines, as the app changes them: it only ticks them off. Claude writes them, through the MCP server. */
+/** The deadlines, as the app changes them: it only ticks them off. An assistant writes them, through the MCP server. */
 @JsonController('/deadlines')
 export class DeadlineController {
   /**

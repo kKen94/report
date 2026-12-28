@@ -7,7 +7,8 @@
 #   [SMOKE_MCP_TOKEN=<token>] scripts/smoke-test.sh <base-url> [<expected-version>]
 #
 # With SMOKE_MCP_TOKEN, the MCP server's token (the file `mcp-token`, compose.yaml), it also calls an MCP tool; without
-# it, it checks only that /mcp turns away whoever does not have the token, and set but empty, it fails. For example
+# it, it checks only that /mcp turns away whoever does not have the token, and set but empty, it fails. A server whose
+# `mcp-token` is empty has no MCP server: there is nothing to call, and it says so. For example
 # `SMOKE_MCP_TOKEN="$(sudo cat mcp-token)" scripts/smoke-test.sh http://127.0.0.1:3000 "$(git rev-parse HEAD)"`. It needs
 # bash 3.2 or later, the one macOS ships, and curl. It stops at the first check that fails, and says what came back.
 set -o errexit -o nounset -o pipefail
@@ -195,7 +196,21 @@ mcp_call=(
   --header 'Mcp-Name: check_service'
 )
 
+# After a 401, a client may look here for an OAuth login, which the app does not have: it answers 404, never the page.
+get /.well-known/oauth-protected-resource
+[[ "${status}" == 404 && "${type}" == application/json* ]] ||
+  fail "GET /.well-known/oauth-protected-resource answers the api's 404, never the page"
+pass "GET /.well-known/oauth-protected-resource: the api's 404, never the page"
+
 request /mcp "${mcp_call[@]}"
+# Only without a token to try: whoever has one says that the MCP server is on.
+if [[ "${status}" == 404 && -z "${SMOKE_MCP_TOKEN:-}" ]]; then
+  [[ "${type}" == application/json* && "${body}" == *'"code":404'* && "${cache}" == no-store ]] ||
+    fail "POST /mcp with the MCP server off answers the api's 404, in JSON, which no cache keeps"
+  echo 'skip  POST /mcp, with the token and without: the MCP server is off, because the token of the server is empty'
+  echo "The smoke test passed on ${base}."
+  exit 0
+fi
 [[ "${status}" == 401 && "${challenge}" == Bearer && "${type}" == application/json* && "${cache}" == no-store ]] ||
   fail 'POST /mcp without the token answers 401, with the Bearer challenge, which no cache keeps'
 pass 'POST /mcp without the token: 401, with the Bearer challenge'
@@ -203,12 +218,6 @@ pass 'POST /mcp without the token: 401, with the Bearer challenge'
 request /mcp "${mcp_call[@]}" --header 'Origin: https://smoke-test.invalid'
 [[ "${status}" == 403 && "${type}" == application/json* ]] || fail 'POST /mcp from a web page answers 403'
 pass 'POST /mcp from a web page: 403'
-
-# After a 401, a client may look here for an OAuth login, which the app does not have: it answers 404, never the page.
-get /.well-known/oauth-protected-resource
-[[ "${status}" == 404 && "${type}" == application/json* ]] ||
-  fail "GET /.well-known/oauth-protected-resource answers the api's 404, never the page"
-pass "GET /.well-known/oauth-protected-resource: the api's 404, never the page"
 
 # Set but empty is a token file that could not be read, never a choice: the call with the token would pass unseen.
 if [[ "${SMOKE_MCP_TOKEN+set}" == set && -z "${SMOKE_MCP_TOKEN}" ]]; then

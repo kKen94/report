@@ -1,6 +1,7 @@
 # 0014. Parcels come from the mails, and Claude reads them
 
-- **Status:** accepted, 2026-12-28
+- **Status:** accepted, 2026-12-28; on hold until there is an AI at home,
+  [0020](0020-what-an-ai-does-waits-for-one-at-home.md)
 - **Criteria:** H2, R2, W1, W4, M2
 
 ## Context

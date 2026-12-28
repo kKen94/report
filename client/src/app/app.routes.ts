@@ -21,9 +21,9 @@ export const APP_ROUTES: Routes = [
     loadComponent: () => import('./components/views/house/house.component').then(m => m.HouseComponent),
   },
   {
-    path: 'oggi/cena',
-    title: 'Cena · report',
-    loadComponent: () => import('./components/views/kitchen/kitchen.component').then(m => m.KitchenComponent),
+    path: 'oggi/salute',
+    title: 'Salute · report',
+    loadComponent: () => import('./components/views/health/health.component').then(m => m.HealthComponent),
   },
   {
     path: 'agenda',
@@ -34,6 +34,11 @@ export const APP_ROUTES: Routes = [
     path: 'notizie',
     title: 'Notizie · report',
     loadComponent: () => import('./components/views/news/news.component').then(m => m.NewsComponent),
+  },
+  {
+    path: 'soldi',
+    title: 'Soldi · report',
+    loadComponent: () => import('./components/views/money/money.component').then(m => m.MoneyComponent),
   },
   { path: '**', redirectTo: 'oggi' },
 ];

@@ -1,6 +1,7 @@
 # 0011. Trips are written from a chat, and their light is computed
 
-- **Status:** accepted, 2026-12-28
+- **Status:** accepted, 2026-12-28; on hold until there is an AI at home,
+  [0020](0020-what-an-ai-does-waits-for-one-at-home.md)
 - **Criteria:** T1, T2, P1, W1, W3
 
 ## Context

@@ -6,12 +6,11 @@ import { twilightOn } from '../../app/helpers/sun.helper';
 import { DENTIST } from '../mocks/appointment.mock';
 import { MONDAY } from '../mocks/day.mock';
 import { HOUSE } from '../mocks/house.mock';
-import { KITCHEN } from '../mocks/kitchen.mock';
 import { NEWS } from '../mocks/news.mock';
 import { BOOTS } from '../mocks/parcel.mock';
 import { TOWN } from '../mocks/place.mock';
 import { TRIP } from '../mocks/trip.mock';
-import { appointment, atHourOf, isoAt, sampleAnswer, sampleWeather } from '../support/sample-report';
+import { appointment, atHourOf, isoAt, sampleAnswer, sampleWeather, windyWeather } from '../support/sample-report';
 
 describe('Given a report as the api writes it', () => {
   it('Then the pages read it with its moments as numbers', () => {
@@ -25,7 +24,13 @@ describe('Given a report as the api writes it', () => {
     );
 
     expect(report.writtenAt).toBe(atHourOf(10));
-    expect(report.weather?.hours[1]).toEqual({ from: atHourOf(1), condition: 'cloud', temperature: 6, chance: 0 });
+    expect(report.weather?.hours[1]).toEqual({
+      from: atHourOf(1),
+      condition: 'cloud',
+      temperature: 6,
+      chance: 0,
+      gusts: 10,
+    });
     expect(report.weather?.days[0]?.sun).toEqual({
       rise: atHourOf(7 + 50 / 60),
       set: atHourOf(16 + 40 / 60),
@@ -78,6 +83,16 @@ describe('Given a report as the api writes it', () => {
     expect(() => reportOf(answer)).toThrow('Not a moment in ISO 8601');
   });
 
+  it('Then its winds have their moments as numbers too, and one kept by an older release has none', () => {
+    expect.assertions(2);
+    const { winds: _, ...older } = sampleWeather();
+
+    expect(reportOf(sampleAnswer({ weather: windyWeather(14, 18) })).weather?.winds).toEqual([
+      { from: atHourOf(14), to: atHourOf(18) },
+    ]);
+    expect(reportOf(sampleAnswer({ weather: older })).weather?.winds).toEqual([]);
+  });
+
   it('Then its trips have their weather with its moments as numbers too', () => {
     expect.assertions(2);
 
@@ -101,16 +116,15 @@ describe('Given a report as the api writes it', () => {
     expect(reportOf(sampleAnswer({ house: { address: HOUSE.address, groups: [] } })).house?.readAt).toBeUndefined();
   });
 
-  it('Then what there is to eat has when menu answered as a number too, and nothing until it has', () => {
-    expect.assertions(3);
-    const { address, days, shopping } = KITCHEN;
+  it.each([
+    [true, true],
+    [false, false],
+    // One that a phone kept, of a release that did not say it.
+    [undefined, false],
+  ])('Then with %s it has an assistant: %s', (assistant, expected) => {
+    expect.assertions(1);
 
-    expect(reportOf(sampleAnswer({ kitchen: KITCHEN })).kitchen).toEqual({
-      ...KITCHEN,
-      readAt: atHourOf(9 + 58 / 60),
-    });
-    expect(reportOf(sampleAnswer({ kitchen: { address, days, shopping } })).kitchen?.readAt).toBeUndefined();
-    expect(reportOf(sampleAnswer()).kitchen).toBeUndefined();
+    expect(reportOf({ ...sampleAnswer(), assistant }).hasAssistant).toBe(expected);
   });
 
   it('Then the news say when they were gathered as a number too, and nothing until they are', () => {

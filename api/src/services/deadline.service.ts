@@ -3,7 +3,7 @@ import { type Deadline, type DeadlineChanges, type NewDeadline, NotFoundError } 
 import { deadlineRepository } from '@repositories';
 import { placeService } from './place.service.ts';
 
-/** What there is to do by a day: Claude writes it, from what the person says, and the app ticks it off. */
+/** What there is to do by a day: the assistant writes it, from what the person says, and the app ticks it off. */
 export class DeadlineService {
   /**
    * @param now - the moment they are read at.

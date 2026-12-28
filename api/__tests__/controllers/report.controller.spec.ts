@@ -5,7 +5,6 @@ import { createApp } from '@app';
 import type { Appointment } from '@models';
 import { reportService } from '@services';
 import { HOUSE } from '../mocks/house.mock.ts';
-import { KITCHEN } from '../mocks/kitchen.mock.ts';
 import { BOOK, FILM } from '../mocks/news.mock.ts';
 import { LAMP } from '../mocks/parcel.mock.ts';
 import { ISLAND, TOWN } from '../mocks/place.mock.ts';
@@ -40,7 +39,12 @@ describe('Given GET /api/report', () => {
       vi.spyOn(reportService, 'write').mockResolvedValue(
         sampleReport({
           recentPlaces: [{ ...TOWN, id: 2, name: 'Città', area: null }],
-          weather: sampleWeather({ stations: 12, hours: hoursOf([['rain', 1]]).slice(0, 1), days: daysOf(['rain']) }),
+          weather: sampleWeather({
+            stations: 12,
+            hours: hoursOf([['rain', 1]]).slice(0, 1),
+            days: daysOf(['rain']),
+            winds: [{ from: at(14).getTime(), to: at(18).getTime() }],
+          }),
           days: [
             {
               day: '2027-01-04',
@@ -61,8 +65,8 @@ describe('Given GET /api/report', () => {
             sampleTrip({ id: 2, note: null, stays: [HUT] }),
           ],
           house: HOUSE,
-          kitchen: KITCHEN,
           news: { gatheredAt: at(6), stories: [{ ...film, summary: text, why: 'ti piace il cinema' }] },
+          assistant: true,
         }),
       );
 
@@ -77,7 +81,7 @@ describe('Given GET /api/report', () => {
         weather: {
           readAt: '2027-01-04T08:00:00.000Z',
           stations: 12,
-          hours: [{ from: '2027-01-03T23:00:00.000Z', condition: 'rain', temperature: 8, chance: 0 }],
+          hours: [{ from: '2027-01-03T23:00:00.000Z', condition: 'rain', temperature: 8, chance: 0, gusts: 10 }],
           days: [
             {
               day: '2027-01-04',
@@ -90,6 +94,7 @@ describe('Given GET /api/report', () => {
               sunset: '2027-01-04T15:45:00.000Z',
             },
           ],
+          winds: [{ from: '2027-01-04T13:00:00.000Z', to: '2027-01-04T17:00:00.000Z' }],
           headlines: [{ from: '2027-01-03T23:00:00.000Z', lead: 'Sole fino alle 16:45.', rest: 'Serve la giacca.' }],
         },
         calendars: [{ name: 'Casa', readAt: '2027-01-04T05:54:00.000Z' }],
@@ -152,7 +157,7 @@ describe('Given GET /api/report', () => {
             lastDay: '2027-02-11',
             note: 'Prenotazione ABC123',
             stays: [INN],
-            weather: { readAt: '2027-01-04T08:00:00.000Z', hours: [], days: [], headlines: [] },
+            weather: { readAt: '2027-01-04T08:00:00.000Z', hours: [], days: [], winds: [], headlines: [] },
           },
           {
             id: 2,
@@ -177,54 +182,6 @@ describe('Given GET /api/report', () => {
             },
           ],
         },
-        kitchen: {
-          address: 'https://menu.example.com',
-          readAt: '2027-01-04T05:59:00.000Z',
-          from: '2027-01-04',
-          days: [
-            {
-              day: '2027-01-04',
-              dinner: {
-                servings: 2,
-                dishes: [
-                  { id: 'gnocchi-al-pesto', title: 'Gnocchi al pesto', minutes: 40 },
-                  { id: 'spinaci-al-limone', title: 'Spinaci al limone', minutes: 10 },
-                ],
-              },
-            },
-            {
-              day: '2027-01-06',
-              lunch: { servings: 4, dishes: [{ id: 'zuppa-di-ceci', title: 'Zuppa di ceci', minutes: 55 }] },
-            },
-          ],
-          shopping: [
-            {
-              name: 'Patata',
-              namePlural: 'Patate',
-              aisle: 'produce',
-              status: 'to_buy',
-              recipeId: 'gnocchi-al-pesto',
-            },
-            { name: 'Farina', aisle: 'at_home', status: 'to_check', recipeId: 'gnocchi-al-pesto' },
-            {
-              name: 'Limone',
-              namePlural: 'Limoni',
-              pieces: 0.5,
-              aisle: 'produce',
-              status: 'to_buy',
-              recipeId: 'spinaci-al-limone',
-            },
-            {
-              name: 'Uovo',
-              namePlural: 'Uova',
-              pieces: 3,
-              aisle: 'dairy_and_eggs',
-              status: 'to_buy',
-              recipeId: 'zuppa-di-ceci',
-            },
-            { name: 'Caffè', aisle: 'shelf', status: 'to_buy' },
-          ],
-        },
         news: {
           gatheredAt: '2027-01-04T05:00:00.000Z',
           stories: [
@@ -239,6 +196,7 @@ describe('Given GET /api/report', () => {
             },
           ],
         },
+        assistant: true,
       });
     });
   });
@@ -247,7 +205,7 @@ describe('Given GET /api/report', () => {
     it('Then it is left out: no field is null, and none is a zero in its place', async () => {
       expect.assertions(1);
       const { text: _text, publishedAt: _publishedAt, ...book } = BOOK;
-      const hours = hoursOf([['cloud', 1]], { temperature: null, chance: null }).slice(0, 1);
+      const hours = hoursOf([['cloud', 1]], { temperature: null, chance: null, gusts: null }).slice(0, 1);
       const days = daysOf(['cloud'], { daylight: 'never', sunrise: null, sunset: null }).map(day => ({
         ...day,
         low: null,
@@ -258,7 +216,6 @@ describe('Given GET /api/report', () => {
           place: null,
           weather: sampleWeather({ hours, days, headlines: [] }),
           calendars: [{ key: 'home', name: null, readAt: null }],
-          kitchen: { ...KITCHEN, readAt: null, from: null, days: [], shopping: [] },
           news: { gatheredAt: null, stories: [{ ...book, summary: null, why: null }] },
         }),
       );
@@ -272,15 +229,16 @@ describe('Given GET /api/report', () => {
           readAt: '2027-01-04T08:00:00.000Z',
           hours: [{ from: '2027-01-03T23:00:00.000Z', condition: 'cloud' }],
           days: [{ day: '2027-01-04', from: '2027-01-03T23:00:00.000Z', condition: 'cloud', daylight: 'never' }],
+          winds: [],
           headlines: [],
         },
         calendars: [{}],
-        kitchen: { address: 'https://menu.example.com', days: [], shopping: [] },
         days: [],
         deadlines: [],
         parcels: [],
         trips: [],
         news: { stories: [book] },
+        assistant: false,
       });
     });
 

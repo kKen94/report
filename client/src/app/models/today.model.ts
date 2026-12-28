@@ -1,7 +1,8 @@
 import type { Agenda } from './agenda.model';
 import type { DayLine } from './day-line.model';
+import type { DayTile } from './day-tile.type';
 import type { HouseTile } from './house-page.model';
-import type { KitchenTile } from './kitchen-page.model';
+import type { NavLink } from './nav-link.model';
 import type { NewsTile } from './news-page.model';
 import type { Sentence } from './report.model';
 import type { DayRow, HourRow, SoonRow } from './rows.model';
@@ -16,14 +17,19 @@ export interface Today {
   minutes: number;
   line: DayLine | undefined;
   soon: readonly SoonRow[];
+  /** The tiles, in order. */
+  tiles: readonly DayTile[];
+  /** The pages, and the parts of one, that wait for an assistant at home: they have no tile. */
+  paused: readonly NavLink[];
   agenda: Agenda;
   /** The line on the tile of the deadlines, and whether each one is done. */
   deadlines: { line: string; done: readonly boolean[] };
   news: NewsTile;
   trips: TripsTile;
   house: HouseTile;
-  kitchen: KitchenTile;
   hours: readonly HourRow[];
+  /** Whether the wind is strong in one of those hours. */
+  isWindy: boolean;
   days: readonly DayRow[];
   /** When the weather was forecast; nothing when there is none. */
   updated: string | undefined;
