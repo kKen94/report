@@ -5,7 +5,7 @@ import { sunWayAt } from './sun.helper';
 import { dayRowsOf } from './today-rows.helper';
 import { lightRowsOf } from './trip-light.helper';
 import { tripSectionsOf } from './trip-rows.helper';
-import { tripLineOf, tripWordsOf } from './trip-words.helper';
+import { closingStayOf, tripLineOf, tripWordsOf } from './trip-words.helper';
 import { sinceWhen, wallClockOf } from './wall-clock.helper';
 
 /**
@@ -24,7 +24,7 @@ export function tripsPageOf(report: Report, now: number): TripsPage {
     return { words: CONSTANTS.NO_TRIP, way: wayHere(report, now), ...nothing };
   }
   const { place, weather, firstDay, lastDay } = trip;
-  const isThere = today >= firstDay && report.place?.id !== place.id;
+  const isThere = today >= firstDay && report.place?.timeZone !== place.timeZone;
   return {
     words: tripWordsOf(trip, now, today),
     way: sunWayAt(now, place, weather),
@@ -47,18 +47,27 @@ export function tripsPageOf(report: Report, now: number): TripsPage {
 export function tripsTileOf(report: Report, now: number): TripsTile {
   const timeZone = zoneOf(report);
   const { day: today } = wallClockOf(now, timeZone);
-  const [trip] = tripsLeft(report, today);
+  const trips = tripsLeft(report, today);
+  const [trip] = trips;
   if (!trip) return { line: 'Nessun viaggio in vista', way: wayHere(report, now) };
-  return { line: tripLineOf(trip, now, today, timeZone), way: sunWayAt(now, trip.place, trip.weather) };
+  return {
+    line: closingStayOf(trips, now, timeZone) ?? tripLineOf(trip, now, today, timeZone),
+    way: sunWayAt(now, trip.place, trip.weather),
+  };
 }
 
 /**
  * @param report - the report.
  * @param today - the day it is.
- * @returns the trips that are not over: a report read days later may have one that is.
+ * @returns the trips that are not over, the nearest first: a report read days later may have one that is. Of two that go
+ * on together the one begun last is where the person is: a few days away, in a longer trip.
  */
 function tripsLeft({ trips }: Report, today: string): Trip[] {
-  return trips.filter(({ lastDay }) => lastDay >= today);
+  const left = trips
+    .filter(({ lastDay }) => lastDay >= today)
+    .sort((one, two) => one.firstDay.localeCompare(two.firstDay));
+  const begun = left.filter(({ firstDay }) => firstDay <= today);
+  return [...begun.reverse(), ...left.filter(({ firstDay }) => firstDay > today)];
 }
 
 /**

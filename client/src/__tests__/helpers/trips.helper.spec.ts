@@ -36,6 +36,32 @@ describe('Given the page of the trips', () => {
     expect(tripsPageOf(sampleReport({ trips, place: ISLAND }), atHourOf(10)).hint).toBeUndefined();
   });
 
+  it('Then in a town next to it, whose hours are the same, there is nothing to choose', () => {
+    expect.assertions(1);
+    const report = sampleReport({ trips: [TRIP_GOING_ON], place: { ...ISLAND, id: 99, name: 'Altro porto' } });
+
+    expect(tripsPageOf(report, atHourOf(10)).hint).toBeUndefined();
+  });
+
+  it('Then of two that go on together it is of the one begun last, and then of the other', () => {
+    expect.assertions(2);
+    const long = { ...TRIP_GOING_ON, id: 5, name: 'Mesi in viaggio', firstDay: '2026-11-01', lastDay: '2027-01-31' };
+    const names = (hour: number): string[] => {
+      const page = tripsPageOf(sampleReport({ trips: [long, TRIP_GOING_ON, { ...TRIP, id: 6 }] }), atHourOf(hour));
+      return [page.words.lead, ...page.sections.map(({ title }) => title)];
+    };
+
+    expect(names(10)).toEqual([
+      'Giro dell’isola, giorno 2 di 4.',
+      'Dove dormi',
+      'Mesi in viaggio',
+      'Giro dell’isola',
+      'Senza rete',
+    ]);
+    // Once the short one is over, read without a network.
+    expect(names(10 + 3 * 24)[0]).toBe('Mesi in viaggio, giorno 61 di 92.');
+  });
+
   it.each([
     ['begins tomorrow', '2026-12-29', '2026-12-30', undefined, ['2026-12-29', '2026-12-30']],
     ['begins today', '2026-12-28', '2026-12-29', expect.stringContaining('Quando arrivi'), ['2026-12-29']],
@@ -82,6 +108,17 @@ describe('Given the tile of the trips', () => {
 
     expect(tile.line.replaceAll('\u00a0', ' ')).toBe('Giro dell’isola tra 40 giorni. Là sono le 6:30');
     expect(tile.way).toBeUndefined();
+  });
+
+  it('Then a stay about to cost comes first, also of a trip after the next one', () => {
+    expect.assertions(1);
+    const stays = [{ name: 'Rifugio', from: '2027-02-06', to: '2027-02-07', cancelBy: '2026-12-29' }];
+    const trips = [
+      { ...TRIP, firstDay: '2027-01-02', lastDay: '2027-01-03', stays: [] },
+      { ...TRIP, id: 2, stays },
+    ];
+
+    expect(tripsTileOf(sampleReport({ trips }), atHourOf(10)).line).toBe('Rifugio: puoi disdire gratis fino a domani');
   });
 
   it('Then without one it says so, with the sun of here', () => {

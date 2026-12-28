@@ -42,11 +42,11 @@
                   <span>{{ light.length }}</span>
                 </p>
                 <div class="relative mt-1.5 h-[18px] rounded-full bg-shape" role="img" [attr.aria-label]="light.label">
-                  @if (light.range; as range) {
+                  @for (spell of light.spells; track spell.from) {
                     <span
                       class="absolute inset-y-0 rounded-full bg-sun"
-                      [style.left.%]="range.from"
-                      [style.width.%]="range.size"
+                      [style.left.%]="spell.from"
+                      [style.width.%]="spell.size"
                     ></span>
                   }
                   <span

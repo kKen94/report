@@ -1,6 +1,6 @@
 import { CONSTANTS } from '@constants';
 import type { Place, SunHours, Weather } from '@models';
-import { daysBetween } from './days.helper';
+import { addDays, daysBetween } from './days.helper';
 import { lightAt, wayAt } from './sky.helper';
 import { wallClockOf } from './wall-clock.helper';
 
@@ -65,7 +65,10 @@ export function sunOf(day: string, place: Place, weather: Weather | undefined): 
  */
 export function sunWayAt(instant: number, place: Place, weather: Weather | undefined): number | undefined {
   const { day, minutes } = wallClockOf(instant, place.timeZone);
-  const sun = sunOf(day, place, weather);
+  // In a summer far north the sun sets after midnight: until then it is still the one of the day before.
+  const before = sunOf(addDays(day, -1), place, weather);
+  const isBefore = typeof before !== 'string' && instant <= before.set + CONSTANTS.SKY.TWILIGHT_MS;
+  const sun = isBefore ? before : sunOf(day, place, weather);
   if (lightAt(sun, instant) === 'night') return undefined;
   return wayAt({ from: instant - minutes * CONSTANTS.MINUTE_MS, sun }, instant);
 }

@@ -1,11 +1,14 @@
-<ol>
+<!-- The columns are as wide as their words, whatever size they are read at; where they do not fit, the name goes above. -->
+<ol
+  class="grid grid-cols-[max-content_25px_max-content_minmax(0,1fr)_max-content] gap-x-2.5 @max-[14rem]:grid-cols-[25px_max-content_minmax(0,1fr)_max-content]"
+>
   @for (row of days(); track row.day) {
     <li
-      class="grid min-h-12 grid-cols-[92px_25px_34px_1fr_34px] items-center gap-2.5 border-t border-hair last:border-b"
+      class="col-span-full grid min-h-12 grid-cols-subgrid items-center border-t border-hair last:border-b @max-[14rem]:py-2"
     >
-      <b class="font-[580]">{{ row.name }}</b>
+      <b class="min-w-[92px] font-[580] @max-[14rem]:col-span-full">{{ row.name }}</b>
       <report-icon [name]="row.icon" />
-      <span class="text-right text-quiet"
+      <span class="min-w-[34px] text-right text-quiet"
         ><span class="sr-only">{{ row.word }}, minima </span>{{ row.low }}</span
       >
       <span class="relative h-2 rounded-full bg-ground">
@@ -17,7 +20,7 @@
           ></span>
         }
       </span>
-      <span><span class="sr-only">massima </span>{{ row.high }}</span>
+      <span class="min-w-[34px]"><span class="sr-only">massima </span>{{ row.high }}</span>
     </li>
   }
 </ol>

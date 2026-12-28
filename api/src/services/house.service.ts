@@ -30,7 +30,7 @@ export class HouseService {
     const { statusPageUrl: address } = deps().environment;
     if (address === undefined) return;
     try {
-      this.groups = this.remembering(await uptimeKumaIntegration.groups(address));
+      this.groups = this.remembering(await uptimeKumaIntegration.groups(address, now));
       this.readAt = now;
       this.answers = true;
     } catch (error: unknown) {

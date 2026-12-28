@@ -27,13 +27,22 @@ export class TripService {
    */
   async add({ placeId, ...draft }: TripDraft, now = new Date()): Promise<Trip> {
     const trip = this.tidied(draft);
-    refuseProblems(tripProblems(trip, await this.today(now)));
+    const today = await this.today(now);
+    refuseProblems(tripProblems(trip, today));
     const place = await openMeteoIntegration.place(placeId);
     const { trip: there, isNew } = await tripRepository.add({ ...trip, place });
     if (isNew) return there;
-    const { note, stays, ...given } = trip;
-    const told = { note: note ?? undefined, stays: stays.length > 0 ? stays : undefined };
-    return this.change(there.id, { ...given, ...told, placeId }, now);
+    const changed = await tripRepository.change(there.id, held => {
+      // A stay is the same one as a trip is, by name and first day: the ones the new trip does not have are kept.
+      const kept = held.stays.filter(
+        ({ name, from }) =>
+          !trip.stays.some(each => each.from === from && each.name.toLowerCase() === name.toLowerCase()),
+      );
+      const whole = this.tidied({ ...trip, note: trip.note ?? held.note, stays: [...kept, ...trip.stays] });
+      refuseProblems(tripProblems(whole, today));
+      return { ...whole, place };
+    });
+    return this.found(there.id, changed);
   }
 
   /**
@@ -48,19 +57,23 @@ export class TripService {
    * @throws NotFoundError when there is none with that id, or no place has the number given.
    * @throws ServiceUnavailableError when Open-Meteo, which knows the places, does not answer.
    */
-  async change(id: number, changes: TripChanges, now = new Date()): Promise<Trip> {
-    const held = this.found(id, await tripRepository.find(id));
-    const trip = this.tidied({
-      name: changes.name ?? held.name,
-      firstDay: changes.firstDay ?? held.firstDay,
-      lastDay: changes.lastDay ?? held.lastDay,
-      note: changes.note === undefined ? held.note : changes.note,
-      stays: changes.stays ?? held.stays,
+  async change(id: number, { placeId, ...changes }: TripChanges, now = new Date()): Promise<Trip> {
+    const today = await this.today(now);
+    // Asked for before the trip is read: Open-Meteo can take seconds, and another change would be lost in them.
+    const place = placeId === undefined ? undefined : await openMeteoIntegration.place(placeId);
+    const changed = await tripRepository.change(id, held => {
+      const trip = this.tidied({
+        name: changes.name ?? held.name,
+        firstDay: changes.firstDay ?? held.firstDay,
+        lastDay: changes.lastDay ?? held.lastDay,
+        note: changes.note === undefined ? held.note : changes.note,
+        stays: changes.stays ?? held.stays,
+      });
+      // A trip that is over can still be put right: only a new end has to be one that can be.
+      refuseProblems(tripProblems(trip, changes.lastDay === undefined ? held.lastDay : today));
+      return { ...trip, place: place ?? held.place };
     });
-    // A trip that is over can still be put right: only a new end has to be one that can be.
-    refuseProblems(tripProblems(trip, changes.lastDay === undefined ? held.lastDay : await this.today(now)));
-    const place = changes.placeId === undefined ? held.place : await openMeteoIntegration.place(changes.placeId);
-    return this.found(id, await tripRepository.save({ id, ...trip, place }));
+    return this.found(id, changed);
   }
 
   /**

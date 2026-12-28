@@ -33,6 +33,16 @@ export const ISLAND: Place = {
   timeZone: 'Atlantic/Azores',
 };
 
+/** A made-up coast: its clocks are nine hours ahead of Rome's, in winter. */
+export const COAST: Place = {
+  id: 10,
+  name: 'Costa',
+  area: 'Oceania',
+  latitude: -27.5,
+  longitude: 153,
+  timeZone: 'Australia/Brisbane',
+};
+
 /** Two places near the poles, on the clocks of Rome: at the end of December the sun never rises on one, nor sets on the other. */
 export const NORTH: Place = { id: 4, name: 'Nord', area: 'Artide', latitude: 78, longitude: 15, timeZone: ROME };
 export const SOUTH: Place = { id: 5, name: 'Sud', area: 'Antartide', latitude: -78, longitude: 15, timeZone: ROME };

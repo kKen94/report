@@ -12,7 +12,10 @@ export const placeNameSchema = z
   .trim()
   .min(2)
   .max(CONSTANTS.PLACES.NAME_LENGTH)
-  .describe('The name of the town, the island or the country, or how it begins, in Italian: "Lisbona".');
+  .describe(
+    'The name of the town they arrive at, or how it begins, in Italian: "Lisbona". A country is not found, and a large ' +
+      'island is a point in its middle, often a mountain: when the person has said no more, ask them which town.',
+  );
 
 /** The number of a place. */
 export const placeIdSchema = z

@@ -16,7 +16,8 @@ export interface ServiceGroup {
 /** Something that is watched. */
 interface WatchedService {
   name: string;
-  state: 'up' | 'down' | 'maintenance';
+  /** Whether it answers, or is being worked on, or nobody looks at it any more. */
+  state: 'up' | 'down' | 'maintenance' | 'unwatched';
   /** When it stopped; nothing for one that has not, or when nobody saw it. */
   since: number | undefined;
 }

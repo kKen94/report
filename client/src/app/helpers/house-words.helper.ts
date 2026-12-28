@@ -19,7 +19,7 @@ export function houseWordsOf(
   timeZone: string,
   next: Sentence | undefined,
 ): Sentence {
-  const { NOT_CONNECTED, EMPTY, ALL_WELL, ALL_DOWN } = CONSTANTS.HOUSE;
+  const { NOT_CONNECTED, EMPTY, ALL_WELL, ALL_DOWN, ALL_UNWATCHED } = CONSTANTS.HOUSE;
   if (house === undefined) return next ?? NOT_CONNECTED;
   const { readAt, groups } = house;
   if (!isFresh(house, now)) {
@@ -29,6 +29,7 @@ export function houseWordsOf(
   }
   const services = groups.flatMap(group => group.services);
   if (services.length === 0) return EMPTY;
+  if (groups.every(group => isUnwatched(group))) return ALL_UNWATCHED;
   const stopped = groups.filter(group => isStopped(group));
   if (stopped.length === 0) return next === undefined ? ALL_WELL : { lead: ALL_WELL.lead, rest: next.lead };
   if (services.every(({ state }) => state === 'down')) return ALL_DOWN;
@@ -41,7 +42,7 @@ export function houseWordsOf(
  * @param group - the group.
  * @param now - the moment it was seen like this.
  * @param timeZone - the time zone of the place.
- * @returns what does not answer, or what is being worked on, or that all is well.
+ * @returns what does not answer, or what is being worked on and what nobody looks at any more, or that all is well.
  */
 export function groupLineOf({ name, services }: ServiceGroup, now: number, timeZone: string): string {
   const down = services.filter(({ state }) => state === 'down');
@@ -50,9 +51,12 @@ export function groupLineOf({ name, services }: ServiceGroup, now: number, timeZ
   const say = (service: { name: string }, what: string): string =>
     capitalOf(services.length === 1 && service.name === name ? what : `${service.name} ${what}`);
   if (first === undefined) {
-    const [worked, ...more] = services.filter(({ state }) => state === 'maintenance');
-    if (worked === undefined) return 'Tutto a posto';
-    return more.length === 0 ? say(worked, 'in manutenzione') : `${more.length + 1} in manutenzione`;
+    const quiet = CONSTANTS.HOUSE.QUIET.flatMap(({ state, words }) => {
+      const [one, ...more] = services.filter(service => service.state === state);
+      if (one === undefined) return [];
+      return [more.length === 0 ? say(one, words) : `${more.length + 1} ${words}`];
+    });
+    return quiet.length === 0 ? 'Tutto a posto' : quiet.join(', ');
   }
   if (others.length > 0) return `${down.length} su ${services.length} non rispondono`;
   if (second !== undefined) return `${first.name} e ${second.name} non rispondono`;
@@ -74,6 +78,14 @@ export function isFresh({ readAt }: House, now: number): boolean {
  */
 export function isStopped({ services }: ServiceGroup): boolean {
   return services.some(({ state }) => state === 'down');
+}
+
+/**
+ * @param group - a group of services.
+ * @returns whether nobody looks at anything in it any more.
+ */
+export function isUnwatched({ services }: ServiceGroup): boolean {
+  return services.every(({ state }) => state === 'unwatched');
 }
 
 /**

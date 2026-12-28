@@ -36,6 +36,8 @@ export const placeAnswerSchema = z.object({
   name: z.string(),
   latitude: z.number(),
   longitude: z.number(),
+  // What it is, as GeoNames says it: `PPL` and the like for a town, `PCLI` for a country, `ADM1` for a region.
+  feature_code: z.string().optional(),
   // A place without a zone, such as an ocean, has no hour to show.
   timezone: z.string().optional(),
   admin1: z.string().optional(),

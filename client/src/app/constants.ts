@@ -234,6 +234,10 @@ export const CONSTANTS = {
   ],
   /** From how many days before the last one to cancel a stay it goes on the tile of the trips. */
   CANCEL_NOTICE_DAYS: 2,
+  /** Until how many minutes after midnight the night is still the one of the day before: five in the morning. */
+  EARLY_MINUTES: 300,
+  /** The days whose sun can light a day, from it: the one before, the day itself, and the one after. */
+  SUNS_OF_A_DAY: [-1, 0, 1],
   /** What the page of the trips says when there is none. */
   NO_TRIP: { lead: 'Nessun viaggio in vista.', rest: 'Raccontane uno a Claude.' },
   /** The stars over the horizon drawn for the trips, by night. */
@@ -256,6 +260,13 @@ export const CONSTANTS = {
     /** What the page says when no status page is connected, and when the one connected has nothing in it. */
     NOT_CONNECTED: { lead: 'Casa non è collegata.', rest: 'Serve una pagina di stato.' },
     EMPTY: { lead: 'La pagina di stato è vuota.', rest: 'Aggiungi i servizi da guardare.' },
+    /** What the page says when nobody looks at the services any more. */
+    ALL_UNWATCHED: { lead: 'Non so come sta casa.', rest: 'Uptime Kuma non controlla più i servizi.' },
+    /** What it says of a service that is neither well nor down, in the order it says it. */
+    QUIET: [
+      { state: 'maintenance', words: 'in manutenzione' },
+      { state: 'unwatched', words: 'senza controlli' },
+    ],
     /** The windows of the house until somebody says how many they are. */
     WINDOWS: 4,
   },

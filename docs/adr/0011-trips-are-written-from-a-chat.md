@@ -29,7 +29,10 @@ For the sunrise and the sunset there:
 
 - **The third way of writing.** The rules on the dates are in the api, and a wrong trip comes back to Claude with what
   is wrong. The answers carry the days of the week and the number of the nights, so a wrong date is seen in the chat. A
-  stay that changes is sent with the whole list of the stays: there is no half trip.
+  trip told again keeps the stays that are not named again, since bookings are made one at a time; a stay that changes,
+  or goes, is sent with the whole list of the stays.
+- **The place of a trip is a town.** The point on the map of a country, or of a large island, is in its middle, often on
+  a mountain: the weather there is nobody's. A country is not found, and Claude asks where they arrive.
 - **The computed light.** Checked over a year against Open-Meteo in nine places, it is off by less than 3 minutes up to
   the 60th parallel and by less than 5 in Fairbanks; nearer to the poles, by tens of minutes only around the few days
   when the sun stops setting, or rising. On the days of the forecast its own hours win.
@@ -40,6 +43,7 @@ For the sunrise and the sunset there:
   weather and the place stay out of its reach.
 - The place of the next trip is asked of Open-Meteo once an hour, so Open-Meteo knows of it too.
 - The forecasts are kept for places nobody has chosen: their table no longer refers to the one of the places.
-- The page needs nothing but the report, which the phone keeps whole.
+- The page needs nothing but the report, which the phone keeps whole. Its light and its weather are of the next trip;
+  the places to sleep and the last days to cancel are there for all of them.
 - Checked by `api/__tests__/helpers/trip-rules.helper.spec.ts`, `api/__tests__/mcp/` and
   `client/src/__tests__/helpers/sun.helper.spec.ts`.

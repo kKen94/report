@@ -56,7 +56,7 @@ describe('Given the services at home', () => {
     await house.refresh(at(7));
 
     expect(house.read()).toEqual({ address: STATUS_PAGE, readAt: at(7), groups: HOUSE.groups });
-    expect(groups).toHaveBeenCalledExactlyOnceWith(STATUS_PAGE);
+    expect(groups).toHaveBeenCalledExactlyOnceWith(STATUS_PAGE, at(7));
   });
 
   it('Then one that does not answer leaves what it said, and the log says it once', async () => {

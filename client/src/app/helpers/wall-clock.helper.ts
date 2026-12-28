@@ -1,3 +1,4 @@
+import { CONSTANTS } from '@constants';
 import type { WallClock } from '@models';
 import { dateIn, daysBetween, weekdayOf } from './days.helper';
 
@@ -24,6 +25,23 @@ export function wallClockOf(instant: number, timeZone: string): WallClock {
     format.formatToParts(instant).map(({ type, value }) => [type, value]),
   ) as Record<'year' | 'month' | 'day' | 'hour' | 'minute', string>;
   return { day: `${year}-${month}-${day}`, minutes: Number(hour) * 60 + Number(minute) };
+}
+
+/**
+ * @param day - a day, as `YYYY-MM-DD`.
+ * @param timeZone - the time zone of a place.
+ * @returns the moment it begins there, in milliseconds since 1970.
+ */
+export function startOf(day: string, timeZone: string): number {
+  /** How far a moment is from that midnight, by the clocks there. */
+  const past = (instant: number): number => {
+    const clock = wallClockOf(instant, timeZone);
+    return (daysBetween(day, clock.day) * CONSTANTS.DAY_MINUTES + clock.minutes) * CONSTANTS.MINUTE_MS;
+  };
+  const near = Date.parse(`${day}T00:00:00Z`);
+  const found = near - past(near);
+  // The clocks there can change between the two.
+  return found - past(found);
 }
 
 /**

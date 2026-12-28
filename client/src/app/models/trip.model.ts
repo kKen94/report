@@ -2,6 +2,16 @@ import type { Place } from './place.type';
 import type { Weather } from './report.model';
 import type { Stay } from './stay.type';
 
+/** Until when a stay can be cancelled without paying. */
+export interface FreeUntil {
+  /** How many days there are to its last day, by the calendar here. */
+  days: number;
+  /** The moment that day ends there. */
+  end: number;
+  /** When that is, after «fino»: `a domani`, `a oggi alle 15`, `al 1° febbraio`. */
+  words: string;
+}
+
 /** A trip, as the pages read it. */
 export interface Trip {
   id: number;

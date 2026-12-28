@@ -16,6 +16,7 @@
     }
     <h1
       class="sr-only text-[17px] font-[620] desk:not-sr-only desk:absolute! desk:top-[13px] desk:left-4 desk:flex! desk:items-center desk:gap-2"
+      tabindex="-1"
     >
       <report-icon name="sun" />Oggi
     </h1>
@@ -78,8 +79,9 @@
       <report-paper class="absolute inset-0" [read]="day.news.read" />
     </report-tile>
     <report-tile wide style="--n: 4" [link]="pages.TRIPS" [line]="day.trips.line" data-automation="trips-tile">
+      <!-- On a phone the sun and the moon stay under the three lines the words can take. -->
       <report-horizon
-        class="absolute right-0 bottom-0 h-full w-full desk:aspect-[335/156] desk:w-auto"
+        class="absolute right-0 bottom-0 h-[150px] w-full max-w-[400px] desk:aspect-[335/156] desk:h-full desk:w-auto desk:max-w-none"
         [way]="day.trips.way"
         [now]="now()"
       />

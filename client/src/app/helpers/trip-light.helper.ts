@@ -1,6 +1,6 @@
 import { CONSTANTS } from '@constants';
 import type { LightRow, Place, Report, Trip, Weather } from '@models';
-import { daysBetween } from './days.helper';
+import { addDays, daysBetween } from './days.helper';
 import { sunOf } from './sun.helper';
 import { readingAt } from './today-rows.helper';
 import { atHour, hourOf, wallClockOf } from './wall-clock.helper';
@@ -33,27 +33,36 @@ function lightRowOf(place: Place, weather: Weather | undefined, now: number): Li
   const { id, name, timeZone } = place;
   const { day, minutes } = wallClockOf(now, timeZone);
   const sun = sunOf(day, place, weather);
-  const row = { id, name, hour: hourOf(now, timeZone), at: shareOf(minutes), detail: readingAt(weather, now) };
-  if (sun === 'always') return { ...row, length: 'Il sole non cala', label: 'Luce tutto il giorno', range: wholeDay() };
-  if (sun === 'never') return { ...row, length: 'Il sole non sorge', label: 'Buio tutto il giorno', range: undefined };
-  const [from, to] = [sun.rise, sun.set].map(instant => {
-    const clock = wallClockOf(instant, timeZone);
-    // In a summer far north the sun sets after midnight: the bar ends there.
-    return Math.min(100, Math.max(0, shareOf(daysBetween(day, clock.day) * CONSTANTS.DAY_MINUTES + clock.minutes)));
-  }) as [number, number];
+  const spells = spellsOf(day, place, weather);
+  const row = { id, name, hour: hourOf(now, timeZone), at: shareOf(minutes), detail: readingAt(weather, now), spells };
+  if (sun === 'always') return { ...row, length: 'Il sole non cala', label: 'Luce tutto il giorno' };
+  if (sun === 'never') return { ...row, length: 'Il sole non sorge', label: 'Buio tutto il giorno' };
   return {
     ...row,
     length: `${lengthOf(Math.round((sun.set - sun.rise) / CONSTANTS.MINUTE_MS))} di luce`,
     label: `Il sole sorge ${atHour(sun.rise, timeZone)} e cala ${atHour(sun.set, timeZone)}`,
-    range: { from, size: to - from },
   };
 }
 
 /**
- * @returns a bar of light from a midnight to the next one.
+ * Says where the light falls on the bar of a day. In a summer far north the sun of the day before is still up after
+ * midnight, and where the clocks are behind the sun the one of the day after can be up before it.
+ *
+ * @param day - the day there, as `YYYY-MM-DD`.
+ * @param place - the place.
+ * @param weather - its weather, when it is known.
+ * @returns its spells, from a midnight to the next one; none when the sun does not rise.
  */
-function wholeDay(): NonNullable<LightRow['range']> {
-  return { from: 0, size: 100 };
+function spellsOf(day: string, place: Place, weather: Weather | undefined): LightRow['spells'] {
+  return CONSTANTS.SUNS_OF_A_DAY.flatMap(offset => {
+    const sun = sunOf(addDays(day, offset), place, weather);
+    if (typeof sun === 'string') return sun === 'always' && offset === 0 ? [{ from: 0, size: 100 }] : [];
+    const [from, to] = [sun.rise, sun.set].map(instant => {
+      const clock = wallClockOf(instant, place.timeZone);
+      return Math.min(100, Math.max(0, shareOf(daysBetween(day, clock.day) * CONSTANTS.DAY_MINUTES + clock.minutes)));
+    }) as [number, number];
+    return from < to ? [{ from, size: to - from }] : [];
+  });
 }
 
 /**

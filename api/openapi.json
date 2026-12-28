@@ -730,7 +730,8 @@
             "enum": [
               "up",
               "down",
-              "maintenance"
+              "maintenance",
+              "unwatched"
             ]
           },
           "since": {

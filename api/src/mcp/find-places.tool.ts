@@ -9,8 +9,9 @@ export class FindPlacesTool implements McpTool {
   readonly name = 'find_places';
   readonly title = 'Find a place';
   readonly description =
-    'Looks for a place on the map by its name, for add_trip and change_trip, which take its id. Returns six at most, the ' +
-    'most likely first: when two could be the one, ask the person which. It gets the name alone, and saves nothing.';
+    'Looks for the town a trip arrives at by its name, for add_trip and change_trip, which take its id. Returns six at ' +
+    'most, the most likely first, without countries and regions: when two could be the one, ask the person which. It ' +
+    'gets the name alone, and saves nothing.';
   readonly inputSchema = z.object({ name: placeNameSchema }).strict();
   readonly outputSchema = z.object({
     places: z.array(claudePlaceSchema).describe('The places, the most likely first; none when nothing has that name.'),

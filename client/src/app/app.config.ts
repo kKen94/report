@@ -14,7 +14,7 @@ import {
   withViewTransitions,
 } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
-import { backFromServer, scrollBackOnceDrawn } from '@helpers';
+import { backFromServer, focusOnceDrawn, scrollBackOnceDrawn } from '@helpers';
 import { errorInterceptor, releaseInterceptor } from '@interceptors';
 import { APP_ROUTES } from './app.routes';
 
@@ -24,7 +24,7 @@ import { APP_ROUTES } from './app.routes';
  * - Change detection without zone.js: a signal read in a template, or an event, tells Angular what to refresh.
  * - The router takes back to the point where a page was left, goes to the part of a page an address names, and loads the
  *   pages not open yet once the first one is, so each opens at once. A page opens out of the tile that leads to it, where
- *   the browser can (view transitions, styles.css).
+ *   the browser can (view transitions, styles.css), and takes the focus.
  * - HTTP through the fetch backend, Angular's default since version 22 (`withFetch()` is deprecated): the app reports
  *   no upload progress, the one thing `withXhr()` would add. Every failed request becomes an `ApiError`, and every
  *   answer says which release the api runs.
@@ -44,6 +44,7 @@ export const APP_CONFIG: ApplicationConfig = {
     ),
     provideEnvironmentInitializer(backFromServer),
     provideEnvironmentInitializer(scrollBackOnceDrawn),
+    provideEnvironmentInitializer(focusOnceDrawn),
     provideHttpClient(withInterceptors([errorInterceptor, releaseInterceptor])),
     provideServiceWorker('service-worker.js', {
       enabled: !isDevMode(),

@@ -21,6 +21,9 @@ export const HUT: Stay = {
   note: null,
 };
 
+/** One more, booked later: for the same nights as the hut, until the person chooses. */
+export const CABIN: Stay = { ...HUT, name: 'Capanno' };
+
 /** A made-up trip of six days, a month after the first day of the samples, as somebody tells it. */
 export const TRIP_DRAFT: TripDraft = {
   name: 'Giro dell’isola',

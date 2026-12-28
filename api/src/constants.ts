@@ -134,6 +134,8 @@ export const CONSTANTS = {
   PLACES: {
     /** How many a search gives. */
     FOUND: 6,
+    /** What GeoNames calls a country or a region: only a point in its middle, where nobody arrives. */
+    AREAS: /^(?:PCL|ADM)/,
     /** The longest name to look for. */
     NAME_LENGTH: 100,
     /** How many of the places chosen before are kept at hand. */
@@ -316,10 +318,12 @@ export const CONSTANTS = {
   HOUSE: {
     /** The address of a status page, as a browser opens it: `https://<host>/status/<slug>`. */
     STATUS_PAGE: /^https?:\/\/[^/?#@\s]+\/status\/[\w-]+\/?$/,
-    /** Whether a service answers, or is being worked on. */
-    STATES: ['up', 'down', 'maintenance'],
+    /** Whether a service answers, or is being worked on, or nobody looks at it any more. */
+    STATES: ['up', 'down', 'maintenance', 'unwatched'],
     /** What each status of a beat means; one that is being tried again is not down yet. */
     BEATS: { 0: 'down', 1: 'up', 2: 'up', 3: 'maintenance' } as Readonly<Record<number, 'up' | 'down' | 'maintenance'>>,
+    /** How many beats have to be missing, one after the other, before nobody looks at a service any more. */
+    MISSED_BEATS: 3,
     /** For how long what it said last is worth a line in the morning notice. */
     FRESH_MS: 10 * 60_000,
   },

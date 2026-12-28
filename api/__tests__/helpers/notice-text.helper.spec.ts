@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { morningNotice, welcomeNotice } from '@helpers';
 import type { House, Report, WatchedService } from '@models';
 import { HOUSE } from '../mocks/house.mock.ts';
+import { COAST } from '../mocks/place.mock.ts';
 import { HUT, INN } from '../mocks/trip.mock.ts';
 import {
   appointment,
@@ -185,6 +186,19 @@ describe('Given the report of the morning', () => {
     });
   });
 
+  describe('When a stay can be cancelled where the clocks are ahead', () => {
+    it.each([
+      ['the day before', 7, '2027-01-05', 'Locanda del Porto: puoi disdire gratis fino a domani alle 15.'],
+      ['that morning', 7, '2027-01-04', 'Locanda del Porto: puoi disdire gratis fino a oggi alle 15.'],
+      ['when that day is over there', 15, '2027-01-04', ''],
+    ])('Then the last day ends when it does there: %s, at %d', (_case, hour, cancelBy, line) => {
+      expect.assertions(1);
+      const trips = [sampleTrip({ place: COAST, stays: [{ ...INN, cancelBy }] })];
+
+      expect(bodyOf({ writtenAt: at(hour), calendars: [], trips })).toBe(line);
+    });
+  });
+
   describe('When the services at home are watched', () => {
     /** The services, each with its name and how it is, all in one group. */
     const watched = (...services: [string, WatchedService['state']][]): House => ({
@@ -195,6 +209,12 @@ describe('Given the report of the morning', () => {
     it.each([
       ['all well', watched(['Radio', 'up']), ''],
       ['one being worked on', watched(['Dischi', 'maintenance']), ''],
+      ['one that nobody checks any more', watched(['Album', 'up'], ['Dischi', 'unwatched']), ''],
+      [
+        'nothing checked any more',
+        watched(['Album', 'unwatched'], ['Dischi', 'unwatched']),
+        '\nUptime Kuma non controlla più i servizi.',
+      ],
       ['one down', watched(['Album', 'down'], ['Radio', 'up']), '\nNon risponde: Album.'],
       ['two down', watched(['Album', 'down'], ['Radio', 'down']), '\nNon rispondono: Album, Radio.'],
       ['the same one down in two groups', watched(['Album', 'down'], ['Album', 'down']), '\nNon risponde: Album.'],

@@ -64,7 +64,7 @@ export class OpenMeteoIntegration {
    * Looks for the places of a name, or that begin with it.
    *
    * @param name - the name.
-   * @returns the places, the most likely first; none when nothing has that name.
+   * @returns the places, the most likely first, without the countries and the regions; none when nothing has that name.
    * @throws ServiceUnavailableError when it does not answer, or answers something else.
    */
   async search(name: string): Promise<Place[]> {
@@ -77,6 +77,7 @@ export class OpenMeteoIntegration {
     );
     const seen = new Set<string>();
     return results.flatMap(found => {
+      if (CONSTANTS.PLACES.AREAS.test(found.feature_code ?? '')) return [];
       const place = this.placeOf(found);
       if (place === null) return [];
       const label = `${place.name}, ${place.area ?? ''}`;

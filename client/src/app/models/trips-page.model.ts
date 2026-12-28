@@ -35,8 +35,8 @@ export interface LightRow {
   length: string;
   /** When the sun rises and sets, for who does not see the bar. */
   label: string;
-  /** Where the light is on the bar, in hundredths; nothing when there is none. */
-  range: { from: number; size: number } | undefined;
+  /** Where the light is on the bar, in hundredths: none when the sun does not rise, two when it sets after midnight. */
+  spells: readonly { from: number; size: number }[];
   /** Where the hour it is falls on it. */
   at: number;
   /** The weather of the hour, and how far its clocks are from here. */

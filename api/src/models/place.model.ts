@@ -18,6 +18,7 @@ export interface ClaudePlace extends Pick<Place, 'id' | 'name' | 'timeZone'> {
 
 /** A place, as Open-Meteo gives it: with its region and its province, when it has them. */
 export interface FoundPlace extends Pick<Place, 'id' | 'name' | 'latitude' | 'longitude'> {
+  feature_code?: string;
   timezone?: string;
   admin1?: string;
   admin2?: string;

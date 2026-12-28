@@ -164,6 +164,21 @@ describe('Given Open-Meteo', () => {
       expect(places.map(({ area }) => area)).toEqual([null, null]);
     });
 
+    it.each(['PCLI', 'ADM1'])('Then what is not a place to arrive at is left out: %s', async code => {
+      expect.assertions(1);
+      const middle = { name: 'Austria', latitude: 47.3, longitude: 13.3, timezone: 'Europe/Vienna' };
+      answer({
+        results: [
+          { ...middle, id: 1, feature_code: code },
+          { ...middle, id: 2, feature_code: 'PPL' },
+        ],
+      });
+
+      const places = await new OpenMeteoIntegration().search('austria');
+
+      expect(places.map(({ id }) => id)).toEqual([2]);
+    });
+
     it('Then a name of nowhere has no places', async () => {
       expect.assertions(1);
       answer({ generationtime_ms: 0.5 });

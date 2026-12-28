@@ -44,12 +44,12 @@ describe('Given the add_trip tool', () => {
     expect(inputSchema.safeParse({ name, placeId, firstDay, lastDay, stays: [stay] }).success).toBe(false);
   });
 
-  it('Then its definition says that it writes, and that a second time changes nothing', () => {
+  it('Then its definition says that it writes, also over what a trip had before', () => {
     expect.assertions(1);
 
     expect(new AddTripTool().annotations).toEqual({
       readOnlyHint: false,
-      destructiveHint: false,
+      destructiveHint: true,
       idempotentHint: true,
       openWorldHint: false,
     });

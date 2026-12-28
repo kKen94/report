@@ -162,6 +162,18 @@
   }
 }
 
+/*
+ * Words that can lie on a drawing have the ground around their letters, as the names on a map: they read on the moon too,
+ * which is as light as they are in the dark theme. It is narrower than the space between two lines.
+ */
+@utility halo {
+  text-shadow:
+    0 0 2px var(--ground),
+    0 0 2px var(--ground),
+    0 0 3px var(--ground),
+    0 0 3px var(--ground);
+}
+
 /* A piece of a drawing that moves around its own middle. */
 @utility piece {
   transform-box: fill-box;

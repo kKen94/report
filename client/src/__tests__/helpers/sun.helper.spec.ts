@@ -57,6 +57,21 @@ describe('Given the sun of a place', () => {
   });
 
   it.each([
+    ['a minute before midnight', '2027-06-08T23:59+02:00', 0.98],
+    ['a minute after it', '2027-06-09T00:01+02:00', 0.98],
+    // It sets at 0:25, and the next one rises at 1:41.
+    ['in the last light, after its sunset', '2027-06-09T00:50+02:00', 1],
+    ['once that is over', '2027-06-09T01:05+02:00', undefined],
+    ['in the first light of the next one', '2027-06-09T01:20+02:00', 0],
+  ])('Then a sun that sets after midnight is up until it does: %s', (_case, moment, way) => {
+    expect.assertions(1);
+
+    const found = sunWayAt(Date.parse(moment), LATE_SUNSET, undefined);
+
+    expect(found === undefined ? undefined : Number(found.toFixed(2))).toBe(way);
+  });
+
+  it.each([
     ['at noon it is half of its way', TOWN, 12.25, 0.5],
     ['by night it is nowhere', TOWN, 22, undefined],
     ['where it never rises it is nowhere', NORTH, 12, undefined],

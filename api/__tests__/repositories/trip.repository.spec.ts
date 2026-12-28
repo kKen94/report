@@ -57,7 +57,7 @@ describe('Given the trips', () => {
       const added = await repository.add(NEW_TRIP);
 
       expect(added).toEqual({ trip: { id: expect.any(Number) as number, ...NEW_TRIP }, isNew: true });
-      await expect(repository.find(added.trip.id)).resolves.toEqual(added.trip);
+      await expect(repository.list(MONDAY)).resolves.toEqual([added.trip]);
     });
 
     it('Then the same one again is the one that is there, as it was, even at the same moment', async () => {
@@ -84,22 +84,46 @@ describe('Given the trips', () => {
 
   describe('When one is written over', () => {
     it('Then it is the new one, whole, and the others stay', async () => {
-      expect.assertions(3);
+      expect.assertions(2);
       const { trip: other } = await repository.add({ ...NEW_TRIP, name: 'Un altro' });
       const { trip } = await repository.add(NEW_TRIP);
-      const changed = { ...trip, name: 'Giro', place: TOWN, note: null, stays: [HUT], lastDay: '2027-02-12' };
+      const { id, ...held } = trip;
+      const changed = { ...held, name: 'Giro', place: TOWN, note: null, stays: [HUT], lastDay: '2027-02-12' };
 
-      await expect(repository.save(changed)).resolves.toEqual(changed);
-      await expect(repository.find(trip.id)).resolves.toEqual(changed);
-      await expect(repository.find(other.id)).resolves.toEqual(other);
+      await expect(repository.change(id, () => changed)).resolves.toEqual({ id, ...changed });
+      await expect(repository.list(MONDAY)).resolves.toEqual([other, { id, ...changed }]);
     });
 
     it('Then one that is not there is not written', async () => {
-      expect.assertions(3);
+      expect.assertions(2);
 
-      await expect(repository.save({ id: 999, ...NEW_TRIP })).resolves.toBeNull();
-      await expect(repository.find(999)).resolves.toBeNull();
+      await expect(repository.change(999, () => NEW_TRIP)).resolves.toBeNull();
       await expect(testDatabase.database.$count(trips)).resolves.toBe(0);
+    });
+
+    it('Then of two changes made at once the second finds what the first has written', async () => {
+      expect.assertions(1);
+      const {
+        trip: { id, ...held },
+      } = await repository.add(NEW_TRIP);
+
+      await Promise.all([
+        repository.change(id, ({ stays }) => ({ ...held, stays, place: TOWN })),
+        repository.change(id, ({ place }) => ({ ...held, place, stays: [HUT] })),
+      ]);
+
+      await expect(repository.list(MONDAY)).resolves.toEqual([{ id, ...held, place: TOWN, stays: [HUT] }]);
+    });
+
+    it('Then a change that is refused writes nothing', async () => {
+      expect.assertions(2);
+      const { trip } = await repository.add(NEW_TRIP);
+      const refused = repository.change(trip.id, () => {
+        throw new Error('Refused');
+      });
+
+      await expect(refused).rejects.toThrow('Refused');
+      await expect(repository.list(MONDAY)).resolves.toEqual([trip]);
     });
   });
 

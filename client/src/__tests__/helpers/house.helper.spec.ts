@@ -39,6 +39,19 @@ describe('Given the page of the services at home', () => {
     expect(factOf('down')).toBe('0 luci su 1');
   });
 
+  it('Then the window of what nobody checks says nothing, and the others are counted', () => {
+    expect.assertions(2);
+    const house = houseWith({ Musica: [['Radio', 'up']], Foto: [['Album', 'unwatched']] });
+
+    const page = housePageOf(sampleReport({ house }), atHourOf(10));
+
+    expect(page).toMatchObject({ windows: ['lit', 'unknown'], fact: { title: '1 luce su 2' } });
+    expect(page.services?.rows.map(({ detail, light }) => [detail, light])).toEqual([
+      ['Tutto a posto', 'lit'],
+      ['Album senza controlli', 'unknown'],
+    ]);
+  });
+
   it('Then when the page has not answered for a while its windows say nothing, and the list is of then', () => {
     expect.assertions(3);
 

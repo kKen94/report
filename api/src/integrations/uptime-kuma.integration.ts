@@ -9,10 +9,11 @@ export class UptimeKumaIntegration {
    * Reads a status page.
    *
    * @param address - its address, as a browser opens it.
+   * @param now - the moment of the request.
    * @returns its groups, with how each service is; one that watches nothing yet is left out.
    * @throws ServiceUnavailableError when it does not answer, there is no such page, or it answers something else.
    */
-  async groups(address: string): Promise<ServiceGroup[]> {
+  async groups(address: string, now = new Date()): Promise<ServiceGroup[]> {
     const path = new URL(address).pathname.replace(/\/$/, '');
     const [page, beats] = await Promise.all([
       this.ask(new URL(path.replace('/status/', '/api/status-page/'), address), statusPageAnswerSchema),
@@ -24,16 +25,27 @@ export class UptimeKumaIntegration {
         name,
         services: monitorList.map(monitor => ({
           name: monitor.name,
-          ...this.stateOf(beats.heartbeatList[String(monitor.id)] ?? []),
+          ...this.stateOf(beats.heartbeatList[String(monitor.id)] ?? [], now),
         })),
       }));
   }
 
   /**
    * @param beats - the last beats of a service, from the oldest.
-   * @returns how it is; one that has none yet, or a status nobody knows, is not said to be down.
+   * @param now - the moment of the request.
+   * @returns how it is; one that has none yet, or a status nobody knows, is not said to be down. One whose beats have
+   * stopped, as they do when its monitor is paused, is not looked at any more, whatever its last beat says.
    */
-  private stateOf(beats: readonly { status: number; time: Date }[]): Omit<WatchedService, 'name'> {
+  private stateOf(beats: readonly { status: number; time: Date }[], now: Date): Omit<WatchedService, 'name'> {
+    const waits = beats.flatMap(({ time }, index) =>
+      beats.slice(index + 1, index + 2).map(next => next.time.getTime() - time.getTime()),
+    );
+    // The longest one, not the last: while it tries again, Uptime Kuma looks more often than it does otherwise.
+    const longest = Math.max(0, ...waits);
+    const silence = now.getTime() - (beats.at(-1)?.time ?? now).getTime();
+    if (longest > 0 && silence > Math.max(CONSTANTS.HOUSE.FRESH_MS, CONSTANTS.HOUSE.MISSED_BEATS * longest)) {
+      return { state: 'unwatched', since: null };
+    }
     const states = beats.map(({ status }) => CONSTANTS.HOUSE.BEATS[status]);
     const before = states.findLastIndex(state => state !== 'down');
     // Down in all the beats it gives: it stopped before the first of them, and nobody says when.

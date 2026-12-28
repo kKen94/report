@@ -39,7 +39,7 @@ export type { Stay } from './stay.type';
 export type { ThemeMode } from './theme-mode.type';
 export type { ThemeOption } from './theme-option.model';
 export type { Moment, Today } from './today.model';
-export type { Trip } from './trip.model';
+export type { FreeUntil, Trip } from './trip.model';
 export type { LightRow, TripsPage, TripsTile } from './trips-page.model';
 export type { WallClock } from './wall-clock.model';
 export type { WetSpell } from './wet-spell.model';

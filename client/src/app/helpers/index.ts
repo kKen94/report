@@ -1,6 +1,7 @@
 export { agendaPageOf } from './agenda-page.helper';
 export { apiErrorOf } from './api-error.helper';
 export { CLOCK } from './clock.helper';
+export { focusOnceDrawn } from './focus.helper';
 export { backFromServer, fromServer } from './from-server.helper';
 export { headerColorOf } from './header-color.helper';
 export { housePageOf } from './house.helper';

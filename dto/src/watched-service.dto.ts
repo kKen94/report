@@ -6,7 +6,10 @@ export class WatchedServiceDto {
   @IsString()
   name!: string;
 
-  /** Whether it answers; `maintenance` when somebody has said that it is being worked on. */
+  /**
+   * Whether it answers; `maintenance` when somebody has said that it is being worked on, `unwatched` when nobody has
+   * looked at it for a while, so nobody knows.
+   */
   @IsIn(REPORT_VALUES.SERVICE_STATES)
   state!: (typeof REPORT_VALUES.SERVICE_STATES)[number];
 

@@ -33,7 +33,7 @@ The decisions already made, written so that they can be checked. The other docum
 | Code | Criterion                                                                                                                            |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | T1   | A trip is all on the phone, so it reads without a network: where to sleep, what to keep at hand, the light there on any of its days. |
-| T2   | The last day to cancel a stay without paying is said two days before.                                                                |
+| T2   | The last day to cancel a stay without paying is said two days before, and it ends when it does there.                                |
 | H1   | What stops working at home is said by the app and by the morning notice, and so is that nobody knows.                                |
 | H2   | A parcel says when it comes. The morning notice says it on that day, and the last day to pick one up two days before.                |
 

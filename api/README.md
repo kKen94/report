@@ -197,22 +197,22 @@ Every answer of `/mcp` carries `Cache-Control: no-store`, so no cache keeps it; 
 `/mcp` is not in the contract: what it takes and returns are the tools' own schemas, which a client reads with
 `tools/list`.
 
-| Tool              | What it does                                                          |
-| ----------------- | --------------------------------------------------------------------- |
-| `check_service`   | says that the api and its database answer, and which version runs     |
-| `list_deadlines`  | lists what there is to do, and what was done today                    |
-| `add_deadline`    | adds something to do by a day; the same one twice is added once       |
-| `change_deadline` | changes the fields given of a deadline                                |
-| `remove_deadline` | takes out one written by mistake; what is done is ticked off instead  |
-| `list_trips`      | lists the trips that are not over, with where to sleep                |
-| `find_places`     | finds a place by its name, for the trip that goes there               |
-| `add_trip`        | writes a trip; the same one twice is added once                       |
-| `change_trip`     | changes the fields given of a trip; the stays are given all together  |
-| `remove_trip`     | takes out one written by mistake, or one that will not be             |
-| `list_news`       | lists the stories the sites had this morning, and which are chosen    |
-| `choose_news`     | chooses the ones to read, with a summary and a reason for each        |
-| `list_parcels`    | lists what is on its way, and what has arrived in the last two months |
-| `save_parcel`     | writes a parcel or its last news; the same one twice is written once  |
+| Tool              | What it does                                                            |
+| ----------------- | ----------------------------------------------------------------------- |
+| `check_service`   | says that the api and its database answer, and which version runs       |
+| `list_deadlines`  | lists what there is to do, and what was done today                      |
+| `add_deadline`    | adds something to do by a day; the same one twice is added once         |
+| `change_deadline` | changes the fields given of a deadline                                  |
+| `remove_deadline` | takes out one written by mistake; what is done is ticked off instead    |
+| `list_trips`      | lists the trips that are not over, with where to sleep                  |
+| `find_places`     | finds a town by its name, for the trip that goes there                  |
+| `add_trip`        | writes a trip; the same one twice is there once, with the stays of both |
+| `change_trip`     | changes the fields given of a trip; the stays are given all together    |
+| `remove_trip`     | takes out one written by mistake, or one that will not be               |
+| `list_news`       | lists the stories the sites had this morning, and which are chosen      |
+| `choose_news`     | chooses the ones to read, with a summary and a reason for each          |
+| `list_parcels`    | lists what is on its way, and what has arrived in the last two months   |
+| `save_parcel`     | writes a parcel or its last news; the same one twice is written once    |
 
 A tool is a class in [mcp](src/mcp), and [check-service.tool.ts](src/mcp/check-service.tool.ts) is the one to copy: a
 name in snake_case, a `title`, a description that says what the tool does, what it returns and what it does not do,

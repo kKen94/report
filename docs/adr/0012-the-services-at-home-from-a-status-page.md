@@ -31,5 +31,7 @@ house: lit when nothing in it is down.
   nobody knows how home is.
 - The status page gives the last 100 checks. When a service has been down for longer, the api remembers since when, as
   long as it runs.
+- A monitor that is paused writes no more checks, and nothing in the answers says so. When the checks of a service have
+  stopped the page says that nobody looks at it, and not that it is down, nor that it is well.
 - Nothing is saved: after a restart the first look asks again, within a second.
 - When Uptime Kuma itself does not answer, the page and the morning notice say so, and no window is lit.

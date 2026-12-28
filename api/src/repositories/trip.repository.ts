@@ -18,15 +18,6 @@ export class TripRepository {
   }
 
   /**
-   * @param id - the trip.
-   * @returns the trip, over or not; `null` when there is none with that id.
-   */
-  async find(id: number): Promise<Trip | null> {
-    const [trip] = await deps().database.select(this.columns()).from(trips).where(eq(trips.id, id));
-    return trip ?? null;
-  }
-
-  /**
    * Adds a trip, unless there is already one with the same name, whatever its capitals, and the same first day. One
    * change at a time writes here, so the same call made twice at once adds one.
    *
@@ -47,14 +38,19 @@ export class TripRepository {
   }
 
   /**
-   * Writes a trip over the one that is there.
+   * Changes a trip. A second change of the same one waits, and finds what the first has written.
    *
-   * @param trip - the trip, whole.
+   * @param id - the trip.
+   * @param changed - says how it is to be, from how it is; when it throws, nothing changes.
    * @returns the trip as it is now; `null` when there is none with that id.
    */
-  async save({ id, ...trip }: Trip): Promise<Trip | null> {
-    const [saved] = await deps().database.update(trips).set(trip).where(eq(trips.id, id)).returning(this.columns());
-    return saved ?? null;
+  async change(id: number, changed: (held: Trip) => NewTrip): Promise<Trip | null> {
+    return deps().database.transaction(async tx => {
+      const [held] = await tx.select(this.columns()).from(trips).where(eq(trips.id, id)).for('update');
+      if (held === undefined) return null;
+      const [saved] = await tx.update(trips).set(changed(held)).where(eq(trips.id, id)).returning(this.columns());
+      return saved as Trip;
+    });
   }
 
   /**

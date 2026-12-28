@@ -38,6 +38,9 @@ export const PAGE_ANSWER = {
   maintenanceList: [],
 };
 
+/** The moment those beats are read at: a minute after the last one of the service that is down. */
+export const BEATS_READ_AT = new Date('2027-01-04T04:02:00Z');
+
 export const BEATS_ANSWER = {
   heartbeatList: {
     3: [{ status: 1, time: '2027-01-04 05:58:30.120', msg: '', ping: 12 }],

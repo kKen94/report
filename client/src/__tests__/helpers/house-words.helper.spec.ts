@@ -22,6 +22,16 @@ describe('Given the services at home', () => {
   it.each([
     ['all well', houseWith({ Musica: [['Radio', 'up']] }), 'Tutto funziona. Non c’è niente da fare.'],
     ['one worked on', houseWith({ Musica: [['Radio', 'maintenance']] }), 'Tutto funziona. Non c’è niente da fare.'],
+    [
+      'one that nobody checks',
+      houseWith({ Musica: [['Radio', 'unwatched']], Foto: [['Album', 'up']] }),
+      'Tutto funziona. Non c’è niente da fare.',
+    ],
+    [
+      'nothing that anybody checks',
+      houseWith({ Musica: [['Radio', 'unwatched']], Foto: [['Album', 'unwatched']] }),
+      'Non so come sta casa. Uptime Kuma non controlla più i servizi.',
+    ],
     ['one group down', HOUSE, 'Un guasto: Foto. Il resto funziona.'],
     [
       'two groups down',
@@ -138,6 +148,22 @@ describe('Given a group of the services', () => {
     ],
     [[['Foto', 'down']], 'Non risponde'],
     [[['Foto', 'maintenance']], 'In manutenzione'],
+    [[['Foto', 'unwatched']], 'Senza controlli'],
+    [
+      [
+        ['Album', 'unwatched'],
+        ['Copie', 'up'],
+      ],
+      'Album senza controlli',
+    ],
+    [
+      [
+        ['Album', 'maintenance'],
+        ['Copie', 'unwatched'],
+        ['Volti', 'unwatched'],
+      ],
+      'Album in manutenzione, 2 senza controlli',
+    ],
     [
       [
         ['Foto', 'down'],

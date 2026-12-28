@@ -1,6 +1,6 @@
 import { CONSTANTS } from '@constants';
 import type { Appointment, NoticePayload, Parcel, Report } from '@models';
-import { addDays, dayAt, daysBetween, timeAt } from './zoned-time.helper.ts';
+import { addDays, dayAt, daysBetween, startOfDay, timeAt } from './zoned-time.helper.ts';
 
 /**
  * Writes the morning notice: the sentence of the moment, then the first appointment, what is to do by today, what
@@ -19,7 +19,7 @@ export function morningNotice(report: Report): NoticePayload {
     ...appointmentLines(report, today, timeZone),
     ...deadlineLines(report, today),
     ...parcelLines(report, today),
-    ...tripLines(report, today),
+    ...tripLines(report, today, timeZone),
     ...houseLines(report),
   ];
   return noticeOf(title, lines.join('\n'));
@@ -135,17 +135,22 @@ function theHour(clock: string): string {
 /**
  * @param report - the report of the day.
  * @param today - the day it is there.
+ * @param timeZone - the zone of the place.
  * @returns a line for a trip that begins today or tomorrow, and one for each stay whose last days to cancel are these.
  */
-function tripLines({ trips }: Report, today: string): string[] {
-  const { NEAR_DAYS } = CONSTANTS;
-  return trips.flatMap(({ name, firstDay, stays }) => {
+function tripLines({ trips, writtenAt }: Report, today: string, timeZone: string): string[] {
+  return trips.flatMap(({ name, firstDay, stays, place }) => {
     const leaving = [today, addDays(today, 1)].indexOf(firstDay);
     return [
       ...(leaving === -1 ? [] : [`${leaving === 0 ? 'Oggi' : 'Domani'} si parte: ${name}.`]),
       ...stays.flatMap(stay => {
-        const day = stay.cancelBy === null ? undefined : NEAR_DAYS[daysBetween(today, stay.cancelBy)];
-        return day === undefined ? [] : [`${stay.name}: puoi disdire gratis fino a ${day}.`];
+        if (stay.cancelBy === null) return [];
+        const day = CONSTANTS.NEAR_DAYS[daysBetween(today, stay.cancelBy)];
+        const end = startOfDay(addDays(stay.cancelBy, 1), place.timeZone);
+        if (day === undefined || end <= writtenAt) return [];
+        // Where the clocks are ahead that day is over while it still goes on here: the hour counts too.
+        const hour = dayAt(end, timeZone) > stay.cancelBy ? '' : ` al${theHour(timeAt(end, timeZone))}`;
+        return [`${stay.name}: puoi disdire gratis fino a ${day}${hour}.`];
       }),
     ];
   });
@@ -160,7 +165,11 @@ function houseLines({ house, writtenAt }: Report): string[] {
   if (house === null) return [];
   const isFresh = house.readAt !== null && writtenAt.getTime() - house.readAt.getTime() <= CONSTANTS.HOUSE.FRESH_MS;
   if (!isFresh) return ['Uptime Kuma non risponde.'];
-  const stopped = house.groups.flatMap(({ services }) => services.filter(({ state }) => state === 'down'));
+  const services = house.groups.flatMap(group => group.services);
+  if (services.length > 0 && services.every(({ state }) => state === 'unwatched')) {
+    return ['Uptime Kuma non controlla più i servizi.'];
+  }
+  const stopped = services.filter(({ state }) => state === 'down');
   // The same service can be in more than one group.
   const names = [...new Set(stopped.map(({ name }) => name))];
   return names.length === 0 ? [] : [`Non ${names.length === 1 ? 'risponde' : 'rispondono'}: ${names.join(', ')}.`];

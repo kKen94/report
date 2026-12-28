@@ -4,7 +4,7 @@ import { BadRequestError, NotFoundError, type Trip } from '@models';
 import { tripRepository } from '@repositories';
 import { TripService, placeService } from '@services';
 import { ISLAND, TOWN } from '../mocks/place.mock.ts';
-import { HUT, INN, NEW_TRIP, TRIP_DRAFT } from '../mocks/trip.mock.ts';
+import { CABIN, HUT, INN, NEW_TRIP, TRIP_DRAFT } from '../mocks/trip.mock.ts';
 import { at } from '../support/sample-weather.ts';
 
 // The repository, the search and the place are replaced here, at the service's edge.
@@ -15,8 +15,9 @@ describe('Given the trip service', () => {
   beforeEach(() => {
     vi.spyOn(placeService, 'timeZone').mockResolvedValue('Europe/Rome');
     vi.spyOn(openMeteoIntegration, 'place').mockResolvedValue(ISLAND);
-    vi.spyOn(tripRepository, 'find').mockResolvedValue(saved);
-    vi.spyOn(tripRepository, 'save').mockImplementation(async trip => Promise.resolve(trip));
+    vi.spyOn(tripRepository, 'change').mockImplementation(async (id, changed) =>
+      Promise.resolve().then(() => ({ id, ...changed(saved) })),
+    );
     vi.spyOn(tripRepository, 'add').mockResolvedValue({ trip: saved, isNew: true });
   });
 
@@ -66,7 +67,17 @@ describe('Given the trip service', () => {
 
     it.each([
       ['with nothing more', { note: null, stays: [] }, { note: 'Prenotazione ABC123', stays: [INN, HUT] }],
-      ['with something new', { note: 'Altro', stays: [HUT] }, { note: 'Altro', stays: [HUT] }],
+      ['with something new', { note: 'Altro', stays: [HUT] }, { note: 'Altro', stays: [INN, HUT] }],
+      [
+        'with one more place to sleep',
+        { note: null, stays: [CABIN] },
+        { note: 'Prenotazione ABC123', stays: [INN, HUT, CABIN] },
+      ],
+      [
+        'with one written better',
+        { note: null, stays: [{ ...INN, name: 'LOCANDA del porto', note: 'PIN 11' }] },
+        { note: 'Prenotazione ABC123', stays: [{ ...INN, name: 'LOCANDA del porto', note: 'PIN 11' }, HUT] },
+      ],
     ])('Then the same one again %s is written over the one there is', async (_case, told, written) => {
       expect.assertions(2);
       vi.mocked(tripRepository.add).mockResolvedValue({ trip: saved, isNew: false });
@@ -74,17 +85,28 @@ describe('Given the trip service', () => {
       const again = { ...TRIP_DRAFT, lastDay: '2027-02-12', ...told };
 
       await expect(service.add(again, at(9))).resolves.toEqual({ ...saved, lastDay: '2027-02-12', ...written });
-      expect(tripRepository.save).toHaveBeenCalledTimes(1);
+      expect(tripRepository.change).toHaveBeenCalledTimes(1);
+    });
+
+    it('Then the same one again, while another change is written, keeps what that has written', async () => {
+      expect.assertions(2);
+      vi.mocked(tripRepository.add).mockResolvedValue({ trip: saved, isNew: false });
+      // Between the two steps somebody has booked the cabin.
+      vi.mocked(tripRepository.change).mockImplementation(async (id, changed) =>
+        Promise.resolve({ id, ...changed({ ...saved, stays: [CABIN] }) }),
+      );
+
+      await expect(service.add({ ...TRIP_DRAFT, stays: [HUT] }, at(9))).resolves.toMatchObject({ stays: [CABIN, HUT] });
+      expect(openMeteoIntegration.place).toHaveBeenCalledTimes(1);
     });
 
     it('Then a new end that leaves out a stay there is already is refused', async () => {
-      expect.assertions(2);
+      expect.assertions(1);
       vi.mocked(tripRepository.add).mockResolvedValue({ trip: saved, isNew: false });
 
       await expect(service.add({ ...TRIP_DRAFT, lastDay: '2027-02-10', stays: [] }, at(9))).rejects.toThrow(
         'stays.1.to is 2027-02-11, out of the days of the trip',
       );
-      expect(tripRepository.save).not.toHaveBeenCalled();
     });
   });
 
@@ -125,12 +147,11 @@ describe('Given the trip service', () => {
     });
 
     it('Then a wrong change is refused, and nothing is written', async () => {
-      expect.assertions(2);
+      expect.assertions(1);
 
       await expect(service.change(1, { firstDay: '2027-02-07' }, at(9))).rejects.toThrow(
         'stays.0.from is 2027-02-06, out of the days of the trip',
       );
-      expect(tripRepository.save).not.toHaveBeenCalled();
     });
   });
 
@@ -146,7 +167,7 @@ describe('Given the trip service', () => {
   describe('When there is none with the id', () => {
     it('Then every change says so', async () => {
       expect.assertions(3);
-      vi.mocked(tripRepository.find).mockResolvedValue(null);
+      vi.mocked(tripRepository.change).mockResolvedValue(null);
       vi.spyOn(tripRepository, 'remove').mockResolvedValue(null);
 
       await expect(service.change(9, {})).rejects.toBeInstanceOf(NotFoundError);

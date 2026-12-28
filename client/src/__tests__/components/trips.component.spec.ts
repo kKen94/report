@@ -57,9 +57,10 @@ describe('Given the page of the trips', () => {
     expect.assertions(4);
     const page = await openPage('/oggi/viaggi');
 
-    await page.give(sampleAnswer({ trips: [TRIP, { ...TRIP, id: 2, name: 'Mare', firstDay: '2027-05-01' }] }));
+    const later = { ...TRIP, id: 2, name: 'Mare', firstDay: '2027-05-01', lastDay: '2027-05-08' };
+    await page.give(sampleAnswer({ trips: [TRIP, later] }));
 
-    expect(textsOf(page, 'report-row-list h2')).toEqual(['Dove dormi', 'Dopo', 'Senza rete']);
+    expect(textsOf(page, 'report-row-list h2')).toEqual(['Dove dormi', 'Mare', 'Senza rete']);
     expect(textsOf(page, '[aria-labelledby=stays] li b')).toEqual([
       'Locanda del Porto',
       'Puoi disdire gratis fino al 1° febbraio',

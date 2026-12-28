@@ -1,6 +1,6 @@
 import { CONSTANTS } from '@constants';
 import type { House, HousePage, HouseTile, Report, RowSection, ServiceGroup, WindowLight } from '@models';
-import { groupLineOf, houseWordsOf, isFresh, isStopped } from './house-words.helper';
+import { groupLineOf, houseWordsOf, isFresh, isStopped, isUnwatched } from './house-words.helper';
 import { isBoxDay, parcelRowsOf, parcelWordsOf } from './parcels.helper';
 import { zoneOf } from './report.helper';
 import { sinceWhen, wallClockOf } from './wall-clock.helper';
@@ -26,7 +26,7 @@ export function housePageOf(report: Report, now: number): HousePage {
   if (!house) return { ...page, fact: undefined, services: undefined, updated: undefined, address: undefined };
   const { address, groups, readAt } = house;
   const lit = windows.filter(light => light === 'lit').length;
-  const isKnown = windows.every(light => light !== 'unknown');
+  const isKnown = groups.length > 0 && isFresh(house, now);
   const when = readAt === undefined ? undefined : sinceWhen(readAt, now, timeZone);
   return {
     ...page,
@@ -111,6 +111,8 @@ function servicesOf(
  */
 function windowsOf(house: House | undefined, now: number): WindowLight[] {
   if (!house || house.groups.length === 0) return Array.from({ length: CONSTANTS.HOUSE.WINDOWS }, () => 'unknown');
-  const isKnown = isFresh(house, now);
-  return house.groups.map(group => (isKnown ? (isStopped(group) ? 'unlit' : 'lit') : 'unknown'));
+  return house.groups.map(group => {
+    if (!isFresh(house, now) || isUnwatched(group)) return 'unknown';
+    return isStopped(group) ? 'unlit' : 'lit';
+  });
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { InfoRow, ReportAnswer, RowSection } from '@models';
 import { tripSectionsOf } from '../../app/helpers/trip-rows.helper';
 import { MONDAY } from '../mocks/day.mock';
-import { ROME } from '../mocks/place.mock';
+import { COAST, ROME } from '../mocks/place.mock';
 import { TRIP, TRIP_GOING_ON } from '../mocks/trip.mock';
 import { appointment, atHourOf, sampleReport } from '../support/sample-report';
 
@@ -85,12 +85,55 @@ describe('Given what there is to know of a trip', () => {
     expect(linesOf(sections, 'plans')).toEqual([['calendar', 'Partenza', 'Martedì 29 dicembre alle 6']]);
   });
 
-  it('Then the trips after it say how far they are', () => {
-    expect.assertions(1);
+  it('Then one that began before midnight has the day it began on, and is gone once it is over', () => {
+    expect.assertions(2);
+    const nights = [appointment('Treno di notte', [-1.5, 7.25]), appointment('Barca di notte', [-1, 11])];
+    const days = [
+      { day: MONDAY, appointments: nights },
+      { day: '2026-12-29', appointments: [appointment('Cena lunga', [45, 48.5])] },
+      { day: '2026-12-30', appointments: [appointment('Cena lunga', [45, 48.5])] },
+    ];
 
-    expect(linesOf(sectionsOf({ trips: [TRIP_GOING_ON, { ...TRIP, id: 2, name: 'Mare' }] }), 'later')).toEqual([
-      ['plane', 'Mare', 'Tra 40 giorni, dal 6 all’11 febbraio'],
+    expect(linesOf(sectionsOf({ trips: [TRIP_GOING_ON], days }), 'plans')).toEqual([
+      ['calendar', 'Barca di notte', 'Domenica 27 dicembre alle 23'],
+      ['calendar', 'Cena lunga', 'Martedì 29 dicembre alle 21'],
     ]);
+    // One that begins the evening before the trip, and ends in it.
+    expect(
+      linesOf(sectionsOf({ trips: [{ ...TRIP_GOING_ON, firstDay: '2026-12-30' }], days: days.slice(2) }), 'plans'),
+    ).toEqual([['calendar', 'Cena lunga', 'Martedì 29 dicembre alle 21']]);
+  });
+
+  it('Then each trip after it has a part of its own, with where to sleep and until when it can be cancelled', () => {
+    expect.assertions(2);
+    const [inn] = TRIP.stays;
+    const later = { ...TRIP, id: 2, name: 'Mare', stays: inn ? [{ ...inn, cancelBy: '2026-12-29' }] : [] };
+
+    const sections = sectionsOf({ trips: [TRIP_GOING_ON, later, { ...TRIP, id: 3, name: 'Lago', note: undefined }] });
+
+    expect(sections.map(({ title }) => title)).toEqual(['Dove dormi', 'Mare', 'Lago', 'Senza rete']);
+    expect([linesOf(sections, 'trip-2'), linesOf(sections, 'trip-3')[0]]).toEqual([
+      [
+        ['plane', 'Tra 40 giorni', 'Dal 6 all’11 febbraio. Prenotazione ABC123'],
+        ['bed', 'Locanda del Porto', 'Tre notti, dal 6 al 9 febbraio. Via del Porto 3. Chiavi al bar'],
+        ['calendar', 'Puoi disdire gratis fino a domani', 'Il 29 dicembre'],
+      ],
+      ['plane', 'Tra 40 giorni', 'Dal 6 all’11 febbraio'],
+    ]);
+  });
+
+  it('Then the last day to cancel is over when it is there', () => {
+    expect.assertions(2);
+    const stays = [{ name: 'Rifugio', from: '2027-02-06', to: '2027-02-07', cancelBy: MONDAY }];
+    const rowsAt = (hour: number): string[] => {
+      const report = sampleReport({ trips: [{ ...TRIP, place: COAST, stays }] });
+      const [trip] = report.trips;
+      const sections = trip ? tripSectionsOf(report, [trip], atHourOf(hour), MONDAY, ROME) : [];
+      return linesOf(sections, 'stays').map(([, title]) => title.replaceAll('\u00a0', ' '));
+    };
+
+    expect(rowsAt(10)).toEqual(['Rifugio', 'Puoi disdire gratis fino a oggi alle 15']);
+    expect(rowsAt(15)).toEqual(['Rifugio']);
   });
 
   it('Then a part with nothing to say is not there, but the page always says that a phone keeps it', () => {
