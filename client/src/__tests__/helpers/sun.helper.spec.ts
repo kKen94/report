@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { SunHours } from '@models';
-import { sunOf, sunOn, sunWayAt } from '../../app/helpers/sun.helper';
+import { sunOf, sunOn, sunWayAt, twilightOn } from '../../app/helpers/sun.helper';
 import { wallClockOf } from '../../app/helpers/wall-clock.helper';
 import { MONDAY } from '../mocks/day.mock';
 import { NORTH, SOUTH, TOWN } from '../mocks/place.mock';
-import { LATE_SUNSET, SUN_DAYS } from '../mocks/sun.mock';
+import { LATE_SUNSET, SUN_DAYS, TWILIGHTS } from '../mocks/sun.mock';
 import { atHourOf, sampleReport } from '../support/sample-report';
 
 /**
@@ -26,6 +26,26 @@ describe('Given the sun of a place', () => {
       expect(minutesAway(sunOn(day, { ...TOWN, latitude, longitude, timeZone }), expected)).toBeLessThan(3);
     },
   );
+
+  it.each(TWILIGHTS)(
+    'Then on %s at %f, %f the twilight lasts as long as an observatory says, to two minutes',
+    (day, latitude, longitude, timeZone, minutes) => {
+      expect.assertions(1);
+
+      const lasts = twilightOn(day, { ...TOWN, latitude, longitude, timeZone }) / 60_000;
+
+      expect(Math.abs(lasts - minutes)).toBeLessThan(2);
+    },
+  );
+
+  it('Then where it never gets dark the twilight takes half of the night', () => {
+    expect.assertions(2);
+
+    const { rise, set, twilight } = sunOn('2027-06-05', LATE_SUNSET) as { rise: number; set: number; twilight: number };
+
+    expect(twilight).toBeGreaterThan(0);
+    expect(set + twilight).toBeCloseTo(rise + 86_400_000 - twilight, -3);
+  });
 
   it('Then near the poles there are days it does not rise, or does not set', () => {
     expect.assertions(5);
@@ -49,7 +69,11 @@ describe('Given the sun of a place', () => {
   it('Then the days of the forecast have its hours, and the others the ones computed', () => {
     expect.assertions(3);
     const { weather } = sampleReport();
-    const forecast = { rise: atHourOf(7 + 50 / 60), set: atHourOf(16 + 40 / 60) };
+    const forecast = {
+      rise: atHourOf(7 + 50 / 60),
+      set: atHourOf(16 + 40 / 60),
+      twilight: twilightOn(MONDAY, TOWN),
+    };
 
     expect(sunOf(MONDAY, TOWN, weather)).toEqual(forecast);
     expect(sunOf(MONDAY, TOWN, undefined)).toEqual(sunOn(MONDAY, TOWN));
@@ -61,7 +85,7 @@ describe('Given the sun of a place', () => {
     ['a minute after it', '2027-06-09T00:01+02:00', 0.98],
     // It sets at 0:25, and the next one rises at 1:41.
     ['in the last light, after its sunset', '2027-06-09T00:50+02:00', 1],
-    ['once that is over', '2027-06-09T01:05+02:00', undefined],
+    ['until the middle of a night that never gets dark', '2027-06-09T01:00+02:00', 1],
     ['in the first light of the next one', '2027-06-09T01:20+02:00', 0],
   ])('Then a sun that sets after midnight is up until it does: %s', (_case, moment, way) => {
     expect.assertions(1);

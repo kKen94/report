@@ -60,8 +60,11 @@ export interface WeatherDay {
   sun: SunHours;
 }
 
-/** When the sun rises and sets on a day; `always` or `never` up, on some days near the poles. */
-export type SunHours = { rise: number; set: number } | 'always' | 'never';
+/**
+ * When the sun rises and sets on a day, and how long the twilight lasts before the one and after the other, in
+ * milliseconds; `always` or `never` up, on some days near the poles.
+ */
+export type SunHours = { rise: number; set: number; twilight: number } | 'always' | 'never';
 
 /** A sentence in two parts: the first says how things are, the second what to do. */
 export interface Sentence {

@@ -12,6 +12,23 @@ export const SUN_DAYS: readonly [day: string, latitude: number, longitude: numbe
     ['2025-12-21', -36.85, 174.76, 'Pacific/Auckland', ['2025-12-21T05:57+13:00', '2025-12-21T20:39+13:00']],
   ];
 
+/** How many minutes the twilight lasts, as the U.S. Naval Observatory gives it: the further from the equator, the longer. */
+export const TWILIGHTS: readonly [
+  day: string,
+  latitude: number,
+  longitude: number,
+  timeZone: string,
+  minutes: number,
+][] = [
+  ['2025-03-20', -0.23, -78.52, 'America/Guayaquil', 20.5],
+  ['2025-12-21', 38.72, -9.13, 'Europe/Lisbon', 30],
+  ['2025-06-21', 38.72, -9.13, 'Europe/Lisbon', 32],
+  ['2025-12-21', -36.85, 174.76, 'Pacific/Auckland', 30.5],
+  ['2025-12-21', 59.91, 10.75, 'Europe/Oslo', 57.5],
+  ['2025-01-15', 65.01, 25.47, 'Europe/Helsinki', 72],
+  ['2025-06-05', 60.39, 5.32, 'Europe/Oslo', 97],
+];
+
 /** A place on the arctic circle: on the last day of May its sun sets after midnight. */
 export const LATE_SUNSET: Place = {
   id: 6,

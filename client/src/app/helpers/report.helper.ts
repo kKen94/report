@@ -6,6 +6,7 @@ import type {
   HouseAnswer,
   News,
   NewsAnswer,
+  Place,
   Report,
   ReportAnswer,
   Trip,
@@ -15,6 +16,7 @@ import type {
   WeatherDay,
   WeatherDayAnswer,
 } from '@models';
+import { twilightOn } from './sun.helper';
 
 /**
  * Turns the api's report into the one the pages read, with its moments as numbers.
@@ -28,7 +30,8 @@ export function reportOf(answer: ReportAnswer): Report {
     writtenAt: instantOf(answer.writtenAt),
     place: answer.place,
     recentPlaces: [...answer.recentPlaces],
-    weather: answer.weather && weatherOf(answer.weather),
+    // A weather is always of a place.
+    weather: answer.weather && answer.place && weatherOf(answer.weather, answer.place),
     calendars: answer.calendars.map(({ name, readAt }) => ({
       name,
       readAt: readAt === undefined ? undefined : instantOf(readAt),
@@ -58,7 +61,7 @@ export function zoneOf(report: Report): string {
  * @returns the trip.
  */
 function tripOf({ id, name, place, firstDay, lastDay, note, stays, weather }: TripAnswer): Trip {
-  return { id, name, place, firstDay, lastDay, note, stays: [...stays], weather: weather && weatherOf(weather) };
+  return { id, name, place, firstDay, lastDay, note, stays: [...stays], weather: weather && weatherOf(weather, place) };
 }
 
 /**
@@ -90,9 +93,10 @@ function newsOf({ gatheredAt, stories }: NewsAnswer): News {
 
 /**
  * @param answer - the weather, as the api gives it.
+ * @param place - where it is.
  * @returns the weather.
  */
-function weatherOf(answer: WeatherAnswer): Weather {
+function weatherOf(answer: WeatherAnswer, place: Place): Weather {
   return {
     readAt: instantOf(answer.readAt),
     stations: answer.stations,
@@ -102,17 +106,24 @@ function weatherOf(answer: WeatherAnswer): Weather {
       temperature,
       chance,
     })),
-    days: answer.days.map(day => weatherDayOf(day)),
+    days: answer.days.map(day => weatherDayOf(day, place)),
     headlines: answer.headlines.map(({ from, lead, rest }) => ({ from: instantOf(from), lead, rest })),
   };
 }
 
 /**
  * @param answer - a day of weather, as the api gives it.
+ * @param place - where it is.
  * @returns the day.
  */
-function weatherDayOf({ day, from, condition, low, high, daylight, sunrise, sunset }: WeatherDayAnswer): WeatherDay {
-  const sun = daylight === 'sun' ? { rise: instantOf(sunrise), set: instantOf(sunset) } : daylight;
+function weatherDayOf(
+  { day, from, condition, low, high, daylight, sunrise, sunset }: WeatherDayAnswer,
+  place: Place,
+): WeatherDay {
+  const sun =
+    daylight === 'sun'
+      ? { rise: instantOf(sunrise), set: instantOf(sunset), twilight: twilightOn(day, place) }
+      : daylight;
   return { day, from: instantOf(from), condition, low, high, sun };
 }
 

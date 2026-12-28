@@ -122,8 +122,6 @@ export const CONSTANTS = {
   /** How many hours the page of the day lists, from the one it is. */
   HOURS_SHOWN: 12,
   SKY: {
-    /** How long before the sunrise and after the sunset it is not night yet, in milliseconds. */
-    TWILIGHT_MS: 30 * 60_000,
     /** How long the sky keeps the colours of the sunrise, and takes those of the sunset before it. */
     GOLDEN_MS: 40 * 60_000,
     /** The hue of a sky the sun, or the moon, gets through. */

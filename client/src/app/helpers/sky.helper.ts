@@ -24,16 +24,31 @@ export function skyAt(weather: Weather | undefined, instant: number): Sky {
   const hour = weather?.hours.findLast(({ from }) => from <= instant && instant < from + CONSTANTS.HOUR_MS);
   // A report read days later without a network still knows how each day was going to be.
   const condition = hour?.condition ?? day?.condition;
-  const light = day ? lightAt(day.sun, instant) : 'day';
+  const sun = day && sunAt(day.sun, instant);
+  const light = sun ? lightAt(sun, instant) : 'day';
   const isOpen = condition === undefined || CONSTANTS.CONDITIONS[condition].cover === 'open';
   return {
     condition,
     light,
-    way: day ? wayAt(day, instant) : 0.5,
+    way: day && sun ? wayAt({ from: day.from, sun }, instant) : 0.5,
     hue: (isOpen ? OPEN_HUES : COVERED_HUES)[light],
     chroma: condition === undefined ? 1 : CHROMA[condition],
     night: light === 'night',
   };
+}
+
+/**
+ * In a summer far north an evening goes on after midnight: until it is over its sun is the one of the day before, which
+ * keeps about the same hours.
+ *
+ * @param sun - when the sun rises and sets on the day of the moment.
+ * @param instant - the moment.
+ * @returns when the sun it has rises and sets.
+ */
+function sunAt(sun: SunHours, instant: number): SunHours {
+  if (typeof sun === 'string') return sun;
+  const set = sun.set - CONSTANTS.DAY_MS;
+  return instant <= set + sun.twilight ? { ...sun, rise: sun.rise - CONSTANTS.DAY_MS, set } : sun;
 }
 
 /**
@@ -42,10 +57,10 @@ export function skyAt(weather: Weather | undefined, instant: number): Sky {
  * @returns the light there is.
  */
 export function lightAt(sun: SunHours, instant: number): Light {
-  const { TWILIGHT_MS, GOLDEN_MS } = CONSTANTS.SKY;
+  const { GOLDEN_MS } = CONSTANTS.SKY;
   if (sun === 'always') return 'day';
   if (sun === 'never') return 'night';
-  if (instant < sun.rise - TWILIGHT_MS || instant > sun.set + TWILIGHT_MS) return 'night';
+  if (instant < sun.rise - sun.twilight || instant > sun.set + sun.twilight) return 'night';
   if (instant <= sun.rise + GOLDEN_MS) return 'dawn';
   return instant >= sun.set - GOLDEN_MS ? 'dusk' : 'day';
 }
@@ -58,9 +73,8 @@ export function lightAt(sun: SunHours, instant: number): Light {
 export function wayAt({ from, sun }: Pick<WeatherDay, 'from' | 'sun'>, instant: number): number {
   // Up, or down, all day: it goes around, highest in the middle of the day.
   if (typeof sun === 'string') return Math.min(1, (instant - from) / CONSTANTS.DAY_MS);
-  const { TWILIGHT_MS } = CONSTANTS.SKY;
-  const { rise, set } = sun;
-  if (instant >= rise - TWILIGHT_MS && instant <= set + TWILIGHT_MS) {
+  const { rise, set, twilight } = sun;
+  if (instant >= rise - twilight && instant <= set + twilight) {
     return Math.min(1, Math.max(0, (instant - rise) / (set - rise)));
   }
   const night = CONSTANTS.DAY_MS - (set - rise);

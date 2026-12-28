@@ -21,17 +21,27 @@ function polarWeather(sun: 'always' | 'never'): Weather | undefined {
   return weather && { ...weather, days: weather.days.map(day => ({ ...day, sun })) };
 }
 
+/** @returns a clear sky in a summer far north: the sun rises at 2:30 and sets at 0:30, and it is dark for an hour. */
+function summerWeather(): Weather | undefined {
+  const weather = weatherOf('clear');
+  const days = weather?.days.map((day, index) => ({
+    ...day,
+    sun: { rise: atHourOf(24 * index + 2.5), set: atHourOf(24 * index + 24.5), twilight: 30 * 60_000 },
+  }));
+  return weather && days && { ...weather, days };
+}
+
 describe('Given the sky of a moment', () => {
-  // The sun rises at 7:50 and sets at 16:40.
+  // The sun rises at 7:50 and sets at 16:40, and there the twilight lasts 33 minutes.
   it.each([
-    [7, 'night'],
-    [7.4, 'dawn'],
+    [7.25, 'night'],
+    [7.35, 'dawn'],
     [8.5, 'dawn'],
     [8.6, 'day'],
     [15.9, 'day'],
     [16.1, 'dusk'],
-    [17.1, 'dusk'],
-    [17.2, 'night'],
+    [17.15, 'dusk'],
+    [17.25, 'night'],
     [23, 'night'],
   ])('Then at hour %f of a clear day the light is that of %s, and so are its colours', (hour, light) => {
     expect.assertions(3);
@@ -78,6 +88,21 @@ describe('Given the sky of a moment', () => {
     expect.assertions(1);
 
     expect(skyAt(polarWeather(sun), atHourOf(hour))).toMatchObject({ light, way });
+  });
+
+  it.each([
+    ['the sun is still up', 24.25, 'dusk', 0.99],
+    ['it has just set', 24.75, 'dusk', 1],
+    ['the evening is over', 25.5, 'night', 0.5],
+    ['the next one is about to rise', 26.25, 'dawn', 0],
+  ])('Then after a midnight of a summer far north, when %s, the light goes on from the day before', (...expected) => {
+    expect.assertions(2);
+    const [, hour, light, way] = expected;
+
+    const sky = skyAt(summerWeather(), atHourOf(hour));
+
+    expect(sky.light).toBe(light);
+    expect(sky.way).toBeCloseTo(way, 2);
   });
 
   it('Then an hour the forecast does not reach has the weather of its day', () => {

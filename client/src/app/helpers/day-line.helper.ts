@@ -17,7 +17,7 @@ export function dayLineOf(report: Report, now: number, timeZone: string): DayLin
   const { weather, days } = report;
   const today = weatherDayAt(weather, now);
   if (!today) return undefined;
-  const isTomorrow = typeof today.sun === 'object' && now > today.sun.set + CONSTANTS.SKY.TWILIGHT_MS;
+  const isTomorrow = typeof today.sun === 'object' && now > today.sun.set + today.sun.twilight;
   const shown = isTomorrow ? weather?.days.find(({ day }) => day === addDays(today.day, 1)) : today;
   if (!shown) return undefined;
   const { from, to } = endsOf(shown);

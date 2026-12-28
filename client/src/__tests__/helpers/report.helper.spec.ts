@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { reportOf } from '@helpers';
 import type { ReportAnswer } from '@models';
 import { zoneOf } from '../../app/helpers/report.helper';
+import { twilightOn } from '../../app/helpers/sun.helper';
 import { DENTIST } from '../mocks/appointment.mock';
+import { MONDAY } from '../mocks/day.mock';
 import { HOUSE } from '../mocks/house.mock';
 import { NEWS } from '../mocks/news.mock';
 import { BOOTS } from '../mocks/parcel.mock';
+import { TOWN } from '../mocks/place.mock';
 import { TRIP } from '../mocks/trip.mock';
 import { appointment, atHourOf, isoAt, sampleAnswer, sampleWeather } from '../support/sample-report';
 
@@ -22,7 +25,11 @@ describe('Given a report as the api writes it', () => {
 
     expect(report.writtenAt).toBe(atHourOf(10));
     expect(report.weather?.hours[1]).toEqual({ from: atHourOf(1), condition: 'cloud', temperature: 6, chance: 0 });
-    expect(report.weather?.days[0]?.sun).toEqual({ rise: atHourOf(7 + 50 / 60), set: atHourOf(16 + 40 / 60) });
+    expect(report.weather?.days[0]?.sun).toEqual({
+      rise: atHourOf(7 + 50 / 60),
+      set: atHourOf(16 + 40 / 60),
+      twilight: twilightOn(MONDAY, TOWN),
+    });
     expect(report.calendars).toEqual([
       { name: 'Casa', readAt: atHourOf(9) },
       { name: undefined, readAt: undefined },
