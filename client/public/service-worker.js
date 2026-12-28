@@ -4,45 +4,38 @@
 // a new release down meanwhile. It asks the network through `self.fetch`, replaced here before it starts, because of two
 // things it takes badly:
 //
-// - An answer to ngsw.json, the list of the files of a release, that is not the app's. While the app is away, or once the
-//   login has expired, what stands in front of the server answers by itself, and a 404 is for Angular's worker the order
-//   to remove the app from the phone. Here it is no answer at all, as without a network.
-// - A release that comes down in part. From then on, until the browser stops it, Angular's worker leaves every page to
-//   the network. Here what is on the phone takes the place of a network that is missing, late or without the app.
-const PAGE_LIMIT_MS = 3000;
+// - An error in place of ngsw.json, the list of the files of a release. While the app is away, or once the login has
+//   expired, what stands in front of the server answers by itself, and a 404 is for Angular's worker the order to remove
+//   the app from the phone. Here it is no answer at all, as without a network.
+// - A release that comes down in part, or a page in place of that list. Until another release comes down whole, or the
+//   browser stops it, Angular's worker leaves to the network the pages that open and the files they are made of: a blank
+//   screen, on the weak line that has just failed. Here they go on opening from the phone, on the last release that is
+//   there whole.
+
+// What is not a page of the app, the same as in ngsw-config.json: what the server answers by itself, and every file.
+const NOT_A_PAGE = /^\/(?:api|mcp|\.well-known)(?:\/|$)|\.[^/]*$/;
 
 const ask = self.fetch;
 
 self.fetch = async (request, options) => {
-  const isPage = request.mode === 'navigate';
-  const isList = new URL(request.url).pathname === '/ngsw.json';
-  try {
-    const answer = await (isPage ? inTime(ask(request, options)) : ask(request, options));
-    if (isList ? !isOfApp(answer) : isPage && isAway(answer)) throw new TypeError('The app is away.');
-    return answer;
-  } catch (error) {
-    const kept = await caches.match(isPage ? '/index.html' : request, { ignoreVary: true });
-    if (kept) return kept;
-    throw error;
-  }
+  const { pathname } = new URL(request.url);
+  // A cache that fails has nothing, and the network is still there.
+  const kept = await keptFor(request, pathname).catch(() => undefined);
+  if (kept) return kept;
+  const answer = await ask(request, options);
+  if (pathname === '/ngsw.json' && !answer.ok) throw new TypeError('The app is away.');
+  return answer;
 };
 
-// Where the signal is weak, as on a train, the network neither answers nor fails.
-function inTime(answer) {
-  const limit = new Promise((_resolve, reject) => {
-    setTimeout(() => reject(new TypeError('The network did not answer in time.')), PAGE_LIMIT_MS);
-  });
-  return Promise.race([answer, limit]);
-}
-
-// A login answers with a page of its own, or with a 401.
-function isOfApp(answer) {
-  return answer.ok && (answer.headers.get('Content-Type') ?? '').includes('json');
-}
-
-// The login's answer to a page leads to the login: it goes through.
-function isAway(answer) {
-  return answer.status === 404 || answer.status >= 500;
+// A file a page is made of (a script, a style, the font), or the page itself, which is one for every address of the app:
+// Angular's worker notes down which release is the last one whole. What a page asks the api for, and what Angular's
+// worker brings down, have no destination.
+async function keptFor(request, path) {
+  if (!request.destination) return undefined;
+  if (request.mode !== 'navigate' || NOT_A_PAGE.test(path)) return caches.match(request, { ignoreVary: true });
+  const note = await caches.match('/latest', { cacheName: 'ngsw:/:db:control' });
+  const { latest } = await note.json();
+  return caches.match('/index.html', { cacheName: `ngsw:/:${latest}:assets:app:cache`, ignoreVary: true });
 }
 
 importScripts('./ngsw-worker.js');

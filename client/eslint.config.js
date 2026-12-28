@@ -88,7 +88,6 @@ export default defineConfig(
       globals: {
         self: 'readonly',
         importScripts: 'readonly',
-        setTimeout: 'readonly',
         URL: 'readonly',
         caches: 'readonly',
       },

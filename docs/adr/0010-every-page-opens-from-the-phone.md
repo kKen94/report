@@ -31,9 +31,9 @@ Option 1. The app is there at once, with the last report, and what is new arrive
   itself (`?ngsw-bypass`).
 - **A new release:** the first answer says it, and the app starts again on it
   ([0008](0008-the-app-starts-again-by-itself.md)).
-- **The net:** our script around Angular's ([service-worker.js](../../client/public/service-worker.js)) takes an answer
-  that is not the app's for no answer, and opens from the phone what Angular's would leave to the network after a
-  release that came down in part.
+- **The net:** our script around Angular's ([service-worker.js](../../client/public/service-worker.js)) takes an error
+  in place of the list of a release's files for no answer, and opens from the phone what Angular's would leave to the
+  network after a release that came down in part: the pages and their files, of the last release that is there whole.
 
 ## Consequences
 

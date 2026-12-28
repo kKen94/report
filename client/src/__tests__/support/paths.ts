@@ -24,5 +24,8 @@ export const THEME_FILE = join(CLIENT_DIR, 'public/theme.js');
 export const OUR_WORKER_FILE = join(CLIENT_DIR, 'public/service-worker.js');
 export const ANGULAR_WORKER_FILE = createRequire(import.meta.url).resolve('@angular/service-worker/ngsw-worker.js');
 
+/** ngsw-config.json, from which the build writes what Angular's worker keeps on the phone. */
+export const WORKER_CONFIG_FILE = join(CLIENT_DIR, 'ngsw-config.json');
+
 /** The specs that check the rules of the source files: they read them, and render nothing. */
 export const ARCHITECTURE_SPECS = 'src/__tests__/architecture/**/*.spec.ts';
