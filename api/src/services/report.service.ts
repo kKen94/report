@@ -4,6 +4,7 @@ import type { Report, ReportTrip } from '@models';
 import { calendarService } from './calendar.service.ts';
 import { deadlineService } from './deadline.service.ts';
 import { houseService } from './house.service.ts';
+import { newsService } from './news.service.ts';
 import { placeService } from './place.service.ts';
 import { tripService } from './trip.service.ts';
 import { weatherService } from './weather.service.ts';
@@ -21,15 +22,16 @@ export class ReportService {
     const { current: place, recent: recentPlaces } = await placeService.list();
     const timeZone = place?.timeZone ?? CONSTANTS.FIRST_TIME_ZONE;
     const today = dayAt(now, timeZone);
-    const [weather, calendars, days, deadlines, trips] = await Promise.all([
+    const [weather, calendars, days, deadlines, trips, news] = await Promise.all([
       place === null ? null : weatherService.read(place, now),
       calendarService.list(),
       calendarService.agenda({ from: today, to: addDays(today, CONSTANTS.AGENDA_DAYS), timeZone }),
       deadlineService.list(now),
       this.trips(now),
+      newsService.read(),
     ]);
     const house = houseService.read();
-    return { writtenAt: now, place, recentPlaces, weather, calendars, days, deadlines, trips, house };
+    return { writtenAt: now, place, recentPlaces, weather, calendars, days, deadlines, trips, house, news };
   }
 
   /**

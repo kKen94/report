@@ -9,7 +9,8 @@ import type { Tint } from '@models';
  * @param isDark - whether the page is in its dark theme.
  * @returns the colour.
  */
-export function headerColorOf({ hue, chroma, night }: Tint, isDark: boolean): string {
-  const { lightness, colour } = CONSTANTS.GROUND[isDark || night ? 'dark' : 'light'];
+export function headerColorOf({ hue, chroma, night, isBright }: Tint, isDark: boolean): string {
+  const ground = isBright ? CONSTANTS.BRIGHT_GROUND : CONSTANTS.GROUND;
+  const { lightness, colour } = ground[isDark || night ? 'dark' : 'light'];
   return `oklch(${lightness}% ${(colour * chroma).toFixed(4)} ${hue})`;
 }

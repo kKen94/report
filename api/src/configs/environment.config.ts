@@ -32,6 +32,7 @@ export function loadEnvironment(source: Readonly<Record<string, string | undefin
     clientDir: REPORT_CLIENT_DIR,
     mcpToken: parsed.data.REPORT_MCP_TOKEN_FILE,
     calendarAddresses: [...new Set(parsed.data.REPORT_CALENDARS_FILE ?? [])],
+    newsSites: parsed.data.REPORT_NEWS_FILE ?? [],
     publicUrl: REPORT_PUBLIC_URL,
     // An empty one is none.
     statusPageUrl: parsed.data.REPORT_STATUS_PAGE_URL || undefined,

@@ -2,7 +2,7 @@
 
 The HTTP api of report, on Koa 3 and routing-controllers, and its MCP server. One Node process serves both, and it is
 the only one that touches the database: Postgres 18, through Drizzle. It also works by itself: it keeps the weather, the
-calendars and the services at home fresh, and sends the morning notice.
+calendars and the services at home fresh, gathers the news, and sends the morning notice.
 
 ## Run it
 
@@ -31,21 +31,22 @@ It answers 200 with `{"status":"ok","version":"dev","database":"ok"}`, or 503 wh
 ## Environment
 
 The api does not start, and says which variable is wrong, when one is missing or invalid
-([environment.config.ts](src/configs/environment.config.ts)). The last four may be left out: the first two of them only
+([environment.config.ts](src/configs/environment.config.ts)). The last five may be left out: the first two of them only
 outside production.
 
-| Variable                 | Values                                                                                                          | In `.env.local`       |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------- | --------------------- |
-| `NODE_ENV`               | `development` (readable logs), `test`, `production` (JSON)                                                      | `development`         |
-| `PORT`                   | the port to listen on, 1 to 65535                                                                               | `3010`                |
-| `LOG_LEVEL`              | `error`, `warn`, `info`, `http`, `verbose`, `debug`, `silly`                                                    | `debug`               |
-| `APP_VERSION`            | the running build's version, which `GET /api/health` returns and every answer under `/api` carries              | `dev`                 |
-| `REPORT_DATABASE_URL`    | `postgres://user:password@host:port/database`; never logged                                                     | the dev database      |
-| `REPORT_PUBLIC_URL`      | the `https://` address the app opens at: the services that carry the notices ask who sends them                 | `https://report.test` |
-| `REPORT_CLIENT_DIR`      | the folder of the client's build, which the api serves                                                          | not set               |
-| `REPORT_MCP_TOKEN_FILE`  | the file with the MCP server's token: 32 characters or more of letters, digits and `-._~+/`; never logged       | not set               |
-| `REPORT_STATUS_PAGE_URL` | the status page of Uptime Kuma that watches the services at home, `https://<host>/status/<slug>`; empty is none | not set               |
-| `REPORT_CALENDARS_FILE`  | the file with the calendars' secret addresses, `https://` or `webcal://`, one per line; `#` begins a comment    | not set               |
+| Variable                 | Values                                                                                                                            | In `.env.local`       |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `NODE_ENV`               | `development` (readable logs), `test`, `production` (JSON)                                                                        | `development`         |
+| `PORT`                   | the port to listen on, 1 to 65535                                                                                                 | `3010`                |
+| `LOG_LEVEL`              | `error`, `warn`, `info`, `http`, `verbose`, `debug`, `silly`                                                                      | `debug`               |
+| `APP_VERSION`            | the running build's version, which `GET /api/health` returns and every answer under `/api` carries                                | `dev`                 |
+| `REPORT_DATABASE_URL`    | `postgres://user:password@host:port/database`; never logged                                                                       | the dev database      |
+| `REPORT_PUBLIC_URL`      | the `https://` address the app opens at: the services that carry the notices ask who sends them                                   | `https://report.test` |
+| `REPORT_CLIENT_DIR`      | the folder of the client's build, which the api serves                                                                            | not set               |
+| `REPORT_MCP_TOKEN_FILE`  | the file with the MCP server's token: 32 characters or more of letters, digits and `-._~+/`; never logged                         | not set               |
+| `REPORT_STATUS_PAGE_URL` | the status page of Uptime Kuma that watches the services at home, `https://<host>/status/<slug>`; empty is none                   | not set               |
+| `REPORT_CALENDARS_FILE`  | the file with the calendars' secret addresses, `https://` or `webcal://`, one per line; `#` begins a comment                      | not set               |
+| `REPORT_NEWS_FILE`       | the file with the sites of the news, one per line: what the site is about, then the `https://` address of its feed or of its page | not set               |
 
 Without `REPORT_CLIENT_DIR` the api serves only `/api`: on a developer's machine `ng serve` serves the client. In the
 image it is the client's build, which the api reads into memory when it starts and serves from there, with the routes
@@ -124,6 +125,9 @@ whatever the services outside do. Asking them is the work of
 - **The weather where the next trip goes** is asked for once an hour, however far the trip is.
 - **The services at home** are asked for every minute, on a status page of Uptime Kuma
   ([ADR 0012](../docs/adr/0012-the-services-at-home-from-a-status-page.md)). What it says stays in memory.
+- **The news** are gathered once a day, from six in the morning on, and again when the sites are others
+  ([ADR 0013](../docs/adr/0013-a-few-news-that-end.md)). When no site answers they are asked for again after 15 minutes.
+  Rules pick a few of them, one topic after the other, until Claude chooses.
 - **The morning notice** leaves once a day for each browser, at the time it asked for. One that cannot leave is tried
   again for an hour, and then it is too late for a morning notice.
 
@@ -142,7 +146,9 @@ What holds everywhere:
   browser sends the address to call, and nobody can have the api call one of the network it is in. The keys that sign
   the notices are made at the first use and stay in the database: new ones would silence every browser.
 - **What a service outside answers is checked** before it is used, and has a limit on how long it takes and on how long
-  it is ([outside-request.helper.ts](src/helpers/outside-request.helper.ts)).
+  it is ([outside-request.helper.ts](src/helpers/outside-request.helper.ts)). What a site writes in its feed is a
+  stranger's: its texts lose their formatting, and a link that opens no page of the web is left out
+  ([news-feed.helper.ts](src/helpers/news-feed.helper.ts)).
 
 ## Errors and logs
 
@@ -201,6 +207,8 @@ Every answer of `/mcp` carries `Cache-Control: no-store`, so no cache keeps it; 
 | `add_trip`        | writes a trip; the same one twice is added once                      |
 | `change_trip`     | changes the fields given of a trip; the stays are given all together |
 | `remove_trip`     | takes out one written by mistake, or one that will not be            |
+| `list_news`       | lists the stories the sites had this morning, and which are chosen   |
+| `choose_news`     | chooses the ones to read, with a summary and a reason for each       |
 
 A tool is a class in [mcp](src/mcp), and [check-service.tool.ts](src/mcp/check-service.tool.ts) is the one to copy: a
 name in snake_case, a `title`, a description that says what the tool does, what it returns and what it does not do,
@@ -214,8 +222,9 @@ To try it on this machine, write a token in `mcp-token`, at the root of the repo
 `openssl rand -hex 32 > mcp-token`. Then `REPORT_MCP_TOKEN_FILE=../mcp-token` in `api/.env`, `npm run dev -w api`, and,
 from the root of the repo,
 `claude mcp add --transport http report-dev http://localhost:3010/mcp --header "Authorization: Bearer $(cat mcp-token)"`,
-which keeps the token out of the shell's history. The calendars go in the same way: their addresses in `calendars`, at
-the root, which git ignores too, and `REPORT_CALENDARS_FILE=../calendars`.
+which keeps the token out of the shell's history. The calendars and the news go in the same way: their addresses in
+`calendars` and in `news`, at the root, which git ignores too, with `REPORT_CALENDARS_FILE=../calendars` and
+`REPORT_NEWS_FILE=../news`.
 
 ## Tests
 
@@ -254,6 +263,8 @@ The suite:
 - **The log says "The weather was not refreshed", or "Calendar 2 was not refreshed":** the reason is on the same line,
   such as `ENOTFOUND` or `status 404`; the number is the calendar's place among the addresses in the file. The last good
   answer stays, and the api tries again after 3 minutes. A calendar that answers 404 has a new secret address.
+- **The log says "A site was not read for the news":** the reason is on the same line. A site that "has no feed the api
+  can read" answered with a page that does not name its feed: write the address of the feed itself.
 - **The log says "The services at home were not read":** it says it once, and tries again every minute. With
   `status 404` or `status 500` the status page of `REPORT_STATUS_PAGE_URL` does not exist, or is not published.
 - **The tests fail with "The database specs start Postgres with Docker":** Docker is not running; start it.

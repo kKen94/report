@@ -12,6 +12,7 @@ export type IconName =
   | 'fog'
   | 'calendar'
   | 'deadlines'
+  | 'news'
   | 'tune'
   | 'close'
   | 'search'
@@ -23,4 +24,5 @@ export type IconName =
   | 'note'
   | 'home'
   | 'window'
-  | 'out';
+  | 'out'
+  | 'down';

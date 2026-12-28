@@ -11,10 +11,11 @@ coverage/
 !.env.local
 
 # What a server adds to compose.yaml: its proxy network, its ports (docs/server.md); the MCP server's token; the
-# calendars' addresses; the copies of the database; what scripts/update.sh remembers
+# calendars' addresses; the sites of the news; the copies of the database; what scripts/update.sh remembers
 compose.override.yaml
 mcp-token
 /calendars
+/news
 backups/
 update-state/
 

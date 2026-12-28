@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { reportOf } from '@helpers';
 import { zoneOf } from '../../app/helpers/report.helper';
 import { HOUSE } from '../mocks/house.mock';
+import { NEWS } from '../mocks/news.mock';
 import { TRIP } from '../mocks/trip.mock';
 import { appointment, atHourOf, isoAt, sampleAnswer, sampleWeather } from '../support/sample-report';
 
@@ -75,6 +76,14 @@ describe('Given a report as the api writes it', () => {
       [atHourOf(9.3)],
     ]);
     expect(reportOf(sampleAnswer({ house: { address: HOUSE.address, groups: [] } })).house?.readAt).toBeUndefined();
+  });
+
+  it('Then the news say when they were gathered as a number too, and nothing until they are', () => {
+    expect.assertions(3);
+
+    expect(reportOf(sampleAnswer({ news: NEWS })).news).toEqual({ ...NEWS, gatheredAt: atHourOf(6 + 1 / 60) });
+    expect(reportOf(sampleAnswer({ news: { stories: [] } })).news).toEqual({ gatheredAt: undefined, stories: [] });
+    expect(reportOf(sampleAnswer()).news).toBeUndefined();
   });
 
   it('Then one the phone kept from a release without trips has none', () => {

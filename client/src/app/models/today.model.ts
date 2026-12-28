@@ -1,6 +1,7 @@
 import type { Agenda } from './agenda.model';
 import type { DayLine } from './day-line.model';
 import type { HouseTile } from './house-page.model';
+import type { NewsTile } from './news-page.model';
 import type { Sentence } from './report.model';
 import type { DayRow, HourRow, SoonRow } from './rows.model';
 import type { Sky } from './sky.model';
@@ -17,6 +18,7 @@ export interface Today {
   agenda: Agenda;
   /** The line on the tile of the deadlines, and whether each one is done. */
   deadlines: { line: string; done: readonly boolean[] };
+  news: NewsTile;
   trips: TripsTile;
   house: HouseTile;
   hours: readonly HourRow[];

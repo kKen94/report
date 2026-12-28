@@ -21,6 +21,13 @@
   --lit: light-dark(oklch(97% 0.07 95deg), oklch(88% 0.1 95deg));
   --unlit: light-dark(oklch(36% calc(0.05 * var(--c)) var(--h)), oklch(22% calc(0.025 * var(--c)) var(--h)));
   --sun: light-dark(oklch(88% 0.115 88deg), oklch(80% 0.11 88deg));
+
+  /* A yellow looks like one only when it is lighter, and has more colour, than the others. */
+  &[data-bright] {
+    --ground: light-dark(oklch(95% calc(0.058 * var(--c)) var(--h)), oklch(27.5% calc(0.03 * var(--c)) var(--h)));
+    --shape: light-dark(oklch(89.5% calc(0.09 * var(--c)) var(--h)), oklch(41% calc(0.055 * var(--c)) var(--h)));
+    --strong: light-dark(oklch(85% calc(0.115 * var(--c)) var(--h)), oklch(58.5% calc(0.088 * var(--c)) var(--h)));
+  }
 }
 
 /*

@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '@app';
 import { reportService } from '@services';
 import { HOUSE } from '../mocks/house.mock.ts';
+import { BOOK, FILM } from '../mocks/news.mock.ts';
 import { ISLAND, TOWN } from '../mocks/place.mock.ts';
 import { HUT, INN } from '../mocks/trip.mock.ts';
 import { closeServer, listenOnLoopback } from '../support/loopback-server.ts';
@@ -25,6 +26,7 @@ describe('Given GET /api/report', () => {
   describe('When everything is known', () => {
     it('Then the report has it all, every moment in ISO 8601, and no cache keeps it', async () => {
       expect.assertions(3);
+      const { text, publishedAt: _, ...film } = FILM;
       vi.spyOn(reportService, 'write').mockResolvedValue(
         sampleReport({
           recentPlaces: [{ ...TOWN, id: 2, name: 'Città', area: null }],
@@ -41,6 +43,7 @@ describe('Given GET /api/report', () => {
             sampleTrip({ id: 2, note: null, stays: [HUT] }),
           ],
           house: HOUSE,
+          news: { gatheredAt: at(6), stories: [{ ...film, summary: text, why: 'ti piace il cinema' }] },
         }),
       );
 
@@ -124,6 +127,20 @@ describe('Given GET /api/report', () => {
             },
           ],
         },
+        news: {
+          gatheredAt: '2027-01-04T05:00:00.000Z',
+          stories: [
+            {
+              id: FILM.id,
+              topic: 'Cinema',
+              site: 'cinema.example',
+              title: 'Torna in sala “Il faro” & altri restauri',
+              link: 'https://www.cinema.example/il-faro/?p=7',
+              summary: 'Il film del 1962 torna restaurato. Da giovedì, in 40 sale…',
+              why: 'ti piace il cinema',
+            },
+          ],
+        },
       });
     });
   });
@@ -131,6 +148,7 @@ describe('Given GET /api/report', () => {
   describe('When something is not known', () => {
     it('Then it is left out: no field is null, and none is a zero in its place', async () => {
       expect.assertions(1);
+      const { text: _text, publishedAt: _publishedAt, ...book } = BOOK;
       const hours = hoursOf([['cloud', 1]], { temperature: null, chance: null }).slice(0, 1);
       const days = daysOf(['cloud'], { daylight: 'never', sunrise: null, sunset: null }).map(day => ({
         ...day,
@@ -142,6 +160,7 @@ describe('Given GET /api/report', () => {
           place: null,
           weather: sampleWeather({ hours, days, headlines: [] }),
           calendars: [{ key: 'home', name: null, readAt: null }],
+          news: { gatheredAt: null, stories: [{ ...book, summary: null, why: null }] },
         }),
       );
 
@@ -160,6 +179,7 @@ describe('Given GET /api/report', () => {
         days: [],
         deadlines: [],
         trips: [],
+        news: { stories: [book] },
       });
     });
 

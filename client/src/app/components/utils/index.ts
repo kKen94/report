@@ -8,6 +8,7 @@ export { HeroComponent } from './hero/hero.component';
 export { HorizonComponent } from './horizon/horizon.component';
 export { IconComponent } from './icon/icon.component';
 export { LoadProblemComponent } from './load-problem/load-problem.component';
+export { PaperComponent } from './paper/paper.component';
 export { PlacePickerComponent } from './place-picker/place-picker.component';
 export { RowListComponent } from './row-list/row-list.component';
 export { SettingsComponent } from './settings/settings.component';

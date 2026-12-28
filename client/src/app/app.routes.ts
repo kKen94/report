@@ -25,5 +25,10 @@ export const APP_ROUTES: Routes = [
     title: 'Agenda · report',
     loadComponent: () => import('./components/views/agenda/agenda.component').then(m => m.AgendaComponent),
   },
+  {
+    path: 'notizie',
+    title: 'Notizie · report',
+    loadComponent: () => import('./components/views/news/news.component').then(m => m.NewsComponent),
+  },
   { path: '**', redirectTo: 'oggi' },
 ];

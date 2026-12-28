@@ -103,6 +103,7 @@ describe('Given the files that say what runs and where', () => {
     it.each([
       ['MCP token', 'REPORT_MCP_TOKEN_FILE', 'mcp-token', 'mcp-token', '**/mcp-token'],
       ['calendars’ addresses', 'REPORT_CALENDARS_FILE', 'calendars', '/calendars', 'calendars'],
+      ['sites of the news', 'REPORT_NEWS_FILE', 'news', '/news', 'news'],
     ])(
       'Then the image reads the %s where compose mounts them, from a file git and the image never see',
       (_secret, variable, file, inGit, inImage) => {

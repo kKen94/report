@@ -60,6 +60,7 @@ describe('Given the shell', () => {
     const expected = [
       ['Oggi', null],
       ['Agenda', 'page'],
+      ['Notizie', null],
     ];
 
     expect(linksOf(element.querySelector('header nav'))).toEqual(expected);
@@ -85,6 +86,7 @@ describe('Given the shell', () => {
     expect(linksOf(element.querySelector('report-tab-bar nav'))).toEqual([
       ['Oggi', 'page'],
       ['Agenda', null],
+      ['Notizie', null],
     ]);
   });
 

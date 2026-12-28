@@ -6,6 +6,7 @@
     <a
       class="group flex h-[62px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] text-[13px] leading-tight font-[580] text-quiet no-underline -outline-offset-4 tint aria-[current=page]:text-ink"
       [style.--h]="link.hue"
+      [attr.data-bright]="link.isBright ? '' : null"
       [routerLink]="link.path"
       routerLinkActive=""
       ariaCurrentWhenActive="page"

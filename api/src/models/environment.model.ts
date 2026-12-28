@@ -1,4 +1,5 @@
 import type { CONSTANTS } from '@constants';
+import type { NewsSite } from './news.model.ts';
 
 /** The api's configuration, read from the environment once, at startup. */
 export interface Environment {
@@ -28,6 +29,8 @@ export interface Environment {
    * out, or empty. Whoever has one reads that calendar: they are never logged, never saved, never sent back.
    */
   calendarAddresses: string[];
+  /** The sites the news come from, read from the file `REPORT_NEWS_FILE` names; none when it is left out, or empty. */
+  newsSites: NewsSite[];
   /** Where the app is on the web, `https://…`: the browsers' makers get it with each notice, to know whose it is. */
   publicUrl: string;
   /** The status page of Uptime Kuma that watches the services at home, `https://<host>/status/<slug>`. */

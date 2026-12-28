@@ -10,22 +10,28 @@ describe('Given the colour of the header, for the bar of the phone', () => {
     ['the same in the dark theme', { hue: 250, chroma: 1, night: false }, true, 'oklch(26.5% 0.0300 250)'],
     ['a night, dark in both themes', { hue: 268, chroma: 1, night: true }, false, 'oklch(26.5% 0.0300 268)'],
     ['a grey sky', { hue: 250, chroma: 0.7, night: false }, false, 'oklch(93% 0.0238 250)'],
+    ['a yellow page', { hue: 95, chroma: 1, night: false, isBright: true }, false, 'oklch(95% 0.0580 95)'],
   ])('Then %s has its own', (_case, tint, isDark, colour) => {
     expect.assertions(1);
 
     expect(headerColorOf(tint, isDark)).toBe(colour);
   });
 
-  it('Then its numbers are the ones of --ground in styles.css', () => {
+  it('Then its numbers are the ones of --ground in styles.css, first the usual ones and then the yellow ones', () => {
     expect.assertions(1);
 
-    const ground = /--ground: light-dark\(oklch\(([\d.]+)% calc\(([\d.]+) .*?oklch\(([\d.]+)% calc\(([\d.]+) /.exec(
-      readFileSync(STYLES_FILE, 'utf8'),
+    const grounds = readFileSync(STYLES_FILE, 'utf8').matchAll(
+      /--ground: light-dark\(oklch\(([\d.]+)% calc\(([\d.]+) .*?oklch\(([\d.]+)% calc\(([\d.]+) /g,
     );
 
-    const { light, dark } = CONSTANTS.GROUND;
-
-    expect(ground?.slice(1).map(Number)).toEqual([light.lightness, light.colour, dark.lightness, dark.colour]);
+    expect([...grounds].map(ground => ground.slice(1).map(Number))).toEqual(
+      [CONSTANTS.GROUND, CONSTANTS.BRIGHT_GROUND].map(({ light, dark }) => [
+        light.lightness,
+        light.colour,
+        dark.lightness,
+        dark.colour,
+      ]),
+    );
   });
 
   it('Then index.html starts with the ones of the first page', () => {

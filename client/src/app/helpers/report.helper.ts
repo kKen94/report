@@ -4,6 +4,8 @@ import type {
   AppointmentAnswer,
   House,
   HouseAnswer,
+  News,
+  NewsAnswer,
   Report,
   ReportAnswer,
   Trip,
@@ -38,6 +40,7 @@ export function reportOf(answer: ReportAnswer): Report {
     deadlines: [...answer.deadlines],
     trips: (answer.trips ?? []).map(trip => tripOf(trip)),
     house: answer.house && houseOf(answer.house),
+    news: answer.news && newsOf(answer.news),
   };
 }
 
@@ -74,6 +77,14 @@ function houseOf({ address, readAt, groups }: HouseAnswer): House {
       })),
     })),
   };
+}
+
+/**
+ * @param answer - the news, as the api gives them.
+ * @returns the news.
+ */
+function newsOf({ gatheredAt, stories }: NewsAnswer): News {
+  return { gatheredAt: gatheredAt === undefined ? undefined : instantOf(gatheredAt), stories: [...stories] };
 }
 
 /**

@@ -36,20 +36,26 @@ The decisions already made, written so that they can be checked. The other docum
 | T2   | The last day to cancel a stay without paying is said two days before.                                                                |
 | H1   | What stops working at home is said by the app and by the morning notice, and so is that nobody knows.                                |
 
+### The news
+
+| Code | Criterion                                                                                                         |
+| ---- | ----------------------------------------------------------------------------------------------------------------- |
+| N1   | The news end: five a day at most, of different topics, and none of another day. The page says how long they take. |
+
 ### What it reads and what it writes
 
-| Code | Criterion                                                                                                 |
-| ---- | --------------------------------------------------------------------------------------------------------- |
-| R1   | The calendars and the status page of the services at home are only read.                                  |
-| R2   | The deadlines and the trips are written from a chat with Claude; the deadlines are ticked off in the app. |
+| Code | Criterion                                                                                                                                |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| R1   | The calendars, the status page of the services at home and the sites of the news are only read.                                          |
+| R2   | The deadlines and the trips are written from a chat with Claude, which can choose the news too; the deadlines are ticked off in the app. |
 
 ### Whoever it is about
 
-| Code | Criterion                                                                                                     |
-| ---- | ------------------------------------------------------------------------------------------------------------- |
-| W1   | Nobody gets in without the login. Claude gets in with a token, and reaches the deadlines and the trips alone. |
-| W2   | The code is public. No personal data, no secret and no address of a server is ever in the repository.         |
-| W3   | The app talks to its own server alone, and what that server asks outside says as little as it can.            |
+| Code | Criterion                                                                                                               |
+| ---- | ----------------------------------------------------------------------------------------------------------------------- |
+| W1   | Nobody gets in without the login. Claude gets in with a token, and reaches the deadlines, the trips and the news alone. |
+| W2   | The code is public. No personal data, no secret and no address of a server is ever in the repository.                   |
+| W3   | The app talks to its own server alone, and what that server asks outside says as little as it can.                      |
 
 ### On the phone
 
@@ -73,8 +79,9 @@ The decisions already made, written so that they can be checked. The other docum
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------ | ----- |
 | Oggi, Agenda | the day in a sentence and as a line; the appointments and the deadlines                                                        | works |
 | Viaggi, Casa | on a trip, the light and the weather of the place, the bookings and the last days to cancel them; at home, what is not working | works |
-| Partenze     | in the agenda, when to leave to be there on time                                                                               | next  |
-| Notizie      | a few titles a day, and the parcels on their way                                                                               | later |
+| Notizie      | a few titles a day, from the sites one reads                                                                                   | works |
+| Pacchi       | on the page Casa, the parcels on their way                                                                                     | next  |
+| Partenze     | in the agenda, when to leave to be there on time                                                                               | later |
 | Soldi        | what was spent, the subscriptions, what to set aside for the taxes                                                             | later |
 | Salute       | the sleep, the steps, a summary of the week                                                                                    | later |
 | Cena         | what there is for dinner and what is missing, from [menu](https://github.com/kKen94/menu)                                      | later |
@@ -86,14 +93,15 @@ Before Soldi and Salute there are decisions to take on how a release arrives and
 
 Checked on 27 and 28 December 2026.
 
-| What                             | Limit                                                                                                                                                                                                 | What follows                                                                                    |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Weather, from Open-Meteo         | [fewer than 10,000 calls a day](https://open-meteo.com/en/terms), for uses that are not commercial, with a link to it                                                                                 | It is asked for every 10 minutes, 144 times a day, and kept                                     |
-| GitHub, without an account       | [60 requests an hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) from one address                                                                               | The server looks for a release every 5 minutes, with one request                                |
-| Notices on the iPhone            | [only for an app on the Home Screen](https://webkit.org/?p=13878), after a tap                                                                                                                        | The settings ask for them with a button                                                         |
-| The secret address of a calendar | [whoever has it reads the calendar](https://support.google.com/calendar/answer/37648?hl=en)                                                                                                           | It is a secret, in a file on the server ([0006](adr/0006-calendars-by-secret-address.md))       |
-| A status page of Uptime Kuma     | it gives [the last 100 checks](https://github.com/louislam/uptime-kuma/blob/2.5.13/server/routers/status-page-router.js) of each service, a minute old at most, and its groups, 5 minutes old at most | Since when a service is down is remembered by the api; a new group is there a few minutes later |
-| An installed app on the iPhone   | it stays in memory for days, and keeps the icon it was added with                                                                                                                                     | The app looks for a new release by itself ([0008](adr/0008-the-app-starts-again-by-itself.md))  |
+| What                             | Limit                                                                                                                                                                                                 | What follows                                                                                                                            |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Weather, from Open-Meteo         | [fewer than 10,000 calls a day](https://open-meteo.com/en/terms), for uses that are not commercial, with a link to it                                                                                 | It is asked for every 10 minutes, 144 times a day, and kept                                                                             |
+| GitHub, without an account       | [60 requests an hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) from one address                                                                               | The server looks for a release every 5 minutes, with one request                                                                        |
+| Notices on the iPhone            | [only for an app on the Home Screen](https://webkit.org/?p=13878), after a tap                                                                                                                        | The settings ask for them with a button                                                                                                 |
+| The secret address of a calendar | [whoever has it reads the calendar](https://support.google.com/calendar/answer/37648?hl=en)                                                                                                           | It is a secret, in a file on the server ([0006](adr/0006-calendars-by-secret-address.md))                                               |
+| A status page of Uptime Kuma     | it gives [the last 100 checks](https://github.com/louislam/uptime-kuma/blob/2.5.13/server/routers/status-page-router.js) of each service, a minute old at most, and its groups, 5 minutes old at most | Since when a service is down is remembered by the api; a new group is there a few minutes later                                         |
+| The feed of a site               | of 23 known sites, tried on 28 December 2026, 14 could be read: 6 of the others name no feed in their page, and 3 refuse a program                                                                    | The file can have the address of the feed itself; a site that is not read is named in the log ([0013](adr/0013-a-few-news-that-end.md)) |
+| An installed app on the iPhone   | it stays in memory for days, and keeps the icon it was added with                                                                                                                                     | The app looks for a new release by itself ([0008](adr/0008-the-app-starts-again-by-itself.md))                                          |
 
 ## Still open
 

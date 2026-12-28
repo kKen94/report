@@ -5,6 +5,7 @@ import {
   FacadeComponent,
   HorizonComponent,
   IconComponent,
+  PaperComponent,
   SkyComponent,
 } from '@components';
 import { CONSTANTS } from '@constants';
@@ -78,6 +79,32 @@ describe('Given the sheet of the deadlines', () => {
 
     expect(element.querySelectorAll('g')).toHaveLength(lines);
     expect(element.querySelectorAll('path')).toHaveLength(ticks);
+  });
+});
+
+describe('Given the newspaper of the news', () => {
+  it.each([
+    ['nothing in it yet', [], CONSTANTS.PAPER_LINES.length, 0],
+    ['two stories, one read', [true, false], 2, 1],
+    ['more stories than lines', [true, true, true, true, true, true], CONSTANTS.PAPER_LINES.length, 5],
+  ])('Then with %s it has a line for each one, dark once it is read', (_case, read, lines, dark) => {
+    expect.assertions(2);
+
+    const element = render(PaperComponent, { read }).nativeElement as HTMLElement;
+
+    expect(element.querySelectorAll('rect[height="9"]')).toHaveLength(lines);
+    expect(element.querySelectorAll('.fill-ink')).toHaveLength(dark);
+  });
+
+  it.each([
+    [false, '0 0 162 156'],
+    [true, '14 60 134 96'],
+  ])('Then seen from close (%s) it has no empty space over it', (close, view) => {
+    expect.assertions(1);
+
+    const element = render(PaperComponent, { read: [], close }).nativeElement as HTMLElement;
+
+    expect(find(element, 'svg').getAttribute('viewBox')).toBe(view);
   });
 });
 

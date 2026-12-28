@@ -68,45 +68,23 @@
   </section>
 
   @if (day(); as day) {
-    <report-tile
-      class="desk:col-span-2"
-      style="--n: 1"
-      [link]="pages.AGENDA"
-      [line]="day.agenda.line"
-      data-automation="agenda-tile"
-    >
+    <report-tile style="--n: 1" [link]="pages.AGENDA" [line]="day.agenda.line" data-automation="agenda-tile">
       <report-dial class="absolute inset-0" [minutes]="day.minutes" [slice]="day.agenda.slice" />
     </report-tile>
-    <report-tile
-      class="desk:col-span-2"
-      style="--n: 2"
-      [link]="deadlines"
-      [line]="day.deadlines.line"
-      data-automation="deadlines-tile"
-    >
+    <report-tile style="--n: 2" [link]="deadlines" [line]="day.deadlines.line" data-automation="deadlines-tile">
       <report-checklist class="absolute inset-0" [done]="day.deadlines.done" />
     </report-tile>
-    <report-tile
-      class="col-span-2"
-      style="--n: 3"
-      [link]="pages.TRIPS"
-      [line]="day.trips.line"
-      data-automation="trips-tile"
-    >
+    <report-tile beside wide style="--n: 3" [link]="pages.NEWS" [line]="day.news.line" data-automation="news-tile">
+      <report-paper class="absolute inset-0" [read]="day.news.read" />
+    </report-tile>
+    <report-tile wide style="--n: 4" [link]="pages.TRIPS" [line]="day.trips.line" data-automation="trips-tile">
       <report-horizon
         class="absolute right-0 bottom-0 h-full w-full desk:aspect-[335/156] desk:w-auto"
         [way]="day.trips.way"
         [now]="now()"
       />
     </report-tile>
-    <report-tile
-      beside
-      class="col-span-2"
-      style="--n: 4"
-      [link]="pages.HOUSE"
-      [line]="day.house.line"
-      data-automation="house-tile"
-    >
+    <report-tile beside wide style="--n: 5" [link]="pages.HOUSE" [line]="day.house.line" data-automation="house-tile">
       <report-facade class="absolute inset-0" [windows]="day.house.windows" />
     </report-tile>
   }

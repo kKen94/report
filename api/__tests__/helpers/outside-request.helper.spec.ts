@@ -51,6 +51,37 @@ describe('Given a service outside', () => {
       expect(headers).toMatchObject({ accept: 'text/plain', 'user-agent': 'report/1.0' });
     });
 
+    it.each([
+      ['its type says', 'text/xml; charset=ISO-8859-1', '<a>perché</a>'],
+      ['its type says, in quotes', 'text/xml;charset="iso-8859-1"', '<a>perché</a>'],
+      ['the first line of an XML says', 'text/xml', "<?xml version='1.0' encoding='windows-1252'?><a>perché</a>"],
+    ])('Then it is read as %s it is written', async (_case, type, text) => {
+      expect.assertions(1);
+      answer = (response): void =>
+        void response.writeHead(200, { 'Content-Type': type }).end(Buffer.from(text, 'latin1'));
+
+      await expect(askOutside({ url, name: 'Shop', accept: 'text/xml' })).resolves.toBe(text);
+    });
+
+    it.each([
+      [
+        'its type wins over the first line',
+        'text/xml; charset=utf-8',
+        '<?xml version="1.0" encoding="iso-8859-1"?><a>perché</a>',
+      ],
+      ['a name nobody knows says nothing', 'text/xml; charset=klingon', '<a>perché</a>'],
+      [
+        'an encoding named in the middle of a text is not its own',
+        'text/plain',
+        'perché <?xml encoding="iso-8859-1"?>',
+      ],
+    ])('Then otherwise it is in UTF-8: %s', async (_case, type, text) => {
+      expect.assertions(1);
+      answer = (response): void => void response.writeHead(200, { 'Content-Type': type }).end(text);
+
+      await expect(askOutside({ url, name: 'Shop', accept: 'text/xml' })).resolves.toBe(text);
+    });
+
     it('Then an empty answer is an empty text', async () => {
       expect.assertions(1);
       answer = (response): void => void response.writeHead(204).end();

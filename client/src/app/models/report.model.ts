@@ -1,6 +1,7 @@
 import type { Condition } from './condition.type';
 import type { Deadline } from './deadline.type';
 import type { House } from './house.model';
+import type { News } from './news.model';
 import type { Place } from './place.type';
 import type { Trip } from './trip.model';
 
@@ -20,6 +21,8 @@ export interface Report {
   trips: readonly Trip[];
   /** The services at home; nothing when no status page is connected. */
   house: House | undefined;
+  /** The news of the day; nothing when there are no sites to read. */
+  news: News | undefined;
 }
 
 /** The weather of the place. */

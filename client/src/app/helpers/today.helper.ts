@@ -5,6 +5,7 @@ import { dayLineOf } from './day-line.helper';
 import { dayLabelOf } from './days.helper';
 import { deadlineLineOf } from './deadlines.helper';
 import { houseTileOf } from './house.helper';
+import { newsTileOf } from './news.helper';
 import { zoneOf } from './report.helper';
 import { skyAt } from './sky.helper';
 import { dayRowsOf, hourRowsOf, readingAt, soonRowsOf, tomorrowReading } from './today-rows.helper';
@@ -16,10 +17,11 @@ import { capitalOf } from './words.helper';
  * Makes the page of the day.
  *
  * @param report - the report.
+ * @param read - the stories of the news the person has read, by their ids.
  * @param now - the moment it is.
  * @returns the page, with every hour as it is in the place of the report.
  */
-export function todayOf(report: Report, now: number): Today {
+export function todayOf(report: Report, read: readonly string[], now: number): Today {
   const timeZone = zoneOf(report);
   const { day, minutes } = wallClockOf(now, timeZone);
   const { place, weather, deadlines } = report;
@@ -31,6 +33,7 @@ export function todayOf(report: Report, now: number): Today {
     soon: soonRowsOf(report, now, timeZone, line?.isTomorrow ?? false),
     agenda: agendaOf(report, now, timeZone),
     deadlines: { line: deadlineLineOf(deadlines, day), done: deadlines.map(({ done }) => done) },
+    news: newsTileOf(report, read),
     trips: tripsTileOf(report, now),
     house: houseTileOf(report, now),
     hours: weather ? hourRowsOf(weather, now, timeZone) : [],

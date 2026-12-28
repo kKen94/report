@@ -9,6 +9,8 @@ export interface Tint {
   chroma: number;
   /** Whether the page's drawing is dark in both themes. */
   night: boolean;
+  /** Whether it is a yellow, which looks like one only when it is lighter and fuller than the others. */
+  isBright?: boolean;
 }
 
 /** The sky of a moment. */

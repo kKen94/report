@@ -27,6 +27,7 @@
         <a
           class="flex h-11 items-center gap-1.5 rounded-full px-3.5 text-[15px] font-[580] text-quiet no-underline tint hover:text-ink aria-[current=page]:bg-shape aria-[current=page]:text-ink"
           [style.--h]="link.hue"
+          [attr.data-bright]="link.isBright ? '' : null"
           [routerLink]="link.path"
           routerLinkActive=""
           ariaCurrentWhenActive="page"

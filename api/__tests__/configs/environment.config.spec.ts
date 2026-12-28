@@ -5,6 +5,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { loadEnvironment } from '@configs';
 import { CALENDARS_FILE, HOME_CALENDAR, WORK_CALENDAR } from '../mocks/calendar.mock.ts';
 import { ENVIRONMENT } from '../mocks/environment.mock.ts';
+import { BOOKS, CINEMA, NEWS_FILE } from '../mocks/news.mock.ts';
 import { TOKEN } from '../mocks/secret.mock.ts';
 
 describe('Given the environment variables the api reads', () => {
@@ -42,6 +43,7 @@ describe('Given the environment variables the api reads', () => {
         clientDir: '/app/client',
         mcpToken: TOKEN,
         calendarAddresses: [],
+        newsSites: [],
         publicUrl: 'https://report.example.com',
       });
     });
@@ -137,6 +139,8 @@ describe('Given the environment variables the api reads', () => {
       ['REPORT_PUBLIC_URL', 'http://report.example.com'],
       ['REPORT_CALENDARS_FILE', '   '],
       ['REPORT_CALENDARS_FILE', join(folder, 'missing')],
+      ['REPORT_NEWS_FILE', '   '],
+      ['REPORT_NEWS_FILE', join(folder, 'missing')],
       ['REPORT_STATUS_PAGE_URL', 'https://uptime.example.com'],
       ['REPORT_STATUS_PAGE_URL', 'https://uptime.example.com/dashboard'],
       ['REPORT_STATUS_PAGE_URL', 'uptime.example.com/status/casa'],
@@ -254,6 +258,41 @@ describe('Given the environment variables the api reads', () => {
 
       expect(() => loadEnvironment({ ...valid, REPORT_CALENDARS_FILE: folder })).toThrow(
         `The calendars' file ${folder} cannot be read (EISDIR)`,
+      );
+    });
+  });
+
+  describe('When there is a file with the sites of the news', () => {
+    it('Then each site has what it is about, in as many words as it takes, and its address', () => {
+      expect.assertions(1);
+
+      const path = secretFile('news', NEWS_FILE);
+
+      expect(loadEnvironment({ ...valid, REPORT_NEWS_FILE: path }).newsSites).toEqual([CINEMA, BOOKS]);
+    });
+
+    it('Then an empty file is no sites', () => {
+      expect.assertions(1);
+
+      const path = secretFile('no-news', '\n# Nessuno, per ora\n');
+
+      expect(loadEnvironment({ ...valid, REPORT_NEWS_FILE: path }).newsSites).toEqual([]);
+    });
+
+    it.each([
+      'https://cinema.example',
+      'Cinema',
+      'Cinema http://cinema.example',
+      'Cinema https://',
+      'Cinema https://cinema.example ogni giorno',
+    ])('Then the line «%s» stops the start, and the error gives its number', line => {
+      expect.assertions(1);
+
+      const path = secretFile('wrong-news', `Libri https://libri.example\n\n${line}\n`);
+
+      expect(() => loadEnvironment({ ...valid, REPORT_NEWS_FILE: path })).toThrow(
+        `Line 3 of the news sites' file ${path} must say what the site is about, and then its address, ` +
+          'which begins with https://',
       );
     });
   });

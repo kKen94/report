@@ -5,6 +5,8 @@ export interface OutsideRequest {
   name: string;
   /** The type of the answer the api reads. */
   accept: string;
+  /** The longest answer it reads, in bytes; the api's own limit when it is left out. */
+  limit?: number;
   /** The status it answers with when what is asked for does not exist, and what to say then; none when it always does. */
   missing?: { status: number; message: string };
 }

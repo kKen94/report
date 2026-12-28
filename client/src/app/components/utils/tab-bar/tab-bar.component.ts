@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { CONSTANTS } from '@constants';
+import type { NavLink } from '@models';
 import { IconComponent } from '../icon/icon.component';
 
 /** The sections in a bar at the bottom of the screen, where the thumb reaches them: on a phone only. */
@@ -12,5 +13,5 @@ import { IconComponent } from '../icon/icon.component';
 })
 export class TabBarComponent {
   /** The sections, in order. */
-  protected readonly links = CONSTANTS.NAV_LINKS;
+  protected readonly links: readonly NavLink[] = CONSTANTS.NAV_LINKS;
 }

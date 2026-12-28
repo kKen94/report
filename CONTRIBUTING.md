@@ -49,8 +49,9 @@ All of them run from the root.
 
 This repository is public, and report is about somebody's day. So everything in it is made up: the places, the
 appointments and the calendars of the tests, the examples in the documents, the pictures. A secret goes in `api/.env`,
-`mcp-token` or `calendars`, which git ignores, and secretlint looks for what slips through, before each commit and in
-the CI. [ADR 0009](docs/adr/0009-public-code-private-data.md) has the whole rule.
+`mcp-token` or `calendars`, and the sites somebody reads in `news`: git ignores them all, and secretlint looks for what
+slips through, before each commit and in the CI. [ADR 0009](docs/adr/0009-public-code-private-data.md) has the whole
+rule.
 
 ## How it is built
 

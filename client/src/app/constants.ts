@@ -13,12 +13,13 @@ import type {
 } from '@models';
 
 /** The hue of each page, on the wheel of oklch; the one of the day changes with the sky. */
-const HUES = { DAY: 250, AGENDA: 305, TRIPS: 205, HOUSE: 55 } as const;
+const HUES = { DAY: 250, AGENDA: 305, NEWS: 95, TRIPS: 205, HOUSE: 55 } as const;
 
 /** The pages, by what they are of: the sections, and the ones a tile of the day opens. */
 const PAGES = {
   TODAY: { path: '/oggi', label: 'Oggi', icon: 'sun', hue: HUES.DAY },
   AGENDA: { path: '/agenda', label: 'Agenda', icon: 'calendar', hue: HUES.AGENDA, opening: 'opening-agenda' },
+  NEWS: { path: '/notizie', label: 'Notizie', icon: 'news', hue: HUES.NEWS, isBright: true, opening: 'opening-news' },
   TRIPS: { path: '/oggi/viaggi', label: 'Viaggi', icon: 'plane', hue: HUES.TRIPS, opening: 'opening-trips' },
   HOUSE: { path: '/oggi/casa', label: 'Casa', icon: 'home', hue: HUES.HOUSE, opening: 'opening-house' },
 } as const satisfies Record<string, NavLink>;
@@ -32,6 +33,8 @@ export const CONSTANTS = {
   THEME_STORAGE_KEY: 'report.theme',
   /** Where the browser keeps the last report, with the ticks still to send: it is what is read without a network. */
   REPORT_STORAGE_KEY: 'report.last',
+  /** Where the browser keeps which stories of the news have been read. */
+  READ_STORAGE_KEY: 'report.read',
   /** Where the browser keeps the time it asked the morning notice for, and the address it gave. */
   NOTICE_STORAGE_KEY: 'report.notice',
   /** The language the pages are written in. */
@@ -74,7 +77,7 @@ export const CONSTANTS = {
   HEADER_SPACE_PX: 84,
   PAGES,
   /** The sections: in the header on a wide screen, in the bar at the bottom on a phone. Each has a colour of its own. */
-  NAV_LINKS: [PAGES.TODAY, PAGES.AGENDA] satisfies readonly NavLink[],
+  NAV_LINKS: [PAGES.TODAY, PAGES.AGENDA, PAGES.NEWS] satisfies readonly NavLink[],
   /** The pages a tile of the day opens, and that lead back to it: the day stays the section they are in. */
   SIDE_LINKS: [PAGES.TRIPS, PAGES.HOUSE] satisfies readonly NavLink[],
   /** The deadlines, which are a part of the agenda. */
@@ -85,8 +88,9 @@ export const CONSTANTS = {
     icon: 'deadlines',
     hue: HUES.AGENDA,
   } satisfies NavLink,
-  /** The colours of the agenda. */
+  /** The colours of the agenda, and of the news. */
   AGENDA_TINT: { hue: HUES.AGENDA, chroma: 1, night: false } satisfies Tint,
+  NEWS_TINT: { hue: HUES.NEWS, chroma: 1, night: false, isBright: true } satisfies Tint,
   /** The choices of the theme switch, in its order: Auto follows the system. */
   THEME_OPTIONS: [
     { mode: 'auto', label: 'Auto', icon: 'contrast' },
@@ -95,6 +99,8 @@ export const CONSTANTS = {
   ] satisfies readonly ThemeOption[],
   /** The colour under each page, in its two themes: how light it is, and how much colour it has (`--ground` in styles.css). */
   GROUND: { light: { lightness: 93, colour: 0.034 }, dark: { lightness: 26.5, colour: 0.03 } },
+  /** The same, for a page that is yellow. */
+  BRIGHT_GROUND: { light: { lightness: 95, colour: 0.058 }, dark: { lightness: 27.5, colour: 0.03 } },
   /** How each weather is called, and drawn; `night` is for the hours without the sun. */
   CONDITIONS: {
     clear: { word: 'sereno', icon: 'sun', night: 'moon', cover: 'open', falls: null },
@@ -204,6 +210,26 @@ export const CONSTANTS = {
     'ventidue',
     'ventitré',
     'ventiquattro',
+  ],
+  NEWS: {
+    /** What the page says when no site is connected, and until the first time the sites are asked. */
+    NOT_CONNECTED: { lead: 'Nessun sito collegato.', rest: 'Dimmi quali leggi.' },
+    WAITING: { lead: 'Le sto raccogliendo,', rest: 'torna tra poco.' },
+    /** What it says when the sites have nothing new, and when there is nothing left to read. */
+    NOTHING: { lead: 'Niente di nuovo.', rest: 'Ci vediamo domattina.' },
+    ALL_READ: { lead: 'Lette tutte.', rest: 'Ci vediamo domattina.' },
+    /** How fast a person reads. */
+    WORDS_A_MINUTE: 200,
+    /** How many of the stories read the browser remembers: many more than a day has. */
+    READ_KEPT: 60,
+  },
+  /** The lines of the newspaper drawn for the news, one for each story: where each starts, and how long it is. */
+  PAPER_LINES: [
+    { x: 70, y: 72, width: 78 },
+    { x: 70, y: 88.5, width: 58 },
+    { x: 70, y: 105, width: 70 },
+    { x: 14, y: 123, width: 134 },
+    { x: 14, y: 139, width: 96 },
   ],
   /** From how many days before the last one to cancel a stay it goes on the tile of the trips. */
   CANCEL_NOTICE_DAYS: 2,
@@ -342,6 +368,7 @@ export const CONSTANTS = {
     calendar:
       'M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM16 3v4M8 3v4M4 11h16M11 15h1M12 15v3',
     deadlines: 'M3.5 5.5L5 7l2.5-2.5M3.5 11.5L5 13l2.5-2.5M3.5 17.5L5 19l2.5-2.5M11 6h9M11 12h9M11 18h9',
+    news: 'M16 6h3a1 1 0 0 1 1 1v11a2 2 0 0 1-4 0V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v12a3 3 0 0 0 3 3h11M8 8h4M8 12h4M8 16h4',
     tune: 'M12 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0M4 6h8M16 6h4M6 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M4 12h2M10 12h10M15 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M4 18h11M19 18h1',
     close: 'M18 6L6 18M6 6l12 12',
     search: 'M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6',
@@ -353,6 +380,7 @@ export const CONSTANTS = {
     home: 'M5 12H3l9-9l9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6',
     window: 'M12 3c-3.866 0-7 3.272-7 7v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10c0-3.728-3.134-7-7-7M5 13h14M12 3v18',
     out: 'M17 7L7 17M8 7h9v9',
+    down: 'M6 9l6 6l6-6',
     offline:
       'M12 18h.01M9.172 15.172a4 4 0 0 1 5.656 0M6.343 12.343a7.963 7.963 0 0 1 3.864-2.14m4.163.155a7.965 7.965 0 0 1 3.287 2M3.515 9.515A12 12 0 0 1 7.059 7.06m3.101-.92a12 12 0 0 1 10.325 3.374M3 3l18 18',
   } satisfies Record<IconName, string>,

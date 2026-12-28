@@ -16,12 +16,15 @@ export type { LoadProblem } from './load-problem.type';
 export type { Loadable } from './loadable.model';
 export type { Loader } from './loader.model';
 export type { NavLink } from './nav-link.model';
+export type { NewsPage, NewsTile } from './news-page.model';
+export type { News, Story } from './news.model';
 export type { NoticeProblem } from './notice-problem.type';
 export type { NoticeState } from './notice-state.type';
 export type { Place } from './place.type';
 export type {
   AppointmentAnswer,
   HouseAnswer,
+  NewsAnswer,
   ReportAnswer,
   TripAnswer,
   WeatherAnswer,

@@ -3,8 +3,10 @@ import { addTripTool } from './add-trip.tool.ts';
 import { changeDeadlineTool } from './change-deadline.tool.ts';
 import { changeTripTool } from './change-trip.tool.ts';
 import { checkServiceTool } from './check-service.tool.ts';
+import { chooseNewsTool } from './choose-news.tool.ts';
 import { findPlacesTool } from './find-places.tool.ts';
 import { listDeadlinesTool } from './list-deadlines.tool.ts';
+import { listNewsTool } from './list-news.tool.ts';
 import { listTripsTool } from './list-trips.tool.ts';
 import { removeDeadlineTool } from './remove-deadline.tool.ts';
 import { removeTripTool } from './remove-trip.tool.ts';
@@ -14,8 +16,10 @@ export { AddTripTool } from './add-trip.tool.ts';
 export { ChangeDeadlineTool } from './change-deadline.tool.ts';
 export { ChangeTripTool } from './change-trip.tool.ts';
 export { CheckServiceTool } from './check-service.tool.ts';
+export { ChooseNewsTool } from './choose-news.tool.ts';
 export { FindPlacesTool } from './find-places.tool.ts';
 export { ListDeadlinesTool } from './list-deadlines.tool.ts';
+export { ListNewsTool } from './list-news.tool.ts';
 export { ListTripsTool } from './list-trips.tool.ts';
 export { RemoveDeadlineTool } from './remove-deadline.tool.ts';
 export { RemoveTripTool } from './remove-trip.tool.ts';
@@ -32,4 +36,6 @@ export const MCP_TOOLS = [
   addTripTool,
   changeTripTool,
   removeTripTool,
+  listNewsTool,
+  chooseNewsTool,
 ];

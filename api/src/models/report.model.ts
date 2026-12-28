@@ -1,6 +1,7 @@
 import type { AgendaDay, Calendar } from './appointment.model.ts';
 import type { Deadline } from './deadline.model.ts';
 import type { House } from './house.model.ts';
+import type { News } from './news.model.ts';
 import type { Place } from './place.model.ts';
 import type { ReportTrip } from './trip.model.ts';
 import type { Weather } from './weather.model.ts';
@@ -22,4 +23,6 @@ export interface Report {
   trips: ReportTrip[];
   /** `null` when no status page is connected. */
   house: House | null;
+  /** `null` when there are no sites to read. */
+  news: News | null;
 }

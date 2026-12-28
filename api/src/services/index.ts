@@ -3,6 +3,7 @@ export { CalendarService, calendarService } from './calendar.service.ts';
 export { DeadlineService, deadlineService } from './deadline.service.ts';
 export { HealthService, healthService } from './health.service.ts';
 export { HouseService, houseService } from './house.service.ts';
+export { NewsService, newsService } from './news.service.ts';
 export { NoticeService, noticeService } from './notice.service.ts';
 export { PlaceService, placeService } from './place.service.ts';
 export { ReportService, reportService } from './report.service.ts';

@@ -1,0 +1,100 @@
+import { CONSTANTS } from '@constants';
+import type { FieldProblem, Story, StoryChoice } from '@models';
+import { blankProblems, lengthProblems } from './field-problems.helper.ts';
+
+/**
+ * Puts together what the sites have, for one day.
+ *
+ * @param answers - the stories of each site, in the order the person wrote the sites.
+ * @param now - the moment they were asked at.
+ * @returns the stories of the last day, the newest first, each once; of a site that writes a lot, only the newest.
+ */
+export function gatheredOf(answers: readonly (readonly Story[])[], now: Date): Story[] {
+  const { FRESH_MS, PER_SITE } = CONSTANTS.NEWS;
+  const since = new Date(now.getTime() - FRESH_MS).toISOString();
+  const fresh = answers.flatMap(stories =>
+    stories
+      // Some sites write the hour of their own clock as if it were of Greenwich: a story of later is of now.
+      .map(story => ({ ...story, publishedAt: earliest(story.publishedAt, now.toISOString()) }))
+      .filter(({ publishedAt }) => publishedAt >= since)
+      .sort(newestFirst)
+      .slice(0, PER_SITE),
+  );
+  const seen = new Set<string>();
+  return fresh.sort(newestFirst).filter(({ id, title }) => {
+    // Two sites of the same newsroom give the same story, each at an address of its own.
+    const isThere = seen.has(id) || seen.has(title.toLocaleLowerCase(CONSTANTS.LOCALE));
+    seen.add(id).add(title.toLocaleLowerCase(CONSTANTS.LOCALE));
+    return !isThere;
+  });
+}
+
+/**
+ * Picks the few stories to read, until somebody does it better: one for each topic in turn, the newest, from the site
+ * that has given the fewest.
+ *
+ * @param stories - the stories of the day, the newest first.
+ * @param topics - what the sites are about, in the order the person wrote them.
+ * @param read - the stories of the days before, which are not given again.
+ * @returns the stories to read, in order.
+ */
+export function choiceOf(stories: readonly Story[], topics: readonly string[], read: readonly string[]): StoryChoice[] {
+  const { MOST } = CONSTANTS.NEWS;
+  const chosen: Story[] = [];
+  const given = ({ site }: Story): number => chosen.filter(story => story.site === site).length;
+  // Each topic has as many turns as there are stories to read: with one topic alone, they are all of it.
+  for (const topic of Array.from({ length: MOST }, () => topics).flat()) {
+    const [next] = stories
+      .filter(story => story.topic === topic && !read.includes(story.id) && !chosen.includes(story))
+      .sort((one, two) => given(one) - given(two));
+    if (next !== undefined && chosen.length < MOST) chosen.push(next);
+  }
+  return chosen.map(({ id }) => ({ id, summary: null, why: null }));
+}
+
+/**
+ * Checks the stories somebody chooses.
+ *
+ * @param chosen - the stories, in order.
+ * @param stories - the ones of the day.
+ * @returns every field that breaks a rule; empty when there is none.
+ */
+export function choiceProblems(chosen: readonly StoryChoice[], stories: readonly Story[]): FieldProblem[] {
+  const { MOST, SUMMARY_LENGTH, WHY_LENGTH } = CONSTANTS.NEWS;
+  const ids = chosen.map(({ id }) => id);
+  return [
+    ...(ids.length === 0 || ids.length > MOST
+      ? [{ field: 'stories', problem: `are ${ids.length}: choose from 1 to ${MOST}` }]
+      : []),
+    ...chosen.flatMap(({ id, summary, why }, index) => [
+      ...(stories.some(story => story.id === id)
+        ? []
+        : [{ field: `stories.${index}.id`, problem: `is "${id}", which is not one of the stories of the day` }]),
+      ...(ids.indexOf(id) < index
+        ? [{ field: `stories.${index}.id`, problem: `is "${id}", which is there twice` }]
+        : []),
+      ...blankProblems(`stories.${index}.summary`, summary),
+      ...lengthProblems(`stories.${index}.summary`, summary, SUMMARY_LENGTH),
+      ...blankProblems(`stories.${index}.why`, why),
+      ...lengthProblems(`stories.${index}.why`, why, WHY_LENGTH),
+    ]),
+  ];
+}
+
+/**
+ * @param one - a moment, in ISO 8601 of Greenwich.
+ * @param two - another.
+ * @returns the one that comes first.
+ */
+function earliest(one: string, two: string): string {
+  return one < two ? one : two;
+}
+
+/**
+ * @param one - a story.
+ * @param two - another.
+ * @returns which goes first: the one that came out later.
+ */
+function newestFirst(one: Story, two: Story): number {
+  return two.publishedAt.localeCompare(one.publishedAt);
+}

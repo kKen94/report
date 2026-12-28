@@ -48,7 +48,9 @@ async function start(): Promise<void> {
         ? 'Not serving the MCP server: REPORT_MCP_TOKEN_FILE is not set'
         : `Serving the MCP server on ${CONSTANTS.MCP.PATH}`,
     );
-    logger.info(`Reading ${environment.calendarAddresses.length} calendars`);
+    logger.info(
+      `Reading ${environment.calendarAddresses.length} calendars, and ${environment.newsSites.length} sites for the news`,
+    );
     backgroundService.start();
   });
   server.on('error', (error: Error) => {

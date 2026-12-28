@@ -1,7 +1,7 @@
 # client
 
-The web app of report: Oggi, Agenda, Viaggi and Casa, on zoneless Angular 22 with Tailwind 4, installable on the phone
-as a PWA. It reaches the api only through the SDK that orval generates from the approved contract,
+The web app of report: Oggi, Agenda, Notizie, Viaggi and Casa, on zoneless Angular 22 with Tailwind 4, installable on
+the phone as a PWA. It reaches the api only through the SDK that orval generates from the approved contract,
 [api/openapi.json](../api/openapi.json). The pages are in Italian; the code, like the rest of the repo, is in English.
 
 ## Run it
@@ -71,6 +71,9 @@ time, which come as parameters: so a spec tries any hour of any day.
   there is how old it is, and a calendar that has not answered for a while is named.
 - **A tick shows at once,** and goes out before the next request. The ones the api does not know yet are kept in the
   browser, so none is lost. Requests leave one at a time: the last answer to arrive has to be the last one asked.
+- **Which stories have been read** is known to this browser alone
+  ([reading.service.ts](src/app/services/reading.service.ts)): a story is read once it is open, and the page says how
+  many are left.
 - **When something does not load,** [load-problem](src/app/components/utils/load-problem/load-problem.component.ts) says
   why and gives the way out: try again, or log in again when the login has expired, for which it answers 401. When an
   older report is on the page it stays, with one line over it.
@@ -83,7 +86,8 @@ time, which come as parameters: so a spec tries any hour of any day.
 ## Colours, drawings and theme
 
 - **A page has one hue,** and [styles.css](src/styles.css) makes every colour of it: how light each is and how much
-  colour it has are the same for all, so the pages differ and still go together. The hue of Oggi follows the sky.
+  colour it has are the same for all, so the pages differ and still go together. The hue of Oggi follows the sky. A
+  yellow page, Notizie, is lighter and fuller than the others (`isBright`), or it would look like clay.
   [tint.service.ts](src/app/services/tint.service.ts) sets it on the page and on the bar of the phone over the app.
 - **The sky** ([sky.component.ts](src/app/components/utils/sky/sky.component.ts)) draws the weather of the moment shown,
   in day, twilight and night. A clear one has no clouds, heavy rain and storms have no sun, and the moon has its true
@@ -118,7 +122,7 @@ time, which come as parameters: so a spec tries any hour of any day.
   [public/licences](public/licences): the app has to carry them. The Dockerfile adds the ones of the packages the app is
   made of.
 - The build warns when the first download, what a phone waits for the first time, goes over the 440 kB in
-  [angular.json](angular.json). It is 409 kB, 111 on the wire. `npx ng build --stats-json` writes what fills it in
+  [angular.json](angular.json). It is 415 kB, 112 on the wire. `npx ng build --stats-json` writes what fills it in
   `dist/browser-stats.json`.
 
 ## Tests

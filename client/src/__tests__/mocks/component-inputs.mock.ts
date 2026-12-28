@@ -18,6 +18,7 @@ export const COMPONENT_INPUTS: Record<string, Record<string, unknown>> = {
   HorizonComponent: { way: 0.5, now: atHourOf(12) },
   IconComponent: { name: 'sun' },
   LoadProblemComponent: { problem: 'offline' },
+  PaperComponent: { read: [true, false] },
   RowListComponent: { section: { id: 'stays', title: 'Dove dormi', rows: [] } },
   SkyComponent: { sky: CONSTANTS.FIRST_SKY, condition: 'clear', now: atHourOf(12) },
   TileComponent: { link: CONSTANTS.PAGES.AGENDA, line: 'Niente fino a domani' },

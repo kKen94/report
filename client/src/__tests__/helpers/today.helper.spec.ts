@@ -24,7 +24,7 @@ describe('Given the page of the day', () => {
   it('Then it says the day and the place, and all the rest of the minute it is', () => {
     expect.assertions(2);
 
-    const today = todayOf(report, atHourOf(10));
+    const today = todayOf(report, [], atHourOf(10));
 
     expect(today).toMatchObject({
       title: 'Lunedì 28 dicembre, Borgo',
@@ -42,13 +42,13 @@ describe('Given the page of the day', () => {
   it('Then in the evening what comes next is tomorrow’s', () => {
     expect.assertions(1);
 
-    expect(todayOf(report, atHourOf(19)).soon).toEqual([]);
+    expect(todayOf(report, [], atHourOf(19)).soon).toEqual([]);
   });
 
   it('Then without a forecast there is the rest', () => {
     expect.assertions(1);
 
-    expect(todayOf(sampleReport({ weather: undefined, place: undefined }), atHourOf(10))).toMatchObject({
+    expect(todayOf(sampleReport({ weather: undefined, place: undefined }), [], atHourOf(10))).toMatchObject({
       title: 'Lunedì 28 dicembre',
       line: undefined,
       soon: [],
@@ -64,7 +64,7 @@ describe('Given the page of the day', () => {
     const far = sampleReport({ ...(place && { place: { ...place, name: 'Tokyo', timeZone: 'Asia/Tokyo' } }) });
 
     // Five in the afternoon in Rome is one in the morning of the day after, there.
-    expect(todayOf(far, atHourOf(17))).toMatchObject({ title: 'Martedì 29 dicembre, Tokyo', minutes: 60 });
+    expect(todayOf(far, [], atHourOf(17))).toMatchObject({ title: 'Martedì 29 dicembre, Tokyo', minutes: 60 });
   });
 
   describe('When a moment of it is looked at', () => {

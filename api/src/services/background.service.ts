@@ -2,14 +2,15 @@ import { CONSTANTS } from '@constants';
 import { causesOf, logger } from '@helpers';
 import { calendarService } from './calendar.service.ts';
 import { houseService } from './house.service.ts';
+import { newsService } from './news.service.ts';
 import { noticeService } from './notice.service.ts';
 import { placeService } from './place.service.ts';
 import { tripService } from './trip.service.ts';
 import { weatherService } from './weather.service.ts';
 
 /**
- * What the api does by itself: it keeps the weather, the calendars and the services at home fresh, and sends the morning
- * notice. It looks once a minute whether there is something to do, one look at a time, from when server.ts starts it to
+ * What the api does by itself: it keeps the weather, the calendars and the services at home fresh, gathers the news of
+ * the day, and sends the morning notice. It looks once a minute whether there is something to do, one look at a time, from when server.ts starts it to
  * when it stops it.
  */
 export class BackgroundService {
@@ -18,6 +19,7 @@ export class BackgroundService {
   /** When each is to be asked again, in milliseconds since 1970: at the start, at once. */
   private nextWeather = 0;
   private nextCalendars = 0;
+  private nextNews = 0;
   /** The same for the place of the next trip: another place is asked for at once. */
   private nextAway = { placeId: 0, at: 0 };
 
@@ -71,6 +73,10 @@ export class BackgroundService {
           if (trip.place.id === this.nextAway.placeId && at < this.nextAway.at) return;
           const wait = (await weatherService.refresh(trip.place, now)) ? AWAY_MS : RETRY_MS;
           this.nextAway = { placeId: trip.place.id, at: at + wait };
+        })(),
+        (async (): Promise<void> => {
+          if (at < this.nextNews || (await newsService.refresh(timeZone, now))) return;
+          this.nextNews = at + CONSTANTS.NEWS.RETRY_MS;
         })(),
         houseService.refresh(now),
       ]);

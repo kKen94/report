@@ -4,6 +4,7 @@ export {
   calendars,
   deadlines,
   forecasts,
+  news,
   noticeKeys,
   noticeSubscriptions,
   places,

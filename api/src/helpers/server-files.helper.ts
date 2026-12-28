@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { CONSTANTS } from '@constants';
-import type { ProblemList } from '@models';
+import type { NewsSite, ProblemList } from '@models';
 
 /**
  * Reads the token the MCP server's callers send. What is wrong with the file is said without what it holds.
@@ -31,17 +31,47 @@ export function readMcpToken(path: string, problems: ProblemList): string {
  * @returns the addresses, over HTTPS.
  */
 export function readCalendarAddresses(path: string, problems: ProblemList): string[] {
-  const text = textOf("The calendars' file", path, problems) ?? '';
-  const lines = text.split('\n').map(line => line.trim());
-  return lines.flatMap((line, index) => {
-    if (line === '' || line.startsWith('#')) return [];
+  return linesOf("The calendars' file", path, problems).flatMap(({ line, number }) => {
     // Some calendars give the address for an app to subscribe to: it is the same file, over HTTPS.
     const address = line.replace(/^webcals?:/, 'https:');
     if (URL.canParse(address) && new URL(address).protocol === 'https:') return [address];
     // The line stays out of the message, which the log keeps: it may hold the secret of an address typed wrong.
-    problems.addIssue(`Line ${index + 1} of the calendars' file ${path} must be an address that begins with https://`);
+    problems.addIssue(`Line ${number} of the calendars' file ${path} must be an address that begins with https://`);
     return [];
   });
+}
+
+/**
+ * Reads the sites whose news the person wants, one per line: what the site is about, then its address. Blank lines and
+ * the ones that begin with `#` say nothing.
+ *
+ * @param path - the sites' file.
+ * @param problems - where to say what is wrong with it: a wrong line is named by its number.
+ * @returns the sites, in the order they are written.
+ */
+export function readNewsSites(path: string, problems: ProblemList): NewsSite[] {
+  return linesOf("The news sites' file", path, problems).flatMap(({ line, number }) => {
+    const [, topic = '', address = ''] = CONSTANTS.NEWS.SITE_LINE.exec(line) ?? [];
+    if (URL.canParse(address)) return [{ topic, address }];
+    problems.addIssue(
+      `Line ${number} of the news sites' file ${path} must say what the site is about, and then its address, ` +
+        'which begins with https://',
+    );
+    return [];
+  });
+}
+
+/**
+ * @param name - how a problem calls the file.
+ * @param path - the file.
+ * @param problems - where to say that it cannot be read, and why.
+ * @returns its lines that say something, each with its number.
+ */
+function linesOf(name: string, path: string, problems: ProblemList): { line: string; number: number }[] {
+  const lines = (textOf(name, path, problems) ?? '').split('\n');
+  return lines
+    .map((line, index) => ({ line: line.trim(), number: index + 1 }))
+    .filter(({ line }) => line !== '' && !line.startsWith('#'));
 }
 
 /**

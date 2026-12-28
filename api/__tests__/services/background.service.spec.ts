@@ -6,6 +6,7 @@ import {
   BackgroundService,
   calendarService,
   houseService,
+  newsService,
   noticeService,
   placeService,
   tripService,
@@ -35,6 +36,7 @@ describe('Given the work in the background', () => {
     vi.spyOn(noticeService, 'sendDue').mockResolvedValue();
     vi.spyOn(tripService, 'list').mockResolvedValue([]);
     vi.spyOn(houseService, 'refresh').mockResolvedValue();
+    vi.spyOn(newsService, 'refresh').mockResolvedValue(true);
   });
 
   afterEach(async () => {
@@ -93,6 +95,32 @@ describe('Given the work in the background', () => {
 
       expect(weatherService.refresh).not.toHaveBeenCalled();
       expect(calendarService.refresh).toHaveBeenCalledExactlyOnceWith('Europe/Rome', at(9));
+    });
+  });
+
+  describe('When it is time for the news', () => {
+    it('Then it looks every minute whether they are to be gathered, for the zone of the place', async () => {
+      expect.assertions(2);
+
+      background.start();
+      await minutesPass(2);
+
+      expect(newsService.refresh).toHaveBeenCalledTimes(3);
+      expect(newsService.refresh).toHaveBeenLastCalledWith('Europe/Rome', at(9 + 2 / 60));
+    });
+
+    it('Then when no site answers they are left alone for a while', async () => {
+      expect.assertions(2);
+      vi.mocked(newsService.refresh).mockResolvedValue(false);
+
+      background.start();
+      await minutesPass(14);
+
+      expect(newsService.refresh).toHaveBeenCalledTimes(1);
+
+      await minutesPass(1);
+
+      expect(newsService.refresh).toHaveBeenCalledTimes(2);
     });
   });
 

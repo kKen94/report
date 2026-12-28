@@ -5,6 +5,7 @@ import {
   calendarService,
   deadlineService,
   houseService,
+  newsService,
   placeService,
   tripService,
   weatherService,
@@ -28,6 +29,7 @@ describe('Given the report service', () => {
     vi.spyOn(weatherService, 'read').mockResolvedValue(sampleWeather());
     vi.spyOn(tripService, 'list').mockResolvedValue([]);
     vi.spyOn(houseService, 'read').mockReturnValue(HOUSE);
+    vi.spyOn(newsService, 'read').mockResolvedValue({ gatheredAt: null, stories: [] });
   });
 
   it('Then it has everything, for the place and the days there', async () => {
@@ -46,6 +48,7 @@ describe('Given the report service', () => {
       deadlines,
       trips: [],
       house: HOUSE,
+      news: { gatheredAt: null, stories: [] },
     });
     expect(weatherService.read).toHaveBeenCalledExactlyOnceWith(tokyo, at(18));
     expect(calendarService.agenda).toHaveBeenCalledExactlyOnceWith({

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { BackLinkComponent, IconComponent, SettingsComponent, TabBarComponent } from '@components';
 import { CONSTANTS } from '@constants';
+import type { NavLink } from '@models';
 import { ReleaseService, ReportService } from '@services';
 
 /**
@@ -30,7 +31,7 @@ export class AppComponent {
   private readonly reports = inject(ReportService);
 
   /** The sections, in the order the header lists them. */
-  protected readonly links = CONSTANTS.NAV_LINKS;
+  protected readonly links: readonly NavLink[] = CONSTANTS.NAV_LINKS;
   /** The address of the page that is open; empty until the first one is. */
   private readonly url = computed(() => this.router.lastSuccessfulNavigation()?.finalUrl?.toString() ?? '');
   /** The page that is open, when a tile opens it. */

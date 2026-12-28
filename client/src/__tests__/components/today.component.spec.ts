@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { HOUSE } from '../mocks/house.mock';
+import { NEWS } from '../mocks/news.mock';
 import { TOWN } from '../mocks/place.mock';
 import { TODAY_ANSWER } from '../mocks/report.mock';
 import { type OpenPage, openPage } from '../support/open-page';
@@ -63,18 +64,21 @@ describe('Given the page of the day', () => {
 
   it('Then its tiles say how things are, and each opens its page', async () => {
     expect.assertions(3);
+    localStorage.setItem(CONSTANTS.READ_STORAGE_KEY, '["film"]');
     const page = await openPage('/oggi');
-    await page.give({ ...TODAY_ANSWER, house: HOUSE });
+    await page.give({ ...TODAY_ANSWER, house: HOUSE, news: NEWS });
 
     expect(textsOf(page, 'a.tile')).toEqual([
       'Agenda Videochiamata alle 11:30',
       'Scadenze Pagare il bollo domani',
+      'Notizie Ne restano due, un minuto',
       'Viaggi Nessun viaggio in vista',
       'Casa Un guasto: Foto',
     ]);
     expect([...page.element().querySelectorAll('a.tile')].map(tile => tile.getAttribute('href'))).toEqual([
       '/agenda',
       '/agenda#scadenze',
+      '/notizie',
       '/oggi/viaggi',
       '/oggi/casa',
     ]);
@@ -158,6 +162,7 @@ describe('Given the page of the day', () => {
     expect(textsOf(page, 'a')).toEqual([
       'Agenda Nessun calendario collegato',
       'Scadenze Nessuna scadenza',
+      'Notizie Nessun sito collegato',
       'Viaggi Nessun viaggio in vista',
       'Casa Nessun controllo collegato',
     ]);

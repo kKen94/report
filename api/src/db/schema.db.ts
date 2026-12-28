@@ -10,7 +10,7 @@ import {
   text,
   timestamp,
 } from 'drizzle-orm/pg-core';
-import type { Forecast, Place, Stay } from '@models';
+import type { Forecast, Place, Stay, Story, StoryChoice } from '@models';
 
 /**
  * The database's tables, written in TypeScript: drizzle-kit generates the SQL migrations from this file
@@ -94,6 +94,16 @@ export const trips = snakeCase.table('trips', {
   note: text(),
   stays: jsonb().$type<Stay[]>().notNull(),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+/** The news of each day, for a week: what the sites had in the morning, and the few stories to read. */
+export const news = snakeCase.table('news', {
+  day: date({ mode: 'string' }).primaryKey(),
+  gatheredAt: timestamp({ withTimezone: true }).notNull(),
+  /** A digest of the list of the sites: with another one the day is gathered again. */
+  sites: text().notNull(),
+  stories: jsonb().$type<Story[]>().notNull(),
+  chosen: jsonb().$type<StoryChoice[]>().notNull(),
 });
 
 /** The browsers that want the morning notice. */

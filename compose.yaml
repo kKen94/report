@@ -17,6 +17,8 @@
 # - `calendars`, the secret addresses of the calendars, one per line, which git never sees either: whoever has one
 #   reads that calendar. It belongs to `node` like the token; an empty file is a report without calendars. After a
 #   change, `docker compose up --detach --force-recreate app` reads it again.
+# - `news`, the sites the news come from, one per line: what the site is about, and then its address. It belongs to
+#   `node` too; an empty file is a report without news.
 # - `backups`, the folder of the copies, which only the user that takes them reads and writes, `postgres` in the image
 #   (uid 999): `mkdir -m 700 backups && sudo chown 999:999 backups`.
 # - `compose.override.yaml`, which compose reads by itself, for what depends on the machine: how the reverse proxy
@@ -38,10 +40,11 @@ services:
       REPORT_DATABASE_URL: postgres://report:${REPORT_DB_PASSWORD:?Set REPORT_DB_PASSWORD in .env}@db:5432/report
       REPORT_PUBLIC_URL: ${REPORT_PUBLIC_URL:?Set REPORT_PUBLIC_URL in .env to the address the app opens at}
       REPORT_STATUS_PAGE_URL: ${REPORT_STATUS_PAGE_URL:-}
-    # Mounted under /run/secrets, where the image reads them (the two *_FILE variables of the Dockerfile).
+    # Mounted under /run/secrets, where the image reads them (the *_FILE variables of the Dockerfile).
     secrets:
       - report_mcp_token
       - report_calendars
+      - report_news
     # The process can change nothing on disk: the client's build is read into memory at start.
     read_only: true
     tmpfs:
@@ -145,3 +148,6 @@ secrets:
   # The calendars' addresses, from the file next to this one too.
   report_calendars:
     file: ./calendars
+  # The sites the news come from: not a secret, but it says what a person reads.
+  report_news:
+    file: ./news

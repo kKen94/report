@@ -12,7 +12,7 @@ import { HttpError, NotFoundError, type OutsideRequest, ServiceUnavailableError 
  * @throws NotFoundError when it says that what is asked for does not exist, if the request tells how it says so.
  * @throws ServiceUnavailableError when it does not answer in time, answers with an error, or answers too much.
  */
-export async function askOutside({ url, name, accept, missing }: OutsideRequest): Promise<string> {
+export async function askOutside({ url, name, accept, limit, missing }: OutsideRequest): Promise<string> {
   const signal = AbortSignal.timeout(CONSTANTS.OUTSIDE.TIMEOUT_MS);
   try {
     const response = await fetch(url, {
@@ -21,7 +21,7 @@ export async function askOutside({ url, name, accept, missing }: OutsideRequest)
     });
     if (response.status === missing?.status) throw new NotFoundError(missing.message);
     if (!response.ok) throw new ServiceUnavailableError(`${name} answered with an error (status ${response.status})`);
-    return await textUpTo(response, CONSTANTS.OUTSIDE.MAX_BYTES, name);
+    return await textUpTo(response, limit ?? CONSTANTS.OUTSIDE.MAX_BYTES, name);
   } catch (error: unknown) {
     if (error instanceof HttpError) throw error;
     throw new ServiceUnavailableError(`${name} does not answer (${reasonOf(error)})`);
@@ -29,7 +29,8 @@ export async function askOutside({ url, name, accept, missing }: OutsideRequest)
 }
 
 /**
- * Reads an answer a piece at a time, and stops at the first one over the limit.
+ * Reads an answer a piece at a time, and stops at the first one over the limit. Its text is read as the answer says it
+ * is written: in UTF-8, unless it says something else.
  *
  * @param response - the answer.
  * @param limit - how many bytes it may have.
@@ -38,16 +39,32 @@ export async function askOutside({ url, name, accept, missing }: OutsideRequest)
  * @throws ServiceUnavailableError when it is longer.
  */
 async function textUpTo(response: Response, limit: number, name: string): Promise<string> {
-  const decoder = new TextDecoder();
-  let text = '';
+  const pieces: Uint8Array[] = [];
   let bytes = 0;
   // Node reads an answer's body a piece at a time, which the types of the browser do not know.
   for await (const piece of (response.body ?? []) as AsyncIterable<Uint8Array>) {
     bytes += piece.byteLength;
     if (bytes > limit) throw new ServiceUnavailableError(`${name} answered with more than ${limit} bytes`);
-    text += decoder.decode(piece, { stream: true });
+    pieces.push(piece);
   }
-  return text + decoder.decode();
+  const body = Buffer.concat(pieces);
+  return decoderOf(response, body).decode(body);
+}
+
+/**
+ * @param response - an answer.
+ * @param body - what it holds.
+ * @returns what reads its text; as UTF-8 when it does not say how it is written, or says a name nobody knows.
+ */
+function decoderOf(response: Response, body: Buffer): TextDecoder {
+  const { CHARSET, XML_ENCODING, XML_LINE_BYTES } = CONSTANTS.OUTSIDE;
+  const type = response.headers.get('Content-Type') ?? '';
+  const [, name] = CHARSET.exec(type) ?? XML_ENCODING.exec(body.toString('latin1', 0, XML_LINE_BYTES)) ?? [];
+  try {
+    return new TextDecoder(name);
+  } catch {
+    return new TextDecoder();
+  }
 }
 
 /**

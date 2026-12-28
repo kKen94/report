@@ -15,7 +15,7 @@ export class ReportController {
     summary: 'The report of the day',
     description:
       'Everything the app shows: where the person is, the weather there, the appointments of the next 60 days, the ' +
-      'deadlines and the trips. The days and the hours are the ones of the `place`; every moment is in ISO 8601. The api answers with ' +
+      'deadlines, the trips, the services at home and the news. The days and the hours are the ones of the `place`; every moment is in ISO 8601. The api answers with ' +
       'what it has kept, at once: how old it is says `readAt`, of the `weather` and of each of the `calendars`. What ' +
       'nobody knows is left out, and is never a zero.',
   })

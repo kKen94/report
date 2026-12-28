@@ -9,6 +9,7 @@ import {
   HorizonComponent,
   IconComponent,
   LoadProblemComponent,
+  PaperComponent,
   PlacePickerComponent,
   SkyComponent,
   TileComponent,
@@ -17,7 +18,7 @@ import {
 import { CONSTANTS } from '@constants';
 import { momentOf, todayOf } from '@helpers';
 import type { Moment } from '@models';
-import { ClockService, ReportService, TintService } from '@services';
+import { ClockService, ReadingService, ReportService, TintService } from '@services';
 
 /**
  * Oggi: the title of the day over its sky, the line of the day, what comes next, and the weather of the hours and of the
@@ -34,6 +35,7 @@ import { ClockService, ReportService, TintService } from '@services';
     HorizonComponent,
     IconComponent,
     LoadProblemComponent,
+    PaperComponent,
     PlacePickerComponent,
     SkyComponent,
     TileComponent,
@@ -44,6 +46,7 @@ import { ClockService, ReportService, TintService } from '@services';
 })
 export class TodayComponent {
   private readonly reports = inject(ReportService);
+  private readonly reading = inject(ReadingService);
   private readonly viewport = inject(ViewportScroller);
 
   protected readonly icons = CONSTANTS.CONDITIONS;
@@ -59,7 +62,7 @@ export class TodayComponent {
   /** The page; nothing until there is a report, of a place. */
   protected readonly day = computed(() => {
     const report = this.report();
-    return report?.place && todayOf(report, this.now());
+    return report?.place && todayOf(report, this.reading.read(), this.now());
   });
   /** The sky and the words of the moment shown. */
   protected readonly moment = computed<Moment>(() => {

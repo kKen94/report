@@ -4,6 +4,7 @@ import { AgendaDayDto } from './agenda-day.dto.ts';
 import { CalendarDto } from './calendar.dto.ts';
 import { DeadlineDto } from './deadline.dto.ts';
 import { HouseDto } from './house.dto.ts';
+import { NewsDto } from './news.dto.ts';
 import { PlaceDto } from './place.dto.ts';
 import { TripDto } from './trip.dto.ts';
 import { WeatherDto } from './weather.dto.ts';
@@ -56,4 +57,10 @@ export class ReportDto {
   @ValidateNested()
   @Type(() => HouseDto)
   house?: HouseDto;
+
+  /** The news of the day; none when there are no sites to read. */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => NewsDto)
+  news?: NewsDto;
 }

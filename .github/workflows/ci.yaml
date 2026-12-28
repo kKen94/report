@@ -84,9 +84,10 @@ jobs:
           echo "::add-mask::${SMOKE_MCP_TOKEN}"
           export REPORT_DB_PASSWORD SMOKE_MCP_TOKEN
           (umask 077 && printf '%s\n' "${SMOKE_MCP_TOKEN}" > mcp-token)
-          # No calendars: the file is there, and empty.
+          # No calendars and no sites for the news: the files are there, and empty.
           : > calendars
-          sudo chown 1000:1000 mcp-token calendars
+          : > news
+          sudo chown 1000:1000 mcp-token calendars news
           # The folder of the copies, for the user that takes them, `postgres` in the image.
           mkdir -m 700 backups && sudo chown 999:999 backups
           printf 'services:\n  app:\n    ports:\n      - 127.0.0.1:3000:3000\n' > "${RUNNER_TEMP}/compose.ci.yaml"
@@ -104,7 +105,7 @@ jobs:
           docker logs report-ci-backup-1 || true
       - name: Leave only the checkout in the folder the image is built from
         # The test's own files belong to the containers' users, and the next build could stop on a folder it cannot read.
-        run: sudo rm -rf backups calendars mcp-token
+        run: sudo rm -rf backups calendars mcp-token news
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io

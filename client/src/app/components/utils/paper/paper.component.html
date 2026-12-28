@@ -1,0 +1,27 @@
+<svg
+  class="size-full"
+  [attr.viewBox]="close() ? '14 60 134 96' : '0 0 162 156'"
+  preserveAspectRatio="xMaxYMax meet"
+  aria-hidden="true"
+>
+  <rect
+    class="origin-left animate-across fill-strong [transform-box:fill-box]"
+    x="14"
+    y="72"
+    width="48"
+    height="42"
+    rx="6"
+  />
+  @for (line of lines(); track line.y) {
+    <rect
+      class="origin-left animate-across transition-[fill] duration-500 [transform-box:fill-box]"
+      [class]="line.isRead ? 'fill-ink' : 'fill-shape'"
+      [style.--n]="$index + 1"
+      [attr.x]="line.x"
+      [attr.y]="line.y"
+      [attr.width]="line.width"
+      height="9"
+      rx="4.5"
+    />
+  }
+</svg>

@@ -2,7 +2,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ThemeService, TintService } from '@services';
-import { DUSK_TINT, NIGHT_TINT } from '../mocks/tint.mock';
+import { DUSK_TINT, NIGHT_TINT, YELLOW_TINT } from '../mocks/tint.mock';
 
 describe('Given the colours of the page', () => {
   /** @returns what the stylesheet and the browser read of them. */
@@ -47,6 +47,21 @@ describe('Given the colours of the page', () => {
     tint.use(NIGHT_TINT);
 
     expect(applied()).toEqual(['268', '1', true, 'oklch(26.5% 0.0300 268)', 'oklch(26.5% 0.0300 268)']);
+  });
+
+  it('Then a yellow page is lighter, on the page and on the bar, and the one after it is not', () => {
+    expect.assertions(4);
+    const tint = TestBed.inject(TintService);
+
+    tint.use(YELLOW_TINT);
+
+    expect(applied()).toEqual(['95', '1', false, 'oklch(95% 0.0580 95)', 'oklch(27.5% 0.0300 95)']);
+    expect(document.body.dataset['bright']).toBe('');
+
+    tint.use(DUSK_TINT);
+
+    expect(applied()[3]).toBe('oklch(93% 0.0238 48)');
+    expect(document.body.dataset['bright']).toBeUndefined();
   });
 
   it.each([

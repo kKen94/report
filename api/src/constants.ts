@@ -125,6 +125,10 @@ export const CONSTANTS = {
     MAX_BYTES: 20_000_000,
     /** How the api calls itself: a name that says nothing about who runs it. */
     USER_AGENT: 'report/1.0',
+    /** Where an answer says how its text is written: in its type, or in the first line of an XML, this long at most. */
+    CHARSET: /\bcharset\s*=\s*"?([\w:.-]+)/i,
+    XML_ENCODING: /^\W*<\?xml\b[^>]*?\bencoding\s*=\s*["']([\w:.-]+)["']/,
+    XML_LINE_BYTES: 200,
   },
   /** The places the report can be written for. */
   PLACES: {
@@ -289,6 +293,75 @@ export const CONSTANTS = {
     BEATS: { 0: 'down', 1: 'up', 2: 'up', 3: 'maintenance' } as Readonly<Record<number, 'up' | 'down' | 'maintenance'>>,
     /** For how long what it said last is worth a line in the morning notice. */
     FRESH_MS: 10 * 60_000,
+  },
+  /** The news: a few stories a day, from the sites the person has written on the server. */
+  NEWS: {
+    /** A line of the sites' file: what the site is about, and its address as the last word. */
+    SITE_LINE: /^(\S.*?)\s+(https:\/\/\S+)$/,
+    /** How long after midnight, there, the day of the news begins: from then on the sites are asked for what they have. */
+    FIRST_HOUR_MS: 6 * HOUR_MS,
+    /** How long before asking again, when no site has answered. */
+    RETRY_MS: 15 * 60_000,
+    /** How old a story can be: a day, and a little more for what comes out while the sites are asked. */
+    FRESH_MS: 26 * HOUR_MS,
+    /** How many stories of each site are kept, at most: some write one every ten minutes. */
+    PER_SITE: 15,
+    /** How many days are kept before the last one: their stories are not given again. */
+    DAYS_KEPT: 7,
+    /** How many stories there are to read, at most: they are meant to be finished. */
+    MOST: 5,
+    /** What Claude may write of each. */
+    SUMMARY_LENGTH: 600,
+    WHY_LENGTH: 150,
+  },
+  /** The feeds the news come from: RSS 2.0, RSS 1.0 (RDF) and Atom. */
+  FEEDS: {
+    /** What a site is asked for: its feed, or the page that says where it is. */
+    ACCEPT: 'application/rss+xml, application/atom+xml, application/xml;q=0.9, text/html;q=0.8, */*;q=0.1',
+    /** The longest answer the api reads, 5 MB: it asks all the sites at the same time, and has little memory. */
+    MAX_BYTES: 5_000_000,
+    /** The types with which a page says that a link is of its feed. */
+    TYPES: /^application\/(?:rss|atom)\+xml\b/i,
+    /** The names of the parts: the feed, its stories, and of a story its moment and what it says, the best first. */
+    ROOTS: ['rss', 'rdf:RDF', 'feed'],
+    ENTRIES: ['item', 'entry'],
+    DATES: ['pubDate', 'dc:date', 'published', 'updated'],
+    TEXTS: ['description', 'summary', 'content:encoded', 'content'],
+    /** How many characters are kept of a title and of a text, how many an address may have, and how long an id is. */
+    TITLE_LENGTH: 300,
+    TEXT_LENGTH: 500,
+    LINK_LENGTH: 2_000,
+    ID_LENGTH: 12,
+    /** What a site adds to an address to know where its readers come from. */
+    TRACKING: /^utm_/,
+    /** The tags that do not part two words, and the ones whose text is not for who reads. */
+    INLINE: [
+      'a',
+      'abbr',
+      'b',
+      'bdi',
+      'cite',
+      'code',
+      'em',
+      'i',
+      'mark',
+      'q',
+      'small',
+      'span',
+      'strong',
+      'sub',
+      'sup',
+      'u',
+    ],
+    UNREAD: ['figure', 'iframe', 'noscript', 'script', 'style', 'svg', 'template', 'title'],
+    /** The beginning of a tag that does not format a title: there it is what the title is about, `The <dialog> element`. */
+    NOT_FORMATTING: /<(?!\/?(?:a|abbr|b|br|cite|code|em|i|mark|q|small|span|strong|sub|sup|u)\b[^<>]*>)/gi,
+    /** The line WordPress adds under a text, in Italian and in English; it is looked for in texts up to that long. */
+    SIGNATURE:
+      /\s*(?:L['’]articolo .{1,300}? (?:proviene da|sembra essere il primo su) .{1,100}|The post .{1,300}? (?:appeared first on|first appeared on) .{1,100})$/u,
+    SIGNED_LENGTH: 5_000,
+    /** The dots with which it says that a text goes on. */
+    GOES_ON: /\s*\[(?:…|\.{3})\]/g,
   },
   /** The morning notice, which the browser's maker delivers (Web Push, RFC 8030). */
   NOTICES: {

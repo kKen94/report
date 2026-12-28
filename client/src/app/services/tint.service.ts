@@ -41,6 +41,7 @@ export class TintService {
     body.style.setProperty('--h', String(tint.hue));
     body.style.setProperty('--c', String(tint.chroma));
     body.toggleAttribute('data-night', tint.night);
+    body.toggleAttribute('data-bright', tint.isBright ?? false);
     for (const bar of this.document.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]')) {
       const isDark = mode === 'auto' ? bar.matches('[media*="dark"]') : mode === 'dark';
       bar.content = headerColorOf(tint, isDark);

@@ -1,12 +1,12 @@
 import { z } from 'zod';
 import { CONSTANTS } from '@constants';
-import { readCalendarAddresses, readMcpToken } from '@helpers';
+import { readCalendarAddresses, readMcpToken, readNewsSites } from '@helpers';
 
 /**
- * The variables the api reads. All of them are required, but for the calendars' file, the status page and, outside
- * production, the client's folder and the MCP token's file: the values for a developer's machine are in api/.env.local,
- * the production ones in the image and the compose file, so a variable missing in production stops the start instead of
- * taking a value meant for somewhere else.
+ * The variables the api reads. All of them are required, but for the calendars' file, the news sites', the status page
+ * and, outside production, the client's folder and the MCP token's file: the values for a developer's machine are in
+ * api/.env.local, the production ones in the image and the compose file, so a variable missing in production stops the
+ * start instead of taking a value meant for somewhere else.
  */
 export const environmentSchema = z
   .object({
@@ -27,6 +27,8 @@ export const environmentSchema = z
     // The file with the calendars' secret addresses, one per line, read here, once, like the token's. An empty one is a
     // report without calendars.
     REPORT_CALENDARS_FILE: z.string().trim().min(1).transform(readCalendarAddresses).optional(),
+    // The file with the sites the news come from, one per line, read here, once. An empty one is a report without news.
+    REPORT_NEWS_FILE: z.string().trim().min(1).transform(readNewsSites).optional(),
     // Where the app opens: the services that carry a notice to a phone ask who sends it.
     REPORT_PUBLIC_URL: z.url({ protocol: /^https$/ }),
     // The status page of Uptime Kuma that watches the services at home. Left empty, as compose.yaml writes a variable

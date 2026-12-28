@@ -39,15 +39,17 @@ RUN npm ci --omit=dev --workspace=api --ignore-scripts --no-audit --no-fund \
 FROM ${NODE_IMAGE}
 # The same commit, which GET /api/health answers with, and every answer of the api carries.
 ARG APP_VERSION
-# The MCP server's token and the calendars' addresses are read from the files where compose mounts the two secrets
-# (compose.yaml): a secret goes in a file, never in a variable, which `docker inspect` shows to whoever can reach Docker.
+# The MCP server's token, the calendars' addresses and the sites of the news are read from the files compose mounts as
+# secrets (compose.yaml): a secret goes in a file, never in a variable, which `docker inspect` shows to whoever can reach
+# Docker.
 ENV NODE_ENV=production \
   PORT=3000 \
   LOG_LEVEL=info \
   APP_VERSION=${APP_VERSION} \
   REPORT_CLIENT_DIR=/app/client \
   REPORT_MCP_TOKEN_FILE=/run/secrets/report_mcp_token \
-  REPORT_CALENDARS_FILE=/run/secrets/report_calendars
+  REPORT_CALENDARS_FILE=/run/secrets/report_calendars \
+  REPORT_NEWS_FILE=/run/secrets/report_news
 WORKDIR /app
 COPY --from=build /src/node_modules node_modules
 COPY --from=build /src/dto/package.json dto/
