@@ -23,12 +23,15 @@ somebody has written it: «Trattoria da Anna, via Verdi 8».
 TomTom, by car. The key and the address one leaves from are two lines of a file on the server, and while the file is
 empty nothing is asked and nothing is said.
 
-- One leaves from home, or from the appointment before, when that one has an address and ends less than two hours
-  earlier.
-- To be there ten minutes before, to park. The hour is said to the five minutes, always before.
+- One leaves from home, or from the appointment before, when that one has an address, has begun by the time to be at the
+  next and ends less than two hours earlier.
+- To be there ten minutes before, to park. The hour is said to the five minutes, always before. When it is too late for
+  that, it is the one they should have left at with the traffic there is now, and the page says that it is time to go.
 - For the five nearest appointments of the next 24 hours, asked every hour, and every ten minutes in the last two hours
   before leaving.
 - Only while the place of the report is within 40 km of home: on a trip one leaves from somewhere else.
+- Of the appointments of a day, the app says the hour of the first one to move for, also while another goes on, or when
+  one without a way to go, such as a call, begins before it.
 - On the pages always; as a notice on the phone, ten minutes before, only for who switches it on. It is not a part of
   the morning one: some want to hear of the day and not be told to go, and the other way round.
 

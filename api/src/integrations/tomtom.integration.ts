@@ -1,6 +1,13 @@
 import { CONSTANTS } from '@constants';
 import { askOutside } from '@helpers';
-import { type Departure, type Drive, type MapPoint, type OutsideRequest, ServiceUnavailableError } from '@models';
+import {
+  type Departure,
+  type Drive,
+  type MapPoint,
+  NotFoundError,
+  type OutsideRequest,
+  ServiceUnavailableError,
+} from '@models';
 import { addressesAnswerSchema, routesAnswerSchema } from '@schemas';
 
 /**
@@ -37,21 +44,40 @@ export class TomTomIntegration {
   }
 
   /**
-   * Asks when to leave to be somewhere on time, by car, with the traffic of that day and of that hour.
+   * Asks when to leave to be somewhere on time, by car, with the traffic of that day and of that hour. When it is too late
+   * for that the hour is in the past: it is counted back from how long it takes to who leaves now.
    *
    * @param drive - the two points, and when to be there.
    * @param key - the key of TomTom.
    * @returns when to leave, and how long it takes.
+   * @throws NotFoundError when there is no way.
+   * @throws ServiceUnavailableError when it does not answer, or answers something else.
+   */
+  async departure(drive: Drive, key: string): Promise<Departure> {
+    const { arriveBy } = drive;
+    try {
+      // To the second and with its offset, as TomTom writes an hour.
+      return await this.way(drive, { key, arriveAt: `${arriveBy.toISOString().slice(0, 19)}+00:00` });
+    } catch (error: unknown) {
+      if (!(error instanceof NotFoundError)) throw error;
+      // It says the same when there is no way at all, and then there is none for who leaves now either.
+      const { minutes } = await this.way(drive, { key });
+      return { at: new Date(arriveBy.getTime() - minutes * CONSTANTS.MINUTE_MS), minutes };
+    }
+  }
+
+  /**
+   * @param drive - the two points.
+   * @param when - the key of TomTom, and when to be there; left out, one leaves now.
+   * @returns when one leaves, and how long it takes with the traffic.
    * @throws NotFoundError when there is no way, or not in time.
    * @throws ServiceUnavailableError when it does not answer, or answers something else.
    */
-  async departure({ from, to, arriveBy }: Drive, key: string): Promise<Departure> {
+  private async way({ from, to }: Drive, when: { key: string; arriveAt?: string }): Promise<Departure> {
     const points = [from, to].map(({ latitude, longitude }) => `${latitude},${longitude}`).join(':');
     const url = new URL(`${CONSTANTS.DEPARTURES.ROUTES_URL}${points}/json`);
     url.search = new URLSearchParams({
-      key,
-      // To the second and with its offset, as TomTom writes an hour.
-      arriveAt: `${arriveBy.toISOString().slice(0, 19)}+00:00`,
+      ...when,
       travelMode: 'car',
       traffic: 'true',
       // Without the points of the route, which nobody draws.

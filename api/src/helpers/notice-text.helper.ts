@@ -3,8 +3,8 @@ import type { Appointment, Departure, NoticePayload, NoticeWishes, Parcel, Repor
 import { addDays, dayAt, daysBetween, startOfDay, timeAt } from './zoned-time.helper.ts';
 
 /**
- * Writes the morning notice: the sentence of the moment, then the first appointment and when to leave for it, what is to
- * do by today, what arrives, what a trip asks for and what has stopped at home.
+ * Writes the morning notice: the sentence of the moment, then the first appointment, when to leave for the first one to
+ * move for, what is to do by today, what arrives, what a trip asks for and what has stopped at home.
  *
  * @param report - the report of the day.
  * @returns the notice.
@@ -97,15 +97,44 @@ function appointmentLines({ days, calendars, writtenAt }: Report, today: string,
   const left = timed.filter(({ at, end }) => at >= now || end > writtenAt);
   const next = left.find(({ at }) => at >= now) ?? left[0];
   if (next === undefined) return [whole.length > 0 ? `Oggi: ${whole.join(', ')}.` : 'Nessun impegno oggi.'];
+  // The first one to move for, which can come after another without a way to go, such as a call.
+  const goal = left
+    .filter(({ start }) => start > writtenAt)
+    .sort((one, two) => moveOf(one) - moveOf(two))
+    .at(0);
   const others = left.length - 1;
   const more = others > 0 ? `, e ${others === 1 ? 'un altro impegno' : `altri ${others} impegni`}` : '';
   return [
     ...(whole.length > 0 ? [`Oggi: ${whole.join(', ')}.`] : []),
     `Alle ${next.at.replace(/^0/, '')} ${next.title}${more}.`,
-    ...(next.departure && next.start > writtenAt
-      ? [`${leavingOf(next.departure, writtenAt, timeZone)} (${longOf(next.departure)} in auto).`]
-      : []),
+    ...(goal ? leavingLines(goal, goal === next, writtenAt, timeZone) : []),
   ];
+}
+
+/**
+ * @param appointment - an appointment to come.
+ * @returns when one has to move for it: when to leave, or when it starts.
+ */
+function moveOf({ start, departure }: { start: Date; departure?: Departure }): number {
+  return (departure?.at ?? start).getTime();
+}
+
+/**
+ * @param appointment - the first one to move for.
+ * @param isNamed - whether the line before is about it: otherwise this one says which it is.
+ * @param now - the moment it is said.
+ * @param timeZone - the zone of the place.
+ * @returns the line on when to leave for it, unless nobody knows.
+ */
+function leavingLines(
+  { title, start, departure }: { title: string; start: Date; departure?: Departure },
+  isNamed: boolean,
+  now: Date,
+  timeZone: string,
+): string[] {
+  if (!departure) return [];
+  const leaving = `${leavingOf(departure, now, timeZone)} (${longOf(departure)} in auto)`;
+  return [isNamed ? `${leaving}.` : `${leaving}: ${title} al${theHour(timeAt(start, timeZone))}.`];
 }
 
 /**

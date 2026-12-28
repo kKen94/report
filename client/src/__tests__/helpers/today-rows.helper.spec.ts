@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Report, Weather } from '@models';
 import { dayRowsOf, hourRowsOf, readingAt, soonRowsOf, tomorrowReading } from '../../app/helpers/today-rows.helper';
-import { CALL, CHECK_UP, DENTIST } from '../mocks/appointment.mock';
+import { CALL, CHECK_UP, DENTIST, NIGHT_TRAIN, PARTY, TOMORROW } from '../mocks/appointment.mock';
 import { ROME } from '../mocks/place.mock';
-import { appointment, atHourOf, sampleReport, sampleWeather } from '../support/sample-report';
+import { appointment, atHourOf, isoAt, sampleReport, sampleWeather } from '../support/sample-report';
 
 /**
  * @param report - a report.
@@ -77,7 +77,14 @@ describe('Given what comes next', () => {
   });
 
   it.each([
-    [10, ['appointment | 11:30 | Videochiamata', 'appointment | 12:00 | Dentista']],
+    [
+      10,
+      [
+        'departure | 11:15 | Si parte (25 minuti in auto)',
+        'appointment | 11:30 | Videochiamata',
+        'appointment | 12:00 | Dentista',
+      ],
+    ],
     [
       11.5,
       [
@@ -87,7 +94,7 @@ describe('Given what comes next', () => {
       ],
     ],
     [12, ['appointment | - | Videochiamata, fino alle 12:15', 'appointment | - | Dentista, fino alle 13']],
-  ])('Then at hour %f there is the hour to leave for the next appointment alone', (hour, rows) => {
+  ])('Then at hour %f there is the hour to leave, also before an appointment without one', (hour, rows) => {
     expect.assertions(1);
 
     expect(soonAt(sampleReport({ days: [{ day: '2026-12-28', appointments: [CALL, DENTIST] }] }), hour)).toEqual(rows);
@@ -104,6 +111,48 @@ describe('Given what comes next', () => {
     expect(soonAt(both, 19, true)).toEqual([
       'departure | 8:00 | Si parte (1 ora e 12 in auto)',
       'appointment | 9:00 | Visita',
+    ]);
+  });
+
+  it.each([
+    [
+      'for one that goes on past midnight is not there',
+      [
+        { day: '2026-12-28', appointments: [PARTY] },
+        { day: '2026-12-29', appointments: [PARTY, ...TOMORROW.appointments] },
+      ],
+      ['appointment | - | Festa, fino all’una', 'appointment | 9:00 | Riunione'],
+    ],
+    [
+      'for one after midnight is said to be tonight’s',
+      [NIGHT_TRAIN],
+      ['departure | - | Si parte stasera alle 23:45 (20 minuti in auto)', 'appointment | 0:30 | Treno'],
+    ],
+  ])('Then under tomorrow the hour to leave tonight %s', (_case, days, rows) => {
+    expect.assertions(1);
+
+    expect(soonAt(sampleReport({ days }), 19, true)).toEqual(rows);
+  });
+
+  it('Then the next one to move for is there also after two whole days', () => {
+    expect.assertions(1);
+    const appointments = [appointment('Festa'), appointment('Ferie'), DENTIST];
+
+    expect(soonAt(sampleReport({ days: [{ day: '2026-12-28', appointments }] }), 10)).toEqual([
+      'appointment | - | Festa',
+      'departure | 11:15 | Si parte (25 minuti in auto)',
+      'appointment | 12:00 | Dentista',
+    ]);
+  });
+
+  it('Then only the first one to move for has the hour to leave', () => {
+    expect.assertions(1);
+    const later = { ...appointment('Pranzo', [14, 15]), departure: { at: isoAt(13.5), minutes: 10 } };
+
+    expect(soonAt(sampleReport({ days: [{ day: '2026-12-28', appointments: [DENTIST, later] }] }), 10)).toEqual([
+      'departure | 11:15 | Si parte (25 minuti in auto)',
+      'appointment | 12:00 | Dentista',
+      'appointment | 14:00 | Pranzo',
     ]);
   });
 

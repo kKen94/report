@@ -64,22 +64,24 @@ function eventRowOf(appointment: Appointment, day: string, now: number, timeZone
     return { id, title, time: undefined, detail, departure: undefined, isOver: false };
   }
   const isOver = time.end <= now;
+  // One that takes many days has its hours under the first alone.
+  const beginsThen = wallClockOf(time.start, timeZone).day === day;
   // One that has no length is a moment: an alarm, a train that leaves.
   const { day: today } = wallClockOf(now, timeZone);
   const until = time.end > time.start ? [capitalOf(untilEnd(time.end, day, today, timeZone))] : [];
   return {
     id,
     title,
-    time: wallClockOf(time.start, timeZone).day === day ? hourOf(time.start, timeZone) : undefined,
+    time: beginsThen ? hourOf(time.start, timeZone) : undefined,
     detail: [...(isOver ? ['Finito'] : until), ...place].join(', '),
-    departure: time.start > now ? departureOf(appointment, day, now, timeZone) : undefined,
+    departure: beginsThen && time.start > now ? departureOf(appointment, day, now, timeZone) : undefined,
     isOver,
   };
 }
 
 /**
  * @param appointment - an appointment that has not begun.
- * @param day - the day it is written under, as `YYYY-MM-DD`.
+ * @param day - the day it is written under, which is the one it begins, as `YYYY-MM-DD`.
  * @param now - the moment it is.
  * @param timeZone - the time zone of the place.
  * @returns when to leave for it: `Parti alle 8:25 (25 minuti in auto)`; nothing when nobody knows.

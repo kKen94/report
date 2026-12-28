@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { ReportAnswer } from '@models';
 import { agendaOf } from '../../app/helpers/agenda.helper';
-import { CALL, CHECK_UP, DENTIST, DINNER, NIGHT_TRAIN, TOMORROW } from '../mocks/appointment.mock';
+import {
+  BIRTHDAY,
+  CALL,
+  CHECK_UP,
+  DENTIST,
+  DINNER,
+  LATE_TRAIN,
+  NIGHT_TRAIN,
+  TOMORROW,
+  WORK,
+} from '../mocks/appointment.mock';
 import { MONDAY } from '../mocks/day.mock';
 import { ROME } from '../mocks/place.mock';
 import { appointment, atHourOf, sampleReport } from '../support/sample-report';
@@ -113,7 +123,7 @@ describe('Given how the day goes on', () => {
       [DENTIST],
       undefined,
       'Un’ora libera, poi si parte: Dentista.',
-      'Dentista alle 12, parti alle 11:15',
+      'Parti alle 11:15: Dentista alle 12',
       'Parti alle 11:15: 25 minuti in auto, Via Lunga 12',
     ],
     [
@@ -122,7 +132,7 @@ describe('Given how the day goes on', () => {
       [DENTIST],
       undefined,
       'Niente fino alle 11:15, poi si parte: Dentista.',
-      'Dentista alle 12, parti alle 11:15',
+      'Parti alle 11:15: Dentista alle 12',
       'Parti alle 11:15: 25 minuti in auto, Via Lunga 12',
     ],
     [
@@ -130,7 +140,7 @@ describe('Given how the day goes on', () => {
       11.25,
       [DENTIST],
       undefined,
-      'È ora di partire, Dentista è alle 12.',
+      'È ora di partire: Dentista alle 12.',
       'È ora di partire: Dentista alle 12',
       'Alle 12: 25 minuti in auto, Via Lunga 12',
     ],
@@ -149,7 +159,7 @@ describe('Given how the day goes on', () => {
       [],
       CHECK_UP,
       'Serata libera. Domani si parte alle 8.',
-      'Domani: Visita alle 9, parti alle 8',
+      'Domani parti alle 8: Visita alle 9',
       'Domani parti alle 8: 1 ora e 12 in auto, Via Corta 3',
     ],
     [
@@ -158,7 +168,7 @@ describe('Given how the day goes on', () => {
       [],
       NIGHT_TRAIN,
       'Serata libera. Si parte alle 23:45.',
-      'Domani: Treno alle 0:30, parti alle 23:45',
+      'Parti alle 23:45: Treno alle 0:30',
       'Parti alle 23:45: 20 minuti in auto, Piazza Tonda 1',
     ],
     [
@@ -166,9 +176,45 @@ describe('Given how the day goes on', () => {
       23.8,
       [],
       NIGHT_TRAIN,
-      'È ora di partire, Treno è alle 0:30.',
+      'È ora di partire: Treno alle 0:30.',
       'È ora di partire: Treno alle 0:30',
       'Domani alle 0:30: 20 minuti in auto, Piazza Tonda 1',
+    ],
+    [
+      'they leave at midnight, which is where today ends',
+      19,
+      [],
+      LATE_TRAIN,
+      'Serata libera. Si parte a mezzanotte.',
+      'Parti a mezzanotte: Treno all’una',
+      'Parti a mezzanotte: 50 minuti in auto, Piazza Tonda 1',
+    ],
+    [
+      'it is time to go while another one goes on',
+      11.25,
+      [WORK, DENTIST],
+      undefined,
+      'È ora di partire: Dentista alle 12.',
+      'È ora di partire: Dentista alle 12',
+      'Alle 12: 25 minuti in auto, Via Lunga 12',
+    ],
+    [
+      'they leave before another one begins',
+      10,
+      [CALL, DENTIST],
+      undefined,
+      'Un’ora libera, poi si parte: Dentista.',
+      'Parti alle 11:15: Dentista alle 12',
+      'Parti alle 11:15: 25 minuti in auto, Via Lunga 12',
+    ],
+    [
+      'it is time to go, and one without a way to go begins at the same hour',
+      11.25,
+      [BIRTHDAY, DENTIST],
+      undefined,
+      'È ora di partire: Dentista alle 12.',
+      'È ora di partire: Dentista alle 12',
+      'Alle 12: 25 minuti in auto, Via Lunga 12',
     ],
   ])('Then when %s it says when to leave', (_case, hour, today, later, title, line, fact) => {
     expect.assertions(1);
@@ -177,12 +223,14 @@ describe('Given how the day goes on', () => {
   });
 
   it.each([
-    ['to the hour to leave', 8.25, 25],
-    ['to the start, once it is time to go', 11.4, 5],
-  ])('Then with a way to go the slice of the dial goes %s', (_case, hour, slice) => {
+    ['to the hour to leave', 8.25, [DENTIST], 25],
+    ['to the start, once it is time to go', 11.4, [DENTIST], 5],
+    ['to the end of the one going on, before it is time to go', 10.5, [WORK, DENTIST], 62.5],
+    ['to the start, once it is time to go from another one', 11.4, [WORK, DENTIST], 5],
+  ])('Then with a way to go the slice of the dial goes %s', (_case, hour, today, slice) => {
     expect.assertions(1);
 
-    expect(agendaAt(hour, [DENTIST]).slice).toBeCloseTo(slice);
+    expect(agendaAt(hour, today).slice).toBeCloseTo(slice);
   });
 
   it('Then without a calendar it says that, and no time is called free', () => {

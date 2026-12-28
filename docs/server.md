@@ -149,7 +149,8 @@ that publishes `127.0.0.1:3000:3000`. `docker compose down --volumes` removes th
   next line, an address of more than a word.
 - **No appointment says when to leave:** the app's log says at the start whether TomTom is asked, then when it does not
   answer, or does not know the address you leave from. Of a single appointment it does not know the address, or it is
-  farther than 150 km from there: a street and a town in the calendar are enough.
+  farther than 150 km from there. The calendar has to say the street with its number, or with the postcode, and the
+  town, as in `Via Lunga 12, Borgo`: a text without a number, or with a link in it, is not asked for.
 - **A site gives no news:** early in the morning the app's log says which one was not read, and why. One that answers
   with a page needs the address of its feed, when the page does not name it.
 - **The `backup` service is unhealthy, and logs "Permission denied":** its user, uid 999, cannot write in `backups`

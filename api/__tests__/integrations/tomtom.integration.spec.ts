@@ -90,13 +90,31 @@ describe('Given TomTom', () => {
       });
     });
 
-    it('Then when there is no way in time it says so', async () => {
-      expect.assertions(1);
+    it('Then when it is too late the hour is in the past, counted back from how long it takes who leaves now', async () => {
+      expect.assertions(2);
+      answer(JSON.stringify(ROUTES_ANSWER).replace('08:25:30', '08:40:00'));
+      asked.mockResolvedValueOnce(new Response('{}', { status: 400 }));
+
+      await expect(new TomTomIntegration().departure(drive, key)).resolves.toEqual({
+        at: at(8 + 25 / 60),
+        minutes: 25,
+      });
+
+      expect(asked.mock.calls.map(([address]) => (address as URL).searchParams.get('arriveAt'))).toEqual([
+        '2027-01-04T07:50:00+00:00',
+        null,
+      ]);
+    });
+
+    it('Then when there is no way, not even for who leaves now, it says so', async () => {
+      expect.assertions(2);
       answer({ detailedError: { code: 'NO_ROUTE_FOUND' } }, 400);
 
       await expect(new TomTomIntegration().departure(drive, key)).rejects.toThrow(
         new NotFoundError('TomTom finds no way to be there in time (status 400)'),
       );
+
+      expect(asked).toHaveBeenCalledTimes(2);
     });
   });
 

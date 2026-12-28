@@ -1,7 +1,7 @@
 import { type Mock, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { deps, initDeps } from '@deps';
-import { logger } from '@helpers';
+import { agendaOf, logger } from '@helpers';
 import { tomTomIntegration } from '@integrations';
 import { type Appointment, type Departure, type Deps, NotFoundError, ServiceUnavailableError } from '@models';
 import { DepartureService, calendarService } from '@services';
@@ -96,7 +96,7 @@ describe('Given the hours to leave at', () => {
       ]);
       expect(departure).toHaveBeenCalledExactlyOnceWith({ from: HOME, to: SURGERY, arriveBy: BY_NINE }, key);
       expect(calendarService.agenda).toHaveBeenCalledExactlyOnceWith({
-        from: '2027-01-04',
+        from: '2027-01-03',
         to: '2027-01-06',
         timeZone: 'Europe/Rome',
       });
@@ -156,6 +156,18 @@ describe('Given the hours to leave at', () => {
         [HOME, THEATRE],
         [THEATRE, SURGERY],
       ]);
+    });
+  });
+
+  describe('When it is just past midnight', () => {
+    it('Then one still leaves from the appointment of the evening before', async () => {
+      expect.assertions(1);
+      const evening = [placed('Cena', 23, THEATRE_ADDRESS), placed('Festa', 24.5)];
+      vi.spyOn(calendarService, 'agenda').mockImplementation(window => Promise.resolve(agendaOf(evening, window)));
+
+      await new DepartureService().refresh(TOWN, at(24));
+
+      expect(departure).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ from: THEATRE, to: SURGERY }), key);
     });
   });
 
@@ -266,6 +278,22 @@ describe('Given the hours to leave at', () => {
   });
 
   describe('When TomTom does not answer', () => {
+    it('Then one whose request always fails does not keep the ones after it without an hour', async () => {
+      expect.assertions(2);
+      const failed = new ServiceUnavailableError('TomTom answered with an error (status 500)');
+      find.mockImplementation(address =>
+        address === 'Sala 4' ? Promise.reject(failed) : Promise.resolve(places.get(address) ?? null),
+      );
+      const appointments = [placed('Riunione', 13, 'Sala 4'), placed('Teatro', 21, THEATRE_ADDRESS)];
+      agenda(...appointments);
+      const service = new DepartureService();
+
+      await service.refresh(TOWN, at(7));
+
+      expect(said(service, ...appointments)).toEqual([undefined, expect.objectContaining({ minutes: 25 })]);
+      expect(vi.mocked(logger.warn).mock.calls).toEqual([['When to leave was not read', { reason: failed.message }]]);
+    });
+
     it('Then what it said stays, the log says it once, and it is asked again after five minutes', async () => {
       expect.assertions(4);
       const service = new DepartureService();

@@ -76,6 +76,24 @@ describe('Given the appointments of these days', () => {
     expect(errandsOf(days, at(9))).toEqual([expect.objectContaining({ from: THEATRE_ADDRESS, to: SURGERY_ADDRESS })]);
   });
 
+  it('Then for each of two at the same hour one leaves from home', () => {
+    expect.assertions(1);
+    const days = today(placed('Calcio', THEATRE_ADDRESS, 17), placed('Dentista', SURGERY_ADDRESS, 17));
+
+    expect(errandsOf(days, at(12)).map(({ from }) => from)).toEqual([null, null]);
+  });
+
+  it('Then of two at the same hour and place the last to end is where one leaves from', () => {
+    expect.assertions(1);
+    const days = today(
+      placed('Convegno', THEATRE_ADDRESS, 9, 18),
+      placed('Relazione', THEATRE_ADDRESS, 9, 10),
+      placed('Dentista', SURGERY_ADDRESS, 18.5),
+    );
+
+    expect(errandsOf(days, at(7)).map(({ from }) => from)).toEqual([null, THEATRE_ADDRESS]);
+  });
+
   it('Then they are the five nearest, in order, each once', () => {
     expect.assertions(1);
     const long = placed('Mostra', THEATRE_ADDRESS, 10, 40);

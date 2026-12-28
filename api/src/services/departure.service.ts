@@ -63,15 +63,23 @@ export class DepartureService {
       const home = this.homeNear(place);
       if (home === null) return;
       const today = dayAt(now, place.timeZone);
-      const window = { from: today, to: addDays(today, 2), timeZone: place.timeZone };
+      // From yesterday: after midnight one can still be coming from an appointment of the evening before.
+      const window = { from: addDays(today, -1), to: addDays(today, 2), timeZone: place.timeZone };
       const errands = errandsOf(await calendarService.agenda(window), now);
       this.forgetAllBut(errands, settings.home);
+      let failure: Error | undefined;
       for (const errand of errands) {
         if (!this.isDue(errand, now.getTime())) continue;
-        // One after the other: TomTom takes only a few requests a second.
-        const departure = await this.departureFor(errand, { key, home });
-        this.known.set(errand.key, { departure, from: errand.from, askedAt: now.getTime() });
+        try {
+          // One after the other: TomTom takes only a few requests a second.
+          const departure = await this.departureFor(errand, { key, home });
+          this.known.set(errand.key, { departure, from: errand.from, askedAt: now.getTime() });
+        } catch (error: unknown) {
+          // One that fails every time must not keep the ones after it without an hour.
+          failure ??= error as Error;
+        }
       }
+      if (failure !== undefined) throw failure;
       this.answers = true;
     } catch (error: unknown) {
       if (this.answers) logger.warn('When to leave was not read', { reason: (error as Error).message });

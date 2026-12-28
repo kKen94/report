@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dayTitleOf, eventRowsOf, weekOf } from '../../app/helpers/agenda-rows.helper';
-import { CHECK_UP, DENTIST, NIGHT_TRAIN } from '../mocks/appointment.mock';
+import { CHECK_UP, CONFERENCE, DENTIST, NIGHT_TRAIN } from '../mocks/appointment.mock';
 import { MONDAY } from '../mocks/day.mock';
 import { appointment, atHourOf, sampleReport } from '../support/sample-report';
 
@@ -77,6 +77,8 @@ describe('Given the appointments of a day', () => {
       NIGHT_TRAIN.appointments[0],
       'Parti la sera prima alle 23:45 (20 minuti in auto)',
     ],
+    ['under the first of its days', 19, '2026-12-29', CONFERENCE, 'Parti alle 8:15 (25 minuti in auto)'],
+    ['under another of its days', 19, '2026-12-30', CONFERENCE, undefined],
   ])('Then %s it says when to leave, as long as it is of use', (_case, hour, day, event, departure) => {
     expect.assertions(1);
     const report = sampleReport({ days: [{ day, appointments: event ? [event] : [] }] });

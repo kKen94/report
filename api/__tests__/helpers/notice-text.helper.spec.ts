@@ -108,6 +108,24 @@ describe('Given the report of the morning', () => {
       ]);
     });
 
+    it.each([
+      [
+        'before it',
+        8.75,
+        'Alle 9:00 Videochiamata, e un altro impegno.\nParti alle 8:45 (25 minuti in auto): Dentista alle 9:30.',
+      ],
+      ['after it', 9.25, 'Alle 9:00 Videochiamata, e un altro impegno.'],
+    ])(
+      'Then with one without a way to go it says when to leave for the next, when that comes %s',
+      (_case, leave, expected) => {
+        expect.assertions(1);
+        const dentist = { ...appointment('Dentista', 9.5), departure: { at: at(leave), minutes: 25 } } as Appointment;
+        const days = [{ day: '2027-01-04', appointments: [appointment('Videochiamata', 9), dentist] }];
+
+        expect(bodyOf({ days })).toBe(expected);
+      },
+    );
+
     it('Then it does not say when to leave for one that has begun', () => {
       expect.assertions(1);
       const turn = { ...appointment('Turno', 6, 14), departure: { at: at(5.5), minutes: 20 } } as Appointment;

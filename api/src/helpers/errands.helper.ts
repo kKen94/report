@@ -18,12 +18,16 @@ export function errandsOf(days: readonly AgendaDay[], now: Date): Errand[] {
       return [{ key, address, start: appointment.start.getTime(), end: appointment.end.getTime() }];
     }),
   );
-  // One that takes many days is in each of them.
-  const list = [...new Map(stops.map(stop => [stop.key, stop])).values()].sort((one, two) => one.start - two.start);
+  // One that takes many days is in each of them; of those with the same hour and place, the last to end stays.
+  const inOrder = stops.sort((one, two) => one.start - two.start || one.end - two.end);
+  const list = [...new Map(inOrder.map(stop => [stop.key, stop])).values()];
   return list
-    .map(({ key, address, start }, index) => ({
+    .map(({ key, address, start }) => ({
       key,
-      from: list.slice(0, index).findLast(before => before.end >= start - SAME_OUTING_MS)?.address ?? null,
+      // One that has not begun by the time to be at the next is not before it: two at the same hour are both from home.
+      from:
+        list.findLast(before => before.start < start - SPARE_MS && before.end >= start - SAME_OUTING_MS)?.address ??
+        null,
       to: address,
       arriveBy: new Date(start - SPARE_MS),
       start,

@@ -1,10 +1,10 @@
 import { CONSTANTS } from '@constants';
-import type { Condition, DayRow, HourRow, IconName, Report, SoonRow, Weather, WeatherDay } from '@models';
-import { appointmentsOf } from './agenda.helper';
+import type { Appointment, Condition, DayRow, HourRow, IconName, Report, SoonRow, Weather, WeatherDay } from '@models';
+import { appointmentsOf, moveOf } from './agenda.helper';
 import { wetSpells } from './day-line.helper';
 import { addDays, weekdayOf } from './days.helper';
 import { weatherDayAt } from './sky.helper';
-import { hourOf, untilEnd, wallClockOf } from './wall-clock.helper';
+import { atHour, hourOf, untilEnd, wallClockOf } from './wall-clock.helper';
 import { capitalOf, degreesOf, lengthOf } from './words.helper';
 
 /**
@@ -21,9 +21,17 @@ export function soonRowsOf(report: Report, now: number, timeZone: string, isTomo
   const day = isTomorrow ? addDays(today, 1) : today;
   // Only what begins in the day of the list has an hour there: tonight's dinner, under tomorrow, would be tomorrow's.
   const beginsThen = (start: number): boolean => start > now && wallClockOf(start, timeZone).day === day;
-  const listed = appointmentsOf(report, day)
-    .filter(({ time }) => !time || time.end > now)
-    .slice(0, CONSTANTS.AGENDA.SOON);
+  const left = appointmentsOf(report, day).filter(({ time }) => !time || time.end > now);
+  // The next one to move for is always there: it takes the last place when others, such as two whole days, are before it.
+  const next = left
+    .flatMap(appointment => {
+      const { time } = appointment;
+      return time && beginsThen(time.start) ? [{ appointment, time }] : [];
+    })
+    .sort((one, two) => moveOf(one) - moveOf(two))
+    .at(0)?.appointment;
+  const first = left.slice(0, CONSTANTS.AGENDA.SOON);
+  const listed = next && !first.includes(next) ? [...first.slice(0, -1), next] : first;
   const appointments = listed.map(({ id, title, time }) => ({
     from: time?.start ?? 0,
     row: {
@@ -34,15 +42,14 @@ export function soonRowsOf(report: Report, now: number, timeZone: string, isTomo
     },
   }));
   // Of the next one alone: for the others the traffic still has time to change.
-  const next = listed.find(({ time }) => time && time.start > now)?.departure;
-  const isLate = next !== undefined && next.at <= now;
-  const departure = next && {
-    from: next.at,
+  const leaving = next?.departure;
+  const departure = leaving && {
+    from: leaving.at,
     row: {
       id: 'departure',
       mark: 'departure' as const,
-      time: isLate ? undefined : hourOf(next.at, timeZone),
-      text: `${isLate ? 'È ora di partire' : 'Si parte'} (${lengthOf(next.minutes)} in auto)`,
+      time: beginsThen(leaving.at) ? hourOf(leaving.at, timeZone) : undefined,
+      text: `${leavingOf(leaving, beginsThen(leaving.at), now, timeZone)} (${lengthOf(leaving.minutes)} in auto)`,
     },
   };
   const midnight = report.weather?.days.find(each => each.day === day)?.from ?? now;
@@ -59,6 +66,23 @@ export function soonRowsOf(report: Report, now: number, timeZone: string, isTomo
   return [...appointments, ...(departure ? [departure] : []), ...(falls ? [falls] : [])]
     .sort((one, two) => one.from - two.from)
     .map(({ row }) => row);
+}
+
+/**
+ * @param departure - when to leave for the next appointment of the list.
+ * @param hasHour - whether its hour is beside the words: one of tonight, under tomorrow, is in them.
+ * @param now - the moment it is.
+ * @param timeZone - the time zone of the place.
+ * @returns the words: `Si parte`, `Si parte stasera alle 23:45`, `È ora di partire`.
+ */
+function leavingOf(
+  { at }: NonNullable<Appointment['departure']>,
+  hasHour: boolean,
+  now: number,
+  timeZone: string,
+): string {
+  if (at <= now) return 'È ora di partire';
+  return hasHour ? 'Si parte' : `Si parte stasera ${atHour(at, timeZone)}`;
 }
 
 /**
