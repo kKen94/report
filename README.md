@@ -45,7 +45,7 @@ is made up.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/pages-dark.png" />
-    <img src="docs/images/pages-light.png" alt="Three more pages, each of a colour of its own. Notizie says “Four stories, one minute”, over their titles. Viaggi says “Fjords in 39 days, when you arrive the sun is up for eight hours”, over the light of here and of there. Casa says “All is well, a parcel today”, over a house with its three windows lit and a box at the door" width="100%" />
+    <img src="docs/images/pages-light.png" alt="Four more pages, each of a colour of its own. Notizie says “Four stories, one minute”, over their titles. Viaggi says “Fjords in 39 days, when you arrive the sun is up for eight hours”, over the light of here and of there. Casa says “All is well, a parcel today”, over a house with its three windows lit and a box at the door. Cena says “Gnocchi with pesto, two things are missing”, over a plate and the shopping list" width="100%" />
   </picture>
 </p>
 
@@ -57,9 +57,9 @@ is made up.
 | Agenda: the appointments of the week, and the deadlines                                                         | works                                                                                         |
 | When to leave for an appointment that has an address, from [TomTom](https://developer.tomtom.com/)              | tried on made-up answers, not with a true key yet                                             |
 | Viaggi: the light and the weather there, the bookings, readable without a network                               | works                                                                                         |
-| Casa: what is not working at home, from a status page of [Uptime Kuma](https://github.com/louislam/uptime-kuma) | tried on made-up answers, not on a real one yet                                               |
+| Casa: what is not working at home, from a status page of [Uptime Kuma](https://github.com/louislam/uptime-kuma) | works; tried on three public status pages                                                     |
 | Parcels, on the page Casa: what is on its way, which Claude reads in the mails of the couriers                  | tried with made-up parcels, not from real mails yet                                           |
-| Cena: what there is for dinner and what is left to buy, from [menu](https://github.com/kKen94/menu)             | tried on made-up answers, not on a real one yet                                               |
+| Cena: what there is for dinner and what is left to buy, from [menu](https://github.com/kKen94/menu)             | works; tried with a released menu                                                             |
 | Notizie: a few stories a day, from the feeds of the sites you read, chosen by rules or by Claude                | works                                                                                         |
 | Writing the deadlines, the trips and the parcels from a chat with Claude                                        | works, through an [MCP](https://modelcontextprotocol.io) server inside the api                |
 | Notices: the morning one and, for who wants it, one ten minutes before leaving for an appointment               | work; seen in Firefox on a computer, not on an iPhone yet                                     |

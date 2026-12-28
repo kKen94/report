@@ -113,4 +113,4 @@ Checked on 27 and 28 December 2026.
 ## Still open
 
 - **The notice on a real iPhone,** and the app on its Home Screen: tried so far on a simulated one.
-- **When to leave, with a true key of TomTom,** and the services of a real status page: tried so far on made-up answers.
+- **When to leave, with a true key of TomTom:** tried so far on made-up answers.
