@@ -26,12 +26,13 @@ describe('Given the page of the trips', () => {
   });
 
   it('Then once there it has the weather of the days that are left, and says how to have the hours of there', () => {
-    expect.assertions(3);
-    const trips = [{ ...TRIP_GOING_ON, weather: sampleWeather() }];
+    expect.assertions(4);
+    const trips = [{ ...TRIP_GOING_ON, weather: { ...sampleWeather(), stations: 5 } }];
 
     const page = tripsPageOf(sampleReport({ trips }), atHourOf(10));
 
     expect(page.days.map(({ day }) => day)).toEqual(['2026-12-29', '2026-12-30']);
+    expect(page.stations).toBe(5);
     expect(page.hint).toBe('Quando arrivi scegli Isola nelle impostazioni: le ore diventano quelle di là.');
     expect(tripsPageOf(sampleReport({ trips, place: ISLAND }), atHourOf(10)).hint).toBeUndefined();
   });

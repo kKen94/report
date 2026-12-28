@@ -28,4 +28,5 @@ the rest of the api sees hours, days and what the sky does.
 - The page has a link to it next to the forecast: its licence, CC BY 4.0, asks for it. A use of the app that earns money
   needs one of its paid plans.
 - When it does not answer, the last forecast stays, and the page says how old it is.
-- It is a forecast for a point on a grid, so near the hills or the sea it can be a couple of degrees off.
+- It is a forecast for a point on a grid, so near the hills or the sea it can be a couple of degrees off. In Italy the
+  weather stations around put it right ([0015](0015-temperatures-put-right-by-the-stations-around.md)).

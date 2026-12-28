@@ -1,7 +1,15 @@
 import { CONSTANTS } from '@constants';
 import { askOutside } from '@helpers';
-import { type Forecast, type FoundPlace, NotFoundError, type Place, ServiceUnavailableError } from '@models';
-import { forecastAnswerSchema, placeAnswerSchema, placesAnswerSchema } from '@schemas';
+import {
+  type Forecast,
+  type FoundPlace,
+  type MapPoint,
+  NotFoundError,
+  type Place,
+  type PointForecast,
+  ServiceUnavailableError,
+} from '@models';
+import { forecastAnswerSchema, placeAnswerSchema, placesAnswerSchema, pointsAnswerSchema } from '@schemas';
 
 /**
  * Open-Meteo: the weather forecasts, and the places by their name. It asks for no key, and gets only the point on the map
@@ -58,6 +66,31 @@ export class OpenMeteoIntegration {
         daylight: daily.daylight_duration[index] ?? null,
       })),
     };
+  }
+
+  /**
+   * Asks for the temperatures at some points, in the hours around now.
+   *
+   * @param points - the points, two at least: of a single one it answers in another shape.
+   * @returns what it says of each, in the same order.
+   * @throws ServiceUnavailableError when it does not answer, or answers something else.
+   */
+  async temperatures(points: readonly MapPoint[]): Promise<PointForecast[]> {
+    const { HOURS, TIMEOUT_MS } = CONSTANTS.STATIONS;
+    const url = new URL(CONSTANTS.WEATHER.FORECAST_URL);
+    url.search = new URLSearchParams({
+      latitude: points.map(({ latitude }) => latitude).join(','),
+      longitude: points.map(({ longitude }) => longitude).join(','),
+      timeformat: 'unixtime',
+      past_hours: String(HOURS.PAST),
+      forecast_hours: String(HOURS.NEXT),
+      hourly: 'temperature_2m',
+    }).toString();
+    const answer = await askOutside({ url, name: 'Open-Meteo', accept: 'application/json', timeoutMs: TIMEOUT_MS });
+    return this.read(answer, pointsAnswerSchema).map(({ elevation, hourly }) => ({
+      elevation,
+      hours: hourly.time.map((at, index) => ({ at, temperature: hourly.temperature_2m[index] ?? null })),
+    }));
   }
 
   /**

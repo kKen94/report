@@ -38,7 +38,7 @@ describe('Given GET /api/report', () => {
       vi.spyOn(reportService, 'write').mockResolvedValue(
         sampleReport({
           recentPlaces: [{ ...TOWN, id: 2, name: 'Città', area: null }],
-          weather: sampleWeather({ hours: hoursOf([['rain', 1]]).slice(0, 1), days: daysOf(['rain']) }),
+          weather: sampleWeather({ stations: 12, hours: hoursOf([['rain', 1]]).slice(0, 1), days: daysOf(['rain']) }),
           days: [
             {
               day: '2027-01-04',
@@ -69,6 +69,7 @@ describe('Given GET /api/report', () => {
         recentPlaces: [{ id: 2, name: 'Città', latitude: 43.8, longitude: 11.25, timeZone: 'Europe/Rome' }],
         weather: {
           readAt: '2027-01-04T08:00:00.000Z',
+          stations: 12,
           hours: [{ from: '2027-01-03T23:00:00.000Z', condition: 'rain', temperature: 8, chance: 0 }],
           days: [
             {

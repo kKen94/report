@@ -50,6 +50,8 @@ export interface Headline {
 /** The weather of a place, from today on. */
 export interface Weather {
   readAt: Date;
+  /** How many weather stations around have put its temperatures right; `null` when none has. */
+  stations: number | null;
   hours: WeatherHour[];
   days: WeatherDay[];
   headlines: Headline[];

@@ -30,6 +30,14 @@ export const forecastAnswerSchema = z.object({
   }),
 });
 
+/** The temperatures at some points, in the order they were asked for: each with how high the point is. */
+export const pointsAnswerSchema = z.array(
+  z.object({
+    elevation: z.number(),
+    hourly: z.object({ time: z.array(z.number()), temperature_2m: z.array(measureSchema) }),
+  }),
+);
+
 /** A place, by its number. */
 export const placeAnswerSchema = z.object({
   id: z.int(),

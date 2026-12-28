@@ -32,6 +32,7 @@ describe('Given the work in the background', () => {
     background = new BackgroundService();
     vi.spyOn(placeService, 'list').mockResolvedValue({ current: TOWN, recent: [] });
     vi.spyOn(weatherService, 'refresh').mockResolvedValue(true);
+    vi.spyOn(weatherService, 'refreshAhead').mockResolvedValue(true);
     vi.spyOn(calendarService, 'refresh').mockResolvedValue(true);
     vi.spyOn(noticeService, 'sendDue').mockResolvedValue();
     vi.spyOn(tripService, 'list').mockResolvedValue([]);
@@ -132,7 +133,7 @@ describe('Given the work in the background', () => {
 
     /** How many times the weather of a place was asked for. */
     const timesAsked = (place: Place): number =>
-      vi.mocked(weatherService.refresh).mock.calls.filter(([asked]) => asked.id === place.id).length;
+      vi.mocked(weatherService.refreshAhead).mock.calls.filter(([asked]) => asked.id === place.id).length;
 
     it('Then the weather of the next one is asked for once an hour, and of the others never', async () => {
       expect.assertions(4);
@@ -147,13 +148,13 @@ describe('Given the work in the background', () => {
 
       expect(timesAsked(ISLAND)).toBe(2);
       expect(timesAsked(CITY)).toBe(0);
-      expect(weatherService.refresh).toHaveBeenLastCalledWith(ISLAND, at(10));
+      expect(weatherService.refreshAhead).toHaveBeenLastCalledWith(ISLAND, at(10));
     });
 
     it('Then one that did not come is asked again sooner', async () => {
       expect.assertions(1);
       goingTo(ISLAND);
-      vi.mocked(weatherService.refresh).mockResolvedValue(false);
+      vi.mocked(weatherService.refreshAhead).mockResolvedValue(false);
 
       background.start();
       await minutesPass(3);
@@ -174,13 +175,14 @@ describe('Given the work in the background', () => {
     });
 
     it('Then once they are there, its weather is the one of the report, asked for once', async () => {
-      expect.assertions(1);
+      expect.assertions(2);
       goingTo(TOWN);
 
       background.start();
       await vi.advanceTimersByTimeAsync(0);
 
-      expect(timesAsked(TOWN)).toBe(1);
+      expect(timesAsked(TOWN)).toBe(0);
+      expect(weatherService.refresh).toHaveBeenCalledExactlyOnceWith(TOWN, at(9));
     });
   });
 

@@ -3,6 +3,7 @@ import { OpenMeteoIntegration } from '@integrations';
 import { NotFoundError, ServiceUnavailableError } from '@models';
 import { FORECAST_ANSWER } from '../mocks/forecast.mock.ts';
 import { ISLAND, TOWN } from '../mocks/place.mock.ts';
+import { HOUR, POINTS_ANSWER, SIX } from '../mocks/station.mock.ts';
 
 describe('Given Open-Meteo', () => {
   let asked: Mock<typeof fetch>;
@@ -92,6 +93,54 @@ describe('Given Open-Meteo', () => {
 
       await expect(failure).rejects.toBeInstanceOf(ServiceUnavailableError);
       await expect(failure).rejects.toThrow('Open-Meteo answered something else than what was asked');
+    });
+  });
+
+  describe('When it is asked for the temperatures at some points', () => {
+    it('Then it gets them all in one request, for the hours a measure can be in', async () => {
+      expect.assertions(2);
+      answer(POINTS_ANSWER);
+
+      await new OpenMeteoIntegration().temperatures([TOWN, ISLAND]);
+
+      expect(`${address().origin}${address().pathname}`).toBe('https://api.open-meteo.com/v1/forecast');
+      expect(Object.fromEntries(address().searchParams)).toEqual({
+        latitude: '43.8,38.7',
+        longitude: '11.25,-27.2',
+        timeformat: 'unixtime',
+        past_hours: '3',
+        forecast_hours: '2',
+        hourly: 'temperature_2m',
+      });
+    });
+
+    it('Then each has its height and its hours, and what it does not know stays unknown', async () => {
+      expect.assertions(1);
+      answer(POINTS_ANSWER);
+
+      await expect(new OpenMeteoIntegration().temperatures([TOWN, ISLAND])).resolves.toEqual([
+        {
+          elevation: 52,
+          hours: [
+            { at: SIX, temperature: 3.5 },
+            { at: SIX + HOUR, temperature: 4 },
+          ],
+        },
+        {
+          elevation: 310,
+          hours: [
+            { at: SIX, temperature: 1.5 },
+            { at: SIX + HOUR, temperature: null },
+          ],
+        },
+      ]);
+    });
+
+    it('Then the answer of a single point is not taken for a list', async () => {
+      expect.assertions(1);
+      answer(POINTS_ANSWER[0]);
+
+      await expect(new OpenMeteoIntegration().temperatures([TOWN])).rejects.toBeInstanceOf(ServiceUnavailableError);
     });
   });
 

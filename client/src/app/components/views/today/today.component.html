@@ -109,7 +109,7 @@
     @if (day.hours.length > 0) {
       <section class="animate-enter" style="--n: 3" aria-labelledby="hours">
         <h2 id="hours" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Ora per ora</h2>
-        <report-weather-source class="mt-0.5" [updated]="day.updated" />
+        <report-weather-source class="mt-0.5" [updated]="day.updated" [stations]="day.stations" />
         <ol
           class="relative -mx-4 mt-2.5 flex [scrollbar-width:none] overflow-x-auto overscroll-x-contain px-2.5 desk:mx-0 desk:mt-3 desk:px-0"
         >
@@ -130,7 +130,7 @@
         <h2 id="days" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Prossimi giorni</h2>
         <!-- An old forecast has days left when its hours are over. -->
         @if (day.hours.length === 0) {
-          <report-weather-source class="mt-0.5" [updated]="day.updated" />
+          <report-weather-source class="mt-0.5" [updated]="day.updated" [stations]="day.stations" />
         }
         <report-day-list class="mt-2.5" [days]="day.days" />
       </section>

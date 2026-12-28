@@ -23,5 +23,5 @@ export const COMPONENT_INPUTS: Record<string, Record<string, unknown>> = {
   SkyComponent: { sky: CONSTANTS.FIRST_SKY, condition: 'clear', now: atHourOf(12) },
   TickListComponent: { rows: [], empty: 'Niente' },
   TileComponent: { link: CONSTANTS.PAGES.AGENDA, line: 'Niente fino a domani' },
-  WeatherSourceComponent: { updated: 'Aggiornato alle 9:45' },
+  WeatherSourceComponent: { updated: 'Aggiornato alle 9:45', stations: 12 },
 };

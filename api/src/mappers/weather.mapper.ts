@@ -5,9 +5,10 @@ import type { Weather } from '@models';
  * @param weather - the weather from WeatherService.
  * @returns the dto the client reads: what nobody knows is left out, and is never a zero.
  */
-export function toWeatherDto({ readAt, hours, days, headlines }: Weather): WeatherDto {
+export function toWeatherDto({ readAt, stations, hours, days, headlines }: Weather): WeatherDto {
   return Object.assign(new WeatherDto(), {
     readAt: readAt.toISOString(),
+    stations: stations ?? undefined,
     hours: hours.map(({ from, condition, temperature, chance }) =>
       Object.assign(new WeatherHourDto(), {
         from: from.toISOString(),

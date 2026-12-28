@@ -39,6 +39,7 @@ export function todayOf(report: Report, read: readonly string[], now: number): T
     hours: weather ? hourRowsOf(weather, now, timeZone) : [],
     days: weather ? dayRowsOf(weather, now) : [],
     updated: weather && `Aggiornato ${sinceWhen(weather.readAt, now, timeZone)}`,
+    stations: weather?.stations,
   };
 }
 

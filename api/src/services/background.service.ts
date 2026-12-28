@@ -71,7 +71,7 @@ export class BackgroundService {
           // Once they are there, the weather of the trip is the one of the report.
           if (trip === undefined || trip.place.id === current?.id) return;
           if (trip.place.id === this.nextAway.placeId && at < this.nextAway.at) return;
-          const wait = (await weatherService.refresh(trip.place, now)) ? AWAY_MS : RETRY_MS;
+          const wait = (await weatherService.refreshAhead(trip.place, now)) ? AWAY_MS : RETRY_MS;
           this.nextAway = { placeId: trip.place.id, at: at + wait };
         })(),
         (async (): Promise<void> => {

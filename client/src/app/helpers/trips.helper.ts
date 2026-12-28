@@ -20,7 +20,15 @@ export function tripsPageOf(report: Report, now: number): TripsPage {
   const { day: today } = wallClockOf(now, timeZone);
   const [trip, ...later] = tripsLeft(report, today);
   if (!trip) {
-    const nothing = { lights: [], updated: undefined, hint: undefined, days: [], note: undefined, sections: [] };
+    const nothing = {
+      lights: [],
+      updated: undefined,
+      stations: undefined,
+      hint: undefined,
+      days: [],
+      note: undefined,
+      sections: [],
+    };
     return { words: CONSTANTS.NO_TRIP, way: wayHere(report, now), ...nothing };
   }
   const { place, weather, firstDay, lastDay } = trip;
@@ -30,6 +38,7 @@ export function tripsPageOf(report: Report, now: number): TripsPage {
     way: sunWayAt(now, place, weather),
     lights: lightRowsOf(report, trip, now),
     updated: weather && `Aggiornato ${sinceWhen(weather.readAt, now, timeZone)}`,
+    stations: weather?.stations,
     hint: isThere ? `Quando arrivi scegli ${place.name} nelle impostazioni: le ore diventano quelle di là.` : undefined,
     days: weather ? dayRowsOf(weather, now).filter(({ day }) => day >= firstDay && day <= lastDay) : [],
     note: trip.note,

@@ -214,6 +214,49 @@ export const CONSTANTS = {
     /** How many hours of the daytime it takes for the day to be called after them. */
     DAY_WORD: { SNOW: 2, RAIN: 2, WET: 3, FOG: 5 },
   },
+  /**
+   * The weather stations around the place, which Meteo-Hub gathers (https://meteohub.agenziaitaliameteo.it), and how much
+   * they put right the temperatures of the forecast. The numbers come from a week of real measures, in ten parts of
+   * Italy (docs/adr/0015-temperatures-put-right-by-the-stations-around.md).
+   */
+  STATIONS: {
+    URL: 'https://meteohub.agenziaitaliameteo.it/api/observations',
+    /** What is asked for: the temperature of the air, as it is at a moment, under an open licence. */
+    MEASURES: 'product:B12101;timerange:254,0,0;license:CCBY_COMPLIANT',
+    /** The stretch of map its stations are in, in degrees: Italy, and what is around it. */
+    AREA: { SOUTH: 35, NORTH: 47.5, WEST: 6, EAST: 19 },
+    /** The longest answer the api reads, 1 MB: the stations around a town are a few dozens of kB. */
+    MAX_BYTES: 1_000_000,
+    /** How long each request may take: the forecast is good without them too, and somebody may be waiting for it. */
+    TIMEOUT_MS: 3_000,
+    /** The oldest measure that says something of now: the volunteers' stations tell theirs once an hour. */
+    MAX_AGE_MS: 2 * HOUR_MS,
+    /** How many hours of the forecast are asked for at each station: the ones its measure can be in. */
+    HOURS: { PAST: 3, NEXT: 2 },
+    /** How far a station can be, in kilometres, and how many are asked about at most: each is a request to Open-Meteo. */
+    RADIUS_KM: 25,
+    MOST: 12,
+    /** How many have to agree: one or two can both be wrong. */
+    FEWEST: 3,
+    /** How long a degree of latitude is, in kilometres. */
+    DEGREE_KM: 111.2,
+    /** The zero of the Celsius degrees, in kelvins. */
+    ZERO_KELVINS: 273.15,
+    /** No forecast is wrong by more degrees than these: a station that says so is broken, or speaks of something else. */
+    MOST_DEGREES: 10,
+    /** One that is this many times farther from the others than they are from each other is left out, over a degree. */
+    SPREADS: 4.45,
+    LEAST_SPREAD: 1,
+    /** How far away, and how much higher or lower, in metres, a station has to be to count about a third. */
+    REACH_KM: 6,
+    REACH_M: 100,
+    /** How much the forecast is believed against them, as if it were one more station of this weight. */
+    DOUBT: 0.15,
+    /** In how long what they say loses two thirds of its worth. */
+    FADING_MS: 6 * HOUR_MS,
+    /** How long the last correction is good for when the stations do not answer. */
+    LASTS_MS: 3 * HOUR_MS,
+  },
   /** How a preposition joins the article of an hour: `alle 17`, `dalle 17`, `delle 17`. */
   JOINED_PREPOSITIONS: { a: 'all', da: 'dall', di: 'dell' },
   /** The sentences about the sky (helpers/headlines.helper.ts). */

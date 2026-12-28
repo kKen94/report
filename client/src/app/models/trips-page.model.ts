@@ -10,6 +10,8 @@ export interface TripsPage {
   lights: readonly LightRow[];
   /** When the weather there was forecast; nothing when it is not known. */
   updated: string | undefined;
+  /** How many weather stations around have put its temperatures right: only once they are there. */
+  stations: number | undefined;
   /** What to do once there, while the report is still for another place. */
   hint: string | undefined;
   /** The weather of the days of the trip the forecast reaches. */

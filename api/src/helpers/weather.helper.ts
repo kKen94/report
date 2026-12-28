@@ -12,6 +12,7 @@ import type {
   WeatherHour,
 } from '@models';
 import { headlinesOf } from './headlines.helper.ts';
+import { correctedForecast } from './station-correction.helper.ts';
 import { dayAt, hourAt, startOfDay } from './zoned-time.helper.ts';
 
 /**
@@ -22,7 +23,9 @@ import { dayAt, hourAt, startOfDay } from './zoned-time.helper.ts';
  * @param now - the moment the report is written.
  * @returns the weather; `null` when the forecast is so old that it says nothing of today.
  */
-export function weatherOf({ readAt, forecast }: SavedForecast, timeZone: string, now: Date): Weather | null {
+export function weatherOf({ readAt, forecast: saved }: SavedForecast, timeZone: string, now: Date): Weather | null {
+  const { correction } = saved;
+  const forecast = correction === undefined ? saved : correctedForecast(saved, correction);
   const today = startOfDay(dayAt(now, timeZone), timeZone);
   const all = forecast.hours
     .filter(({ at }) => at * CONSTANTS.SECOND_MS >= today.getTime())
@@ -31,6 +34,7 @@ export function weatherOf({ readAt, forecast }: SavedForecast, timeZone: string,
   if (all.length === 0 || days.length === 0) return null;
   return {
     readAt,
+    stations: correction?.stations ?? null,
     hours: all.slice(0, CONSTANTS.WEATHER.HOURS),
     days,
     // From all the hours, and not only the ones of the report: its last evening speaks of the night after it.

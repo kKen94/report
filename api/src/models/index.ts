@@ -33,6 +33,7 @@ export type { ClaudePlace, FoundPlace, Place } from './place.model.ts';
 export type { ProblemList } from './problem-list.model.ts';
 export type { Report } from './report.model.ts';
 export type { RequestContext } from './request-context.model.ts';
+export type { Correction, MapPoint, PointForecast, StationReading } from './station.model.ts';
 export type { ClaudeStay, ClaudeTrip, NewTrip, ReportTrip, Stay, Trip, TripChanges, TripDraft } from './trip.model.ts';
 export type {
   Condition,

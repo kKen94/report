@@ -1,14 +1,19 @@
 import { Type } from 'class-transformer';
-import { IsISO8601, ValidateNested } from 'class-validator';
+import { IsISO8601, IsInt, IsOptional, ValidateNested } from 'class-validator';
 import { HeadlineDto } from './headline.dto.ts';
 import { WeatherDayDto } from './weather-day.dto.ts';
 import { WeatherHourDto } from './weather-hour.dto.ts';
 
-/** The weather of the place, as Open-Meteo last forecast it. */
+/** The weather of the place, as Open-Meteo last forecast it, and as the weather stations around have put it right. */
 export class WeatherDto {
   /** When Open-Meteo gave it: it can be older than the report, when it does not answer. */
   @IsISO8601()
   readAt!: string;
+
+  /** How many weather stations around have put its temperatures right; none when none has. */
+  @IsOptional()
+  @IsInt()
+  stations?: number;
 
   /** Three days of hours, from the midnight today began at. */
   @ValidateNested({ each: true })

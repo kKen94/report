@@ -15,9 +15,9 @@ import { mayGoOn } from './outside-hop.helper.ts';
  * api where it may not go.
  */
 export async function askOutside(request: OutsideRequest): Promise<string> {
-  const { name, limit, missing } = request;
+  const { name, limit, timeoutMs, missing } = request;
   try {
-    const response = await answerOf(request, AbortSignal.timeout(CONSTANTS.OUTSIDE.TIMEOUT_MS));
+    const response = await answerOf(request, AbortSignal.timeout(timeoutMs ?? CONSTANTS.OUTSIDE.TIMEOUT_MS));
     if (response.status === missing?.status) throw new NotFoundError(missing.message);
     if (!response.ok) throw new ServiceUnavailableError(`${name} answered with an error (status ${response.status})`);
     return await textUpTo(response, limit ?? CONSTANTS.OUTSIDE.MAX_BYTES, name);

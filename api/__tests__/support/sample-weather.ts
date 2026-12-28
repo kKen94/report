@@ -67,6 +67,7 @@ export function sampleWeather(changes: Partial<Weather> = {}): Weather {
   const headlines: Headline[] = [{ from: at(0), lead: 'Sole fino alle 16:45.', rest: 'Serve la giacca.' }];
   return {
     readAt: at(9),
+    stations: null,
     hours: hoursOf([['clear', 72]]),
     days: daysOf(['clear', 'clear', 'clear']),
     headlines,

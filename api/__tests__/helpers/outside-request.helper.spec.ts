@@ -218,6 +218,19 @@ describe('Given a service outside', () => {
       expect((await failure()).message).toBe('Calendar 1 does not answer (TimeoutError)');
     });
 
+    it.each([
+      ['ten seconds', undefined, 10_000],
+      ['less, when the request says so', 3_000, 3_000],
+    ])('Then it waits for %s', async (_case, timeoutMs, waited) => {
+      expect.assertions(1);
+      const timeout = vi.spyOn(AbortSignal, 'timeout');
+      answer = (response): void => void response.end('10 €');
+
+      await askOutside({ url, name: 'Shop', accept: 'text/plain', timeoutMs });
+
+      expect(timeout).toHaveBeenCalledExactlyOnceWith(waited);
+    });
+
     it('Then one that never stops talking is cut', async () => {
       expect.assertions(1);
       const piece = Buffer.alloc(1_000_000, 'a');

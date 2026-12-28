@@ -39,6 +39,15 @@ describe('Given the page of the day', () => {
     expect([today.hours.length, today.days.length, plain(today.updated)]).toEqual([12, 6, 'Aggiornato alle 9:45']);
   });
 
+  it.each([
+    ['the stations that have put the weather right', { ...sampleWeather(), stations: 12 }, 12],
+    ['none, when none has', sampleWeather(), undefined],
+  ])('Then it counts %s', (_case, weather, stations) => {
+    expect.assertions(1);
+
+    expect(todayOf(sampleReport({ weather }), [], atHourOf(10)).stations).toBe(stations);
+  });
+
   it('Then in the evening what comes next is tomorrow’s', () => {
     expect.assertions(1);
 

@@ -32,6 +32,8 @@ export interface Report {
 export interface Weather {
   /** When it was forecast. */
   readAt: number;
+  /** How many weather stations around have put its temperatures right; nothing when none has. */
+  stations: number | undefined;
   hours: readonly WeatherHour[];
   days: readonly WeatherDay[];
   /** The sentences of the day, in order. */

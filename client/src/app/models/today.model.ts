@@ -25,6 +25,8 @@ export interface Today {
   days: readonly DayRow[];
   /** When the weather was forecast; nothing when there is none. */
   updated: string | undefined;
+  /** How many weather stations around have put its temperatures right; nothing when none has. */
+  stations: number | undefined;
 }
 
 /** What the page of the day says of the moment shown, which can be another hour of the day. */

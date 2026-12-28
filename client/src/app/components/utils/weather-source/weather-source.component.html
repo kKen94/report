@@ -1,6 +1,20 @@
 <p class="text-[15px] text-quiet">
   {{ updated() }} da
-  <a class="underline underline-offset-2" href="https://open-meteo.com/" target="_blank" rel="noreferrer"
+  <a
+    class="whitespace-nowrap underline underline-offset-2"
+    href="https://open-meteo.com/"
+    target="_blank"
+    rel="noreferrer"
     >Open-Meteo.com</a
   >
+  @if (stations(); as count) {
+    e corretto con {{ count }} stazioni vicine di
+    <a
+      class="whitespace-nowrap underline underline-offset-2"
+      href="https://meteohub.agenziaitaliameteo.it/"
+      target="_blank"
+      rel="noreferrer"
+      >Meteo-Hub</a
+    >
+  }
 </p>

@@ -30,6 +30,7 @@ flowchart LR
   svc --> repo --> db
   svc --> integ
   integ -->|"forecast, places"| meteo["Open-Meteo"]
+  integ -->|"what the stations measure"| hub["Meteo-Hub"]
   integ -->|"iCal files, read only"| calendars["Calendars"]
   integ -->|"a status page, read only"| kuma["Uptime Kuma"]
   integ -->|"feeds, once a day"| news["The sites one reads"]
@@ -53,11 +54,11 @@ exist.
 | routing      | `routing.ts`    | how the routes are served, the same for the app and for the contract: the prefix, the validation of what comes in                                                      | controllers, constants                                       |
 | controller   | `controllers/`  | the HTTP routes and the shape of the incoming data                                                                                                                     | services, mappers, constants                                 |
 | MCP tools    | `mcp/`          | the tools for Claude, one class each with its Zod schemas                                                                                                              | services, schemas, mappers, models, constants                |
-| schema       | `schemas/`      | the Zod schemas: a deadline, a trip, a parcel and a story, which several MCP tools share, the answers of Open-Meteo and of Uptime Kuma, the environment                | helpers, constants                                           |
+| schema       | `schemas/`      | the Zod schemas: a deadline, a trip, a parcel and a story, which several MCP tools share, the answers of Open-Meteo, of Meteo-Hub and of Uptime Kuma, the environment  | helpers, constants                                           |
 | middleware   | `middlewares/`  | errors, request id and access log, the release in every answer, JSON bodies alone, the client's files, the MCP server behind its token and `Origin`                    | helpers, configs, models, constants                          |
 | service      | `services/`     | the data rules, and what the api does by itself                                                                                                                        | repositories, integrations, helpers, models, constants, deps |
 | repository   | `repositories/` | the queries: with `db/`, the only place with Drizzle                                                                                                                   | db, models, constants, deps                                  |
-| integrations | `integrations/` | the services outside: Open-Meteo, the calendars' files, Uptime Kuma, the feeds of the news, the notices to the browsers                                                | schemas, helpers, models, constants, deps                    |
+| integrations | `integrations/` | the services outside: Open-Meteo, Meteo-Hub, the calendars' files, Uptime Kuma, the feeds of the news, the notices to the browsers                                     | schemas, helpers, models, constants, deps                    |
 | mapper       | `mappers/`      | from a model to a `dto`, and back                                                                                                                                      | models, constants                                            |
 | helper       | `helpers/`      | small shared pieces: the logger, days and hours in a zone, the words of a sky, the sentences of a day, the reading of a calendar and of a feed, the choice of the news | models, constants                                            |
 | model        | `models/`       | every interface, type and enum, and the HTTP errors                                                                                                                    | types alone (`import type`): constants, db, any library      |
@@ -191,8 +192,8 @@ report/
 ## How a report is made
 
 1. Every minute the background service looks whether something is due, and asks the status page how the services at home
-   are. Every 10 minutes it asks Open-Meteo for the weather of the place, and each calendar for its file; every hour,
-   for the weather where the next trip goes.
+   are. Every 10 minutes it asks Open-Meteo for the weather of the place, the weather stations around it for how far off
+   it is, and each calendar for its file; every hour, Open-Meteo for the weather where the next trip goes.
 2. The integrations check what comes back; the repositories keep it, with the moment it came. What does not come leaves
    the answer before it where it is. How the services at home are stays in memory: it is good for a few minutes.
 3. The app asks for `GET /api/report`. The report service reads what is kept, for the days of the place, and writes the

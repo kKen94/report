@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { startOfDay, weatherOf } from '@helpers';
-import type { Forecast, ForecastHour, Weather } from '@models';
+import type { ForecastHour, SavedForecast, Weather } from '@models';
 import { ROME } from '../mocks/place.mock.ts';
 import { at, sampleForecast } from '../support/sample-weather.ts';
 
@@ -10,7 +10,7 @@ import { at, sampleForecast } from '../support/sample-weather.ts';
  * @param now - when the report is written; nine in the morning of the first day, unless said.
  * @returns the weather it becomes, which the spec knows to be there.
  */
-function read(forecast: Forecast, now = at(9)): Weather {
+function read(forecast: SavedForecast['forecast'], now = at(9)): Weather {
   const weather = weatherOf({ readAt: at(8), forecast }, ROME, now);
   if (weather === null) throw new Error('The forecast covers today, and yet there is no weather');
   return weather;
@@ -232,6 +232,29 @@ describe('Given a forecast', () => {
       };
 
       expect(read(forecast).hours[9]).toEqual({ from: at(9), condition: 'clear', temperature: 8, chance: 0 });
+    });
+  });
+
+  describe('When the stations around have said how far off it is', () => {
+    it('Then its temperatures are put right, and it says how many they were', () => {
+      expect.assertions(3);
+      const correction = { at: at(9).getTime() / CONSTANTS.SECOND_MS, degrees: 3, stations: 7 };
+
+      const { stations, hours, days } = read({ ...sampleForecast(), correction });
+
+      expect(stations).toBe(7);
+      // The reading of nine, 4.6, and then the forecast of 8.4: a little less than three degrees more, and then one.
+      expect([9, 10, 15].map(hour => hours[hour]?.temperature)).toEqual([7, 11, 10]);
+      expect(days[0]?.high).toBe(12);
+    });
+
+    it('Then without them it is as it was forecast', () => {
+      expect.assertions(2);
+
+      const { stations, hours } = read(sampleForecast());
+
+      expect(stations).toBeNull();
+      expect([9, 10, 15].map(hour => hours[hour]?.temperature)).toEqual([5, 8, 8]);
     });
   });
 

@@ -1,3 +1,5 @@
+import type { Correction } from './station.model.ts';
+
 /** What a moment of a forecast says of the sky; `null` for what the forecast leaves out. */
 export interface ForecastMoment {
   /** The moment, in seconds since 1970, as Open-Meteo gives it. */
@@ -41,5 +43,6 @@ export interface Forecast {
 /** The last forecast of a place. */
 export interface SavedForecast {
   readAt: Date;
-  forecast: Forecast;
+  /** As it came: the correction, when the stations around have given one, is put on it at every reading. */
+  forecast: Forecast & { correction?: Correction };
 }

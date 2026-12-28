@@ -95,6 +95,7 @@ function newsOf({ gatheredAt, stories }: NewsAnswer): News {
 function weatherOf(answer: WeatherAnswer): Weather {
   return {
     readAt: instantOf(answer.readAt),
+    stations: answer.stations,
     hours: answer.hours.map(({ from, condition, temperature, chance }) => ({
       from: instantOf(from),
       condition,

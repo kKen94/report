@@ -1232,6 +1232,9 @@
               }
             ]
           },
+          "stations": {
+            "type": "integer"
+          },
           "hours": {
             "items": {
               "$ref": "#/components/schemas/WeatherHourDto"

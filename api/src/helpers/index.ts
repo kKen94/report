@@ -18,6 +18,7 @@ export { askOutside } from './outside-request.helper.ts';
 export { parcelAfter, parcelProblems, windowProblems } from './parcel-rules.helper.ts';
 export { runInRequestContext } from './request-context.helper.ts';
 export { readCalendarAddresses, readMcpToken, readNewsSites } from './server-files.helper.ts';
+export { correctionOf, nearestOf } from './station-correction.helper.ts';
 export { toHttpError } from './to-http-error.helper.ts';
 export { timeLimit } from './time-limit.helper.ts';
 export { tripProblems } from './trip-rules.helper.ts';
