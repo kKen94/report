@@ -19,7 +19,7 @@ function textsOf({ element }: OpenPage, selector: string): string[] {
  * @returns the boxes of the deadlines.
  */
 function boxesOf({ element }: OpenPage): HTMLInputElement[] {
-  return [...element().querySelectorAll<HTMLInputElement>('[data-automation=deadline]')];
+  return [...element().querySelectorAll<HTMLInputElement>('#scadenze [data-automation=tick]')];
 }
 
 describe('Given the page of the agenda', () => {

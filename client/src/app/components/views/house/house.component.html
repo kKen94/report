@@ -1,12 +1,17 @@
 <report-hero scenic side [link]="link" [words]="page()?.words" [fact]="page()?.fact" [failed]="problem() !== undefined">
   @if (page(); as page) {
-    <report-facade class="absolute right-0 bottom-0 h-[268px] w-full desk:h-[330px]" [windows]="page.windows" />
+    <report-facade
+      class="absolute right-0 bottom-0 h-[268px] w-full desk:h-[330px]"
+      [windows]="page.windows"
+      [box]="page.hasBox"
+    />
   }
 </report-hero>
 
 @if (problem(); as problem) {
   <report-load-problem
     class="block px-4 pt-4 desk:px-0"
+    consequence="Vedi l’ultima versione arrivata, e le spunte partono appena torna"
     [problem]="problem"
     [stale]="page() !== undefined"
     [retrying]="loading()"
@@ -23,9 +28,20 @@
         <p class="mt-0.5 text-sm text-quiet" data-automation="updated">{{ page.updated }}</p>
       </report-row-list>
     }
-    <section class="animate-enter" style="--n: 2" aria-labelledby="watcher">
+    <section class="animate-enter" style="--n: 2" aria-labelledby="parcels">
+      <h2 id="parcels" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Pacchi</h2>
+      @if (page.parcels.length > 0) {
+        <p class="mt-0.5 text-sm text-quiet">Spunta quelli arrivati</p>
+      }
+      <report-tick-list
+        empty="Nessun pacco in arrivo. Claude può cercarli nelle tue mail."
+        [rows]="page.parcels"
+        (ticked)="setArrived($event)"
+      />
+    </section>
+    <section class="animate-enter" style="--n: 3" aria-labelledby="watcher">
       @if (page.address; as address) {
-        <h2 id="watcher" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Chi li guarda</h2>
+        <h2 id="watcher" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Chi guarda i servizi</h2>
         <p class="mt-1.5 text-pretty">
           Uptime Kuma. Ogni finestra è un gruppo della sua pagina di stato, e si spegne quando qualcosa lì dentro non
           risponde.
@@ -34,7 +50,7 @@
           Apri la pagina di stato<report-icon name="out" [size]="18" />
         </a>
       } @else {
-        <h2 id="watcher" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Come si collega</h2>
+        <h2 id="watcher" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Collega i servizi</h2>
         <p class="mt-1.5 text-pretty">
           In Uptime Kuma crea una pagina di stato con i gruppi che vuoi vedere: ogni gruppo è una finestra. Poi scrivi
           il suo indirizzo in <code class="text-[0.92em] wrap-anywhere">REPORT_STATUS_PAGE_URL</code>, sul server.

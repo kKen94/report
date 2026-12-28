@@ -177,6 +177,17 @@ describe('Given the front of the house', () => {
   });
 
   it.each([
+    [true, 1],
+    [false, 0],
+  ])('Then there is a box next to it when there is one: %s', (box, boxes) => {
+    expect.assertions(1);
+
+    const element = render(FacadeComponent, { windows: ['lit'], box }).nativeElement as HTMLElement;
+
+    expect(element.querySelectorAll('g rect')).toHaveLength(boxes);
+  });
+
+  it.each([
     ['one', 1, [[100, 111, 24]]],
     [
       'two, side by side',

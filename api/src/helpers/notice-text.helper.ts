@@ -1,10 +1,10 @@
 import { CONSTANTS } from '@constants';
-import type { Appointment, NoticePayload, Report } from '@models';
+import type { Appointment, NoticePayload, Parcel, Report } from '@models';
 import { addDays, dayAt, daysBetween, timeAt } from './zoned-time.helper.ts';
 
 /**
- * Writes the morning notice: the sentence of the moment, then the first appointment, what is to do by today, what a trip
- * asks for and what has stopped at home.
+ * Writes the morning notice: the sentence of the moment, then the first appointment, what is to do by today, what
+ * arrives, what a trip asks for and what has stopped at home.
  *
  * @param report - the report of the day.
  * @returns the notice.
@@ -18,6 +18,7 @@ export function morningNotice(report: Report): NoticePayload {
   const lines = [
     ...appointmentLines(report, today, timeZone),
     ...deadlineLines(report, today),
+    ...parcelLines(report, today),
     ...tripLines(report, today),
     ...houseLines(report),
   ];
@@ -93,6 +94,42 @@ function deadlineLines({ deadlines }: Report, today: string): string[] {
       .join(', ');
   const [due, late] = [titles(day => day === today), titles(day => day < today)];
   return [...(due ? [`Scade oggi: ${due}.`] : []), ...(late ? [`In ritardo: ${late}.`] : [])];
+}
+
+/**
+ * @param report - the report of the day.
+ * @param today - the day it is there.
+ * @returns a line for each parcel that arrives today, and for each whose last days to pick it up are these.
+ */
+function parcelLines({ parcels }: Report, today: string): string[] {
+  return parcels
+    .filter(({ arrivedAt }) => arrivedAt === null)
+    .flatMap(({ title, day, where, keptUntil, ...hours }) => {
+      const last = keptUntil === null ? undefined : CONSTANTS.NEAR_DAYS[daysBetween(today, keptUntil)];
+      return [
+        ...(day === today ? [`Pacco in arrivo oggi: ${title}${betweenHours(hours)}.`] : []),
+        ...(last === undefined ? [] : [`Da ritirare entro ${last}: ${title}${where === null ? '' : `, ${where}`}.`]),
+      ];
+    });
+}
+
+/**
+ * @param parcel - the hours it arrives between.
+ * @returns them, as they end a sentence: `, tra le 10 e le 13`, `, dopo le 10`, `, entro le 13`; empty when nobody says.
+ */
+function betweenHours({ from, to }: Pick<Parcel, 'from' | 'to'>): string {
+  if (from !== null && to !== null) return `, tra ${theHour(from)} e ${theHour(to)}`;
+  if (from !== null) return `, dopo ${theHour(from)}`;
+  return to === null ? '' : `, entro ${theHour(to)}`;
+}
+
+/**
+ * @param clock - an hour of the day, as `HH:MM`.
+ * @returns it with its article: `le 10`, `le 9:30`, `l’1`.
+ */
+function theHour(clock: string): string {
+  const hour = clock.replace(/^0/, '').replace(':00', '');
+  return /^1(?:$|:)/.test(hour) ? `l’${hour}` : `le ${hour}`;
 }
 
 /**

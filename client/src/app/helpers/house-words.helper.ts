@@ -10,11 +10,17 @@ import { capitalOf, inLetters, shortOf } from './words.helper';
  * @param house - the services, as the status page last said; nothing when none is connected.
  * @param now - the moment it is.
  * @param timeZone - the time zone of the place.
- * @returns the sentence: what is down, or that all is well, or that nobody knows.
+ * @param next - what there is to know first of the parcels; nothing when none is on its way.
+ * @returns the sentence: what is down, or that all is well and what comes next, or that nobody knows.
  */
-export function houseWordsOf(house: House | undefined, now: number, timeZone: string): Sentence {
+export function houseWordsOf(
+  house: House | undefined,
+  now: number,
+  timeZone: string,
+  next: Sentence | undefined,
+): Sentence {
   const { NOT_CONNECTED, EMPTY, ALL_WELL, ALL_DOWN } = CONSTANTS.HOUSE;
-  if (house === undefined) return NOT_CONNECTED;
+  if (house === undefined) return next ?? NOT_CONNECTED;
   const { readAt, groups } = house;
   if (!isFresh(house, now)) {
     const rest =
@@ -24,7 +30,7 @@ export function houseWordsOf(house: House | undefined, now: number, timeZone: st
   const services = groups.flatMap(group => group.services);
   if (services.length === 0) return EMPTY;
   const stopped = groups.filter(group => isStopped(group));
-  if (stopped.length === 0) return ALL_WELL;
+  if (stopped.length === 0) return next === undefined ? ALL_WELL : { lead: ALL_WELL.lead, rest: next.lead };
   if (services.every(({ state }) => state === 'down')) return ALL_DOWN;
   return { lead: faultsOf(stopped.map(({ name }) => name)), rest: 'Il resto funziona.' };
 }

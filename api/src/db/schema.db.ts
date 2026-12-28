@@ -10,7 +10,7 @@ import {
   text,
   timestamp,
 } from 'drizzle-orm/pg-core';
-import type { Forecast, Place, Stay, Story, StoryChoice } from '@models';
+import type { Forecast, Parcel, Place, Stay, Story, StoryChoice } from '@models';
 
 /**
  * The database's tables, written in TypeScript: drizzle-kit generates the SQL migrations from this file
@@ -93,6 +93,24 @@ export const trips = snakeCase.table('trips', {
   lastDay: date({ mode: 'string' }).notNull(),
   note: text(),
   stays: jsonb().$type<Stay[]>().notNull(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+/** What is on its way to the person, and what arrived in the last two months. */
+export const parcels = snakeCase.table('parcels', {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  title: text().notNull(),
+  step: text().$type<Parcel['step']>().notNull(),
+  day: date({ mode: 'string' }),
+  /** As `HH:MM`, there where it arrives. */
+  from: text('from_hour'),
+  to: text('to_hour'),
+  where: text('location'),
+  keptUntil: date({ mode: 'string' }),
+  courier: text(),
+  code: text(),
+  note: text(),
+  arrivedAt: timestamp({ withTimezone: true }),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 

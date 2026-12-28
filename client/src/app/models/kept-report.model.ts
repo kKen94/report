@@ -6,4 +6,6 @@ export interface KeptReport {
   answer?: ReportAnswer;
   /** Whether each deadline is done, by its id, where the api does not know it yet. */
   unsent: Readonly<Record<number, boolean>>;
+  /** The same for the parcels: whether each has arrived. */
+  arrived: Readonly<Record<number, boolean>>;
 }

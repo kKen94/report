@@ -7,6 +7,7 @@ export {
   news,
   noticeKeys,
   noticeSubscriptions,
+  parcels,
   places,
   trips,
 } from './schema.db.ts';

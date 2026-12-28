@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addDays,
   dateIn,
+  dayIn,
   dayLabelOf,
   daysBetween,
   inDays,
@@ -74,6 +75,23 @@ describe('Given the days helper', () => {
       expect.assertions(1);
 
       expect(inDays(days)).toBe(text);
+    });
+
+    it.each([
+      ['2026-12-20', 'il 20 dicembre'],
+      ['2026-12-22', 'martedì'],
+      ['2026-12-26', 'sabato'],
+      ['2026-12-27', 'ieri'],
+      ['2026-12-28', 'oggi'],
+      ['2026-12-29', 'domani'],
+      ['2026-12-30', 'mercoledì'],
+      ['2027-01-03', 'domenica'],
+      ['2027-01-04', 'il 4 gennaio'],
+      ['2027-01-08', 'l’8 gennaio'],
+    ])('Then on 28 December, %s is «%s»', (day, text) => {
+      expect.assertions(1);
+
+      expect(dayIn(day, '2026-12-28')).toBe(text);
     });
 
     it.each([['28/12/2026'], ['2026-1-5'], ['2026-13-01'], ['2026-02-30'], ['']])('Then %j is refused', day => {

@@ -1,8 +1,8 @@
 import { DOCUMENT, Injectable, Injector, computed, effect, inject, signal, untracked } from '@angular/core';
 import { type Observable, firstValueFrom, switchMap, timer } from 'rxjs';
-import { DeadlineController, PlaceController, ReportController } from '@api';
+import { DeadlineController, ParcelController, PlaceController, ReportController } from '@api';
 import { CONSTANTS } from '@constants';
-import { CLOCK, keptReportOf, loadProblemOf, loaderOf, reportOf, tickedOf, unsentAfter } from '@helpers';
+import { CLOCK, arrivedOf, keptReportOf, loadProblemOf, loaderOf, reportOf, tickedOf, unsentAfter } from '@helpers';
 import { ApiError, type KeptReport, type LoadProblem, type Place, type ReportAnswer } from '@models';
 import { ClockService } from './clock.service';
 
@@ -17,6 +17,7 @@ export class ReportService {
   private readonly reports = inject(ReportController);
   private readonly places = inject(PlaceController);
   private readonly deadlines = inject(DeadlineController);
+  private readonly parcels = inject(ParcelController);
   private readonly clock = inject(CLOCK);
   private readonly minute = inject(ClockService);
   private readonly document = inject(DOCUMENT);
@@ -35,12 +36,16 @@ export class ReportService {
   private readonly waiting = new Set<'report' | 'ticks'>();
   private askedAt = Number.NEGATIVE_INFINITY;
 
-  /** The report, with the deadlines as the person left them; nothing until one has arrived. */
+  /** The report, with the deadlines and the parcels as the person left them; nothing until one has arrived. */
   readonly report = computed(() => {
-    const { answer, unsent } = this.kept();
+    const { answer, unsent, arrived } = this.kept();
     if (!answer) return undefined;
     const report = reportOf(answer);
-    return { ...report, deadlines: tickedOf(report.deadlines, unsent) };
+    return {
+      ...report,
+      deadlines: tickedOf(report.deadlines, unsent),
+      parcels: arrivedOf(report.parcels, arrived),
+    };
   });
   /** Whether an answer is on its way. */
   readonly loading = computed(() => this.asked() > 0);
@@ -106,6 +111,18 @@ export class ReportService {
   }
 
   /**
+   * Says whether a parcel has arrived. It shows at once, and goes out as soon as it can.
+   *
+   * @param id - the parcel.
+   * @param arrived - whether it has arrived.
+   */
+  setArrived(id: number, arrived: boolean): void {
+    const kept = this.kept();
+    this.keep({ ...kept, arrived: { ...kept.arrived, [id]: arrived } });
+    void this.askByItself('ticks');
+  }
+
+  /**
    * Makes a request nobody waits for, unless one like it still waits its turn: that one does. When it does not get
    * through, the page says why, until one does.
    *
@@ -146,28 +163,35 @@ export class ReportService {
 
   /** Sends the ticks the api does not know yet, one at a time. */
   private async sendTicks(): Promise<void> {
-    for (const [key, done] of Object.entries(this.kept().unsent)) {
-      const id = Number(key);
-      try {
-        const { deadlines } = await firstValueFrom(this.deadlines.setDone(id, { done }, this.options));
-        const { answer } = this.kept();
-        this.keep({ ...(answer && { answer: { ...answer, deadlines } }), unsent: this.unsentWithout(id, done) });
-      } catch (error) {
-        // Refused once by the api it would be every time, and no other request would ever leave: the deadline is not
-        // there any more. The 404 of a proxy, while the api is away, is no refusal: the tick stays.
-        if (!(error instanceof ApiError) || !error.isFromApi || (error.code !== 400 && error.code !== 404)) throw error;
-        this.keep({ ...this.kept(), unsent: this.unsentWithout(id, done) });
-      }
-    }
+    await this.sendEach('unsent', (id, done) => this.deadlines.setDone(id, { done }, this.options));
+    await this.sendEach('arrived', (id, arrived) => this.parcels.setArrived(id, { arrived }, this.options));
   }
 
   /**
-   * @param id - a deadline.
-   * @param done - what the api has been told of it.
-   * @returns the ticks still to send.
+   * Sends the ticks of a kind, one at a time.
+   *
+   * @param kind - which ones: of the deadlines, or of the parcels.
+   * @param send - tells the api one of them, which answers with all that are in its list now.
    */
-  private unsentWithout(id: number, done: boolean): KeptReport['unsent'] {
-    return unsentAfter(this.kept().unsent, id, done);
+  private async sendEach(
+    kind: 'unsent' | 'arrived',
+    send: (id: number, tick: boolean) => Observable<Pick<ReportAnswer, 'deadlines'> | Pick<ReportAnswer, 'parcels'>>,
+  ): Promise<void> {
+    for (const [key, tick] of Object.entries(this.kept()[kind])) {
+      const id = Number(key);
+      const list = await firstValueFrom(send(id, tick)).catch((error: unknown) => {
+        // Refused once by the api it would be every time, and no other request would ever leave: what it is on is not
+        // there any more. The 404 of a proxy, while the api is away, is no refusal: the tick stays.
+        if (!(error instanceof ApiError) || !error.isFromApi || (error.code !== 400 && error.code !== 404)) throw error;
+        return undefined;
+      });
+      const { answer, ...kept } = this.kept();
+      this.keep({
+        ...kept,
+        ...(answer && { answer: { ...answer, ...list } }),
+        [kind]: unsentAfter(kept[kind], id, tick),
+      });
+    }
   }
 
   /**
@@ -178,7 +202,7 @@ export class ReportService {
    */
   private take(answer: ReportAnswer): void {
     reportOf(answer);
-    this.keep({ answer, unsent: this.kept().unsent });
+    this.keep({ ...this.kept(), answer });
   }
 
   /**
@@ -204,7 +228,7 @@ export class ReportService {
     try {
       return keptReportOf(this.document.defaultView?.localStorage.getItem(CONSTANTS.REPORT_STORAGE_KEY) ?? null);
     } catch {
-      return { unsent: {} };
+      return keptReportOf(null);
     }
   }
 }

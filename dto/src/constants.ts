@@ -7,4 +7,5 @@ export const REPORT_VALUES = {
   CONDITIONS: ['clear', 'partly', 'cloud', 'drizzle', 'shower', 'rain', 'storm', 'snow', 'fog'],
   DAYLIGHTS: ['sun', 'always', 'never'],
   SERVICE_STATES: ['up', 'down', 'maintenance'],
+  PARCEL_STEPS: ['ordered', 'sent', 'out', 'ready'],
 } as const;

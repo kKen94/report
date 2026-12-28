@@ -20,6 +20,7 @@ export type { NewsPage, NewsTile } from './news-page.model';
 export type { News, Story } from './news.model';
 export type { NoticeProblem } from './notice-problem.type';
 export type { NoticeState } from './notice-state.type';
+export type { Parcel } from './parcel.type';
 export type { Place } from './place.type';
 export type {
   AppointmentAnswer,
@@ -32,7 +33,7 @@ export type {
 } from './report-answer.type';
 export type { Appointment, Report, Sentence, SunHours, Weather, WeatherDay } from './report.model';
 export type { Restart } from './restart.model';
-export type { DayRow, DeadlineRow, EventRow, HourRow, InfoRow, RowSection, SoonRow, WeekDay } from './rows.model';
+export type { DayRow, EventRow, HourRow, InfoRow, RowSection, SoonRow, TickRow, WeekDay } from './rows.model';
 export type { Sky, Tint } from './sky.model';
 export type { Stay } from './stay.type';
 export type { ThemeMode } from './theme-mode.type';

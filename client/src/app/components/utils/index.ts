@@ -15,5 +15,6 @@ export { SettingsComponent } from './settings/settings.component';
 export { SkyComponent } from './sky/sky.component';
 export { TabBarComponent } from './tab-bar/tab-bar.component';
 export { ThemeSwitchComponent } from './theme-switch/theme-switch.component';
+export { TickListComponent } from './tick-list/tick-list.component';
 export { TileComponent } from './tile/tile.component';
 export { WeatherSourceComponent } from './weather-source/weather-source.component';

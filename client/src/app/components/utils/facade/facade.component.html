@@ -1,6 +1,12 @@
 <svg class="size-full" viewBox="0 0 162 156" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
   <rect class="fill-shape" x="78" y="92" width="68" height="70" />
   <path class="fill-strong" d="M68 94l44-36 44 36z" />
+  @if (box()) {
+    <g class="piece animate-pop" style="--n: 9">
+      <rect class="fill-strong" x="50" y="135" width="23" height="25" rx="2.5" />
+      <path class="fill-ground" d="M59 135h5v8.5l-2.5-2l-2.5 2z" />
+    </g>
+  }
   @for (pane of panes(); track $index) {
     @switch (pane.light) {
       @case ('lit') {

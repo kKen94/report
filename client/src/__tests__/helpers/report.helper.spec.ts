@@ -3,6 +3,7 @@ import { reportOf } from '@helpers';
 import { zoneOf } from '../../app/helpers/report.helper';
 import { HOUSE } from '../mocks/house.mock';
 import { NEWS } from '../mocks/news.mock';
+import { BOOTS } from '../mocks/parcel.mock';
 import { TRIP } from '../mocks/trip.mock';
 import { appointment, atHourOf, isoAt, sampleAnswer, sampleWeather } from '../support/sample-report';
 
@@ -84,6 +85,14 @@ describe('Given a report as the api writes it', () => {
     expect(reportOf(sampleAnswer({ news: NEWS })).news).toEqual({ ...NEWS, gatheredAt: atHourOf(6 + 1 / 60) });
     expect(reportOf(sampleAnswer({ news: { stories: [] } })).news).toEqual({ gatheredAt: undefined, stories: [] });
     expect(reportOf(sampleAnswer()).news).toBeUndefined();
+  });
+
+  it('Then its parcels are the ones the api gave, and one kept from a release without them has none', () => {
+    expect.assertions(2);
+    const { parcels: _parcels, ...older } = sampleAnswer({ parcels: [BOOTS] });
+
+    expect(reportOf(sampleAnswer({ parcels: [BOOTS] })).parcels).toEqual([BOOTS]);
+    expect(reportOf(older).parcels).toEqual([]);
   });
 
   it('Then one the phone kept from a release without trips has none', () => {

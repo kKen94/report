@@ -7,6 +7,7 @@ import type {
   LoadProblem,
   NavLink,
   NoticeState,
+  Parcel,
   Sky,
   ThemeOption,
   Tint,
@@ -257,6 +258,17 @@ export const CONSTANTS = {
     EMPTY: { lead: 'La pagina di stato è vuota.', rest: 'Aggiungi i servizi da guardare.' },
     /** The windows of the house until somebody says how many they are. */
     WINDOWS: 4,
+  },
+  PARCELS: {
+    /** How far a parcel is, in order, and how the page says it: its road has a bar for each. */
+    STEPS: {
+      ordered: 'Ordinato',
+      sent: 'In viaggio',
+      out: 'In consegna',
+      ready: 'Pronto da ritirare',
+    } satisfies Record<Parcel['step'], string>,
+    /** The most letters of their names in a sentence. */
+    NAMES_LETTERS: 60,
   },
   /** The front of the house: where its windows can be, the part of its place each takes, and the widest one. */
   FACADE: { LEFT: 84, TOP: 97, WIDTH: 56, HEIGHT: 52, SHARE: 8 / 13, WIDEST: 24 },

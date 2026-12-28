@@ -85,13 +85,18 @@ describe('Given the news service', () => {
 
     it('Then its choice takes the place of the one there was, without the spaces around', async () => {
       expect.assertions(2);
-      const choice = [{ id: FILM.id, summary: ' Torna in 40 sale. ', why: ' ti piace il cinema ' }];
+      const choice = [
+        { id: FILM.id, summary: ' Torna in 40 sale. ', why: ' ti piace il cinema ' },
+        { id: BOOK.id, summary: null, why: null },
+      ];
 
       await expect(service.choose(choice)).resolves.toMatchObject([
         { title: FILM.title, summary: 'Torna in 40 sale.', why: 'ti piace il cinema' },
+        { title: BOOK.title, why: null },
       ]);
       expect(newsRepository.choose).toHaveBeenCalledExactlyOnceWith('2027-01-04', [
         { id: FILM.id, summary: 'Torna in 40 sale.', why: 'ti piace il cinema' },
+        { id: BOOK.id, summary: null, why: null },
       ]);
     });
 

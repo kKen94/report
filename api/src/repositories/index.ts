@@ -4,5 +4,6 @@ export { ForecastRepository, forecastRepository } from './forecast.repository.ts
 export { HealthRepository, healthRepository } from './health.repository.ts';
 export { NewsRepository, newsRepository } from './news.repository.ts';
 export { NoticeRepository, noticeRepository } from './notice.repository.ts';
+export { ParcelRepository, parcelRepository } from './parcel.repository.ts';
 export { PlaceRepository, placeRepository } from './place.repository.ts';
 export { TripRepository, tripRepository } from './trip.repository.ts';

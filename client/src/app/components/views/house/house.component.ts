@@ -1,16 +1,25 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { FacadeComponent, HeroComponent, IconComponent, LoadProblemComponent, RowListComponent } from '@components';
+import {
+  FacadeComponent,
+  HeroComponent,
+  IconComponent,
+  LoadProblemComponent,
+  RowListComponent,
+  TickListComponent,
+} from '@components';
 import { CONSTANTS } from '@constants';
 import { housePageOf } from '@helpers';
+import type { TickRow } from '@models';
 import { ClockService, ReportService, TintService } from '@services';
 
 /**
- * Casa: the services at home, as a status page of Uptime Kuma sees them. The house has a window for each of its groups,
- * which is dark while something in the group is down.
+ * Casa: the services at home, as a status page of Uptime Kuma sees them, and the parcels, which Claude reads in the
+ * mails of who brings them. The house has a window for each group of services, dark while something in the group is
+ * down, and a box at the door on the day a parcel arrives.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FacadeComponent, HeroComponent, IconComponent, LoadProblemComponent, RowListComponent],
+  imports: [FacadeComponent, HeroComponent, IconComponent, LoadProblemComponent, RowListComponent, TickListComponent],
   selector: 'report-house',
   templateUrl: './house.component.html',
 })
@@ -29,6 +38,15 @@ export class HouseComponent {
 
   constructor() {
     inject(TintService).use({ hue: this.link.hue, chroma: 1, night: false });
+  }
+
+  /**
+   * Says that a parcel has arrived, or that it has not.
+   *
+   * @param tick - the parcel, and whether it has.
+   */
+  protected setArrived({ id, isTicked }: Pick<TickRow, 'id' | 'isTicked'>): void {
+    this.reports.setArrived(id, isTicked);
   }
 
   /** Asks for the report again. */

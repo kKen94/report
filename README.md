@@ -19,7 +19,7 @@ come one at a time: [where it stands](#where-it-stands) says how far it is. What
 2. **Give it your calendars.** It reads them, and never writes in them.
 3. **Tell Claude what is due,** such as “renew the identity card by 8 January”. It becomes a deadline in the app, to
    tick off when it is done. Tell it where you are going, and it becomes a trip: the light there, where you sleep, the
-   last day to cancel.
+   last day to cancel. Let it read the mails of the couriers, and the page of home says what comes today.
 4. **Write down the sites you read.** Every morning there are five stories at most, of different topics. Ask Claude to
    choose them, and each comes with a summary and the reason why it is there.
 5. **Read the sentence in the morning.** It comes as a notice, at the time you choose.
@@ -48,11 +48,12 @@ come one at a time: [where it stands](#where-it-stands) says how far it is. What
 | Agenda: the appointments of the week, and the deadlines                                                         | works                                                                                         |
 | Viaggi: the light and the weather there, the bookings, readable without a network                               | works                                                                                         |
 | Casa: what is not working at home, from a status page of [Uptime Kuma](https://github.com/louislam/uptime-kuma) | tried on made-up answers, not on a real one yet                                               |
+| Parcels, on the page Casa: what is on its way, which Claude reads in the mails of the couriers                  | tried with made-up parcels, not from real mails yet                                           |
 | Notizie: a few stories a day, from the feeds of the sites you read, chosen by rules or by Claude                | works                                                                                         |
-| Writing the deadlines and the trips from a chat with Claude                                                     | works, through an [MCP](https://modelcontextprotocol.io) server inside the api                |
+| Writing the deadlines, the trips and the parcels from a chat with Claude                                        | works, through an [MCP](https://modelcontextprotocol.io) server inside the api                |
 | The morning notice                                                                                              | works; seen in Firefox on a computer, not on an iPhone yet                                    |
 | The app on the Home Screen                                                                                      | tried on a simulated iPhone, not on a real one yet                                            |
-| Parcels, when to leave, money, health and dinner                                                                | drawn, not built: [the pages, in order](docs/idea-criteria-constraints.md#the-pages-in-order) |
+| When to leave, money, health and dinner                                                                         | drawn, not built: [the pages, in order](docs/idea-criteria-constraints.md#the-pages-in-order) |
 
 ## Your data stays with you
 
@@ -61,7 +62,8 @@ come one at a time: [where it stands](#where-it-stands) says how far it is. What
   and of your next trip, and the names you look for; each calendar is asked for at its own address; the notice goes
   through the maker of your browser, encrypted, so only your browser reads it; and the sites of the news are asked for
   what they have, once a day, without a word on who asks.
-- **Claude sees the deadlines, the trips and the news,** and nothing else: not the appointments, nor where you are.
+- **Claude sees the deadlines, the trips, the parcels and the news,** and nothing else: not the appointments, nor where
+  you are.
 - **The code is public, the data is not.** What the app knows of you is in its database, and the secrets are in files on
   your server: [the rule](docs/adr/0009-public-code-private-data.md) is one of the decisions of the project.
 

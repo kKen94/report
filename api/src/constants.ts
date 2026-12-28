@@ -283,6 +283,35 @@ export const CONSTANTS = {
     /** The places to sleep of a trip: how many at most, and what each may hold. */
     STAYS: { MOST: 30, NAME_LENGTH: 200, WHERE_LENGTH: 300, NOTE_LENGTH: 1_000 },
   },
+  /** What a parcel may hold: Claude writes them too, from what the shops and the couriers say. */
+  PARCELS: {
+    /** How far one is: ordered, given to the courier, out for delivery, or waiting where it is picked up. */
+    STEPS: ['ordered', 'sent', 'out', 'ready'],
+    /** What is known of one nobody has said anything of. */
+    UNKNOWN: {
+      step: 'ordered',
+      day: null,
+      from: null,
+      to: null,
+      where: null,
+      keptUntil: null,
+      courier: null,
+      code: null,
+      note: null,
+      arrivedAt: null,
+    },
+    TITLE_LENGTH: 200,
+    WHERE_LENGTH: 200,
+    COURIER_LENGTH: 60,
+    CODE_LENGTH: 60,
+    NOTE_LENGTH: 500,
+    /** An hour of the day, as `HH:MM`. */
+    CLOCK: /^([01]\d|2[0-3]):[0-5]\d$/,
+    /** A web address. No text may have one: false mails of couriers live on them, and the app would lend them its trust. */
+    WEB_ADDRESS: /https?:\/\/|\bwww\.\S/i,
+    /** For how long one that has arrived is remembered, two months: a mail read late must not bring it back. */
+    REMEMBERED_MS: 60 * 24 * HOUR_MS,
+  },
   /** The services at home, as a status page of Uptime Kuma shows them (https://github.com/louislam/uptime-kuma). */
   HOUSE: {
     /** The address of a status page, as a browser opens it: `https://<host>/status/<slug>`. */
@@ -433,6 +462,7 @@ export const CONSTANTS = {
     { name: 'Report', description: 'The report of the day, whole: what every page is drawn from.' },
     { name: 'Place', description: 'Where the person is: the places to choose from, and the choice.' },
     { name: 'Deadline', description: 'What there is to do by a day: Claude writes it, the app ticks it off.' },
+    { name: 'Parcel', description: 'What is on its way: Claude writes it, the app says when it has arrived.' },
     { name: 'Notice', description: 'The morning notice: which browsers want it, and when.' },
   ],
 } as const;

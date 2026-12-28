@@ -1,23 +1,23 @@
 import type { Sentence } from './report.model';
-import type { RowSection } from './rows.model';
+import type { RowSection, TickRow } from './rows.model';
 import type { WindowLight } from './window-light.type';
 
-/** The page of the services at home at the minute it is, ready to be drawn. */
+/** The page of home at the minute it is, ready to be drawn: the services there, and what is on its way. */
 export interface HousePage {
   words: Sentence;
   /** How many windows are lit; nothing when nobody knows. */
   fact: { title: string; text: string } | undefined;
   windows: readonly WindowLight[];
+  /** Whether there is a box at the door: a parcel arrives today, or has arrived. */
+  hasBox: boolean;
   /** The groups, each with what does not answer; nothing when there are none. */
   services: RowSection | undefined;
   /** When the status page answered. */
   updated: string | undefined;
   /** Where the status page is; nothing when none is connected. */
   address: string | undefined;
+  parcels: readonly TickRow[];
 }
 
-/** The tile of the services at home, on the page of the day. */
-export interface HouseTile {
-  line: string;
-  windows: readonly WindowLight[];
-}
+/** The tile of home, on the page of the day. */
+export type HouseTile = { line: string } & Pick<HousePage, 'windows' | 'hasBox'>;

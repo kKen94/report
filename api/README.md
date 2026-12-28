@@ -105,6 +105,7 @@ migration that is not generated, such as one that installs an extension, starts 
 | `GET /api/places?name=`    | finds the places with a name, to choose from                                                  |
 | `PUT /api/places/current`  | writes the report for a place from now on, and answers with it                                |
 | `PATCH /api/deadlines/:id` | says whether a deadline is done, and answers with them all                                    |
+| `PATCH /api/parcels/:id`   | says whether a parcel has arrived, and answers with them all                                  |
 | `GET /api/notices/key`     | reads the key a browser needs to ask for its notices                                          |
 | `PUT /api/notices`         | sends the morning notice to a browser, at the time it asks for; a first one leaves right away |
 | `POST /api/notices/stop`   | stops it                                                                                      |
@@ -148,7 +149,8 @@ What holds everywhere:
 - **What a service outside answers is checked** before it is used, and has a limit on how long it takes and on how long
   it is ([outside-request.helper.ts](src/helpers/outside-request.helper.ts)). What a site writes in its feed is a
   stranger's: its texts lose their formatting, and a link that opens no page of the web is left out
-  ([news-feed.helper.ts](src/helpers/news-feed.helper.ts)).
+  ([news-feed.helper.ts](src/helpers/news-feed.helper.ts)). What Claude writes of a parcel comes from a stranger's mail:
+  a text with a web address in it is refused ([ADR 0014](../docs/adr/0014-parcels-from-the-mails.md)).
 
 ## Errors and logs
 
@@ -195,20 +197,22 @@ Every answer of `/mcp` carries `Cache-Control: no-store`, so no cache keeps it; 
 `/mcp` is not in the contract: what it takes and returns are the tools' own schemas, which a client reads with
 `tools/list`.
 
-| Tool              | What it does                                                         |
-| ----------------- | -------------------------------------------------------------------- |
-| `check_service`   | says that the api and its database answer, and which version runs    |
-| `list_deadlines`  | lists what there is to do, and what was done today                   |
-| `add_deadline`    | adds something to do by a day; the same one twice is added once      |
-| `change_deadline` | changes the fields given of a deadline                               |
-| `remove_deadline` | takes out one written by mistake; what is done is ticked off instead |
-| `list_trips`      | lists the trips that are not over, with where to sleep               |
-| `find_places`     | finds a place by its name, for the trip that goes there              |
-| `add_trip`        | writes a trip; the same one twice is added once                      |
-| `change_trip`     | changes the fields given of a trip; the stays are given all together |
-| `remove_trip`     | takes out one written by mistake, or one that will not be            |
-| `list_news`       | lists the stories the sites had this morning, and which are chosen   |
-| `choose_news`     | chooses the ones to read, with a summary and a reason for each       |
+| Tool              | What it does                                                          |
+| ----------------- | --------------------------------------------------------------------- |
+| `check_service`   | says that the api and its database answer, and which version runs     |
+| `list_deadlines`  | lists what there is to do, and what was done today                    |
+| `add_deadline`    | adds something to do by a day; the same one twice is added once       |
+| `change_deadline` | changes the fields given of a deadline                                |
+| `remove_deadline` | takes out one written by mistake; what is done is ticked off instead  |
+| `list_trips`      | lists the trips that are not over, with where to sleep                |
+| `find_places`     | finds a place by its name, for the trip that goes there               |
+| `add_trip`        | writes a trip; the same one twice is added once                       |
+| `change_trip`     | changes the fields given of a trip; the stays are given all together  |
+| `remove_trip`     | takes out one written by mistake, or one that will not be             |
+| `list_news`       | lists the stories the sites had this morning, and which are chosen    |
+| `choose_news`     | chooses the ones to read, with a summary and a reason for each        |
+| `list_parcels`    | lists what is on its way, and what has arrived in the last two months |
+| `save_parcel`     | writes a parcel or its last news; the same one twice is written once  |
 
 A tool is a class in [mcp](src/mcp), and [check-service.tool.ts](src/mcp/check-service.tool.ts) is the one to copy: a
 name in snake_case, a `title`, a description that says what the tool does, what it returns and what it does not do,

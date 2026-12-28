@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { keptReportOf, tickedOf, unsentAfter } from '@helpers';
+import { arrivedOf, keptReportOf, tickedOf, unsentAfter } from '@helpers';
+import { BOOK, BOOTS, LAMP } from '../mocks/parcel.mock';
 import { sampleAnswer } from '../support/sample-report';
 
 describe('Given what the browser kept of the report', () => {
   it('Then a report the app wrote comes back whole, with the ticks still to send', () => {
     expect.assertions(1);
-    const kept = { answer: sampleAnswer(), unsent: { 4: true } };
+    const kept = { answer: sampleAnswer(), unsent: { 4: true }, arrived: { 7: false } };
 
     expect(keptReportOf(JSON.stringify(kept))).toEqual(kept);
   });
@@ -19,14 +20,23 @@ describe('Given what the browser kept of the report', () => {
   ])('Then %s is no report', (_case, saved) => {
     expect.assertions(1);
 
-    expect(keptReportOf(saved)).toEqual({ unsent: {} });
+    expect(keptReportOf(saved)).toEqual({ unsent: {}, arrived: {} });
+  });
+
+  it('Then a release that did not know the parcels left no ticks on them', () => {
+    expect.assertions(1);
+    const older = { answer: sampleAnswer(), unsent: { 4: true } };
+
+    expect(keptReportOf(JSON.stringify(older))).toEqual({ ...older, arrived: {} });
   });
 
   it('Then what is not a tick is left out of the ones to send', () => {
     expect.assertions(1);
+    const ticks = { 1: true, 2: 'yes', three: true, 4: false };
 
-    expect(keptReportOf(JSON.stringify({ unsent: { 1: true, 2: 'yes', three: true, 4: false } }))).toEqual({
+    expect(keptReportOf(JSON.stringify({ unsent: ticks, arrived: ticks }))).toEqual({
       unsent: { 1: true, 4: false },
+      arrived: { 1: true, 4: false },
     });
   });
 
@@ -39,6 +49,13 @@ describe('Given what the browser kept of the report', () => {
     ];
 
     expect(tickedOf(deadlines, { 1: true, 2: false }).map(({ done }) => done)).toEqual([true, false, false]);
+  });
+
+  it('Then a parcel is where the person left it', () => {
+    expect.assertions(1);
+    const parcels = [BOOTS, { ...LAMP, arrived: true }, BOOK];
+
+    expect(arrivedOf(parcels, { 1: true, 2: false }).map(({ arrived }) => arrived)).toEqual([true, false, false]);
   });
 
   it('Then a tick the api was told is forgotten, but not one changed meanwhile', () => {

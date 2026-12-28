@@ -38,6 +38,7 @@ export function reportOf(answer: ReportAnswer): Report {
       appointments: appointments.map(each => appointmentOf(each)),
     })),
     deadlines: [...answer.deadlines],
+    parcels: [...(answer.parcels ?? [])],
     trips: (answer.trips ?? []).map(trip => tripOf(trip)),
     house: answer.house && houseOf(answer.house),
     news: answer.news && newsOf(answer.news),

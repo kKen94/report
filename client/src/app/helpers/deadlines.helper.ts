@@ -1,5 +1,5 @@
 import { CONSTANTS } from '@constants';
-import type { Deadline, DeadlineRow } from '@models';
+import type { Deadline, TickRow } from '@models';
 import { dateIn, daysBetween, inDays, weekdayOf } from './days.helper';
 import { capitalOf, shortOf } from './words.helper';
 
@@ -10,12 +10,12 @@ import { capitalOf, shortOf } from './words.helper';
  * @param today - the day it is, as `YYYY-MM-DD`.
  * @returns the rows, in the same order.
  */
-export function deadlineRowsOf(deadlines: readonly Deadline[], today: string): DeadlineRow[] {
+export function deadlineRowsOf(deadlines: readonly Deadline[], today: string): TickRow[] {
   return deadlines.map(({ id, title, day, note, done }) => ({
     id,
     title,
     detail: [done ? 'Fatta' : capitalOf(whenOf(day, today)), ...(note === undefined ? [] : [note])].join('. '),
-    isDone: done,
+    isTicked: done,
   }));
 }
 

@@ -135,11 +135,12 @@ describe('Given the stories somebody chooses', () => {
     expect(choiceProblems(chosen, stories)).toEqual([{ field, problem }]);
   });
 
-  it('Then more than five are too many', () => {
-    expect.assertions(1);
+  it('Then five are fine, and more are too many', () => {
+    expect.assertions(2);
     const many = Array.from({ length: 6 }, (_, index) => story(String(index)));
     const chosen = many.map(({ id }) => ({ ...choice, id }));
 
+    expect(choiceProblems(chosen.slice(1), many)).toEqual([]);
     expect(choiceProblems(chosen, many)).toEqual([{ field: 'stories', problem: 'are 6: choose from 1 to 5' }]);
   });
 });

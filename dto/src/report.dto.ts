@@ -5,6 +5,7 @@ import { CalendarDto } from './calendar.dto.ts';
 import { DeadlineDto } from './deadline.dto.ts';
 import { HouseDto } from './house.dto.ts';
 import { NewsDto } from './news.dto.ts';
+import { ParcelDto } from './parcel.dto.ts';
 import { PlaceDto } from './place.dto.ts';
 import { TripDto } from './trip.dto.ts';
 import { WeatherDto } from './weather.dto.ts';
@@ -46,6 +47,11 @@ export class ReportDto {
   @ValidateNested({ each: true })
   @Type(() => DeadlineDto)
   deadlines!: DeadlineDto[];
+
+  /** The parcels on their way and the ones that arrived today, the nearest first. */
+  @ValidateNested({ each: true })
+  @Type(() => ParcelDto)
+  parcels!: ParcelDto[];
 
   /** The trips that are not over, the nearest first. */
   @ValidateNested({ each: true })

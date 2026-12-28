@@ -1,5 +1,5 @@
 import type { Agenda } from './agenda.model';
-import type { DeadlineRow, EventRow, WeekDay } from './rows.model';
+import type { EventRow, TickRow, WeekDay } from './rows.model';
 
 /** The page of the agenda at the minute it is, ready to be drawn. */
 export interface AgendaPage {
@@ -15,5 +15,5 @@ export interface AgendaPage {
   empty: string;
   /** How far to trust the appointments: since when nothing new has come, and which calendars have stopped answering. */
   notes: readonly string[];
-  deadlines: readonly DeadlineRow[];
+  deadlines: readonly TickRow[];
 }

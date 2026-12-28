@@ -59,13 +59,15 @@ export interface EventRow {
   isOver: boolean;
 }
 
-/** A deadline, as a list shows it. */
-export interface DeadlineRow {
+/** Something the person ticks, as a list shows it: a deadline once it is done, a parcel once it has arrived. */
+export interface TickRow {
   id: number;
   title: string;
-  /** How far its day is, and what helps to do it. */
+  /** How far its day is, and what helps. */
   detail: string;
-  isDone: boolean;
+  isTicked: boolean;
+  /** How far a parcel has come: a step after the other, whether it has made it. Nothing for what does not travel. */
+  road?: readonly boolean[] | undefined;
 }
 
 /** A part of a page with a title, and a line for each thing it lists. */

@@ -2,6 +2,7 @@ import type { Condition } from './condition.type';
 import type { Deadline } from './deadline.type';
 import type { House } from './house.model';
 import type { News } from './news.model';
+import type { Parcel } from './parcel.type';
 import type { Place } from './place.type';
 import type { Trip } from './trip.model';
 
@@ -17,6 +18,8 @@ export interface Report {
   calendars: readonly Calendar[];
   days: readonly AgendaDay[];
   deadlines: readonly Deadline[];
+  /** The ones on their way and the ones that arrived today, the nearest first. */
+  parcels: readonly Parcel[];
   /** The ones that were not over when it was written, the nearest first. */
   trips: readonly Trip[];
   /** The services at home; nothing when no status page is connected. */

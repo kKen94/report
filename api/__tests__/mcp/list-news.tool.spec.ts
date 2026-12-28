@@ -9,7 +9,9 @@ describe('Given the list_news tool', () => {
     expect.assertions(1);
     const { link: _film, ...film } = FILM;
     const { link: _book, text: _text, ...book } = BOOK;
-    vi.spyOn(newsService, 'list').mockResolvedValue({ ...NEWS_DAY, chosen: NEWS_DAY.chosen.slice(0, 1) });
+    const other = { id: 'di ieri', summary: null, why: null };
+    const chosen = [...NEWS_DAY.chosen.slice(0, 1), other];
+    vi.spyOn(newsService, 'list').mockResolvedValue({ ...NEWS_DAY, chosen });
 
     // As it goes on the wire, where a field with nothing in it is left out.
     expect(JSON.parse(JSON.stringify(await new ListNewsTool().run()))).toStrictEqual({

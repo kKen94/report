@@ -5,6 +5,7 @@ export { HealthService, healthService } from './health.service.ts';
 export { HouseService, houseService } from './house.service.ts';
 export { NewsService, newsService } from './news.service.ts';
 export { NoticeService, noticeService } from './notice.service.ts';
+export { ParcelService, parcelService } from './parcel.service.ts';
 export { PlaceService, placeService } from './place.service.ts';
 export { ReportService, reportService } from './report.service.ts';
 export { TripService, tripService } from './trip.service.ts';

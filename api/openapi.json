@@ -29,6 +29,10 @@
       "description": "What there is to do by a day: Claude writes it, the app ticks it off."
     },
     {
+      "name": "Parcel",
+      "description": "What is on its way: Claude writes it, the app says when it has arrived."
+    },
+    {
       "name": "Notice",
       "description": "The morning notice: which browsers want it, and when."
     }
@@ -300,6 +304,80 @@
         "description": "The browser gets no more notices, and its address is forgotten. When it was not there, nothing changes."
       }
     },
+    "/api/parcels/{id}": {
+      "patch": {
+        "operationId": "ParcelController.setArrived",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "pattern": "[^\\/#\\?]+?",
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParcelArrivedDto"
+              }
+            }
+          },
+          "description": "ParcelArrivedDto",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParcelListDto"
+                }
+              }
+            },
+            "description": "The ones on their way and the ones that arrived today, the nearest first."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            },
+            "description": "The id is not a number, or `arrived` is missing."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            },
+            "description": "No parcel has this id."
+          },
+          "500": {
+            "description": "Something failed on the api’s side. The message is a generic one: the real error is only in the log.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Says whether a parcel has arrived",
+        "tags": [
+          "Parcel"
+        ],
+        "description": "It says how the parcel is, not that it changes, so it can be sent again, or late, with the same result. One that arrived today stays among the `parcels`, so it can be taken back; from tomorrow it is no longer there."
+      }
+    },
     "/api/places": {
       "get": {
         "operationId": "PlaceController.search",
@@ -446,7 +524,7 @@
         "tags": [
           "Report"
         ],
-        "description": "Everything the app shows: where the person is, the weather there, the appointments of the next 60 days, the deadlines, the trips, the services at home and the news. The days and the hours are the ones of the `place`; every moment is in ISO 8601. The api answers with what it has kept, at once: how old it is says `readAt`, of the `weather` and of each of the `calendars`. What nobody knows is left out, and is never a zero."
+        "description": "Everything the app shows: where the person is, the weather there, the appointments of the next 60 days, the deadlines, the parcels, the trips, the services at home and the news. The days and the hours are the ones of the `place`; every moment is in ISO 8601. The api answers with what it has kept, at once: how old it is says `readAt`, of the `weather` and of each of the `calendars`. What nobody knows is left out, and is never a zero."
       }
     }
   },
@@ -855,6 +933,88 @@
           "time"
         ]
       },
+      "ParcelArrivedDto": {
+        "properties": {
+          "arrived": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arrived"
+        ]
+      },
+      "ParcelDto": {
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "step": {
+            "type": "string",
+            "enum": [
+              "ordered",
+              "sent",
+              "out",
+              "ready"
+            ]
+          },
+          "day": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "from": {
+            "pattern": "^\\d{2}:\\d{2}$",
+            "type": "string"
+          },
+          "to": {
+            "pattern": "^\\d{2}:\\d{2}$",
+            "type": "string"
+          },
+          "where": {
+            "type": "string"
+          },
+          "keptUntil": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "courier": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "arrived": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "step",
+          "arrived"
+        ]
+      },
+      "ParcelListDto": {
+        "properties": {
+          "parcels": {
+            "items": {
+              "$ref": "#/components/schemas/ParcelDto"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parcels"
+        ]
+      },
       "PlaceDto": {
         "properties": {
           "id": {
@@ -1184,6 +1344,12 @@
             },
             "type": "array"
           },
+          "parcels": {
+            "items": {
+              "$ref": "#/components/schemas/ParcelDto"
+            },
+            "type": "array"
+          },
           "trips": {
             "items": {
               "$ref": "#/components/schemas/TripDto"
@@ -1204,6 +1370,7 @@
           "calendars",
           "days",
           "deadlines",
+          "parcels",
           "trips"
         ]
       }

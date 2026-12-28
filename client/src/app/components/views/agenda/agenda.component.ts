@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { DialComponent, HeroComponent, IconComponent, LoadProblemComponent } from '@components';
+import { DialComponent, HeroComponent, IconComponent, LoadProblemComponent, TickListComponent } from '@components';
 import { CONSTANTS } from '@constants';
 import { agendaPageOf } from '@helpers';
+import type { TickRow } from '@models';
 import { ClockService, ReportService, TintService } from '@services';
 
 /**
@@ -10,9 +11,8 @@ import { ClockService, ReportService, TintService } from '@services';
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DialComponent, HeroComponent, IconComponent, LoadProblemComponent],
+  imports: [DialComponent, HeroComponent, IconComponent, LoadProblemComponent, TickListComponent],
   selector: 'report-agenda',
-  styleUrl: './agenda.component.css',
   templateUrl: './agenda.component.html',
 })
 export class AgendaComponent {
@@ -37,11 +37,10 @@ export class AgendaComponent {
   /**
    * Ticks a deadline, or takes the tick back.
    *
-   * @param id - the deadline.
-   * @param event - its box has changed.
+   * @param tick - the deadline, and whether it is done.
    */
-  protected setDone(id: number, event: Event): void {
-    this.reports.setDone(id, (event.target as HTMLInputElement).checked);
+  protected setDone({ id, isTicked }: Pick<TickRow, 'id' | 'isTicked'>): void {
+    this.reports.setDone(id, isTicked);
   }
 
   /** Asks for the report again. */

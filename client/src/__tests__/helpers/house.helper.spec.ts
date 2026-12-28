@@ -3,6 +3,8 @@ import { CONSTANTS } from '@constants';
 import { housePageOf } from '@helpers';
 import { houseTileOf } from '../../app/helpers/house.helper';
 import { HOUSE } from '../mocks/house.mock';
+import { BOOK, BOOTS, LAMP } from '../mocks/parcel.mock';
+import { TOWN } from '../mocks/place.mock';
 import { houseWith } from '../support/sample-house';
 import { atHourOf, isoAt, sampleReport } from '../support/sample-report';
 
@@ -70,6 +72,39 @@ describe('Given the page of the services at home', () => {
   });
 });
 
+describe('Given the parcels, on the page of home', () => {
+  it('Then they are listed with what is said of them, whether or not a status page is connected', () => {
+    expect.assertions(2);
+    const parcels = [BOOTS, LAMP];
+
+    const alone = housePageOf(sampleReport({ parcels }), atHourOf(10));
+    const beside = housePageOf(sampleReport({ parcels, house: HOUSE }), atHourOf(10));
+
+    expect(alone).toMatchObject({
+      words: { lead: 'Un\u00a0pacco oggi.', rest: 'Scarponi.' },
+      hasBox: true,
+      parcels: [{ title: 'Scarponi' }, { title: 'Lampada' }],
+      address: undefined,
+    });
+    expect(beside).toMatchObject({
+      words: { lead: 'Un guasto: Foto.' },
+      hasBox: true,
+      parcels: [{ title: 'Scarponi' }, { title: 'Lampada' }],
+      address: HOUSE.address,
+    });
+  });
+
+  it('Then their day is the one of the place: there it can be tomorrow already', () => {
+    expect.assertions(1);
+    const place = { ...TOWN, timeZone: 'Asia/Tokyo' };
+    const boxAt = (hour: number): boolean =>
+      housePageOf(sampleReport({ place, parcels: [BOOTS] }), atHourOf(hour)).hasBox;
+
+    // Midnight in Tokyo is four in the afternoon in Rome.
+    expect([boxAt(15.9), boxAt(16)]).toEqual([true, false]);
+  });
+});
+
 describe('Given the tile of the services at home', () => {
   it.each([
     ['all is well', houseWith({ Musica: [['Radio', 'up']] }), 10, 'Tutto funziona', ['lit']],
@@ -80,7 +115,21 @@ describe('Given the tile of the services at home', () => {
 
     const tile = houseTileOf(sampleReport({ house }), atHourOf(hour));
 
-    expect({ ...tile, line: tile.line.replaceAll('\u00a0', ' ') }).toEqual({ line, windows });
+    expect({ ...tile, line: tile.line.replaceAll('\u00a0', ' ') }).toEqual({ line, windows, hasBox: false });
+  });
+
+  it.each([
+    ['all is well', houseWith({ Musica: [['Radio', 'up']] }), 10, [BOOK], 'Tutto funziona. Un pacco in arrivo', false],
+    ['something is down', HOUSE, 10, [BOOTS], 'Un guasto: Foto. Un pacco oggi', true],
+    ['it was seen long ago', HOUSE, 15, [LAMP], 'Ultima risposta alle 9:58. Un pacco da ritirare entro venerdì', false],
+    ['nobody watches', undefined, 10, [BOOTS], 'Un pacco oggi', true],
+    ['it has arrived', undefined, 10, [{ ...BOOTS, arrived: true }], 'Nessun controllo collegato', true],
+  ])('Then when %s the next parcel comes after it', (_case, house, hour, parcels, line, hasBox) => {
+    expect.assertions(1);
+
+    const tile = houseTileOf(sampleReport({ house, parcels }), atHourOf(hour));
+
+    expect({ line: tile.line.replaceAll('\u00a0', ' '), hasBox: tile.hasBox }).toEqual({ line, hasBox });
   });
 
   it.each([

@@ -1,11 +1,12 @@
 import { CONSTANTS } from '@constants';
 import type { House, HousePage, HouseTile, Report, RowSection, ServiceGroup, WindowLight } from '@models';
 import { groupLineOf, houseWordsOf, isFresh, isStopped } from './house-words.helper';
+import { isBoxDay, parcelRowsOf, parcelWordsOf } from './parcels.helper';
 import { zoneOf } from './report.helper';
-import { sinceWhen } from './wall-clock.helper';
+import { sinceWhen, wallClockOf } from './wall-clock.helper';
 
 /**
- * Makes the page of the services at home.
+ * Makes the page of home: the services there, and the parcels.
  *
  * @param report - the report.
  * @param now - the moment it is.
@@ -13,17 +14,22 @@ import { sinceWhen } from './wall-clock.helper';
  */
 export function housePageOf(report: Report, now: number): HousePage {
   const timeZone = zoneOf(report);
-  const { house } = report;
+  const { house, parcels } = report;
+  const { day: today } = wallClockOf(now, timeZone);
   const windows = windowsOf(house, now);
-  const words = houseWordsOf(house, now, timeZone);
-  if (!house) return { words, windows, fact: undefined, services: undefined, updated: undefined, address: undefined };
+  const page = {
+    words: houseWordsOf(house, now, timeZone, parcelWordsOf(parcels, today)),
+    windows,
+    hasBox: isBoxDay(parcels, today),
+    parcels: parcelRowsOf(parcels, today),
+  };
+  if (!house) return { ...page, fact: undefined, services: undefined, updated: undefined, address: undefined };
   const { address, groups, readAt } = house;
   const lit = windows.filter(light => light === 'lit').length;
   const isKnown = windows.every(light => light !== 'unknown');
   const when = readAt === undefined ? undefined : sinceWhen(readAt, now, timeZone);
   return {
-    words,
-    windows,
+    ...page,
     fact: isKnown
       ? { title: `${lit} ${lit === 1 ? 'luce' : 'luci'} su ${windows.length}`, text: 'una finestra per servizio' }
       : undefined,
@@ -38,22 +44,38 @@ export function housePageOf(report: Report, now: number): HousePage {
 }
 
 /**
- * Makes the tile of the services at home.
+ * Makes the tile of home.
  *
  * @param report - the report.
  * @param now - the moment it is.
- * @returns the line, and the windows of the house.
+ * @returns how the services are and which parcel comes next, and what the house is drawn with.
  */
 export function houseTileOf(report: Report, now: number): HouseTile {
-  const { house } = report;
+  const { house, parcels } = report;
   const timeZone = zoneOf(report);
-  const windows = windowsOf(house, now);
-  if (!house) return { line: 'Nessun controllo collegato', windows };
-  if (isFresh(house, now)) return { line: houseWordsOf(house, now, timeZone).lead.replace(/\.$/, ''), windows };
+  const { day: today } = wallClockOf(now, timeZone);
+  const next = parcelWordsOf(parcels, today)?.lead;
+  const lines = house === undefined ? [next ?? 'Nessun controllo collegato.'] : [stateOf(house, now, timeZone), next];
+  return {
+    line: lines
+      .filter(line => line !== undefined)
+      .join(' ')
+      .replace(/\.$/, ''),
+    windows: windowsOf(house, now),
+    hasBox: isBoxDay(parcels, today),
+  };
+}
+
+/**
+ * @param house - the services.
+ * @param now - the moment it is.
+ * @param timeZone - the time zone of the place.
+ * @returns how they are, or when somebody last said so.
+ */
+function stateOf(house: House, now: number, timeZone: string): string {
+  if (isFresh(house, now)) return houseWordsOf(house, now, timeZone, undefined).lead;
   const { readAt } = house;
-  const line =
-    readAt === undefined ? 'Uptime Kuma non risponde' : `Ultima risposta ${sinceWhen(readAt, now, timeZone)}`;
-  return { line, windows };
+  return readAt === undefined ? 'Uptime Kuma non risponde.' : `Ultima risposta ${sinceWhen(readAt, now, timeZone)}.`;
 }
 
 /**

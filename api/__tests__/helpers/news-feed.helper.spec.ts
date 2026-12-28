@@ -96,6 +96,14 @@ describe('Given the title of a story', () => {
   });
 });
 
+describe('Given a story without an address of its own', () => {
+  it('Then it is left out: it would open the first page of the site', () => {
+    expect.assertions(1);
+
+    expect(storyWith({ link: '  ' })).toBeUndefined();
+  });
+});
+
 describe('Given a story that has no title at all', () => {
   it('Then it is left out', () => {
     expect.assertions(1);
@@ -108,6 +116,7 @@ describe('Given a story that has no title at all', () => {
 describe('Given what a site says of a story', () => {
   it.each([
     ['&lt;p&gt;Uno.&lt;/p&gt;&lt;p&gt;Due.&lt;/p&gt;', 'Uno. Due.'],
+    ['Uno&lt;div&gt;Due&lt;/div&gt;Tre', 'Uno Due Tre'],
     ['&lt;script&gt;alert(1)&lt;/script&gt;Solo &lt;b&gt;que&lt;/b&gt;sto', 'Solo questo'],
     [
       '&lt;figure&gt;&lt;img src=x&gt;&lt;figcaption&gt;Foto&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Il testo&lt;/p&gt;',
@@ -142,6 +151,7 @@ describe('Given what a site says of a story', () => {
   it.each([
     ['at the end of a sentence', 'Una frase di prova. '.repeat(40), 'Una frase di prova. '.repeat(25).trim()],
     ['at a word, when the sentence never ends', `Uno. ${'due '.repeat(200)}`, `Uno. ${'due '.repeat(123).trim()}…`],
+    ['not at all, when it is as long as it may be', `Uno ${'a'.repeat(496)}`, `Uno ${'a'.repeat(496)}`],
   ])('Then a long one is cut %s', (_case, description, text) => {
     expect.assertions(2);
 

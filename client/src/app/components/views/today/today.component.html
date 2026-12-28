@@ -85,7 +85,7 @@
       />
     </report-tile>
     <report-tile beside wide style="--n: 5" [link]="pages.HOUSE" [line]="day.house.line" data-automation="house-tile">
-      <report-facade class="absolute inset-0" [windows]="day.house.windows" />
+      <report-facade class="absolute inset-0" [windows]="day.house.windows" [box]="day.house.hasBox" />
     </report-tile>
   }
 </div>

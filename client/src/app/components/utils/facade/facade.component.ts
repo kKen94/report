@@ -4,7 +4,7 @@ import type { WindowLight } from '@models';
 
 /**
  * The front of a house, with a window for each group of services: lit when all is well there, dark when something is
- * down. The text next to it says the same, so it is hidden from screen readers.
+ * down. The day a parcel arrives there is a box next to it. The text says the same, so it is hidden from screen readers.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -15,6 +15,8 @@ import type { WindowLight } from '@models';
 export class FacadeComponent {
   /** The windows, from the top left. */
   readonly windows = input.required<readonly WindowLight[]>();
+  /** Whether there is a box next to the house. */
+  readonly box = input(false);
 
   /** Where each window is, in rows as long as they are many; the last row, when it is shorter, is in the middle. */
   protected readonly panes = computed(() => {

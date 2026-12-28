@@ -53,7 +53,7 @@ exist.
 | routing      | `routing.ts`    | how the routes are served, the same for the app and for the contract: the prefix, the validation of what comes in                                                      | controllers, constants                                       |
 | controller   | `controllers/`  | the HTTP routes and the shape of the incoming data                                                                                                                     | services, mappers, constants                                 |
 | MCP tools    | `mcp/`          | the tools for Claude, one class each with its Zod schemas                                                                                                              | services, schemas, mappers, models, constants                |
-| schema       | `schemas/`      | the Zod schemas: a deadline, a trip and a story, which several MCP tools share, the answers of Open-Meteo and of Uptime Kuma, the environment                          | helpers, constants                                           |
+| schema       | `schemas/`      | the Zod schemas: a deadline, a trip, a parcel and a story, which several MCP tools share, the answers of Open-Meteo and of Uptime Kuma, the environment                | helpers, constants                                           |
 | middleware   | `middlewares/`  | errors, request id and access log, the release in every answer, JSON bodies alone, the client's files, the MCP server behind its token and `Origin`                    | helpers, configs, models, constants                          |
 | service      | `services/`     | the data rules, and what the api does by itself                                                                                                                        | repositories, integrations, helpers, models, constants, deps |
 | repository   | `repositories/` | the queries: with `db/`, the only place with Drizzle                                                                                                                   | db, models, constants, deps                                  |
@@ -199,7 +199,7 @@ report/
    sentences of the sky, each with the moment it begins at. It asks nobody outside, so it answers at once.
 4. The report service of the client keeps the answer in the browser, and the page is drawn from it at the minute it is:
    as the day goes on, the sentence, the sky and what comes next change without a new request.
-5. A tick on a deadline shows at once, and goes to the api before the next request. A deadline or a trip Claude writes
-   on `/mcp` is there at the next report.
+5. A tick on a deadline or on a parcel shows at once, and goes to the api before the next request. A deadline, a trip or
+   a parcel Claude writes on `/mcp` is there at the next report.
 6. In the morning, at the time a browser asked for, the background service writes the same report, and its sentence
    leaves as a notice.

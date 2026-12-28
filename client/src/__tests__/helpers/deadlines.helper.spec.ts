@@ -24,7 +24,7 @@ describe('Given the deadlines', () => {
     expect.assertions(2);
 
     expect(deadlineRowsOf([deadline(day)], MONDAY)).toEqual([
-      { id: 1, title: 'Pagare il bollo', detail, isDone: false },
+      { id: 1, title: 'Pagare il bollo', detail, isTicked: false },
     ]);
     expect(deadlineLineOf([deadline(day)], MONDAY)).toBe(line);
   });

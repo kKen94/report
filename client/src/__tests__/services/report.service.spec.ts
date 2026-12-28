@@ -8,6 +8,7 @@ import { CLOCK } from '@helpers';
 import { errorInterceptor } from '@interceptors';
 import type { LoadProblem, ReportAnswer } from '@models';
 import { ClockService, ReportService } from '@services';
+import { BOOTS, LAMP } from '../mocks/parcel.mock';
 import { TOKYO } from '../mocks/place.mock';
 import { DEADLINES_ANSWER } from '../mocks/report.mock';
 import { atHourOf, isoAt } from '../support/sample-report';
@@ -312,6 +313,72 @@ describe('Given the report service', () => {
 
       await expect(answer(listOf(true))).resolves.toEqual(['PATCH', '/api/deadlines/1', { done: true }]);
       expect(service.report()).toBeUndefined();
+    });
+  });
+
+  describe('When a parcel is said to have arrived', () => {
+    const PARCELS_ANSWER = { ...DEADLINES_ANSWER, parcels: [BOOTS, LAMP] };
+    const listed = (...arrived: boolean[]): Pick<ReportAnswer, 'parcels'> => ({
+      parcels: [BOOTS, LAMP].map((parcel, index) => ({ ...parcel, arrived: arrived[index] ?? false })),
+    });
+    const arrivals = (): boolean[] | undefined => service.report()?.parcels.map(({ arrived }) => arrived);
+
+    beforeEach(async () => {
+      service.refresh();
+      await answer(PARCELS_ANSWER);
+    });
+
+    it('Then it shows at once, and the api is told', async () => {
+      expect.assertions(4);
+
+      service.setArrived(2, true);
+
+      expect(arrivals()).toEqual([false, true]);
+      await expect(answer(listed(false, true))).resolves.toEqual(['PATCH', '/api/parcels/2', { arrived: true }]);
+      expect(arrivals()).toEqual([false, true]);
+      expect(ticks()).toEqual([false, false]);
+    });
+
+    it('Then with a deadline of the same number each goes to its own list', async () => {
+      expect.assertions(5);
+      service.setArrived(1, true);
+      await refuse(0);
+      service.setDone(1, true);
+
+      await expect(answer(listOf(true))).resolves.toEqual(['PATCH', '/api/deadlines/1', { done: true }]);
+      await expect(answer(listed(true))).resolves.toEqual(['PATCH', '/api/parcels/1', { arrived: true }]);
+      expect([ticks(), arrivals()]).toEqual([
+        [true, false],
+        [true, false],
+      ]);
+      expect(service.problem()).toBeUndefined();
+      await expect(askedNow()).resolves.toBe(0);
+    });
+
+    it('Then without a network it stays, and is still there when the app is opened again', async () => {
+      expect.assertions(3);
+      service.setArrived(1, true);
+      await refuse(0);
+
+      openApp();
+
+      expect(arrivals()).toEqual([true, false]);
+
+      service.refresh();
+
+      await expect(answer(listed(true))).resolves.toEqual(['PATCH', '/api/parcels/1', { arrived: true }]);
+      await expect(answer({ ...PARCELS_ANSWER, ...listed(true) })).resolves.toEqual(['GET', '/api/report', null]);
+    });
+
+    it('Then one that is not there any more is dropped, so what comes after can leave', async () => {
+      expect.assertions(2);
+      service.setArrived(1, true);
+      service.setArrived(2, true);
+
+      await refuse(404, { code: 404, name: 'NotFoundError', message: 'There is no parcel with the id 1' });
+
+      await expect(answer(listed(false, true))).resolves.toEqual(['PATCH', '/api/parcels/2', { arrived: true }]);
+      expect(arrivals()).toEqual([false, true]);
     });
   });
 

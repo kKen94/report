@@ -3,7 +3,14 @@ import { morningNotice, welcomeNotice } from '@helpers';
 import type { House, Report, WatchedService } from '@models';
 import { HOUSE } from '../mocks/house.mock.ts';
 import { HUT, INN } from '../mocks/trip.mock.ts';
-import { appointment, sampleDeadline, sampleReport, sampleTrip, wholeDay } from '../support/sample-report.ts';
+import {
+  appointment,
+  sampleDeadline,
+  sampleParcel,
+  sampleReport,
+  sampleTrip,
+  wholeDay,
+} from '../support/sample-report.ts';
 import { at, sampleWeather } from '../support/sample-weather.ts';
 
 /**
@@ -114,6 +121,38 @@ describe('Given the report of the morning', () => {
       ];
 
       expect(bodyOf({ deadlines })).toBe('Nessun impegno oggi.\nScade oggi: Bollo, Tagliando.\nIn ritardo: Bolletta.');
+    });
+  });
+
+  describe('When there is a parcel', () => {
+    it.each([
+      [{ day: '2027-01-04' }, '\nPacco in arrivo oggi: Scarponi.'],
+      [{ day: '2027-01-04', from: '10:00', to: '13:30' }, '\nPacco in arrivo oggi: Scarponi, tra le 10 e le 13:30.'],
+      [{ day: '2027-01-04', from: '09:00' }, '\nPacco in arrivo oggi: Scarponi, dopo le 9.'],
+      [{ day: '2027-01-04', to: '01:00' }, '\nPacco in arrivo oggi: Scarponi, entro l’1.'],
+      [{ day: '2027-01-04', to: '01:30' }, '\nPacco in arrivo oggi: Scarponi, entro l’1:30.'],
+      [{ day: '2027-01-04', to: '10:00' }, '\nPacco in arrivo oggi: Scarponi, entro le 10.'],
+      [{ day: '2027-01-04', arrivedAt: at(1) }, ''],
+      [{ day: '2027-01-05' }, ''],
+      [{ day: '2027-01-03' }, ''],
+      [{}, ''],
+    ])('Then the day it arrives it says between what hours: %j', (parcel, line) => {
+      expect.assertions(1);
+
+      expect(bodyOf({ parcels: [sampleParcel(parcel)] })).toBe(`Nessun impegno oggi.${line}`);
+    });
+
+    it.each([
+      [{ keptUntil: '2027-01-07' }, ''],
+      [{ keptUntil: '2027-01-06', where: 'Edicola' }, '\nDa ritirare entro dopodomani: Scarponi, Edicola.'],
+      [{ keptUntil: '2027-01-05' }, '\nDa ritirare entro domani: Scarponi.'],
+      [{ keptUntil: '2027-01-04' }, '\nDa ritirare entro oggi: Scarponi.'],
+      [{ keptUntil: '2027-01-04', arrivedAt: at(1) }, ''],
+      [{ keptUntil: '2027-01-03' }, ''],
+    ])('Then the last days to pick it up are told, and not the ones before nor after: %j', (parcel, line) => {
+      expect.assertions(1);
+
+      expect(bodyOf({ parcels: [sampleParcel({ step: 'ready', ...parcel })] })).toBe(`Nessun impegno oggi.${line}`);
     });
   });
 

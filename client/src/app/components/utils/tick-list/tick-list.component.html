@@ -1,0 +1,29 @@
+<ul class="mt-2.5">
+  @for (row of rows(); track row.id) {
+    <li class="border-t border-hair last:border-b">
+      <label class="group flex min-h-[58px] cursor-pointer items-center gap-[13px] py-[9px]">
+        <input
+          class="tick peer"
+          type="checkbox"
+          data-automation="tick"
+          [checked]="row.isTicked"
+          (change)="tick(row.id, $event)"
+        />
+        <span class="min-w-0 flex-1 peer-checked:text-quiet">
+          <b class="struck wrap-anywhere">{{ row.title }}</b>
+          <small class="block text-sm leading-snug wrap-anywhere text-quiet">{{ row.detail }}</small>
+          @if (row.road; as road) {
+            <!-- The text says the step: the bars are for who sees them. -->
+            <span class="mt-2 mb-1 flex gap-1" aria-hidden="true">
+              @for (isMade of road; track $index) {
+                <span class="h-1.5 flex-1 rounded-full" [class]="isMade ? 'bg-strong' : 'bg-shape'"></span>
+              }
+            </span>
+          }
+        </span>
+      </label>
+    </li>
+  } @empty {
+    <li class="row text-quiet">{{ empty() }}</li>
+  }
+</ul>

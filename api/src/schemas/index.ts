@@ -8,6 +8,7 @@ export {
 export { environmentSchema } from './environment.schema.ts';
 export { chosenStorySchema, claudeStorySchema, storyChoiceSchema } from './news.schema.ts';
 export { forecastAnswerSchema, placeAnswerSchema, placesAnswerSchema } from './open-meteo.schema.ts';
+export { parcelInputSchema, parcelSchema } from './parcel.schema.ts';
 export {
   claudePlaceSchema,
   placeIdSchema,

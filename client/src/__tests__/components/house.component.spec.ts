@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { HOUSE } from '../mocks/house.mock';
+import { BOOK, BOOTS } from '../mocks/parcel.mock';
 import { type OpenPage, openPage } from '../support/open-page';
 import { find, textOf } from '../support/render';
 import { sampleAnswer } from '../support/sample-report';
@@ -71,9 +72,50 @@ describe('Given the page of the services at home', () => {
 
     await page.give(sampleAnswer());
 
-    expect(textsOf(page, 'h2')).toEqual(['Come si collega']);
+    expect(textsOf(page, 'h2')).toEqual(['Pacchi', 'Collega i servizi']);
     expect(textsOf(page, 'code')).toEqual(['REPORT_STATUS_PAGE_URL']);
     expect(page.element().querySelector('[data-automation=status-page]')).toBeNull();
+  });
+
+  it('Then a parcel has its road, and is ticked when it has arrived', async () => {
+    expect.assertions(5);
+    const page = await openPage('/oggi/casa');
+    await page.give(sampleAnswer({ parcels: [BOOTS, BOOK] }));
+
+    expect(textsOf(page, '[aria-labelledby=parcels] :is(h2, p, li)')).toEqual([
+      'Pacchi',
+      'Spunta quelli arrivati',
+      'Scarponi In consegna. Arriva oggi, tra le 10 e le 13. Corriere Lento, BOOTS1',
+      'Un libro In viaggio',
+    ]);
+    expect(
+      [...page.element().querySelectorAll('[aria-labelledby=parcels] li')].map(row => [
+        row.querySelectorAll('.bg-strong').length,
+        row.querySelectorAll('.bg-shape').length,
+      ]),
+    ).toEqual([
+      [3, 1],
+      [2, 2],
+    ]);
+    expect(page.element().querySelectorAll('report-facade g')).toHaveLength(1);
+
+    find(page.element(), '[data-automation=tick]').click();
+    await page.settle();
+    const { request } = page.http.expectOne('/api/parcels/1');
+
+    expect([request.method, request.body]).toEqual(['PATCH', { arrived: true }]);
+    expect(textsOf(page, '[aria-labelledby=parcels] li')).toEqual(['Scarponi Arrivato', 'Un libro In viaggio']);
+  });
+
+  it('Then without parcels it says who can look for them', async () => {
+    expect.assertions(1);
+    const page = await openPage('/oggi/casa');
+
+    await page.give(sampleAnswer());
+
+    expect(textsOf(page, '[aria-labelledby=parcels] :is(p, li)')).toEqual([
+      'Nessun pacco in arrivo. Claude può cercarli nelle tue mail.',
+    ]);
   });
 
   it('Then when the report does not arrive it says why, and tries again when asked', async () => {

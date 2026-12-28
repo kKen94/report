@@ -76,6 +76,18 @@ export function dateIn(day: string, before: 'il' | 'al' | 'dal'): string {
 }
 
 /**
+ * Names a day as a sentence does, by how far it is.
+ *
+ * @param day - the day, as `YYYY-MM-DD`.
+ * @param today - the day it is.
+ * @returns the day: `ieri`, `oggi`, `domani`; within a week `giovedì`; past it `il 4 gennaio`.
+ */
+export function dayIn(day: string, today: string): string {
+  const days = daysBetween(today, day);
+  return CONSTANTS.NEAR_DAYS[days + 1] ?? (Math.abs(days) < 7 ? weekdayOf(day) : dateIn(day, 'il'));
+}
+
+/**
  * Writes the days something lasts.
  *
  * @param from - the first one, as `YYYY-MM-DD`.

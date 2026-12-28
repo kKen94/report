@@ -52,3 +52,17 @@ export function dayProblems(field: string, day: string | null | undefined): Fiel
   if (day === null || day === undefined || isDay(day)) return [];
   return [{ field, problem: `is ${JSON.stringify(day)}: write a day that exists, as YYYY-MM-DD` }];
 }
+
+/**
+ * Checks that a day, when it is there, is one of the calendar that has not gone by: one that has is a mistake.
+ *
+ * @param field - where the day is.
+ * @param day - the day; `null` or left out when there is none.
+ * @param today - the day it is, there where the person is.
+ * @returns the problem, in a list to spread; empty when there is none.
+ */
+export function aheadProblems(field: string, day: string | null | undefined, today: string): FieldProblem[] {
+  const problems = dayProblems(field, day);
+  if (day === null || day === undefined || problems.length > 0 || day >= today) return problems;
+  return [{ field, problem: `is ${day}, which has gone by: today is ${today}` }];
+}

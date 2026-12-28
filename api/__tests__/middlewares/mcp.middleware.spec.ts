@@ -122,6 +122,8 @@ describe('Given the api app with the MCP server on', () => {
         'remove_trip',
         'list_news',
         'choose_news',
+        'list_parcels',
+        'save_parcel',
       ]);
       expect(tools[0]).toEqual(
         expect.objectContaining({

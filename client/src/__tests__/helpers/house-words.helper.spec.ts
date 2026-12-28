@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONSTANTS } from '@constants';
-import type { HouseAnswer } from '@models';
+import type { HouseAnswer, Sentence } from '@models';
 import { groupLineOf, houseWordsOf } from '../../app/helpers/house-words.helper';
 import { HOUSE } from '../mocks/house.mock';
 import { ROME } from '../mocks/place.mock';
@@ -10,10 +10,11 @@ import { atHourOf, isoAt, sampleReport } from '../support/sample-report';
 /**
  * @param house - the services, as the api writes them.
  * @param hour - the hour it is.
+ * @param next - what is on its way.
  * @returns the sentence, as it is read.
  */
-function said(house: HouseAnswer | undefined, hour = 10): string {
-  const { lead, rest } = houseWordsOf(sampleReport({ house }).house, atHourOf(hour), ROME);
+function said(house: HouseAnswer | undefined, hour = 10, next?: Sentence): string {
+  const { lead, rest } = houseWordsOf(sampleReport({ house }).house, atHourOf(hour), ROME, next);
   return `${lead} ${rest}`.replaceAll('\u00a0', ' ');
 }
 
@@ -54,6 +55,17 @@ describe('Given the services at home', () => {
     expect.assertions(1);
 
     expect(said(house)).toBe(expected);
+  });
+
+  it.each([
+    ['all well', houseWith({ Musica: [['Radio', 'up']] }), 'Tutto funziona. Un pacco domani.'],
+    ['one down', HOUSE, 'Un guasto: Foto. Il resto funziona.'],
+    ['nothing in the page', houseWith({}), 'La pagina di stato è vuota. Aggiungi i servizi da guardare.'],
+    ['no page', undefined, 'Un pacco domani. Scarponi.'],
+  ])('Then with %s a parcel is told when there is nothing worse', (_case, house, expected) => {
+    expect.assertions(1);
+
+    expect(said(house, 10, { lead: 'Un pacco domani.', rest: 'Scarponi.' })).toBe(expected);
   });
 
   it('Then what the page said ten minutes ago still holds, and what it said before does not', () => {

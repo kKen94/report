@@ -81,27 +81,11 @@
 
     <section id="scadenze" class="animate-enter" style="--n: 3" aria-labelledby="deadlines" tabindex="-1">
       <h2 id="deadlines" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Scadenze</h2>
-      <ul class="mt-2.5">
-        @for (deadline of page.deadlines; track deadline.id) {
-          <li class="border-t border-hair last:border-b">
-            <label class="group flex min-h-[58px] cursor-pointer items-center gap-[13px] py-[9px]">
-              <input
-                class="tick peer"
-                type="checkbox"
-                data-automation="deadline"
-                [checked]="deadline.isDone"
-                (change)="setDone(deadline.id, $event)"
-              />
-              <span class="min-w-0 flex-1 peer-checked:text-quiet">
-                <b class="struck wrap-anywhere">{{ deadline.title }}</b>
-                <small class="block text-sm leading-snug text-quiet">{{ deadline.detail }}</small>
-              </span>
-            </label>
-          </li>
-        } @empty {
-          <li class="row text-quiet">Nessuna scadenza. Dettane una a Claude.</li>
-        }
-      </ul>
+      <report-tick-list
+        empty="Nessuna scadenza. Dettane una a Claude."
+        [rows]="page.deadlines"
+        (ticked)="setDone($event)"
+      />
     </section>
   </div>
 }

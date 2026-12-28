@@ -5,10 +5,18 @@ import { createApp } from '@app';
 import { reportService } from '@services';
 import { HOUSE } from '../mocks/house.mock.ts';
 import { BOOK, FILM } from '../mocks/news.mock.ts';
+import { LAMP } from '../mocks/parcel.mock.ts';
 import { ISLAND, TOWN } from '../mocks/place.mock.ts';
 import { HUT, INN } from '../mocks/trip.mock.ts';
 import { closeServer, listenOnLoopback } from '../support/loopback-server.ts';
-import { appointment, sampleDeadline, sampleReport, sampleTrip, wholeDay } from '../support/sample-report.ts';
+import {
+  appointment,
+  sampleDeadline,
+  sampleParcel,
+  sampleReport,
+  sampleTrip,
+  wholeDay,
+} from '../support/sample-report.ts';
 import { at, daysOf, hoursOf, sampleWeather } from '../support/sample-weather.ts';
 
 // Through the real Koa app, on a real port: what matters here is what the client reads, and what is left out of it.
@@ -38,6 +46,10 @@ describe('Given GET /api/report', () => {
             },
           ],
           deadlines: [sampleDeadline({ note: 'Alle poste' }), sampleDeadline({ id: 2, doneAt: at(6) })],
+          parcels: [
+            { id: 1, ...LAMP },
+            sampleParcel({ id: 2, day: '2027-01-05', from: '10:00', to: '13:00', arrivedAt: at(6) }),
+          ],
           trips: [
             sampleTrip({ stays: [INN], weather: sampleWeather({ hours: [], days: [], headlines: [] }) }),
             sampleTrip({ id: 2, note: null, stays: [HUT] }),
@@ -92,6 +104,28 @@ describe('Given GET /api/report', () => {
         deadlines: [
           { id: 1, title: 'Pagare il bollo', day: '2027-01-04', note: 'Alle poste', done: false },
           { id: 2, title: 'Pagare il bollo', day: '2027-01-04', done: true },
+        ],
+        parcels: [
+          {
+            id: 1,
+            title: 'Lampada',
+            step: 'ready',
+            where: 'Edicola di Via del Porto 3',
+            keptUntil: '2027-01-08',
+            courier: 'Corriere Lento',
+            code: 'LAMP123',
+            note: 'Codice 4321',
+            arrived: false,
+          },
+          {
+            id: 2,
+            title: 'Scarponi',
+            step: 'sent',
+            day: '2027-01-05',
+            from: '10:00',
+            to: '13:00',
+            arrived: true,
+          },
         ],
         trips: [
           {
@@ -178,6 +212,7 @@ describe('Given GET /api/report', () => {
         calendars: [{}],
         days: [],
         deadlines: [],
+        parcels: [],
         trips: [],
         news: { stories: [book] },
       });

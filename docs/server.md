@@ -116,6 +116,10 @@ token without showing it or keeping it in the shell's history; then
 `unset REPORT_MCP_TOKEN`. To change the token, write `mcp-token` again (`sudo rm mcp-token` first), run
 `docker compose up --detach --force-recreate app`, and give the connector the new header.
 
+What Claude writes in the app is there as long as somebody asks for it. For what changes every day, give it a task for
+the morning, such as: «Read the mails of the couriers and of the shops that came since yesterday, and write in report
+the parcels on their way. Then choose the news of the day.» For the parcels it needs its own connector to the mailbox.
+
 ## The production image on this machine
 
 The steps of [the first time](#the-first-time) also try the image on a developer's machine, in the repo's folder, where
