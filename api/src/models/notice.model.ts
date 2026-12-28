@@ -18,8 +18,8 @@ export interface NoticeWishes {
 export interface NoticeSubscription extends NoticeAddress, NoticeWishes {
   /** The last day it had the morning one, as `YYYY-MM-DD`; `null` before the first. */
   sentDay: string | null;
-  /** When the last appointment it was told to leave for begins; `null` before the first. */
-  toldStart: Date | null;
+  /** The appointments ahead it was told to leave for already, each by its hour and its address. */
+  told: string[];
 }
 
 /** What the api says of its notices to a browser that may ask for them. */
@@ -52,6 +52,8 @@ export interface NoticePayload {
     icon: string;
     /** The notice of a day takes the place of the one before, and so does the one that says when to leave. */
     tag: string;
+    /** Whether the one that takes that place is told as a new one: without it a browser changes the old one in silence. */
+    renotify: true;
     data: { onActionClick: { default: { operation: 'navigateLastFocusedOrOpen'; url: string } } };
   };
 }

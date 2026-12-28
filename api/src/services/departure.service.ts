@@ -72,7 +72,7 @@ export class DepartureService {
         if (!this.isDue(errand, now.getTime())) continue;
         try {
           // One after the other: TomTom takes only a few requests a second.
-          const departure = await this.departureFor(errand, { key, home });
+          const departure = await this.departureFor(errand, { key, home }, now);
           this.known.set(errand.key, { departure, from: errand.from, askedAt: now.getTime() });
         } catch (error: unknown) {
           // One that fails every time must not keep the ones after it without an hour.
@@ -115,12 +115,15 @@ export class DepartureService {
   /**
    * @param errand - an appointment to go to.
    * @param settings - the key of TomTom, and home.
+   * @param now - the moment it is.
    * @returns when to leave, to the five minutes; `null` when nobody knows where it is, or one is already there.
    */
   private async departureFor(
-    { from, to, arriveBy }: Errand,
+    errand: Errand,
     { key, home }: { key: string; home: MapPoint },
+    now: Date,
   ): Promise<Departure | null> {
+    const { from, to, arriveBy } = errand;
     const { STEP_MS, THERE_KM } = CONSTANTS.DEPARTURES;
     const there = await this.pointOf(to, key, home);
     // An appointment nobody knows where is does not tell where one leaves from.
@@ -132,8 +135,23 @@ export class DepartureService {
     } catch (error: unknown) {
       if (!(error instanceof NotFoundError)) throw error;
       logger.warn('There is no hour to leave at for an appointment', { reason: error.message });
-      return null;
+      return this.lateFor(errand, now);
     }
+  }
+
+  /**
+   * @param errand - an appointment there is no way to reach in time.
+   * @param now - the moment it is.
+   * @returns when to leave for it all the same: the hour it had, as long as it is far, and now once its notice is due,
+   *   with all the time that is left for the way; `null` when it had none from there.
+   */
+  private lateFor({ key, from, arriveBy }: Errand, now: Date): Departure | null {
+    const { NOTICE_MS, STEP_MS } = CONSTANTS.DEPARTURES;
+    const last = this.known.get(key);
+    if (last?.from !== from || last.departure === null) return null;
+    if (last.departure.at.getTime() - now.getTime() > NOTICE_MS) return last.departure;
+    const minutes = Math.ceil((arriveBy.getTime() - now.getTime()) / CONSTANTS.MINUTE_MS);
+    return { at: new Date(Math.floor(now.getTime() / STEP_MS) * STEP_MS), minutes };
   }
 
   /**

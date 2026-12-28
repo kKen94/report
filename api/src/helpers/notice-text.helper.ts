@@ -66,12 +66,14 @@ export function welcomeNotice({ time, departures }: NoticeWishes): NoticePayload
  * @returns the notice.
  */
 function noticeOf(title: string, body: string, { page, tag }: { page: string; tag: string }): NoticePayload {
+  const { ICON, TEXT_LENGTH } = CONSTANTS.NOTICES;
   return {
     notification: {
       title,
-      body,
-      icon: CONSTANTS.NOTICES.ICON,
+      body: body.length <= TEXT_LENGTH ? body : `${body.slice(0, TEXT_LENGTH).toWellFormed()}…`,
+      icon: ICON,
       tag,
+      renotify: true,
       data: { onActionClick: { default: { operation: 'navigateLastFocusedOrOpen', url: page } } },
     },
   };

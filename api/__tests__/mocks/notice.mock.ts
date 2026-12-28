@@ -18,3 +18,6 @@ export const DELIVERY: NoticeDelivery = { lastsMs: 1_200_500, urgency: 'high' };
 
 /** What a notice says, as far as the specs look at it. */
 export const NOTICE_PAYLOAD = { notification: { title: 'Sole fino alle 16:45.' } } as NoticePayload;
+
+/** The most a notice may weigh before it is encrypted, in bytes: the makers take 4096, and the encryption adds 103. */
+export const MOST_BYTES = 4_096 - 103;

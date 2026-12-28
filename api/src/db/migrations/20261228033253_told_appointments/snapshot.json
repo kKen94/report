@@ -1,0 +1,69 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b4c7b76d-d950-492a-bf76-b2db36ede9d4",
+  "prevIds": [
+    "2c5e435b-0078-4d99-93a2-98040a69638f"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "notice_subscriptions",
+        "told"
+      ],
+      "writes": [
+        "s|col|public.notice_subscriptions.told",
+        "n|col|public.notice_subscriptions.told",
+        "e|col|public.notice_subscriptions.told"
+      ],
+      "reads": [
+        "n|tbl|public.notice_subscriptions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "notice_subscriptions",
+        "told_start"
+      ],
+      "writes": [
+        "s|col|public.notice_subscriptions.told_start",
+        "n|col|public.notice_subscriptions.told_start",
+        "e|col|public.notice_subscriptions.told_start"
+      ],
+      "reads": [
+        "n|tbl|public.notice_subscriptions",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notice_subscriptions",
+        "name": "told",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"notice_subscriptions\",\"told_start\"]"
+    }
+  ]
+}

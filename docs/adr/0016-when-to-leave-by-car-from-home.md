@@ -43,7 +43,8 @@ empty nothing is asked and nothing is said.
   what TomTom finds has to be a street or a house, within 150 km of home, and almost surely the one that was written: a
   town alone is not enough. A text without a number, or with a link in it, is not even asked for.
 - No answer is saved: it is good for an hour at most, and lives in memory. When TomTom does not answer, the last hour it
-  said stays.
+  said stays. So it does when there is no way to be there in time any more, until its notice is due: then it is time to
+  go.
 - Five appointments ask for about 170 routes a day at most, 5,000 a month.
 - Whoever goes by bus, by bicycle or on foot cannot use the hour: the page always says that it is by car.
 - It has been tried on made-up answers, in the shape the documentation gives, and not with a true key yet. An answer of

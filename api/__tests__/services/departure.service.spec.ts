@@ -289,6 +289,35 @@ describe('Given the hours to leave at', () => {
     });
   });
 
+  describe('When the road gets so slow that one should have left already', () => {
+    it('Then the hour it had stays, and once its notice is due it is time to go', async () => {
+      expect.assertions(2);
+      const service = new DepartureService();
+      await service.refresh(TOWN, at(7));
+      departure.mockRejectedValue(new NotFoundError(CONSTANTS.DEPARTURES.NO_WAY.message));
+
+      await service.refresh(TOWN, at(8));
+
+      expect(said(service, placed('Dentista', 9))).toEqual([{ at: at(8 + 25 / 60), minutes: 25 }]);
+
+      await service.refresh(TOWN, at(8 + 16 / 60));
+
+      expect(said(service, placed('Dentista', 9))).toEqual([{ at: at(8.25), minutes: 34 }]);
+    });
+
+    it('Then from another place, where nobody has said an hour, there is none', async () => {
+      expect.assertions(1);
+      const service = new DepartureService();
+      await service.refresh(TOWN, at(7));
+      agenda(placed('Prove', 8, THEATRE_ADDRESS), placed('Dentista', 9));
+      departure.mockRejectedValue(new NotFoundError(CONSTANTS.DEPARTURES.NO_WAY.message));
+
+      await service.refresh(TOWN, at(7.5));
+
+      expect(said(service, placed('Dentista', 9))).toEqual([undefined]);
+    });
+  });
+
   describe('When TomTom does not answer', () => {
     it('Then one whose request always fails does not keep the ones after it without an hour', async () => {
       expect.assertions(2);

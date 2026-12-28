@@ -48,7 +48,7 @@ export class NoticeRepository {
    *
    * @param subscription - its address, its keys, and what it wants: what it was told before stays.
    */
-  async save(subscription: Omit<NoticeSubscription, 'toldStart'>): Promise<void> {
+  async save(subscription: Omit<NoticeSubscription, 'told'>): Promise<void> {
     await deps()
       .database.insert(noticeSubscriptions)
       .values(subscription)
@@ -90,17 +90,17 @@ export class NoticeRepository {
    * Says that a browser has been told to leave for an appointment, before the notice is sent: the same as above.
    *
    * @param endpoint - the browser.
-   * @param start - when the appointment begins; the one before it, or `null`, to take it back.
+   * @param told - the appointments it has been told about, with this one; without it, to take it back.
    * @returns whether it was not said already.
    */
-  async markTold(endpoint: string, start: Date | null): Promise<boolean> {
+  async markTold(endpoint: string, told: string[]): Promise<boolean> {
     const marked = await deps()
       .database.update(noticeSubscriptions)
-      .set({ toldStart: start })
+      .set({ told })
       .where(
         and(
           eq(noticeSubscriptions.endpoint, endpoint),
-          sql`${noticeSubscriptions.toldStart} is distinct from ${start?.toISOString() ?? null}::timestamptz`,
+          sql`${noticeSubscriptions.told} is distinct from ${JSON.stringify(told)}::jsonb`,
         ),
       )
       .returning({ endpoint: noticeSubscriptions.endpoint });

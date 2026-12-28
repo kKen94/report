@@ -546,6 +546,8 @@ export const CONSTANTS = {
     LATE_MS: 60 * 60_000,
     /** How they travel: for as long as above, and no phone that saves its battery is woken for them. */
     DELIVERY: { lastsMs: 60 * 60_000, urgency: 'normal' },
+    /** The longest text: the makers take 4096 bytes in all, or nothing, and a phone shows only a few lines of it. */
+    TEXT_LENGTH: 1_000,
     ICON: '/icons/icon-192.png',
     /** What each opens, and the name it goes by on the phone: the next one with the same name takes its place. */
     MORNING: { page: '/oggi', tag: 'report' },

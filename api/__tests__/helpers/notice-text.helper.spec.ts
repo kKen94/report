@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { CONSTANTS } from '@constants';
 import { departureNotice, morningNotice, welcomeNotice } from '@helpers';
 import type { Appointment, House, Report, WatchedService } from '@models';
 import { HOUSE } from '../mocks/house.mock.ts';
+import { MOST_BYTES } from '../mocks/notice.mock.ts';
 import { COAST } from '../mocks/place.mock.ts';
 import { HUT, INN } from '../mocks/trip.mock.ts';
 import {
@@ -165,6 +167,23 @@ describe('Given the report of the morning', () => {
 
       expect(bodyOf({ deadlines })).toBe('Nessun impegno oggi.\nScade oggi: Bollo, Tagliando.\nIn ritardo: Bolletta.');
     });
+
+    it.each([
+      ['letters of one byte', 'a', 'a…'],
+      ['letters of three', '税', '税…'],
+      ['pictures of four, the last one cut in half', '🧾', '🧾\uFFFD…'],
+    ])('Then a text the makers would refuse is cut, with %s', (_case, letter, end) => {
+      expect.assertions(3);
+
+      const deadlines = Array.from({ length: 30 }, (_, id) =>
+        sampleDeadline({ id, title: letter.repeat(150), day: '2027-01-02' }),
+      );
+      const { notification } = morningNotice(sampleReport({ deadlines }));
+
+      expect(notification.body).toHaveLength(CONSTANTS.NOTICES.TEXT_LENGTH + 1);
+      expect(notification.body.endsWith(end)).toBe(true);
+      expect(Buffer.byteLength(JSON.stringify({ notification }))).toBeLessThanOrEqual(MOST_BYTES);
+    });
   });
 
   describe('When there is a parcel', () => {
@@ -286,7 +305,8 @@ describe('Given an appointment to go to', () => {
     const departure = { at: at(19 + 55 / 60), minutes };
     const { notification } = departureNotice({ title: 'Cena', start: at(start), departure }, now, 'Europe/Rome');
 
-    expect(notification).toMatchObject({ title, body });
+    // The one before may still be on the screen: this one is told all the same.
+    expect(notification).toMatchObject({ title, body, renotify: true });
     expect(notification.data.onActionClick.default.url).toBe('/agenda');
     // Or it would take the place of the morning one on the phone.
     expect(notification.tag).not.toBe(morningNotice(sampleReport()).notification.tag);

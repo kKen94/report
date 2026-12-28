@@ -132,9 +132,9 @@ export const noticeSubscriptions = snakeCase.table('notice_subscriptions', {
   /** When they want the morning one, there where the person is, as `HH:MM`; `null` when they do not. */
   time: text(),
   sentDay: date({ mode: 'string' }),
-  /** Whether they want to be told when to leave for an appointment, and when the last one they were told about begins. */
+  /** Whether they want to be told when to leave for an appointment, and which ones ahead they were told about already. */
   departures: boolean().notNull().default(false),
-  toldStart: timestamp({ withTimezone: true }),
+  told: jsonb().$type<string[]>().notNull().default([]),
 });
 
 /** The keys the notices are signed with: one row, made at the first use. New ones would silence every browser. */

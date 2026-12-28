@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { SwPush } from '@angular/service-worker';
-import { BehaviorSubject, type Observable, throwError } from 'rxjs';
+import { BehaviorSubject, type Observable, defer, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { errorInterceptor } from '@interceptors';
@@ -180,19 +180,14 @@ describe('Given the notices', () => {
       expect(notice.state()).toBe('ready');
     });
 
-    it('Then the key is asked for once, so the browser can put its question right after the tap', async () => {
-      expect.assertions(5);
+    it('Then the key is at hand, so the browser can put its question right after the tap', async () => {
+      expect.assertions(3);
       const notice = open();
 
       const ready = notice.prepare();
 
       await expect(answer(OFFER)).resolves.toEqual(['GET', '/api/notices/key', null]);
       await ready;
-      await notice.prepare();
-
-      expect(notice.hasDepartures()).toBe(true);
-
-      expect(http.match(() => true)).toEqual([]);
 
       const asked = notice.ask(MORNING);
 
@@ -203,6 +198,27 @@ describe('Given the notices', () => {
       await asked;
 
       expect(requestSubscription).toHaveBeenCalledExactlyOnceWith({ serverPublicKey: 'key' });
+    });
+
+    it('Then each time the api says whether it knows when to leave: it may have learnt it meanwhile', async () => {
+      expect.assertions(3);
+      const notice = open();
+
+      for (const departures of [false, true]) {
+        const ready = notice.prepare();
+        await answer({ ...OFFER, departures });
+        await ready;
+
+        expect(notice.hasDepartures()).toBe(departures);
+      }
+
+      const late = notice.prepare();
+      await settle();
+      http.expectOne('/api/notices/key').error(new ProgressEvent('error'));
+      await late;
+
+      // Without an answer, what it said before stays.
+      expect(notice.hasDepartures()).toBe(true);
     });
 
     it('Then a key that does not arrive is no trouble until the notice is asked for', async () => {
@@ -345,6 +361,30 @@ describe('Given the notices', () => {
       await asked;
     });
   });
+
+  it.each([
+    ['the first ones', null, CONSTANTS.NO_NOTICES],
+    ['one more', DEVICE, { time: '06:45', departures: false }],
+  ])(
+    'Then what another tab asks for meanwhile (%s) is on here too, or the next change would take it away',
+    (_case, before, wishes) => {
+      expect.assertions(2);
+      keepNotice();
+      let address: Address | null = before;
+      const notice = open(
+        true,
+        defer(() => of(address)),
+      );
+
+      expect(notice.wishes()).toMatchObject(wishes);
+
+      address = DEVICE;
+      keepNotice(DEVICE.endpoint, { departures: true });
+      window.dispatchEvent(new StorageEvent('storage', { key: CONSTANTS.NOTICE_STORAGE_KEY }));
+
+      expect(notice.wishes()).toMatchObject({ time: '06:45', departures: true });
+    },
+  );
 
   describe('When the notice is stopped', () => {
     beforeEach(() => {

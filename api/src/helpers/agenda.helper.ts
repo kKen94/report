@@ -11,7 +11,7 @@ import { addDays, dayAt } from './zoned-time.helper.ts';
  * they start.
  */
 export function agendaOf(appointments: readonly Appointment[], { from, to, timeZone }: AgendaWindow): AgendaDay[] {
-  const once = new Map(appointments.map(appointment => [sameness(appointment), appointment]));
+  const once = new Map(appointments.toSorted(byPlace).map(appointment => [sameness(appointment), appointment]));
   const days = new Map<string, Appointment[]>();
   for (const appointment of once.values()) {
     const { firstDay, lastDay } = daysOf(appointment, timeZone);
@@ -33,6 +33,18 @@ function sameness(appointment: Appointment): string {
     ? [appointment.firstDay, appointment.lastDay]
     : [appointment.start.getTime(), appointment.end.getTime()];
   return [appointment.title, ...when].join('\n');
+}
+
+/**
+ * The order of the copies of an appointment, of which the last one stays: one that says where it is comes after one that
+ * does not, and the order they are read in changes nothing.
+ *
+ * @param one - an appointment.
+ * @param two - another.
+ * @returns a negative number when the first goes first.
+ */
+function byPlace(one: Appointment, two: Appointment): number {
+  return (one.where ?? '').localeCompare(two.where ?? '') || one.id.localeCompare(two.id);
 }
 
 /**

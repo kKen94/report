@@ -118,5 +118,27 @@ describe('Given the appointments of some days', () => {
         ]),
       ).toEqual({ '2027-01-07': ['Ferie', 'Cena', 'Cena'] });
     });
+
+    it('Then the copy that says where stays, whichever comes first, and of two alike always the same one', () => {
+      expect.assertions(4);
+
+      const bare = timed('Cena', '2027-01-07T19:00:00Z', '2027-01-07T21:00:00Z');
+      const placed = { ...bare, id: 'a copy that says where', where: 'Via Corta 3, Borgo' };
+      const alike = { ...placed, id: 'another copy that says where' };
+
+      for (const copies of [
+        [bare, placed],
+        [placed, bare],
+      ]) {
+        expect(agendaOf(copies, WEEK)).toEqual([{ day: '2027-01-07', appointments: [placed] }]);
+      }
+
+      for (const copies of [
+        [alike, placed],
+        [placed, alike],
+      ]) {
+        expect(agendaOf(copies, WEEK)).toEqual([{ day: '2027-01-07', appointments: [alike] }]);
+      }
+    });
   });
 });

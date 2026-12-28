@@ -11,6 +11,7 @@ import {
 } from '@models';
 import { noticeRepository } from '@repositories';
 import { NoticeService, calendarService, departureService, placeService, reportService } from '@services';
+import { SURGERY_ADDRESS, THEATRE_ADDRESS } from '../mocks/departure.mock.ts';
 import { NOTICE_KEYS, PHONE } from '../mocks/notice.mock.ts';
 import { TOWN } from '../mocks/place.mock.ts';
 import { appointment, sampleReport, wholeDay } from '../support/sample-report.ts';
@@ -24,7 +25,7 @@ describe('Given the notice service', () => {
     time: '07:00',
     departures: false,
     sentDay: '2027-01-03',
-    toldStart: null,
+    told: [],
   };
 
   /** Makes the browsers the ones given. */
@@ -257,7 +258,14 @@ describe('Given the notice service', () => {
   });
 
   describe('When it is nearly time to leave', () => {
-    const dinner = { ...appointment('Cena', 20.5), departure: { at: at(20), minutes: 24 } } as Appointment;
+    const dinner = {
+      ...appointment('Cena', 20.5),
+      where: SURGERY_ADDRESS,
+      departure: { at: at(20), minutes: 24 },
+    } as Appointment;
+    /** What each is remembered by, once it has been told: the dinner, and one of the morning. */
+    const dinnerKey = `${at(20.5).toISOString()} ${SURGERY_ADDRESS}`;
+    const goneKey = `${at(9).toISOString()} ${THEATRE_ADDRESS}`;
 
     /** Writes the appointments in the agenda, each with when to leave for it if somebody knows. */
     const agenda = (...appointments: Appointment[]): void => {
@@ -305,33 +313,42 @@ describe('Given the notice service', () => {
         lastsMs: 25 * CONSTANTS.MINUTE_MS,
         urgency: 'high',
       });
-      expect(noticeRepository.markTold).toHaveBeenCalledExactlyOnceWith(PHONE.endpoint, at(20.5));
+      expect(noticeRepository.markTold).toHaveBeenCalledExactlyOnceWith(PHONE.endpoint, [dinnerKey]);
     });
 
-    it('Then each appointment is told once, and the next one after it', async () => {
+    it.each([
+      ['begins after it', 20.75],
+      ['begins with it', 20.5],
+      ['begins before it', 20.25],
+    ])('Then each appointment is told once, and so is another one that %s', async (_case, start) => {
       expect.assertions(1);
-      const show = { ...appointment('Spettacolo', 20.75), departure: { at: at(20), minutes: 10 } } as Appointment;
+      const show = {
+        ...appointment('Spettacolo', start),
+        where: THEATRE_ADDRESS,
+        departure: { at: at(20), minutes: 5 },
+      } as Appointment;
+      const showKey = `${at(start).toISOString()} ${THEATRE_ADDRESS}`;
       agenda(dinner, show);
-      const phones = [null, at(20.5), at(20.75)].map((toldStart, index) => ({
+      const phones = [[], [goneKey, dinnerKey], [dinnerKey, showKey]].map((told, index) => ({
         endpoint: `https://web.push.apple.com/${index}`,
         time: null,
         departures: true,
-        toldStart,
+        told,
       }));
       browsers(...phones);
 
       await service.sendDue(at(20));
 
       expect(vi.mocked(noticeRepository.markTold).mock.calls).toEqual([
-        ['https://web.push.apple.com/0', at(20.5)],
-        ['https://web.push.apple.com/1', at(20.75)],
+        ['https://web.push.apple.com/0', [dinnerKey]],
+        ['https://web.push.apple.com/1', [dinnerKey, showKey]],
       ]);
     });
 
     it.each([
       ['a whole day', wholeDay('Ferie')],
       ['one nobody knows how to get to', appointment('Telefonata', 20.5)],
-      ['one that has begun', { ...appointment('Vicino', 20), departure: { at: at(19.9), minutes: 1 } } as Appointment],
+      ['one that has begun', { ...dinner, start: at(20), departure: { at: at(19.9), minutes: 1 } } as Appointment],
     ])('Then there is nothing to say of %s', async (_case, one) => {
       expect.assertions(1);
       agenda(one);
@@ -355,15 +372,15 @@ describe('Given the notice service', () => {
 
     it('Then one that did not leave is taken back, to be tried again', async () => {
       expect.assertions(2);
-      browsers({ time: null, departures: true, toldStart: at(9) });
+      browsers({ time: null, departures: true, told: [goneKey] });
       vi.mocked(webPushIntegration.send).mockRejectedValueOnce(new ServiceUnavailableError('No answer'));
       const warn = vi.spyOn(logger, 'warn');
 
       await service.sendDue(at(20));
 
       expect(vi.mocked(noticeRepository.markTold).mock.calls).toEqual([
-        [PHONE.endpoint, at(20.5)],
-        [PHONE.endpoint, at(9)],
+        [PHONE.endpoint, [dinnerKey]],
+        [PHONE.endpoint, [goneKey]],
       ]);
       expect(warn).toHaveBeenCalledExactlyOnceWith('A notice did not leave', { reason: 'No answer' });
     });

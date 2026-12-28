@@ -1,5 +1,5 @@
 import { CONSTANTS } from '@constants';
-import { addDays, dayAt, departureNotice, logger, morningNotice, timeAt, welcomeNotice } from '@helpers';
+import { addDays, dayAt, departureNotice, errandKeyOf, logger, morningNotice, timeAt, welcomeNotice } from '@helpers';
 import { webPushIntegration } from '@integrations';
 import {
   BadRequestError,
@@ -115,16 +115,19 @@ export class NoticeService {
     const today = dayAt(now, timeZone);
     const agenda = await calendarService.agenda({ from: today, to: addDays(today, 2), timeZone });
     const appointments = departureService.on(agenda, place).flatMap(day => day.appointments);
-    const due = appointments.flatMap(one =>
-      !one.allDay && one.start > now && one.departure && this.isNearly(one.departure, now)
-        ? [{ title: one.title, start: one.start, departure: one.departure }]
-        : [],
-    );
-    for (const { endpoint, p256dh, auth, toldStart } of wanting) {
-      const next = due.find(({ start }) => toldStart === null || start > toldStart);
+    const due = appointments.flatMap(one => {
+      const key = errandKeyOf(one);
+      if (one.allDay || key === undefined || one.start <= now) return [];
+      const { title, start, departure } = one;
+      return departure && this.isNearly(departure, now) ? [{ key, title, start, departure }] : [];
+    });
+    for (const { endpoint, p256dh, auth, told } of wanting) {
+      const next = due.find(({ key }) => !told.includes(key));
       if (next === undefined) continue;
+      // Each begins with its hour: the ones gone by are not told again, so they are not remembered either.
+      const ahead = told.filter(key => key > now.toISOString());
       const mark = async (isSent: boolean): Promise<boolean> =>
-        noticeRepository.markTold(endpoint, isSent ? next.start : toldStart);
+        noticeRepository.markTold(endpoint, isSent ? [...ahead, next.key] : told);
       await this.sendOnce({ endpoint, p256dh, auth }, departureNotice(next, now, timeZone), mark, {
         lastsMs: next.departure.at.getTime() + CONSTANTS.DEPARTURES.NOTICE_LATE_MS - now.getTime(),
         urgency: 'high',

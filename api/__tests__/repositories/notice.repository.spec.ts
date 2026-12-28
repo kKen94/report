@@ -4,14 +4,13 @@ import { deps, initDeps } from '@deps';
 import type { Deps, NoticeSubscription } from '@models';
 import { NoticeRepository } from '@repositories';
 import { PHONE } from '../mocks/notice.mock.ts';
-import { at } from '../support/sample-weather.ts';
 import { type TestDatabase, createTestDatabase } from '../support/test-database.ts';
 
 // On a real Postgres: what matters here is that there is one pair of keys forever, and that each notice goes once.
 describe('Given the browsers that want the notices', () => {
   const repository = new NoticeRepository();
   const phone = { ...PHONE, time: '07:30', departures: false, sentDay: null };
-  const kept: NoticeSubscription = { ...phone, toldStart: null };
+  const kept: NoticeSubscription = { ...phone, told: [] };
   let bound: Deps;
   let testDatabase: TestDatabase;
 
@@ -71,7 +70,7 @@ describe('Given the browsers that want the notices', () => {
 
       await repository.save(phone);
 
-      await expect(repository.markTold(phone.endpoint, at(9))).resolves.toBe(true);
+      await expect(repository.markTold(phone.endpoint, ['nine'])).resolves.toBe(true);
 
       await repository.save({ ...phone, time: null, departures: true });
 
@@ -79,7 +78,7 @@ describe('Given the browsers that want the notices', () => {
         ...kept,
         time: null,
         departures: true,
-        toldStart: at(9),
+        told: ['nine'],
       });
       await expect(repository.find('https://web.push.apple.com/nobody')).resolves.toBeUndefined();
     });
@@ -92,7 +91,7 @@ describe('Given the browsers that want the notices', () => {
       await repository.remove(phone.endpoint);
       await repository.remove(phone.endpoint);
 
-      await expect(repository.list()).resolves.toEqual([{ ...tablet, toldStart: null }]);
+      await expect(repository.list()).resolves.toEqual([{ ...tablet, told: [] }]);
     });
   });
 
@@ -114,13 +113,13 @@ describe('Given the browsers that want the notices', () => {
       expect.assertions(5);
       await repository.save(phone);
 
-      const claims = await Promise.all([1, 2, 3].map(async () => repository.markTold(phone.endpoint, at(9))));
+      const claims = await Promise.all([1, 2, 3].map(async () => repository.markTold(phone.endpoint, ['nine'])));
 
       expect(claims.filter(Boolean)).toHaveLength(1);
-      await expect(repository.markTold(phone.endpoint, null)).resolves.toBe(true);
-      await expect(repository.markTold(phone.endpoint, null)).resolves.toBe(false);
-      await expect(repository.markTold(phone.endpoint, at(9))).resolves.toBe(true);
-      await expect(repository.markTold('https://web.push.apple.com/nobody', at(9))).resolves.toBe(false);
+      await expect(repository.markTold(phone.endpoint, [])).resolves.toBe(true);
+      await expect(repository.markTold(phone.endpoint, [])).resolves.toBe(false);
+      await expect(repository.markTold(phone.endpoint, ['nine', 'ten'])).resolves.toBe(true);
+      await expect(repository.markTold('https://web.push.apple.com/nobody', ['nine'])).resolves.toBe(false);
     });
   });
 });

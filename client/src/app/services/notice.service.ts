@@ -1,10 +1,10 @@
 import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { SwPush } from '@angular/service-worker';
-import { catchError, firstValueFrom, from, of, timeout } from 'rxjs';
+import { catchError, firstValueFrom, from, of, startWith, switchMap, timeout } from 'rxjs';
 import { NoticeController } from '@api';
 import { CONSTANTS } from '@constants';
-import { keptNoticeOf, loadProblemOf } from '@helpers';
+import { keptNoticeOf, loadProblemOf, writtenElsewhere } from '@helpers';
 import type { KeptNotice, NoticeOffer, NoticeProblem, NoticeState, NoticeWishes } from '@models';
 
 /**
@@ -15,11 +15,19 @@ import type { KeptNotice, NoticeOffer, NoticeProblem, NoticeState, NoticeWishes 
 export class NoticeService {
   private readonly api = inject(NoticeController);
   private readonly push = inject(SwPush);
-  private readonly window = inject(DOCUMENT).defaultView;
+  private readonly document = inject(DOCUMENT);
+  private readonly window = this.document.defaultView;
   private readonly options = { timeout: CONSTANTS.REQUEST_TIMEOUT_MS };
   private readonly isSupported = this.push.isEnabled && this.window !== null && 'PushManager' in this.window;
+  private readonly elsewhere$ = writtenElsewhere(this.document, CONSTANTS.NOTICE_STORAGE_KEY);
+  /** The address the browser gives, read again when another tab has asked for the notices: the first ones make it. */
   private readonly subscription = toSignal(
-    this.isSupported ? this.push.subscription.pipe(catchError(() => of(null))) : of(null),
+    this.isSupported
+      ? this.elsewhere$.pipe(
+          startWith(undefined),
+          switchMap(() => this.push.subscription.pipe(catchError(() => of(null)))),
+        )
+      : of(null),
     { initialValue: null },
   );
   private readonly permission = signal(this.readPermission());
@@ -42,14 +50,18 @@ export class NoticeService {
   /** Whether there is one that says when to leave: until the api says so, only where it has been asked for. */
   readonly hasDepartures = computed(() => this.offer()?.departures ?? this.wishes().departures);
 
+  constructor() {
+    this.elsewhere$.pipe(takeUntilDestroyed()).subscribe(() => this.asked.set(this.saved()));
+  }
+
   /**
    * Gets ready to ask, when the person opens the settings or comes back to them: in the meantime the notices may have
-   * been blocked, or allowed again. The browser shows its question only right after a tap: with the api's key at hand
-   * nothing has to be waited for in between.
+   * been blocked, or allowed again, and the server may have learnt when to leave. The browser shows its question only
+   * right after a tap: with the api's key at hand nothing has to be waited for in between.
    */
   async prepare(): Promise<void> {
     this.permission.set(this.readPermission());
-    if (!this.isSupported || this.offer() !== undefined) return;
+    if (!this.isSupported) return;
     try {
       await this.readOffer();
     } catch {
