@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { CONSTANTS } from '@constants';
-import { readCalendarAddresses, readDepartureSettings, readMcpToken, readNewsSites } from '@helpers';
+import { readCalendarAddresses, readDepartureSettings, readMcpToken, readNewsSettings } from '@helpers';
 
 /**
  * The variables the api reads. All of them are required, but for the files of the MCP token, of the calendars, of the
@@ -27,8 +27,9 @@ export const environmentSchema = z
     // The file with the calendars' secret addresses, one per line, read here, once, like the token's. An empty one is a
     // report without calendars.
     REPORT_CALENDARS_FILE: z.string().trim().min(1).transform(readCalendarAddresses).optional(),
-    // The file with the sites the news come from, one per line, read here, once. An empty one is a report without news.
-    REPORT_NEWS_FILE: z.string().trim().min(1).transform(readNewsSites).optional(),
+    // The file with the sites the news come from, one per line, and the words to leave out, read here, once. An empty one
+    // is a report without news.
+    REPORT_NEWS_FILE: z.string().trim().min(1).transform(readNewsSettings).optional(),
     // The file with TomTom's key and the address one leaves from, read here, once. An empty one is a report that does not
     // say when to leave, and an api that asks TomTom nothing.
     REPORT_DEPARTURES_FILE: z.string().trim().min(1).transform(readDepartureSettings).optional(),

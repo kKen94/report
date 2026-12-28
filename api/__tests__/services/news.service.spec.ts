@@ -21,8 +21,13 @@ describe('Given the news service', () => {
   let bound: Deps;
 
   /** Writes the sites to read. */
-  const reading = (...newsSites: NewsSite[]): void => {
-    initDeps({ ...bound, environment: { ...bound.environment, newsSites } });
+  const reading = (...sites: NewsSite[]): void => {
+    initDeps({ ...bound, environment: { ...bound.environment, news: { sites, unwanted: [] } } });
+  };
+
+  /** Writes the same two sites, and what is not wanted of them. */
+  const leavingOut = (...unwanted: string[]): void => {
+    initDeps({ ...bound, environment: { ...bound.environment, news: { sites: [CINEMA, BOOKS], unwanted } } });
   };
 
   /** The news that were kept, each time. */
@@ -216,7 +221,17 @@ describe('Given the news service', () => {
       expect(vi.mocked(newsRepository.has).mock.calls.map(([asked]) => asked)).toEqual([day]);
     });
 
-    it('Then the ones that are there are not gathered again, unless the sites are others', async () => {
+    it('Then what the person does not care about is not there, neither for the rules nor for the assistant', async () => {
+      expect.assertions(2);
+      leavingOut(FILM.title);
+
+      await service.refresh('Europe/Rome', at(6.5));
+
+      expect(kept()[0]?.stories).toEqual([BOOK]);
+      expect(kept()[0]?.chosen.map(({ id }) => id)).toEqual([BOOK.id]);
+    });
+
+    it('Then the ones that are there are not gathered again, unless the sites are others, or the words', async () => {
       expect.assertions(4);
       vi.mocked(newsRepository.has).mockResolvedValue(true);
 
@@ -225,10 +240,12 @@ describe('Given the news service', () => {
 
       reading(BOOKS, CINEMA);
       await service.refresh('Europe/Rome', at(9));
-      const [first, second] = vi.mocked(newsRepository.has).mock.calls.map(([, sites]) => sites);
+      leavingOut('scherma');
+      await service.refresh('Europe/Rome', at(9));
+      const digests = vi.mocked(newsRepository.has).mock.calls.map(([, sites]) => sites);
 
-      expect(first).toMatch(/^[\da-f]{64}$/);
-      expect(second).not.toBe(first);
+      expect(digests[0]).toMatch(/^[\da-f]{64}$/);
+      expect(new Set(digests).size).toBe(3);
     });
 
     it('Then a site that does not answer is left out, and the log says which', async () => {

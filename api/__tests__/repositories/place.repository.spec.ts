@@ -1,9 +1,9 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { places } from '@db';
+import { forecasts as forecastTable, places } from '@db';
 import { deps, initDeps } from '@deps';
 import type { Deps } from '@models';
 import { ForecastRepository, PlaceRepository } from '@repositories';
-import { ISLAND, TOWN } from '../mocks/place.mock.ts';
+import { HERE, ISLAND, TOWN } from '../mocks/place.mock.ts';
 import { at, sampleForecast } from '../support/sample-weather.ts';
 import { type TestDatabase, createTestDatabase } from '../support/test-database.ts';
 
@@ -23,6 +23,7 @@ describe('Given the places that were chosen', () => {
   beforeEach(async () => {
     initDeps({ ...bound, database: testDatabase.database });
     await testDatabase.database.delete(places);
+    await testDatabase.database.delete(forecastTable);
   });
 
   afterEach(() => {
@@ -58,6 +59,39 @@ describe('Given the places that were chosen', () => {
       await repository.choose({ ...TOWN, name: 'Borgo Nuovo' }, at(3));
 
       await expect(repository.list(5)).resolves.toEqual([{ ...TOWN, name: 'Borgo Nuovo' }, city]);
+    });
+  });
+
+  describe('When the report is for the point a device is at', () => {
+    const next = { ...HERE, id: HERE.id - 9, longitude: 11.29 };
+
+    beforeEach(async () => {
+      await repository.choose(TOWN, at(1));
+      await forecasts.save(TOWN.id, { readAt: at(1), forecast: sampleForecast() });
+      await repository.choose(HERE, at(2));
+      await forecasts.save(HERE.id, { readAt: at(2), forecast: sampleForecast() });
+    });
+
+    it.each([
+      ['another point', next, [next, TOWN]],
+      ['a town', city, [city, TOWN]],
+    ])('Then with %s it goes away, and so does its forecast', async (_case, place, left) => {
+      expect.assertions(3);
+
+      await repository.choose(place, at(3));
+
+      await expect(repository.list(5)).resolves.toEqual(left);
+      await expect(forecasts.find(HERE.id)).resolves.toBeNull();
+      await expect(forecasts.find(TOWN.id)).resolves.not.toBeNull();
+    });
+
+    it('Then the same point keeps its forecast, and can get its name', async () => {
+      expect.assertions(2);
+
+      await repository.choose({ ...HERE, name: 'Borgo Basso' }, at(3));
+
+      await expect(repository.list(5)).resolves.toEqual([{ ...HERE, name: 'Borgo Basso' }, TOWN]);
+      await expect(forecasts.find(HERE.id)).resolves.not.toBeNull();
     });
   });
 

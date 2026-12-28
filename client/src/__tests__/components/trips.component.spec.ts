@@ -83,7 +83,7 @@ describe('Given the page of the trips', () => {
     ]);
     expect(textsOf(page, 'report-weather-source')).toEqual(['Aggiornato alle 9:45 da Open-Meteo.com']);
     expect(textsOf(page, '[data-automation=hint]')).toEqual([
-      'Quando arrivi scegli Isola nelle impostazioni: le ore diventano quelle di là.',
+      'Quando arrivi dimmi dove sei, nelle impostazioni: le ore diventano quelle di là.',
     ]);
   });
 

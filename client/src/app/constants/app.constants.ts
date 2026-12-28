@@ -9,6 +9,7 @@ import type {
   NoticeState,
   NoticeWishes,
   Parcel,
+  PositionProblem,
   Sky,
   ThemeOption,
   Tint,
@@ -39,6 +40,8 @@ export const CONSTANTS = {
   REPORT_STORAGE_KEY: 'report.last',
   /** Where the browser keeps which stories of the news have been read. */
   READ_STORAGE_KEY: 'report.read',
+  /** Where the browser keeps that the report goes where this device is. */
+  FOLLOW_STORAGE_KEY: 'report.follow',
   /** Where the browser keeps the time it asked the morning notice for, and the address it gave. */
   NOTICE_STORAGE_KEY: 'report.notice',
   /** What arrives where nothing was asked for. */
@@ -77,6 +80,24 @@ export const CONSTANTS = {
   SEARCH_WAIT_MS: 300,
   /** The letters a search needs: the api refuses fewer. */
   SEARCH_LETTERS: 2,
+  POSITION: {
+    /** How often a device that is followed says where it is, while the app is in view, in milliseconds. */
+    AGAIN_MS: 10 * 60_000,
+    /** How old the point it knows already may be, and how long it may look for another, in milliseconds. */
+    ASKED: { maximumAge: 60_000, timeout: 15_000 } satisfies PositionOptions,
+    /** How long the app waits for it in all, in milliseconds: the first time there is a question to answer. */
+    LIMIT_MS: 60_000,
+    /** Why it is not known. */
+    TEXTS: {
+      blocked:
+        'Mi serve il permesso per la posizione. Se non te lo chiede più, riattivalo nelle impostazioni del telefono o del browser.',
+      'not-found': 'Non trovo la tua posizione: riprova tra poco, o cerca la città.',
+    } satisfies Record<Exclude<PositionProblem, LoadProblem>, string>,
+  },
+  /** How long a degree of a meridian is, in kilometres. */
+  DEGREE_KM: 111.2,
+  /** Two places nearer than this, in kilometres, have the same light: a few minutes of sun apart, at most. */
+  SAME_LIGHT_KM: 50,
   /** How long the hour shown by dragging the day line stays, once it is let go, in milliseconds. */
   PEEK_MS: 1_400,
   /** The time the morning notice is proposed at. */
@@ -253,19 +274,46 @@ export const CONSTANTS = {
     NOTHING_WHY:
       'Nei siti che hanno risposto non c’è niente dell’ultimo giorno. Li guardo tutti ogni mattina, dopo le 6.',
     /** How they are chosen without an assistant (choiceOf in the api). */
-    RULE: 'Per ora con una regola: la più nuova di ogni argomento, a turno, cinque al massimo. Quando in casa ci sarà un’AI, sceglierà quelle che ti interessano.',
+    RULE: 'Per ora con una regola: la più nuova di ogni argomento, a turno, dodici al massimo. Quando in casa ci sarà un’AI, sceglierà quelle che ti interessano.',
     /** How fast a person reads. */
     WORDS_A_MINUTE: 200,
     /** How many of the stories read the browser remembers: many more than a day has. */
     READ_KEPT: 60,
   },
-  /** The lines of the newspaper drawn for the news, one for each story: where each starts, and how long it is. */
-  PAPER_LINES: [
-    { x: 70, y: 72, width: 78 },
-    { x: 70, y: 88.5, width: 58 },
-    { x: 70, y: 105, width: 70 },
-    { x: 14, y: 123, width: 134 },
-    { x: 14, y: 139, width: 96 },
+  /**
+   * The newspapers drawn for the news, with few stories and with many: how tall the picture is, how thick the lines are,
+   * and where each one starts and how long it is. There is one for each story.
+   */
+  PAPERS: [
+    {
+      picture: 42,
+      thickness: 9,
+      lines: [
+        { x: 70, y: 72, width: 78 },
+        { x: 70, y: 88.5, width: 58 },
+        { x: 70, y: 105, width: 70 },
+        { x: 14, y: 123, width: 134 },
+        { x: 14, y: 139, width: 96 },
+      ],
+    },
+    {
+      picture: 36,
+      thickness: 6,
+      lines: [
+        { x: 70, y: 72, width: 78 },
+        { x: 70, y: 82, width: 70 },
+        { x: 70, y: 92, width: 76 },
+        { x: 70, y: 102, width: 52 },
+        { x: 14, y: 112, width: 62 },
+        { x: 86, y: 112, width: 62 },
+        { x: 14, y: 122, width: 56 },
+        { x: 86, y: 122, width: 60 },
+        { x: 14, y: 132, width: 62 },
+        { x: 86, y: 132, width: 50 },
+        { x: 14, y: 142, width: 44 },
+        { x: 86, y: 142, width: 34 },
+      ],
+    },
   ],
   /** From how many days before the last one to cancel a stay it goes on the tile of the trips. */
   CANCEL_NOTICE_DAYS: 2,
@@ -275,6 +323,8 @@ export const CONSTANTS = {
   SUNS_OF_A_DAY: [-1, 0, 1],
   /** What the page of the trips says when there is none. */
   NO_TRIP: { lead: 'Nessun viaggio in vista.', rest: 'Raccontane uno all’assistente.' },
+  /** What it says when a trip has begun, and the report is still where the clocks are others. */
+  ARRIVAL_HINT: 'Quando arrivi dimmi dove sei, nelle impostazioni: le ore diventano quelle di là.',
   /** The stars over the horizon drawn for the trips, by night. */
   HORIZON_STARS: [
     { x: 58, y: 84, radius: 2 },

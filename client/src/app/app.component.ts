@@ -3,7 +3,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { BackLinkComponent, IconComponent, SettingsComponent, TabBarComponent } from '@components';
 import { CONSTANTS } from '@constants';
 import type { NavLink } from '@models';
-import { ReleaseService, ReportService } from '@services';
+import { PlaceService, ReleaseService, ReportService } from '@services';
 
 /**
  * The shell around every page: the header, with the name of the page on a phone and the sections on a wide screen; the
@@ -41,6 +41,7 @@ export class AppComponent {
 
   constructor() {
     this.reports.keepFresh();
+    inject(PlaceService).keepUp();
   }
 
   /** Brings the app and the report up to date as soon as the person comes back. */

@@ -5,7 +5,7 @@ import { createApp } from '@app';
 import { openMeteoIntegration } from '@integrations';
 import { ServiceUnavailableError } from '@models';
 import { placeService, reportService } from '@services';
-import { TOWN } from '../mocks/place.mock.ts';
+import { POSITION, TOWN } from '../mocks/place.mock.ts';
 import { closeServer, listenOnLoopback } from '../support/loopback-server.ts';
 import { sampleReport } from '../support/sample-report.ts';
 
@@ -102,6 +102,49 @@ describe('Given the routes of the places', () => {
 
       expect(response.status).toBe(400);
       expect(placeService.choose).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('When PUT /api/places/here', () => {
+    it('Then the report goes to that point, and is the answer', async () => {
+      expect.assertions(4);
+      const follow = vi.spyOn(placeService, 'follow').mockResolvedValue();
+      const write = vi.spyOn(reportService, 'write').mockResolvedValue(sampleReport());
+
+      const response = await request(server).put('/api/places/here').send(POSITION);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject({ place: TOWN, writtenAt: '2027-01-04T06:00:00.000Z' });
+      expect(follow).toHaveBeenCalledExactlyOnceWith(POSITION);
+      expect(follow.mock.invocationCallOrder[0]).toBeLessThan(write.mock.invocationCallOrder[0] ?? 0);
+    });
+
+    it.each([
+      ['no body', undefined],
+      ['half a point', { latitude: 43.8 }],
+      ['a point off the map', { latitude: 43.8, longitude: 181 }],
+      ['a number written as a text', { latitude: '43.8', longitude: 11.25 }],
+      ['a field that does not exist', { ...POSITION, accuracy: 35 }],
+    ])('Then %s is a 400, and nothing changes', async (_case, body) => {
+      expect.assertions(2);
+      const follow = vi.spyOn(placeService, 'follow');
+
+      const response = await request(server).put('/api/places/here').send(body);
+
+      expect(response.status).toBe(400);
+      expect(follow).not.toHaveBeenCalled();
+    });
+
+    it('Then it is a 503 when nobody says which hour it is there', async () => {
+      expect.assertions(2);
+      vi.spyOn(placeService, 'follow').mockRejectedValue(
+        new ServiceUnavailableError('Open-Meteo does not answer (TimeoutError)'),
+      );
+
+      const response = await request(server).put('/api/places/here').send(POSITION);
+
+      expect(response.status).toBe(503);
+      expect(response.body).toMatchObject({ name: 'ServiceUnavailableError' });
     });
   });
 });

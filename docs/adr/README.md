@@ -32,6 +32,8 @@ consequences. It avoids reopening, or silently undoing, a choice whose reason ha
 | [0018](0018-what-there-is-to-eat-stays-in-menu.md)            | What there is to eat stays in menu                             | accepted, 2026-12-28 |
 | [0019](0019-a-strong-wind-is-told-by-its-gusts.md)            | A strong wind is told by its gusts                             | accepted, 2026-12-28 |
 | [0020](0020-what-an-ai-does-waits-for-one-at-home.md)         | What an AI does waits for one at home                          | accepted, 2026-12-28 |
+| [0021](0021-the-place-follows-the-phone.md)                   | The place follows the phone, for who wants it                  | accepted, 2026-12-28 |
+| [0022](0022-more-news-and-words-to-leave-out.md)              | Twelve news at most, and words to leave out                    | accepted, 2026-12-28 |
 
 The map of the modules, their dependencies and the folders are in [architecture](../architecture.md).
 

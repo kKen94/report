@@ -14,7 +14,7 @@ import {
   unsentAfter,
   writtenElsewhere,
 } from '@helpers';
-import { ApiError, type KeptReport, type LoadProblem, type Place, type ReportAnswer } from '@models';
+import { ApiError, type KeptReport, type LoadProblem, type Place, type Position, type ReportAnswer } from '@models';
 import { ClockService } from './clock.service';
 
 /**
@@ -114,6 +114,16 @@ export class ReportService {
    */
   choosePlace(place: Place): Promise<LoadProblem | undefined> {
     return this.ask(() => this.places.choose(place, this.options));
+  }
+
+  /**
+   * Moves the report to where the person's device is, if it is not there already.
+   *
+   * @param position - the point.
+   * @returns why it did not get through, or nothing when it did.
+   */
+  follow(position: Position): Promise<LoadProblem | undefined> {
+    return this.ask(() => this.places.follow(position, this.options));
   }
 
   /**

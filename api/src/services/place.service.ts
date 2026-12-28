@@ -1,6 +1,7 @@
 import { CONSTANTS } from '@constants';
-import { openMeteoIntegration } from '@integrations';
-import type { Place } from '@models';
+import { coarsePointOf, kilometresBetween, logger, pointIdOf } from '@helpers';
+import { openMeteoIntegration, photonIntegration } from '@integrations';
+import type { MapPoint, Place } from '@models';
 import { placeRepository } from '@repositories';
 import { weatherService } from './weather.service.ts';
 
@@ -44,6 +45,38 @@ export class PlaceService {
   async choose(place: Place, now = new Date()): Promise<void> {
     await placeRepository.choose(place, now);
     await weatherService.refresh(place, now);
+  }
+
+  /**
+   * Writes the report for the point the person's device is at, when it is not the one it is for already: their device
+   * says it again and again, and most times they have not moved.
+   *
+   * @param position - the point. Only about where it is gets kept, and goes outside.
+   * @param now - the moment it was there.
+   * @throws ServiceUnavailableError when nobody says which hour it is there: the report stays where it was.
+   */
+  async follow(position: MapPoint, now = new Date()): Promise<void> {
+    const { NAME, STILL_KM } = CONSTANTS.PLACES.HERE;
+    const point = coarsePointOf(position);
+    const { current } = await this.list();
+    const isStill = current !== null && current.id < 0 && kilometresBetween(current, point) < STILL_KM;
+    // One that nobody could name yet is worth asking about again.
+    if (isStill && current.name !== NAME) return;
+    const [timeZone, name] = await Promise.all([openMeteoIntegration.timeZone(point), this.nameAt(point)]);
+    await this.choose({ id: pointIdOf(point), name: name ?? NAME, area: null, ...point, timeZone }, now);
+  }
+
+  /**
+   * @param point - a point.
+   * @returns what the place it is in is called; `null` when nobody says, and the weather there is good all the same.
+   */
+  private async nameAt(point: MapPoint): Promise<string | null> {
+    try {
+      return await photonIntegration.nameAt(point);
+    } catch (error: unknown) {
+      logger.warn('The name of the place was not read', { reason: (error as Error).message });
+      return null;
+    }
   }
 }
 

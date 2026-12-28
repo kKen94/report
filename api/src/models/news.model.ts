@@ -6,6 +6,14 @@ export interface NewsSite {
   address: string;
 }
 
+/** What the person writes about the news. */
+export interface NewsSettings {
+  /** The sites to read. */
+  sites: NewsSite[];
+  /** What they do not care about: a story with a word that begins with one of these is left out. */
+  unwanted: string[];
+}
+
 /** A story, as its site gives it. */
 export interface Story {
   /** Made from its address, so the same story has the same one whatever day it is read. */
@@ -37,7 +45,7 @@ export interface NewsDay {
   /** The day, as `YYYY-MM-DD`, there where the person is. */
   day: string;
   gatheredAt: Date;
-  /** A digest of the sites they come from: with others, the day is gathered again. */
+  /** A digest of what the person has written about the news: when it is something else, the day is gathered again. */
   sites: string;
   /** Every story there was, the newest first. */
   stories: Story[];

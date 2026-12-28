@@ -1,8 +1,11 @@
 import { IsInt, IsNumber, IsOptional, IsString, IsTimeZone, Max, MaxLength, Min, MinLength } from 'class-validator';
 
-/** A place on the map, as Open-Meteo's search gives it: the report is written for one of them. */
+/** A place on the map the report is written for: one that Open-Meteo's search gave, or where the person's device is. */
 export class PlaceDto {
-  /** Its number in GeoNames, the list the search reads: the same place always has the same one. */
+  /**
+   * Its number in GeoNames, the list the search reads: the same place always has the same one. Where the person's device
+   * is has no number there, and has one below zero here.
+   */
   @IsInt()
   id!: number;
 

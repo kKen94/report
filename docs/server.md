@@ -52,7 +52,9 @@ what Docker can.
 5. `news`, the sites the news come from, one per line, which that same user reads too:
    `(umask 077 && nano news) && sudo chown 1000:1000 news`. A line is what the site is about, in words of your own, and
    then the address of the site or of its feed, `Cinema https://<site>`. The app picks the stories of different topics
-   in turn, in the order of the file. An empty file is a report without news.
+   in turn, in the order of the file. A line that begins with `-` has the words of what you do not care about, with a
+   comma between them, such as `- scherma, gossip`: a story with a word that begins so is left out. An empty file is a
+   report without news.
 6. `departures`, what it takes to say when to leave for an appointment, by car, which that same user reads too:
    `(umask 077 && nano departures) && sudo chown 1000:1000 departures`. On the first line a key of
    [TomTom](https://developer.tomtom.com/), which is free and asks for no payment card; on the second the address you
@@ -117,8 +119,9 @@ of the last 3 first days of the month, plus the last 5 taken before a release.
 
 ## The reverse proxy and the assistant
 
-The reverse proxy sends every path through the login. With an assistant, `/mcp` alone goes to the app without it,
-because the assistant sends the token instead; without one there is no reason to open that door.
+The reverse proxy sends every path through the login. If it adds a `Permissions-Policy` of its own, that one has to
+leave `geolocation` to the app, or no phone can say where it is. With an assistant, `/mcp` alone goes to the app without
+it, because the assistant sends the token instead; without one there is no reason to open that door.
 
 Any program that speaks [MCP](https://modelcontextprotocol.io) can be the assistant, one that runs at home too: it needs
 the public address followed by `/mcp`, and the request header `authorization` set to `Bearer <token>`. In claude.ai that
@@ -149,7 +152,8 @@ that publishes `127.0.0.1:3000:3000`. `docker compose down --volumes` removes th
 - **The app exits with "Line … of the calendars' file … must be an address that begins with https://":** that line is
   something else. The message does not show it, because it may hold a secret.
 - **The app exits with "Line … of the news sites' file …":** on that line the address is not the last word, does not
-  begin with `https://`, or has nothing before it.
+  begin with `https://`, or has nothing before it. On one that begins with `-`, there is no word before or after a
+  comma.
 - **The app exits with "The departures' file … must hold two lines":** it holds something else than a key and, on the
   next line, an address of more than a word.
 - **No appointment says when to leave:** the app's log says at the start whether TomTom is asked, then when it does not

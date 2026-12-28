@@ -15,11 +15,12 @@ What you see in the pictures is made up.
 
 ## How it works
 
-1. **Say where you are.** The weather, the sunrise and every hour in the app are the ones of that place. On a trip,
-   change the place, and the whole app follows.
+1. **Say where you are,** or let the phone say it. The weather, the sunrise and every hour in the app are the ones of
+   that place, on a trip too.
 2. **Give it your calendars.** It reads them, and never writes in them. With a free key of
    [TomTom](https://developer.tomtom.com/) it also says when to leave for an appointment, by car and with the traffic.
-3. **Write down the sites you read.** Every morning there are five stories at most, of different topics.
+3. **Write down the sites you read,** and the words of what you do not care about. Every morning there are twelve
+   stories at most, of different topics.
 4. **Read the sentence in the morning.** It comes as a notice, at the time you choose.
 5. **Give it an assistant, if you have one:** any program with an AI that speaks [MCP](https://modelcontextprotocol.io),
    one that runs at home too. Tell it what is due, such as “renew the identity card by 8 January”, and it becomes a
@@ -38,8 +39,8 @@ What you see in the pictures is made up.
   there, it rains in the app.
 - **It works without an AI.** What only an AI can do is optional, and until there is one each of its pages says
   [what it waits for](docs/adr/0020-what-an-ai-does-waits-for-one-at-home.md).
-- **The news end.** Five a day at most, from the sites you chose, with the minutes they take: «Cinque notizie, due
-  minuti». When you have read them, that is it until tomorrow.
+- **The news end.** Twelve a day at most, from the sites you chose, with the minutes they take: «Quattro notizie, un
+  minuto». When you have read them, that is it until tomorrow.
 - **It opens without a network,** with the last report, and says how old the weather is.
 - **It keeps itself up to date.** A new release reaches the server
   [by itself](docs/adr/0007-releases-reach-the-server.md), and an open app
@@ -57,6 +58,7 @@ What you see in the pictures is made up.
 | Piece                                                                                                           | State                                                                                        |
 | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | Oggi: the sentence, the line, the next hours with the rain and the wind, and the next days                      | works                                                                                        |
+| The place that follows the phone                                                                                | tried on a simulated iPhone, not on a real one yet                                           |
 | Agenda: the appointments of the week                                                                            | works                                                                                        |
 | When to leave for an appointment that has an address, from [TomTom](https://developer.tomtom.com/)              | tried on made-up answers, not with a true key yet                                            |
 | Notizie: a few stories a day, from the feeds of the sites you read, one topic after the other                   | works                                                                                        |
@@ -74,10 +76,12 @@ What you see in the pictures is made up.
 - **It runs on your server,** behind your own login. There is no analytics, and the app talks to that server alone.
 - **What leaves the server is little.** [Open-Meteo](https://open-meteo.com/) gets the coordinates of the town you chose
   and of your next trip, and the names you look for; in Italy and around it, as far as Zurich, Sarajevo and Tunis,
-  [Meteo-Hub](https://meteohub.agenziaitaliameteo.it/) gets a square of 50 km around the town; each calendar is asked
-  for at its own address; the notice goes through the maker of your browser, encrypted, so only your browser reads it;
-  and the sites of the news are asked for what they have, once a day, without a word on who asks. Only if you give the
-  app a key for it, TomTom gets the address you leave from and the ones of your next appointments, without their titles.
+  [Meteo-Hub](https://meteohub.agenziaitaliameteo.it/) gets a square of 50 km around the town. If you let the phone say
+  where it is, they get that point instead, to about a kilometre, and so does [Photon](https://photon.komoot.io/), which
+  knows what the place is called; the app keeps only the last one. Each calendar is asked for at its own address; the
+  notice goes through the maker of your browser, encrypted, so only your browser reads it; and the sites of the news are
+  asked for what they have, once a day, without a word on who asks. Only if you give the app a key for it, TomTom gets
+  the address you leave from and the ones of your next appointments, without their titles.
 - **An assistant, if you connect one, sees the deadlines, the trips, the parcels and the news,** and nothing else: not
   the appointments, nor where you are. What it sees goes where it runs.
 - **The code is public, the data is not.** What the app knows of you is in its database, and the secrets are in files on
@@ -109,7 +113,8 @@ the pieces are, and [docs/adr](docs/adr/README.md) the reasons behind each decis
 The code is under the [MIT](LICENSE) licence. The weather is by [Open-Meteo](https://open-meteo.com/), under
 [CC BY 4.0](https://open-meteo.com/en/licence) and free for uses that are not commercial, and the measures of the
 stations are gathered by [Meteo-Hub](https://meteohub.agenziaitaliameteo.it/) of Agenzia ItaliaMeteo, under
-[CC BY](https://dati.agenziaitaliameteo.it/dataset/osservazioni-idro-meteo-stazioni-al-suolo). The font is
-[Mona Sans](https://github.com/github/mona-sans), under the SIL Open Font License, and most of the icons are
-[Tabler Icons](https://github.com/tabler/tabler-icons), under MIT: the app carries their licences, and the ones of the
-packages it is made of, under `/licences`.
+[CC BY](https://dati.agenziaitaliameteo.it/dataset/osservazioni-idro-meteo-stazioni-al-suolo). The name of the place a
+phone is in is of [OpenStreetMap](https://www.openstreetmap.org/copyright), under the ODbL, read through
+[Photon](https://photon.komoot.io/). The font is [Mona Sans](https://github.com/github/mona-sans), under the SIL Open
+Font License, and most of the icons are [Tabler Icons](https://github.com/tabler/tabler-icons), under MIT: the app
+carries their licences, and the ones of the packages it is made of, under `/licences`.

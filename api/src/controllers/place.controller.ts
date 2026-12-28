@@ -1,4 +1,4 @@
-import { HttpErrorDto, PlaceDto, PlaceListDto, PlaceSearchDto, ReportDto } from 'dto';
+import { HttpErrorDto, PlaceDto, PlaceListDto, PlaceSearchDto, PositionDto, ReportDto } from 'dto';
 import { Body, Get, JsonController, Put, QueryParams } from 'routing-controllers';
 import { OpenAPI, ResponseSchema } from 'routing-controllers-openapi';
 import { toPlace, toPlaceListDto, toReportDto } from '@mappers';
@@ -40,6 +40,29 @@ export class PlaceController {
   @ResponseSchema(HttpErrorDto, { statusCode: 400, description: 'It is not a place, or its time zone does not exist.' })
   async choose(@Body() place: PlaceDto): Promise<ReportDto> {
     await placeService.choose(toPlace(place));
+    return toReportDto(await reportService.write());
+  }
+
+  /**
+   * @param position - the point the person's device is at.
+   * @returns the report, for that point.
+   */
+  @Put('/here')
+  @OpenAPI({
+    summary: 'Says at which point of the map the person is',
+    description:
+      'From now on the report is for that point, whose place has an `id` below zero and the name of the town, or `qui` ' +
+      'until somebody says it. The point is kept, and goes to Open-Meteo and to Photon, which knows the names, with an error ' +
+      'of about a kilometre. Within two kilometres of the last one nothing changes, so a device may say it often.',
+  })
+  @ResponseSchema(ReportDto, { description: 'The report, for that point.' })
+  @ResponseSchema(HttpErrorDto, { statusCode: 400, description: 'It is not a point of the map.' })
+  @ResponseSchema(HttpErrorDto, {
+    statusCode: 503,
+    description: 'Open-Meteo, which knows the hour there, does not answer: the report stays where it was.',
+  })
+  async follow(@Body() { latitude, longitude }: PositionDto): Promise<ReportDto> {
+    await placeService.follow({ latitude, longitude });
     return toReportDto(await reportService.write());
   }
 }

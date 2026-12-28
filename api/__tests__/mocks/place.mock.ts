@@ -1,4 +1,4 @@
-import type { Place } from '@models';
+import type { MapPoint, Place } from '@models';
 
 /** The zone of the made-up places. */
 export const ROME = 'Europe/Rome';
@@ -15,6 +15,19 @@ export const TOWN: Place = {
 
 /** Another place, next to it. */
 export const CITY: Place = { ...TOWN, id: 2, name: 'Città' };
+
+/** Where a device says it is, between them: to the metre, as only the device knows. */
+export const POSITION: MapPoint = { latitude: 43.794_61, longitude: 11.204_99 };
+
+/** That point as the report keeps it, to about a kilometre: its number is below zero. */
+export const HERE: Place = {
+  id: -481_676_500,
+  name: 'Borgo Alto',
+  area: null,
+  latitude: 43.79,
+  longitude: 11.2,
+  timeZone: ROME,
+};
 
 /** A made-up coast, far from them: its clocks are nine hours ahead of Rome's, in winter. */
 export const COAST: Place = {

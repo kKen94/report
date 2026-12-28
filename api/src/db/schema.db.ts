@@ -22,7 +22,7 @@ import type { Forecast, Parcel, Place, Stay, Story, StoryChoice } from '@models'
 
 /** The places somebody chose: the last one chosen is where the report is for. */
 export const places = snakeCase.table('places', {
-  /** Its number in GeoNames. */
+  /** Its number in GeoNames; one below zero for the point the person's device is at, while the report is for it. */
   id: integer().primaryKey(),
   name: text().notNull(),
   area: text(),
@@ -118,7 +118,7 @@ export const parcels = snakeCase.table('parcels', {
 export const news = snakeCase.table('news', {
   day: date({ mode: 'string' }).primaryKey(),
   gatheredAt: timestamp({ withTimezone: true }).notNull(),
-  /** A digest of the list of the sites: with another one the day is gathered again. */
+  /** A digest of the file of the sites, as it was read: with another one the day is gathered again. */
   sites: text().notNull(),
   stories: jsonb().$type<Story[]>().notNull(),
   chosen: jsonb().$type<StoryChoice[]>().notNull(),

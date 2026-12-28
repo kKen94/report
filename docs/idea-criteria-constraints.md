@@ -25,10 +25,11 @@ The decisions already made, written so that they can be checked. The other docum
 
 ### The place
 
-| Code | Criterion                                                                                                    |
-| ---- | ------------------------------------------------------------------------------------------------------------ |
-| P1   | Every hour, and which day is today, are the ones of the place chosen: never the phone's, never the server's. |
-| P2   | The place changes in the app, by looking for its name.                                                       |
+| Code | Criterion                                                                                                         |
+| ---- | ----------------------------------------------------------------------------------------------------------------- |
+| P1   | Every hour, and which day is today, are the ones of the place chosen: never the phone's, never the server's.      |
+| P2   | The place changes in the app, by looking for its name.                                                            |
+| P3   | For who wants it, it is where the phone is. Only about where that is goes outside, and only the last one is kept. |
 
 ### On a trip, and at home
 
@@ -41,9 +42,10 @@ The decisions already made, written so that they can be checked. The other docum
 
 ### The news
 
-| Code | Criterion                                                                                                         |
-| ---- | ----------------------------------------------------------------------------------------------------------------- |
-| N1   | The news end: five a day at most, of different topics, and none of another day. The page says how long they take. |
+| Code | Criterion                                                                                                           |
+| ---- | ------------------------------------------------------------------------------------------------------------------- |
+| N1   | The news end: twelve a day at most, of different topics, and none of another day. The page says how long they take. |
+| N2   | A story with one of the words written for what one does not care about is not there.                                |
 
 ### What it reads and what it writes
 
@@ -104,6 +106,8 @@ Checked on 27 and 28 December 2026.
 | What                                   | Limit                                                                                                                                                                                                 | What follows                                                                                                                                                           |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Weather, from Open-Meteo               | [fewer than 10,000 calls a day](https://open-meteo.com/en/terms), for uses that are not commercial, with a link to it                                                                                 | It is asked for every 10 minutes and kept: about 2,000 calls a day, with the ones for the points of the stations                                                       |
+| Where a phone is, on the web           | only while the app is open, and after a yes, which an iPhone [keeps for a day](https://bugs.webkit.org/show_bug.cgi?id=275479)                                                                        | The morning notice is for the last place the app was opened in ([0021](adr/0021-the-place-follows-the-phone.md))                                                       |
+| The name of a place, from Photon       | free, [for fair use](https://photon.komoot.io/), with no promise that it answers                                                                                                                      | It is asked for only after a move of two kilometres, and without an answer the place is «qui»                                                                          |
 | The weather stations, from Meteo-Hub   | those of Italy, [under CC BY](https://dati.agenziaitaliameteo.it/dataset/osservazioni-idro-meteo-stazioni-al-suolo): most are read within half an hour, the volunteers' once an hour                  | They put right the temperatures of the next hours, and the page names them; elsewhere there are none                                                                   |
 | GitHub, without an account             | [60 requests an hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) from one address                                                                               | The server looks for a release every 5 minutes, with one request                                                                                                       |
 | Notices on the iPhone                  | [only for an app on the Home Screen](https://webkit.org/?p=13878), after a tap                                                                                                                        | The settings ask for them with a button                                                                                                                                |
@@ -116,5 +120,6 @@ Checked on 27 and 28 December 2026.
 
 ## Still open
 
-- **The notice on a real iPhone,** and the app on its Home Screen: tried so far on a simulated one.
+- **The notice on a real iPhone,** the app on its Home Screen and the place that follows it: tried so far on a simulated
+  one.
 - **When to leave, with a true key of TomTom:** tried so far on made-up answers.

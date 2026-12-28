@@ -14,6 +14,21 @@ export function newsDayAt(now: Date, timeZone: string): string {
 }
 
 /**
+ * Leaves out the stories of what the person does not care about.
+ *
+ * @param stories - some stories.
+ * @param unwanted - the words that say it: `sail` leaves out `Sails` and `sailing` too.
+ * @returns the ones without a word that begins with one of them, in the title and in what the site says.
+ */
+export function wantedOf(stories: readonly Story[], unwanted: readonly string[]): Story[] {
+  const beginnings = unwanted.map(words => plainOf(words));
+  return stories.filter(({ title, text }) => {
+    const words = plainOf(`${title} ${text ?? ''}`);
+    return !beginnings.some(beginning => words.includes(beginning));
+  });
+}
+
+/**
  * Puts together what the sites have, for one day.
  *
  * @param answers - the stories of each site, in the order the person wrote the sites.
@@ -90,6 +105,15 @@ export function choiceProblems(chosen: readonly StoryChoice[], stories: readonly
       ...lengthProblems(`stories.${index}.why`, why, WHY_LENGTH),
     ]),
   ];
+}
+
+/**
+ * @param text - a text.
+ * @returns its words alone, in small letters and without accents, each with a space before it.
+ */
+function plainOf(text: string): string {
+  const small = text.normalize('NFD').replaceAll(/\p{M}/gu, '').toLocaleLowerCase(CONSTANTS.LOCALE);
+  return (small.match(/[\p{L}\p{N}]+/gu) ?? []).map(word => ` ${word}`).join('');
 }
 
 /**

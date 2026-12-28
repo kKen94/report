@@ -17,6 +17,7 @@ export type IconName =
   | 'tune'
   | 'close'
   | 'search'
+  | 'location'
   | 'contrast'
   | 'offline'
   | 'back'

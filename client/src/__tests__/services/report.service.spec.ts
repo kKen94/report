@@ -10,6 +10,7 @@ import type { LoadProblem, ReportAnswer } from '@models';
 import { ClockService, ReportService } from '@services';
 import { BOOTS, LAMP } from '../mocks/parcel.mock';
 import { TOKYO } from '../mocks/place.mock';
+import { HERE, POSITION } from '../mocks/position.mock';
 import { DEADLINES_ANSWER } from '../mocks/report.mock';
 import { writeFromAnotherTab } from '../support/other-tab';
 import { atHourOf, isoAt } from '../support/sample-report';
@@ -432,6 +433,20 @@ describe('Given the report service', () => {
       ]);
       await expect(moved).resolves.toBeUndefined();
       expect(service.report()?.place?.name).toBe('Tokyo');
+    });
+
+    it('Then it goes where their device is, too', async () => {
+      expect.assertions(3);
+
+      const moved = service.follow(POSITION);
+
+      await expect(answer({ ...DEADLINES_ANSWER, place: HERE })).resolves.toEqual([
+        'PUT',
+        '/api/places/here',
+        POSITION,
+      ]);
+      await expect(moved).resolves.toBeUndefined();
+      expect(service.report()?.place?.name).toBe('Borgo Alto');
     });
 
     it('Then who asked knows when it did not get through, and the report stays where it was', async () => {

@@ -81,6 +81,10 @@ the report and the time, which come as parameters: so a spec tries any hour of a
 - **Every hour is the one of the place,** never the phone's: only
   [wall-clock.helper.ts](src/app/helpers/wall-clock.helper.ts) reads a moment as a day and an hour, and it takes the
   zone. The time comes from `CLOCK`.
+- **The place** ([place.service.ts](src/app/services/place.service.ts)) is one that was chosen, or it is where this
+  device is. Then the app asks the browser for it when it opens and every ten minutes while it is in view. Who says no
+  is not asked again, and a place chosen by its name turns it off
+  ([ADR 0021](../docs/adr/0021-the-place-follows-the-phone.md)).
 - **The notices** ([notice.service.ts](src/app/services/notice.service.ts)), the morning one and the one of when to
   leave, are asked for with a tap each, as browsers want; on the iPhone they need the app on the Home Screen. The
   service worker shows them and opens the app from them. The second is there only when the api knows when to leave.
@@ -124,7 +128,7 @@ the report and the time, which come as parameters: so a spec tries any hour of a
 - The licences of the font, of the icons and of Tailwind CSS, whose rules are most of the stylesheet, are in
   [public/licences](public/licences): the app has to carry them. The Dockerfile adds the ones of the packages the app is
   made of.
-- The build warns when the first download, what a phone waits for the first time, goes over the 440 kB in
+- The build warns when the first download, what a phone waits for the first time, goes over the 450 kB in
   [angular.json](angular.json), and says how big it is every time. `npx ng build --stats-json` writes what fills it in
   `dist/browser-stats.json`.
 

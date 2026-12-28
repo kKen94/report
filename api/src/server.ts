@@ -49,7 +49,7 @@ async function start(): Promise<void> {
         : `Serving the MCP server on ${CONSTANTS.MCP.PATH}`,
     );
     logger.info(
-      `Reading ${environment.calendarAddresses.length} calendars, and ${environment.newsSites.length} sites for the news`,
+      `Reading ${environment.calendarAddresses.length} calendars, and ${environment.news.sites.length} sites for the news`,
     );
     logger.info(
       environment.departures === undefined

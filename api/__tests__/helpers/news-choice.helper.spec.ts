@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONSTANTS } from '@constants';
-import { choiceOf, choiceProblems, gatheredOf } from '@helpers';
+import { choiceOf, choiceProblems, gatheredOf, wantedOf } from '@helpers';
 import type { Story } from '@models';
 import { BOOK, FILM } from '../mocks/news.mock.ts';
 import { at } from '../support/sample-weather.ts';
@@ -29,6 +29,39 @@ function story(id: string, hour = 0, changes: Partial<Story> = {}): Story {
 function idsOf(stories: readonly { id: string }[]): string[] {
   return stories.map(({ id }) => id);
 }
+
+describe('Given what the person does not care about', () => {
+  it.each([
+    ['a word of the title', { title: 'La scherma torna in piazza' }],
+    ['one in capital letters', { title: 'SCHERMA, i risultati' }],
+    ['one that begins so', { title: 'Tre schermaglie e un duello' }],
+    ['one after an apostrophe', { title: 'L’Éperon d’oro' }],
+    ['a word of what the site says', { text: 'Dopo il cinema, la scherma.' }],
+    ['the two words of one', { title: 'Il calcio – mercato di gennaio' }],
+  ])('Then a story with %s is left out', (_case, changes) => {
+    expect.assertions(1);
+
+    expect(wantedOf([story('film', 0, changes)], ['Scherma', 'eperon', 'calcio mercato'])).toEqual([]);
+  });
+
+  it.each([
+    ['has the letters inside a word', { title: 'Uno schermo nuovo e un parascherma' }],
+    ['has one of the two words', { title: 'Un calcio al pallone', text: 'Il mercato è chiuso.' }],
+    ['has nothing but its title', { title: 'Il faro', text: null }],
+    ['has no word at all', { title: '«…»', text: null }],
+  ])('Then one that %s stays', (_case, changes) => {
+    expect.assertions(1);
+    const stays = story('film', 0, changes);
+
+    expect(wantedOf([stays], ['Scherma', 'calcio mercato'])).toEqual([stays]);
+  });
+
+  it('Then without words every story stays', () => {
+    expect.assertions(1);
+
+    expect(wantedOf([FILM, BOOK], [])).toEqual([FILM, BOOK]);
+  });
+});
 
 describe('Given what the sites had in the morning', () => {
   it('Then the stories of all are together, the newest first, without the ones of days ago', () => {
@@ -92,13 +125,20 @@ describe('Given the stories to read, when nobody has chosen them', () => {
     story(id, 0, { topic: BOOK.topic, site: BOOK.site, ...changes });
   const topics = [FILM.topic, BOOK.topic];
 
-  it('Then they are five at most, one for each topic in turn, in the order of the sites', () => {
+  it('Then there is one for each topic in turn, in the order of the sites', () => {
     expect.assertions(1);
-    const stories = [book('b1'), book('b2'), story('f1'), story('f2'), story('f3'), book('b3')];
+    const stories = [book('b1'), book('b2'), story('f1'), story('f2'), story('f3')];
 
     expect(choiceOf(stories, topics)).toEqual(
       ['f1', 'b1', 'f2', 'b2', 'f3'].map(id => ({ id, summary: null, why: null })),
     );
+  });
+
+  it('Then they are twelve at most, whatever the topics have', () => {
+    expect.assertions(1);
+    const stories = Array.from({ length: 8 }, (_, index) => [story(`f${index}`), book(`b${index}`)]).flat();
+
+    expect(idsOf(choiceOf(stories, topics))).toEqual(idsOf(stories.slice(0, 12)));
   });
 
   it.each([
@@ -134,7 +174,7 @@ describe('Given the stories somebody chooses', () => {
   });
 
   it.each([
-    [[], 'stories', 'are 0: choose from 1 to 5'],
+    [[], 'stories', 'are 0: choose from 1 to 12'],
     [[{ ...choice, id: 'nessuna' }], 'stories.0.id', 'is "nessuna", which is not one of the stories of the day'],
     [[choice, choice], 'stories.1.id', `is "${FILM.id}", which is there twice`],
     [[{ ...choice, summary: '' }], 'stories.0.summary', 'is blank: write it, or leave it out'],
@@ -147,12 +187,12 @@ describe('Given the stories somebody chooses', () => {
     expect(choiceProblems(chosen, stories)).toEqual([{ field, problem }]);
   });
 
-  it('Then five are fine, and more are too many', () => {
+  it('Then twelve are fine, and more are too many', () => {
     expect.assertions(2);
-    const many = Array.from({ length: 6 }, (_, index) => story(String(index)));
+    const many = Array.from({ length: 13 }, (_, index) => story(String(index)));
     const chosen = many.map(({ id }) => ({ ...choice, id }));
 
     expect(choiceProblems(chosen.slice(1), many)).toEqual([]);
-    expect(choiceProblems(chosen, many)).toEqual([{ field: 'stories', problem: 'are 6: choose from 1 to 5' }]);
+    expect(choiceProblems(chosen, many)).toEqual([{ field: 'stories', problem: 'are 13: choose from 1 to 12' }]);
   });
 });

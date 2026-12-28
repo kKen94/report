@@ -6,7 +6,7 @@ import { loadEnvironment } from '@configs';
 import { CALENDARS_FILE, HOME_CALENDAR, WORK_CALENDAR } from '../mocks/calendar.mock.ts';
 import { DEPARTURES_FILE, SETTINGS } from '../mocks/departure.mock.ts';
 import { ENVIRONMENT } from '../mocks/environment.mock.ts';
-import { BOOKS, CINEMA, NEWS_FILE } from '../mocks/news.mock.ts';
+import { BOOKS, CINEMA, NEWS_FILE, UNWANTED } from '../mocks/news.mock.ts';
 import { TOKEN } from '../mocks/secret.mock.ts';
 
 describe('Given the environment variables the api reads', () => {
@@ -44,7 +44,7 @@ describe('Given the environment variables the api reads', () => {
         clientDir: '/app/client',
         mcpToken: TOKEN,
         calendarAddresses: [],
-        newsSites: [],
+        news: { sites: [], unwanted: [] },
         publicUrl: 'https://report.example.com',
       });
     });
@@ -267,12 +267,15 @@ describe('Given the environment variables the api reads', () => {
   });
 
   describe('When there is a file with the sites of the news', () => {
-    it('Then each site has what it is about, in as many words as it takes, and its address', () => {
+    it('Then each site has what it is about, in as many words as it takes, and its address, and the words are there', () => {
       expect.assertions(1);
 
       const path = secretFile('news', NEWS_FILE);
 
-      expect(loadEnvironment({ ...valid, REPORT_NEWS_FILE: path }).newsSites).toEqual([CINEMA, BOOKS]);
+      expect(loadEnvironment({ ...valid, REPORT_NEWS_FILE: path }).news).toEqual({
+        sites: [CINEMA, BOOKS],
+        unwanted: UNWANTED,
+      });
     });
 
     it('Then an empty file is no sites', () => {
@@ -280,7 +283,7 @@ describe('Given the environment variables the api reads', () => {
 
       const path = secretFile('no-news', '\n# Nessuno, per ora\n');
 
-      expect(loadEnvironment({ ...valid, REPORT_NEWS_FILE: path }).newsSites).toEqual([]);
+      expect(loadEnvironment({ ...valid, REPORT_NEWS_FILE: path }).news).toEqual({ sites: [], unwanted: [] });
     });
 
     it.each([
@@ -297,6 +300,17 @@ describe('Given the environment variables the api reads', () => {
       expect(() => loadEnvironment({ ...valid, REPORT_NEWS_FILE: path })).toThrow(
         `Line 3 of the news sites' file ${path} must say what the site is about, and then its address, ` +
           'which begins with https://',
+      );
+    });
+
+    it.each(['-', '- ,', '- scherma,', '- !'])('Then the line «%s», without a word to leave out, does too', line => {
+      expect.assertions(1);
+
+      const path = secretFile('wrong-words', `Libri https://libri.example\n${line}\n`);
+
+      expect(() => loadEnvironment({ ...valid, REPORT_NEWS_FILE: path })).toThrow(
+        `Line 2 of the news sites' file ${path} must have, after its -, the words of what to leave out, with a comma ` +
+          'between them',
       );
     });
   });

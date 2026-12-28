@@ -1,6 +1,6 @@
 import type { CONSTANTS } from '@constants';
 import type { DepartureSettings } from './departure.model.ts';
-import type { NewsSite } from './news.model.ts';
+import type { NewsSettings } from './news.model.ts';
 
 /** The api's configuration, read from the environment once, at startup. */
 export interface Environment {
@@ -29,8 +29,11 @@ export interface Environment {
    * out, or empty. Whoever has one reads that calendar: they are never logged, never saved, never sent back.
    */
   calendarAddresses: string[];
-  /** The sites the news come from, read from the file `REPORT_NEWS_FILE` names; none when it is left out, or empty. */
-  newsSites: NewsSite[];
+  /**
+   * The sites the news come from, and what is not wanted of them, read from the file `REPORT_NEWS_FILE` names; none when
+   * it is left out, or empty.
+   */
+  news: NewsSettings;
   /**
    * What it takes to say when to leave for the appointments, read from the file `REPORT_DEPARTURES_FILE` names; nothing
    * when it is left out, or empty.

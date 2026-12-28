@@ -26,6 +26,8 @@ export type { NoticeWishes } from './notice-wishes.model';
 export type { Parcel } from './parcel.type';
 export type { Pause } from './pause.model';
 export type { Place } from './place.type';
+export type { PositionProblem } from './position-problem.type';
+export type { Position } from './position.type';
 export type {
   AppointmentAnswer,
   HouseAnswer,

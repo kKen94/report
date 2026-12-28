@@ -1,7 +1,17 @@
 import { createHash } from 'node:crypto';
 import { CONSTANTS } from '@constants';
 import { deps } from '@deps';
-import { addDays, choiceOf, choiceProblems, dayAt, gatheredOf, logger, newsDayAt, refuseProblems } from '@helpers';
+import {
+  addDays,
+  choiceOf,
+  choiceProblems,
+  dayAt,
+  gatheredOf,
+  logger,
+  newsDayAt,
+  refuseProblems,
+  wantedOf,
+} from '@helpers';
 import { newsFeedIntegration } from '@integrations';
 import {
   BadRequestError,
@@ -28,7 +38,7 @@ export class NewsService {
    * @returns the news to read, as they were last gathered; `null` when there are no sites.
    */
   async read(timeZone: string, now = new Date()): Promise<News | null> {
-    if (deps().environment.newsSites.length === 0) return null;
+    if (deps().environment.news.sites.length === 0) return null;
     const last = await newsRepository.last();
     if (last === null) return { gatheredAt: null, stories: [] };
     const stories = this.toRead(last);
@@ -43,7 +53,7 @@ export class NewsService {
    * @throws NotFoundError when there are none yet.
    */
   async list(): Promise<NewsDay> {
-    const last = deps().environment.newsSites.length === 0 ? null : await newsRepository.last();
+    const last = deps().environment.news.sites.length === 0 ? null : await newsRepository.last();
     if (last === null) {
       throw new NotFoundError(
         'There are no news: the sites to read are written in a file on the server, and asked daily',
@@ -83,24 +93,24 @@ export class NewsService {
   }
 
   /**
-   * Gathers the news of the day, once: from its first hour on, or as soon as the sites are others. A site that does not
-   * answer is left out, and does not stop the others.
+   * Gathers the news of the day, once: from its first hour on, or as soon as the person writes something else in the
+   * file of the sites. A site that does not answer is left out, and does not stop the others.
    *
    * @param timeZone - the zone of the place, for the hour the day of the news begins at.
    * @param now - the moment of the request.
    * @returns whether they are there: `false` when no site has answered, so it is worth asking again.
    */
   async refresh(timeZone: string, now = new Date()): Promise<boolean> {
-    const { newsSites } = deps().environment;
-    if (newsSites.length === 0) return true;
+    const { news } = deps().environment;
+    if (news.sites.length === 0) return true;
     const day = newsDayAt(now, timeZone);
-    const sites = createHash('sha256').update(JSON.stringify(newsSites)).digest('hex');
+    const sites = createHash('sha256').update(JSON.stringify(news)).digest('hex');
     if (await newsRepository.has(day, sites)) return true;
-    const answers = await Promise.all(newsSites.map(async site => this.storiesOf(site)));
-    const heard = answers.filter(answer => answer !== null);
+    const answers = await Promise.all(news.sites.map(async site => this.storiesOf(site)));
+    const heard = answers.filter(answer => answer !== null).map(answer => wantedOf(answer, news.unwanted));
     if (heard.length === 0) return false;
     const stories = gatheredOf(heard, await newsRepository.besides(day), now);
-    const chosen = choiceOf(stories, [...new Set(newsSites.map(({ topic }) => topic))]);
+    const chosen = choiceOf(stories, [...new Set(news.sites.map(({ topic }) => topic))]);
     await newsRepository.save({ day, gatheredAt: now, sites, stories, chosen });
     await newsRepository.forgetBefore(addDays(day, -CONSTANTS.NEWS.DAYS_KEPT));
     return true;

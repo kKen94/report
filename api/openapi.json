@@ -495,6 +495,69 @@
         "description": "From now on the report is for that place: the weather, and every day and hour. The answer is the new report, with the weather just read there; when it does not come, the report has the last one it had for that place, or none."
       }
     },
+    "/api/places/here": {
+      "put": {
+        "operationId": "PlaceController.follow",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PositionDto"
+              }
+            }
+          },
+          "description": "PositionDto",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportDto"
+                }
+              }
+            },
+            "description": "The report, for that point."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            },
+            "description": "It is not a point of the map."
+          },
+          "500": {
+            "description": "Something failed on the api’s side. The message is a generic one: the real error is only in the log.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            },
+            "description": "Open-Meteo, which knows the hour there, does not answer: the report stays where it was."
+          }
+        },
+        "summary": "Says at which point of the map the person is",
+        "tags": [
+          "Place"
+        ],
+        "description": "From now on the report is for that point, whose place has an `id` below zero and the name of the town, or `qui` until somebody says it. The point is kept, and goes to Open-Meteo and to Photon, which knows the names, with an error of about a kilometre. Within two kilometres of the last one nothing changes, so a device may say it often."
+      }
+    },
     "/api/report": {
       "get": {
         "operationId": "ReportController.get",
@@ -1099,6 +1162,25 @@
         "type": "object",
         "required": [
           "places"
+        ]
+      },
+      "PositionDto": {
+        "properties": {
+          "latitude": {
+            "maximum": 90,
+            "type": "number",
+            "minimum": -90
+          },
+          "longitude": {
+            "maximum": 180,
+            "type": "number",
+            "minimum": -180
+          }
+        },
+        "type": "object",
+        "required": [
+          "latitude",
+          "longitude"
         ]
       },
       "StayDto": {

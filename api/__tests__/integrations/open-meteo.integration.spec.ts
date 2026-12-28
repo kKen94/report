@@ -150,6 +150,31 @@ describe('Given Open-Meteo', () => {
     });
   });
 
+  describe('When it is asked which hour is kept at a point', () => {
+    it('Then it gets the point, and says the zone', async () => {
+      expect.assertions(3);
+      answer({ latitude: 38.7, longitude: -27.2, timezone: 'Atlantic/Azores', elevation: 12 });
+
+      await expect(new OpenMeteoIntegration().timeZone(ISLAND)).resolves.toBe('Atlantic/Azores');
+      expect(`${address().origin}${address().pathname}`).toBe('https://api.open-meteo.com/v1/forecast');
+      expect(Object.fromEntries(address().searchParams)).toEqual({
+        latitude: '38.7',
+        longitude: '-27.2',
+        timezone: 'auto',
+      });
+    });
+
+    it.each([
+      ['no zone', { latitude: 38.7 }],
+      ['an empty one', { timezone: '' }],
+    ])('Then an answer with %s stops there', async (_case, body) => {
+      expect.assertions(1);
+      answer(body);
+
+      await expect(new OpenMeteoIntegration().timeZone(ISLAND)).rejects.toBeInstanceOf(ServiceUnavailableError);
+    });
+  });
+
   describe('When it is asked for a place by its name', () => {
     it('Then it gets the name alone, and gives the places with what tells one from the other', async () => {
       expect.assertions(3);

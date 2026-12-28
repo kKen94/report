@@ -13,9 +13,10 @@ import { sinceWhen, wallClockOf } from './wall-clock.helper';
  *
  * @param report - the report.
  * @param now - the moment it is.
+ * @param isFollowed - whether the report goes where this device is, by itself.
  * @returns the page; without trips, how to tell one, or why nobody can write them yet.
  */
-export function tripsPageOf(report: Report, now: number): TripsPage {
+export function tripsPageOf(report: Report, now: number, isFollowed: boolean): TripsPage {
   const timeZone = zoneOf(report);
   const { day: today } = wallClockOf(now, timeZone);
   const [trip, ...later] = tripsLeft(report, today);
@@ -33,7 +34,7 @@ export function tripsPageOf(report: Report, now: number): TripsPage {
     return { words: pause?.words ?? CONSTANTS.NO_TRIP, pause, way: wayHere(report, now), ...nothing };
   }
   const { place, weather, firstDay, lastDay } = trip;
-  const isThere = today >= firstDay && report.place?.timeZone !== place.timeZone;
+  const isElsewhere = !isFollowed && today >= firstDay && report.place?.timeZone !== place.timeZone;
   return {
     words: tripWordsOf(trip, now, today),
     pause: undefined,
@@ -41,7 +42,7 @@ export function tripsPageOf(report: Report, now: number): TripsPage {
     lights: lightRowsOf(report, trip, now),
     updated: weather && `Aggiornato ${sinceWhen(weather.readAt, now, timeZone)}`,
     stations: weather?.stations,
-    hint: isThere ? `Quando arrivi scegli ${place.name} nelle impostazioni: le ore diventano quelle di là.` : undefined,
+    hint: isElsewhere ? CONSTANTS.ARRIVAL_HINT : undefined,
     days: weather ? dayRowsOf(weather, now).filter(({ day }) => day >= firstDay && day <= lastDay) : [],
     note: trip.note,
     sections: tripSectionsOf(report, [trip, ...later], now, today, timeZone),

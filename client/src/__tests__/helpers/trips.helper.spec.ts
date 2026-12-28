@@ -12,7 +12,7 @@ describe('Given the page of the trips', () => {
     const over = { ...TRIP, id: 7, name: 'Finito', firstDay: '2026-12-20', lastDay: '2026-12-27' };
     const weather = sampleWeather(['clear', 72]);
 
-    const page = tripsPageOf(sampleReport({ trips: [over, { ...TRIP, weather }] }), atHourOf(12.25));
+    const page = tripsPageOf(sampleReport({ trips: [over, { ...TRIP, weather }] }), atHourOf(12.25), false);
 
     expect(page).toMatchObject({
       words: { lead: 'Giro dell’isola tra 40 giorni.' },
@@ -26,29 +26,35 @@ describe('Given the page of the trips', () => {
   });
 
   it('Then once there it has the weather of the days that are left, and says how to have the hours of there', () => {
-    expect.assertions(4);
+    expect.assertions(5);
     const trips = [{ ...TRIP_GOING_ON, weather: { ...sampleWeather(), stations: 5 } }];
 
-    const page = tripsPageOf(sampleReport({ trips }), atHourOf(10));
+    const page = tripsPageOf(sampleReport({ trips }), atHourOf(10), false);
 
     expect(page.days.map(({ day }) => day)).toEqual(['2026-12-29', '2026-12-30']);
     expect(page.stations).toBe(5);
-    expect(page.hint).toBe('Quando arrivi scegli Isola nelle impostazioni: le ore diventano quelle di là.');
-    expect(tripsPageOf(sampleReport({ trips, place: ISLAND }), atHourOf(10)).hint).toBeUndefined();
+    expect(page.hint).toBe('Quando arrivi dimmi dove sei, nelle impostazioni: le ore diventano quelle di là.');
+    // A device that is followed says it by itself.
+    expect(tripsPageOf(sampleReport({ trips }), atHourOf(10), true).hint).toBeUndefined();
+    expect(tripsPageOf(sampleReport({ trips, place: ISLAND }), atHourOf(10), false).hint).toBeUndefined();
   });
 
   it('Then in a town next to it, whose hours are the same, there is nothing to choose', () => {
     expect.assertions(1);
     const report = sampleReport({ trips: [TRIP_GOING_ON], place: { ...ISLAND, id: 99, name: 'Altro porto' } });
 
-    expect(tripsPageOf(report, atHourOf(10)).hint).toBeUndefined();
+    expect(tripsPageOf(report, atHourOf(10), false).hint).toBeUndefined();
   });
 
   it('Then of two that go on together it is of the one begun last, and then of the other', () => {
     expect.assertions(2);
     const long = { ...TRIP_GOING_ON, id: 5, name: 'Mesi in viaggio', firstDay: '2026-11-01', lastDay: '2027-01-31' };
     const names = (hour: number): string[] => {
-      const page = tripsPageOf(sampleReport({ trips: [long, TRIP_GOING_ON, { ...TRIP, id: 6 }] }), atHourOf(hour));
+      const page = tripsPageOf(
+        sampleReport({ trips: [long, TRIP_GOING_ON, { ...TRIP, id: 6 }] }),
+        atHourOf(hour),
+        false,
+      );
       return [page.words.lead, ...page.sections.map(({ title }) => title)];
     };
 
@@ -71,7 +77,7 @@ describe('Given the page of the trips', () => {
     expect.assertions(3);
     const trip = { ...TRIP_GOING_ON, firstDay, lastDay, weather: sampleWeather() };
 
-    const page = tripsPageOf(sampleReport({ trips: [trip] }), atHourOf(10));
+    const page = tripsPageOf(sampleReport({ trips: [trip] }), atHourOf(10), false);
 
     expect(page.words.lead).toMatch(/^Giro dell’isola, /);
     expect(page.hint).toEqual(hint);
@@ -81,7 +87,7 @@ describe('Given the page of the trips', () => {
   it('Then without a forecast it has the light all the same, which is computed', () => {
     expect.assertions(2);
 
-    const page = tripsPageOf(sampleReport({ trips: [TRIP] }), atHourOf(14));
+    const page = tripsPageOf(sampleReport({ trips: [TRIP] }), atHourOf(14), false);
 
     expect([page.updated, page.days]).toEqual([undefined, []]);
     expect(page.way).toBeGreaterThan(0.2);
@@ -94,7 +100,7 @@ describe('Given the page of the trips', () => {
   ])('Then without a trip it says how to have one, with the sun of %s', (_case, report, hour, way) => {
     expect.assertions(2);
 
-    const page = tripsPageOf(report, atHourOf(hour));
+    const page = tripsPageOf(report, atHourOf(hour), false);
 
     expect(page).toMatchObject({ words: CONSTANTS.NO_TRIP, lights: [], sections: [] });
     expect(page.way === undefined ? undefined : Number(page.way.toFixed(2))).toBe(way);

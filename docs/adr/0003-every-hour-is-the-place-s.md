@@ -1,6 +1,6 @@
 # 0003. Every hour is the one of the place
 
-- **Status:** accepted, 2026-12-27
+- **Status:** accepted, 2026-12-27; the place can now follow the phone, [0021](0021-the-place-follows-the-phone.md)
 - **Criteria:** P1, P2
 
 ## Context

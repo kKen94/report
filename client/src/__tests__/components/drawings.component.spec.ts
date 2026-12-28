@@ -86,16 +86,47 @@ describe('Given the sheet of the deadlines', () => {
 
 describe('Given the newspaper of the news', () => {
   it.each([
-    ['nothing in it yet', [], CONSTANTS.PAPER_LINES.length, 0],
-    ['two stories, one read', [true, false], 2, 1],
-    ['more stories than lines', [true, true, true, true, true, true], CONSTANTS.PAPER_LINES.length, 5],
-  ])('Then with %s it has a line for each one, dark once it is read', (_case, read, lines, dark) => {
+    ['nothing in it yet', [], 5, 0, '9'],
+    ['two stories, one read', [true, false], 2, 1, '9'],
+    ['as many as the big lines are', [true, true, true, true, true], 5, 5, '9'],
+    ['one more', [true, true, true, true, true, false], 6, 5, '6'],
+    ['the most there can be', Array.from({ length: 12 }, () => false), 12, 0, '6'],
+    ['more than those', Array.from({ length: 13 }, () => true), 12, 12, '6'],
+  ])('Then with %s it has a line for each one, dark once it is read', (_case, read, lines, dark, thickness) => {
     expect.assertions(2);
 
     const element = render(PaperComponent, { read }).nativeElement as HTMLElement;
 
-    expect(element.querySelectorAll('rect[height="9"]')).toHaveLength(lines);
+    expect(element.querySelectorAll(`rect[height="${thickness}"]`)).toHaveLength(lines);
     expect(element.querySelectorAll('.fill-ink')).toHaveLength(dark);
+  });
+
+  it('Then no line of a page lies on another, nor on the picture, nor out of the sheet', () => {
+    expect.assertions(2);
+
+    for (const { picture, thickness, lines } of CONSTANTS.PAPERS) {
+      const boxes = [
+        { x: 14, y: 72, width: 48, height: picture },
+        ...lines.map(line => ({ ...line, height: thickness })),
+      ];
+      const wrong = boxes.filter(
+        (one, index) =>
+          one.x < 14 ||
+          one.x + one.width > 148 ||
+          one.y + one.height > 148 ||
+          boxes
+            .slice(index + 1)
+            .some(
+              two =>
+                one.x < two.x + two.width &&
+                two.x < one.x + one.width &&
+                one.y < two.y + two.height &&
+                two.y < one.y + one.height,
+            ),
+      );
+
+      expect(wrong).toEqual([]);
+    }
   });
 
   it.each([

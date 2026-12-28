@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { CONSTANTS } from '@constants';
-import type { DepartureSettings, NewsSite, ProblemList } from '@models';
+import type { DepartureSettings, NewsSettings, ProblemList } from '@models';
 
 /**
  * Reads the token the MCP server's callers send. What is wrong with the file is said without what it holds.
@@ -41,23 +41,39 @@ export function readCalendarAddresses(path: string, problems: ProblemList): stri
 }
 
 /**
- * Reads the sites whose news the person wants, one per line: what the site is about, then its address. Blank lines and
- * the ones that begin with `#` say nothing.
+ * Reads the sites whose news the person wants, one per line: what the site is about, then its address. A line that begins
+ * with `-` has the words of what they do not want of any site, with a comma between them. Blank lines and the ones that
+ * begin with `#` say nothing.
  *
  * @param path - the sites' file.
  * @param problems - where to say what is wrong with it: a wrong line is named by its number.
- * @returns the sites, in the order they are written.
+ * @returns the sites, in the order they are written, and the words.
  */
-export function readNewsSites(path: string, problems: ProblemList): NewsSite[] {
-  return linesOf("The news sites' file", path, problems).flatMap(({ line, number }) => {
-    const [, topic = '', address = ''] = CONSTANTS.NEWS.SITE_LINE.exec(line) ?? [];
-    if (URL.canParse(address)) return [{ topic, address }];
-    problems.addIssue(
-      `Line ${number} of the news sites' file ${path} must say what the site is about, and then its address, ` +
-        'which begins with https://',
-    );
-    return [];
-  });
+export function readNewsSettings(path: string, problems: ProblemList): NewsSettings {
+  const { SITE_LINE, UNWANTED_MARK, UNWANTED_WORD } = CONSTANTS.NEWS;
+  const lines = linesOf("The news sites' file", path, problems);
+  return {
+    sites: lines.flatMap(({ line, number }) => {
+      if (line.startsWith(UNWANTED_MARK)) return [];
+      const [, topic = '', address = ''] = SITE_LINE.exec(line) ?? [];
+      if (URL.canParse(address)) return [{ topic, address }];
+      problems.addIssue(
+        `Line ${number} of the news sites' file ${path} must say what the site is about, and then its address, ` +
+          'which begins with https://',
+      );
+      return [];
+    }),
+    unwanted: lines.flatMap(({ line, number }) => {
+      if (!line.startsWith(UNWANTED_MARK)) return [];
+      const words = line.slice(UNWANTED_MARK.length).split(',');
+      if (words.every(word => UNWANTED_WORD.test(word))) return words.map(word => word.trim());
+      problems.addIssue(
+        `Line ${number} of the news sites' file ${path} must have, after its ${UNWANTED_MARK}, the words of what to ` +
+          'leave out, with a comma between them',
+      );
+      return [];
+    }),
+  };
 }
 
 /**

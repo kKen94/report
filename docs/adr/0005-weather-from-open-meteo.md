@@ -1,6 +1,7 @@
 # 0005. The weather comes from Open-Meteo, and the api asks for it
 
-- **Status:** accepted, 2026-12-27
+- **Status:** accepted, 2026-12-27; for who wants it, it gets about where the phone is,
+  [0021](0021-the-place-follows-the-phone.md)
 - **Criteria:** D1, D3, P2, W3, M2
 
 ## Context

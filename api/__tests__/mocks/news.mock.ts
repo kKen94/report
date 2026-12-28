@@ -5,9 +5,14 @@ export const NEWS_FILE = `# I siti che leggo
 Cinema  https://cinema.example/feed/
 
 Lettere e filosofia https://libri.example
+
+# E quello che non mi interessa
+- Scherma, fantacalc
+-gossip
 `;
 export const CINEMA: NewsSite = { topic: 'Cinema', address: 'https://cinema.example/feed/' };
 export const BOOKS: NewsSite = { topic: 'Lettere e filosofia', address: 'https://libri.example' };
+export const UNWANTED = ['Scherma', 'fantacalc', 'gossip'];
 
 /** A feed of RSS 2.0, the way WordPress writes one. */
 export const RSS = `<?xml version="1.0" encoding="UTF-8"?>

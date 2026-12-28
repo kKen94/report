@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { deps } from '@deps';
-import type { NewsSite } from '@models';
+import type { NewsSettings } from '@models';
 
 describe('Given the dependencies module, loaded fresh', () => {
   // vitest.setup.ts binds the dependencies for every spec, so this file loads a second copy of the module that nothing
@@ -31,7 +31,7 @@ describe('Given the dependencies module, loaded fresh', () => {
           appVersion: '0.0.1',
           databaseUrl: 'postgres://unit-tests@127.0.0.1:1/none',
           calendarAddresses: [] as string[],
-          newsSites: [] as NewsSite[],
+          news: { sites: [], unwanted: [] } as NewsSettings,
           publicUrl: 'https://report.test',
         },
         // The database vitest.setup.ts bound to the copy of the module every other spec uses: it is never queried here.

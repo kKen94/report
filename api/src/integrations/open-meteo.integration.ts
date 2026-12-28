@@ -9,7 +9,13 @@ import {
   type PointForecast,
   ServiceUnavailableError,
 } from '@models';
-import { forecastAnswerSchema, placeAnswerSchema, placesAnswerSchema, pointsAnswerSchema } from '@schemas';
+import {
+  forecastAnswerSchema,
+  placeAnswerSchema,
+  placesAnswerSchema,
+  pointsAnswerSchema,
+  zoneAnswerSchema,
+} from '@schemas';
 
 /**
  * Open-Meteo: the weather forecasts, and the places by their name. It asks for no key, and gets only the point on the map
@@ -92,6 +98,21 @@ export class OpenMeteoIntegration {
       elevation,
       hours: hourly.time.map((at, index) => ({ at, temperature: hourly.temperature_2m[index] ?? null })),
     }));
+  }
+
+  /**
+   * Asks which hour is kept at a point: nothing else is asked for, and it answers with it all the same.
+   *
+   * @param point - the point.
+   * @returns the IANA name of the time zone; at sea it is one of whole hours, such as `Etc/GMT+2`.
+   * @throws ServiceUnavailableError when it does not answer, or answers something else.
+   */
+  async timeZone({ latitude, longitude }: MapPoint): Promise<string> {
+    const url = new URL(CONSTANTS.WEATHER.FORECAST_URL);
+    const where = { latitude: String(latitude), longitude: String(longitude) };
+    url.search = new URLSearchParams({ ...where, timezone: 'auto' }).toString();
+    return this.read(await askOutside({ url, name: 'Open-Meteo', accept: 'application/json' }), zoneAnswerSchema)
+      .timezone;
   }
 
   /**

@@ -12,6 +12,7 @@ export { loadProblemOf } from './load-problem.helper';
 export { loaderOf } from './loader.helper';
 export { moonAgeAt, moonShadeOf } from './moon.helper';
 export { newsPageOf } from './news.helper';
+export { positionFrom } from './position.helper';
 export { startAgain } from './release.helper';
 export { API_RELEASE, PAGE_RELEASE, RESTART } from './release-tokens.helper';
 export { reportOf } from './report.helper';

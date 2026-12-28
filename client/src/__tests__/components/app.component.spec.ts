@@ -5,11 +5,13 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CONSTANTS } from '@constants';
 import { errorInterceptor } from '@interceptors';
 import { ReleaseService, ReportService } from '@services';
 import { AppComponent } from '../../app/app.component';
 import { APP_ROUTES } from '../../app/app.routes';
 import { enableDialogs } from '../support/dialogs';
+import { disableGeolocation, enableGeolocation } from '../support/geolocation';
 import { find, textOf } from '../support/render';
 
 /**
@@ -51,6 +53,7 @@ function linksOf(nav: Element | null): [string, string | null][] {
 describe('Given the shell', () => {
   afterEach(() => {
     localStorage.clear();
+    disableGeolocation();
   });
 
   it('Then the header and the bar at the bottom list the sections, and mark the page open', async () => {
@@ -129,6 +132,16 @@ describe('Given the shell', () => {
 
     expect(refresh).toHaveBeenCalledExactlyOnceWith();
     expect(comeBack).toHaveBeenCalledTimes(returns);
+  });
+
+  it('Then a device that is followed says where it is', async () => {
+    expect.assertions(1);
+    const asked = enableGeolocation();
+    localStorage.setItem(CONSTANTS.FOLLOW_STORAGE_KEY, 'on');
+
+    await renderAt('/oggi');
+
+    expect(asked).toHaveBeenCalledOnce();
   });
 
   it('Then the settings open from any page', async () => {

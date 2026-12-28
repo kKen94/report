@@ -20,6 +20,7 @@ export { ParcelDto } from './parcel.dto.ts';
 export { PlaceListDto } from './place-list.dto.ts';
 export { PlaceSearchDto } from './place-search.dto.ts';
 export { PlaceDto } from './place.dto.ts';
+export { PositionDto } from './position.dto.ts';
 export { ReportDto } from './report.dto.ts';
 export { ServiceGroupDto } from './service-group.dto.ts';
 export { StayDto } from './stay.dto.ts';

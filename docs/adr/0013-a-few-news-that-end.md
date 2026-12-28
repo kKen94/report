@@ -1,7 +1,8 @@
 # 0013. A few news a day, from the sites one reads
 
 - **Status:** accepted, 2026-12-28; the choice of an AI is on hold until there is one at home,
-  [0020](0020-what-an-ai-does-waits-for-one-at-home.md)
+  [0020](0020-what-an-ai-does-waits-for-one-at-home.md); they are more than five now,
+  [0022](0022-more-news-and-words-to-leave-out.md)
 - **Criteria:** N1, R1, W1, W3
 
 ## Context

@@ -39,6 +39,9 @@ export const pointsAnswerSchema = z.array(
   }),
 );
 
+/** The time zone kept at a point. */
+export const zoneAnswerSchema = z.object({ timezone: z.string().min(1) });
+
 /** A place, by its number. */
 export const placeAnswerSchema = z.object({
   id: z.int(),

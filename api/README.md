@@ -34,20 +34,20 @@ The api does not start, and says which variable is wrong, when one is missing or
 ([environment.config.ts](src/configs/environment.config.ts)). The first six always have to be there, `REPORT_CLIENT_DIR`
 in production, and the others only for what they switch on.
 
-| Variable                 | Values                                                                                                                               | In `.env.local`       |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------- |
-| `NODE_ENV`               | `development` (readable logs), `test`, `production` (JSON)                                                                           | `development`         |
-| `PORT`                   | the port to listen on, 1 to 65535                                                                                                    | `3010`                |
-| `LOG_LEVEL`              | `error`, `warn`, `info`, `http`, `verbose`, `debug`, `silly`                                                                         | `debug`               |
-| `APP_VERSION`            | the running build's version, which `GET /api/health` returns and every answer under `/api` carries                                   | `dev`                 |
-| `REPORT_DATABASE_URL`    | `postgres://user:password@host:port/database`; never logged                                                                          | the dev database      |
-| `REPORT_PUBLIC_URL`      | the `https://` address the app opens at: the services that carry the notices ask who sends them                                      | `https://report.test` |
-| `REPORT_CLIENT_DIR`      | the folder of the client's build, which the api serves                                                                               | not set               |
-| `REPORT_MCP_TOKEN_FILE`  | the file with the MCP server's token: 32 characters or more of letters, digits and `-._~+/`, never logged; empty is no MCP server    | not set               |
-| `REPORT_STATUS_PAGE_URL` | the status page of Uptime Kuma that watches the services at home, `https://<host>/status/<slug>`; empty is none                      | not set               |
-| `REPORT_CALENDARS_FILE`  | the file with the calendars' secret addresses, `https://` or `webcal://`, one per line; `#` begins a comment                         | not set               |
-| `REPORT_DEPARTURES_FILE` | the file with what it takes to say when to leave: the key of TomTom and, on the next line, the address one leaves from; never logged | not set               |
-| `REPORT_NEWS_FILE`       | the file with the sites of the news, one per line: what the site is about, then the `https://` address of its feed or of its page    | not set               |
+| Variable                 | Values                                                                                                                                                                                    | In `.env.local`       |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `NODE_ENV`               | `development` (readable logs), `test`, `production` (JSON)                                                                                                                                | `development`         |
+| `PORT`                   | the port to listen on, 1 to 65535                                                                                                                                                         | `3010`                |
+| `LOG_LEVEL`              | `error`, `warn`, `info`, `http`, `verbose`, `debug`, `silly`                                                                                                                              | `debug`               |
+| `APP_VERSION`            | the running build's version, which `GET /api/health` returns and every answer under `/api` carries                                                                                        | `dev`                 |
+| `REPORT_DATABASE_URL`    | `postgres://user:password@host:port/database`; never logged                                                                                                                               | the dev database      |
+| `REPORT_PUBLIC_URL`      | the `https://` address the app opens at: the services that carry the notices ask who sends them                                                                                           | `https://report.test` |
+| `REPORT_CLIENT_DIR`      | the folder of the client's build, which the api serves                                                                                                                                    | not set               |
+| `REPORT_MCP_TOKEN_FILE`  | the file with the MCP server's token: 32 characters or more of letters, digits and `-._~+/`, never logged; empty is no MCP server                                                         | not set               |
+| `REPORT_STATUS_PAGE_URL` | the status page of Uptime Kuma that watches the services at home, `https://<host>/status/<slug>`; empty is none                                                                           | not set               |
+| `REPORT_CALENDARS_FILE`  | the file with the calendars' secret addresses, `https://` or `webcal://`, one per line; `#` begins a comment                                                                              | not set               |
+| `REPORT_DEPARTURES_FILE` | the file with what it takes to say when to leave: the key of TomTom and, on the next line, the address one leaves from; never logged                                                      | not set               |
+| `REPORT_NEWS_FILE`       | the file with the sites of the news, one per line: what the site is about, then the `https://` address of its feed or of its page; a line that begins with `-` has the words to leave out | not set               |
 
 Without `REPORT_CLIENT_DIR` the api serves only `/api`: on a developer's machine `ng serve` serves the client. In the
 image it is the client's build, which the api reads into memory when it starts and serves from there, with the routes
@@ -108,6 +108,7 @@ migration that is not generated, such as one that installs an extension, starts 
 | `GET /api/report`          | reads the report of the day, whole: what every page is drawn from                                                                |
 | `GET /api/places?name=`    | finds the places with a name, to choose from                                                                                     |
 | `PUT /api/places/current`  | writes the report for a place from now on, and answers with it                                                                   |
+| `PUT /api/places/here`     | writes the report for the point a device is at from now on, and answers with it                                                  |
 | `PATCH /api/deadlines/:id` | says whether a deadline is done, and answers with them all                                                                       |
 | `PATCH /api/parcels/:id`   | says whether a parcel has arrived, and answers with them all                                                                     |
 | `GET /api/notices/key`     | reads the key a browser needs to ask for its notices, and whether there is one of when to leave                                  |
@@ -134,10 +135,11 @@ whatever the services outside do. Asking them is the work of
 - **The weather where the next trip goes** is asked for once an hour, however far the trip is.
 - **The services at home** are asked for every minute, on a status page of Uptime Kuma
   ([ADR 0012](../docs/adr/0012-the-services-at-home-from-a-status-page.md)). What it says stays in memory.
-- **The news** are gathered once a day, from six in the morning on, and again when the sites are others
+- **The news** are gathered once a day, from six in the morning on, and again when their file is another
   ([ADR 0013](../docs/adr/0013-a-few-news-that-end.md)). When no site answers they are asked for again after 15 minutes.
   Rules pick a few of them, one topic after the other, until an assistant chooses. A story whose address says that it is
-  paid for is left out.
+  paid for is left out, and so is one with a word the person does not care about
+  ([ADR 0022](../docs/adr/0022-more-news-and-words-to-leave-out.md)).
 - **The morning notice** leaves once a day for each browser, at the time it asked for. One that cannot leave is tried
   again for an hour, and then it is too late for a morning notice.
 - **The notice of when to leave** goes to the browsers that want it, ten minutes before the hour, once for each
@@ -149,6 +151,10 @@ What holds everywhere:
   time of the notice are read in the time zone of the place chosen, `Europe/Rome` until there is one. Only
   [zoned-time.helper.ts](src/helpers/zoned-time.helper.ts) turns a moment into a day or an hour, and always with the
   name of a zone.
+- **The place** is one that was chosen, or about the point a device is at
+  ([place.service.ts](src/services/place.service.ts)). Such a point has a number below zero, where the places of
+  GeoNames have theirs above, and only the last one stays in the database
+  ([ADR 0021](../docs/adr/0021-the-place-follows-the-phone.md)).
 - **The sentences** about the sky are a list, each from a moment on
   ([headlines.helper.ts](src/helpers/headlines.helper.ts)): the app shows the one of the moment it looks at, and the
   notice the one of the morning, so the two say the same. The rain, the snow and the fog come from the weather of each

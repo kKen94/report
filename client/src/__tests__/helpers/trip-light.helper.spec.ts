@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { LightRow, ReportAnswer, TripAnswer } from '@models';
 import { lightRowsOf } from '../../app/helpers/trip-light.helper';
 import { ISLAND, NORTH, SOUTH, TOWN } from '../mocks/place.mock';
+import { HERE } from '../mocks/position.mock';
 import { LATE_SUNSET } from '../mocks/sun.mock';
 import { TRIP } from '../mocks/trip.mock';
 import { atHourOf, sampleReport, sampleWeather } from '../support/sample-report';
@@ -64,11 +65,18 @@ describe('Given the light of the day here and there', () => {
 
   it.each<[string, Partial<TripAnswer>, Partial<ReportAnswer>]>([
     ['once the report is for it', { place: TOWN }, {}],
+    ['once it is for a point next to it', { place: TOWN }, { place: HERE }],
     ['until somebody says where here is', {}, { place: undefined, weather: undefined }],
   ])('Then there is the place of the trip alone %s', (_case, change, report) => {
     expect.assertions(1);
 
     expect(rowsOf(change, report).map(({ detail }) => detail)).toEqual(['']);
+  });
+
+  it('Then a point nobody could name begins with a capital letter, as the towns do', () => {
+    expect.assertions(1);
+
+    expect(rowsOf({}, { place: { ...HERE, name: 'qui' } }).map(({ name }) => name)).toEqual(['Qui', 'Isola']);
   });
 
   it.each([

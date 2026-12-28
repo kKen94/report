@@ -10,7 +10,7 @@ import {
 } from '@components';
 import { CONSTANTS } from '@constants';
 import { tripsPageOf } from '@helpers';
-import { ClockService, ReportService, TintService } from '@services';
+import { ClockService, PlaceService, ReportService, TintService } from '@services';
 
 /**
  * Viaggi: how far the next trip is, the light there and here, where to sleep and until when it can be cancelled, and what
@@ -32,6 +32,7 @@ import { ClockService, ReportService, TintService } from '@services';
 })
 export class TripsComponent {
   private readonly reports = inject(ReportService);
+  private readonly places = inject(PlaceService);
 
   protected readonly link = CONSTANTS.PAGES.TRIPS;
   protected readonly now = inject(ClockService).now;
@@ -40,7 +41,7 @@ export class TripsComponent {
   /** The page; nothing until there is a report. */
   protected readonly page = computed(() => {
     const report = this.reports.report();
-    return report && tripsPageOf(report, this.now());
+    return report && tripsPageOf(report, this.now(), this.places.isFollowed());
   });
 
   constructor() {

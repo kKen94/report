@@ -9,10 +9,10 @@
     x="14"
     y="72"
     width="48"
-    height="42"
     rx="6"
+    [attr.height]="page().picture"
   />
-  @for (line of lines(); track line.y) {
+  @for (line of page().lines; track $index) {
     <rect
       class="origin-left animate-across transition-[fill] duration-500 [transform-box:fill-box]"
       [class]="line.isRead ? 'fill-ink' : 'fill-shape'"
@@ -20,8 +20,8 @@
       [attr.x]="line.x"
       [attr.y]="line.y"
       [attr.width]="line.width"
-      height="9"
-      rx="4.5"
+      [attr.height]="page().thickness"
+      [attr.rx]="page().thickness / 2"
     />
   }
 </svg>

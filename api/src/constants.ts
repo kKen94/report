@@ -176,6 +176,28 @@ export const CONSTANTS = {
     NAME_LENGTH: 100,
     /** How many of the places chosen before are kept at hand. */
     RECENT: 5,
+    /** The point the person's device is at, which nobody has looked for by its name. */
+    HERE: {
+      /** What it is called until somebody says how. */
+      NAME: 'qui',
+      /** How many points a degree has, for what is kept and for what goes outside: one in a kilometre, more or less. */
+      PER_DEGREE: 100,
+      /** Who is nearer than this to where they were, in kilometres, has not moved. */
+      STILL_KM: 2,
+    },
+  },
+  /** How the point somebody is in is called, which Photon reads in OpenStreetMap (https://photon.komoot.io). */
+  NAMES: {
+    URL: 'https://photon.komoot.io/reverse',
+    /** How long the requests for a name may take in all, and the longest answer the api reads, 100 kB: each is one thing. */
+    TIMEOUT_MS: 5_000,
+    MAX_BYTES: 100_000,
+    /** What has a name far from the towns, and how near it has to be, in kilometres. */
+    KINDS: ['city', 'district', 'locality'] as readonly string[],
+    NEAR_KM: 3,
+    /** What it is asked in: the names the people there use, or the English ones when these letters are not theirs. */
+    LANGUAGES: { THERE: 'default', ELSEWHERE: 'en' },
+    LETTERS: /\p{Script=Latin}/u,
   },
   /** The weather, which Open-Meteo forecasts (https://open-meteo.com/en/docs). */
   WEATHER: {
@@ -487,6 +509,9 @@ export const CONSTANTS = {
   NEWS: {
     /** A line of the sites' file: what the site is about, and its address as the last word. */
     SITE_LINE: /^(\S.*?)\s+(https:\/\/\S+)$/,
+    /** What a line begins with that says what the person does not care about, and what each word there has at least. */
+    UNWANTED_MARK: '-',
+    UNWANTED_WORD: /[\p{L}\p{N}]/u,
     /** The hour, there, the day of the news begins at: from then on the sites are asked for what they have. */
     FIRST_HOUR: 6,
     /** How long before asking again, when no site has answered. */
@@ -501,7 +526,7 @@ export const CONSTANTS = {
     /** How many days are kept before the last one: their stories are not given again. */
     DAYS_KEPT: 7,
     /** How many stories there are to read, at most: they are meant to be finished. */
-    MOST: 5,
+    MOST: 12,
     /** What the assistant may write of each. */
     SUMMARY_LENGTH: 600,
     WHY_LENGTH: 150,
