@@ -4,6 +4,8 @@ import type {
   AppointmentAnswer,
   House,
   HouseAnswer,
+  Kitchen,
+  KitchenAnswer,
   News,
   NewsAnswer,
   Place,
@@ -44,6 +46,7 @@ export function reportOf(answer: ReportAnswer): Report {
     parcels: [...(answer.parcels ?? [])],
     trips: (answer.trips ?? []).map(trip => tripOf(trip)),
     house: answer.house && houseOf(answer.house),
+    kitchen: answer.kitchen && kitchenOf(answer.kitchen),
     news: answer.news && newsOf(answer.news),
   };
 }
@@ -80,6 +83,19 @@ function houseOf({ address, readAt, groups }: HouseAnswer): House {
         since: service.since === undefined ? undefined : instantOf(service.since),
       })),
     })),
+  };
+}
+
+/**
+ * @param answer - what there is to eat and to buy, as the api gives it.
+ * @returns it.
+ */
+function kitchenOf({ address, readAt, days, shopping }: KitchenAnswer): Kitchen {
+  return {
+    address,
+    readAt: readAt === undefined ? undefined : instantOf(readAt),
+    days: [...days],
+    shopping: [...shopping],
   };
 }
 

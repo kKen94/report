@@ -88,8 +88,11 @@
         [now]="now()"
       />
     </report-tile>
-    <report-tile beside wide style="--n: 5" [link]="pages.HOUSE" [line]="day.house.line" data-automation="house-tile">
+    <report-tile style="--n: 5" [link]="pages.HOUSE" [line]="day.house.line" data-automation="house-tile">
       <report-facade class="absolute inset-0" [windows]="day.house.windows" [box]="day.house.hasBox" />
+    </report-tile>
+    <report-tile style="--n: 6" [link]="pages.KITCHEN" [line]="day.kitchen.line" data-automation="kitchen-tile">
+      <report-plate class="absolute inset-0" [full]="day.kitchen.hasDinner" />
     </report-tile>
   }
 </div>

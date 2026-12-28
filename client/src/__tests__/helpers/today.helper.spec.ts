@@ -35,6 +35,7 @@ describe('Given the page of the day', () => {
       deadlines: { line: 'Pagare il bollo domani', done: [false, true] },
       trips: { line: 'Nessun viaggio in vista' },
       house: { line: 'Nessun controllo collegato' },
+      kitchen: { line: 'Nessun menu collegato' },
     });
     expect([today.hours.length, today.days.length, plain(today.updated)]).toEqual([12, 6, 'Aggiornato alle 9:45']);
   });

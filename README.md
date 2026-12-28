@@ -9,8 +9,9 @@
 
 <p align="center">Free and open source · it runs on a server of your own · the app speaks Italian</p>
 
-**It is young.** Five pages work, Oggi (today), Agenda, Notizie (news), Viaggi (trips) and Casa (home), and the others
-come one at a time: [where it stands](#where-it-stands) says how far it is. What you see in the pictures is made up.
+**It is young.** Six pages work, Oggi (today), Agenda, Notizie (news), Viaggi (trips), Casa (home) and Cena (dinner),
+and the others come one at a time: [where it stands](#where-it-stands) says how far it is. What you see in the pictures
+is made up.
 
 ## How it works
 
@@ -58,11 +59,12 @@ come one at a time: [where it stands](#where-it-stands) says how far it is. What
 | Viaggi: the light and the weather there, the bookings, readable without a network                               | works                                                                                         |
 | Casa: what is not working at home, from a status page of [Uptime Kuma](https://github.com/louislam/uptime-kuma) | tried on made-up answers, not on a real one yet                                               |
 | Parcels, on the page Casa: what is on its way, which Claude reads in the mails of the couriers                  | tried with made-up parcels, not from real mails yet                                           |
+| Cena: what there is for dinner and what is left to buy, from [menu](https://github.com/kKen94/menu)             | tried on made-up answers, not on a real one yet                                               |
 | Notizie: a few stories a day, from the feeds of the sites you read, chosen by rules or by Claude                | works                                                                                         |
 | Writing the deadlines, the trips and the parcels from a chat with Claude                                        | works, through an [MCP](https://modelcontextprotocol.io) server inside the api                |
 | Notices: the morning one and, for who wants it, one ten minutes before leaving for an appointment               | work; seen in Firefox on a computer, not on an iPhone yet                                     |
 | The app on the Home Screen                                                                                      | tried on a simulated iPhone, not on a real one yet                                            |
-| Money, health and dinner                                                                                        | drawn, not built: [the pages, in order](docs/idea-criteria-constraints.md#the-pages-in-order) |
+| Money and health                                                                                                | drawn, not built: [the pages, in order](docs/idea-criteria-constraints.md#the-pages-in-order) |
 
 ## Your data stays with you
 

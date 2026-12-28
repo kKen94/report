@@ -6,6 +6,7 @@ import {
   deadlineService,
   departureService,
   houseService,
+  kitchenService,
   newsService,
   parcelService,
   placeService,
@@ -13,6 +14,7 @@ import {
   weatherService,
 } from '@services';
 import { HOUSE } from '../mocks/house.mock.ts';
+import { KITCHEN } from '../mocks/kitchen.mock.ts';
 import { ISLAND, TOWN } from '../mocks/place.mock.ts';
 import { NEW_TRIP } from '../mocks/trip.mock.ts';
 import { sampleDeadline, sampleParcel, sampleReport, sampleTrip, wholeDay } from '../support/sample-report.ts';
@@ -33,6 +35,7 @@ describe('Given the report service', () => {
     vi.spyOn(weatherService, 'read').mockResolvedValue(sampleWeather());
     vi.spyOn(tripService, 'list').mockResolvedValue([]);
     vi.spyOn(houseService, 'read').mockReturnValue(HOUSE);
+    vi.spyOn(kitchenService, 'read').mockReturnValue(KITCHEN);
     vi.spyOn(newsService, 'read').mockResolvedValue({ gatheredAt: null, stories: [] });
   });
 
@@ -53,6 +56,7 @@ describe('Given the report service', () => {
       parcels: [sampleParcel()],
       trips: [],
       house: HOUSE,
+      kitchen: KITCHEN,
       news: { gatheredAt: null, stories: [] },
     });
     expect(weatherService.read).toHaveBeenCalledExactlyOnceWith(tokyo, at(18));

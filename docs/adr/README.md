@@ -27,6 +27,7 @@ consequences. It avoids reopening, or silently undoing, a choice whose reason ha
 | [0014](0014-parcels-from-the-mails.md)                        | Parcels come from the mails, and Claude reads them             | accepted, 2026-12-28 |
 | [0015](0015-temperatures-put-right-by-the-stations-around.md) | The temperatures are put right by the stations around          | accepted, 2026-12-28 |
 | [0016](0016-when-to-leave-by-car-from-home.md)                | When to leave is asked to TomTom, by car and from home         | accepted, 2026-12-28 |
+| [0017](0017-what-there-is-to-eat-from-menu.md)                | What there is to eat comes from menu                           | accepted, 2026-12-28 |
 
 The map of the modules, their dependencies and the folders are in [architecture](../architecture.md).
 

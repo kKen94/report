@@ -59,6 +59,23 @@ describe('Given the environment variables the api reads', () => {
       expect(loadEnvironment({ ...valid, REPORT_STATUS_PAGE_URL: value }).statusPageUrl).toBe(address);
     });
 
+    it.each([
+      [
+        { REPORT_MENU_URL: 'http://192.0.2.7:8080/' },
+        { address: 'http://192.0.2.7:8080', pages: 'http://192.0.2.7:8080' },
+      ],
+      [
+        { REPORT_MENU_URL: 'http://192.0.2.7:8080', REPORT_MENU_PAGES_URL: 'https://menu.example.com/' },
+        { address: 'http://192.0.2.7:8080', pages: 'https://menu.example.com' },
+      ],
+      [{ REPORT_MENU_URL: '', REPORT_MENU_PAGES_URL: '' }, undefined],
+      [{ REPORT_MENU_PAGES_URL: 'https://menu.example.com' }, undefined],
+    ])('Then with %j menu is %j: a phone opens it where the api asks it, unless it is said', (variables, menu) => {
+      expect.assertions(1);
+
+      expect(loadEnvironment({ ...valid, ...variables }).menu).toEqual(menu);
+    });
+
     it('Then a postgresql:// address is accepted too', () => {
       expect.assertions(1);
 
@@ -149,6 +166,10 @@ describe('Given the environment variables the api reads', () => {
       ['REPORT_STATUS_PAGE_URL', 'ftp://uptime.example.com/status/casa'],
       ['REPORT_STATUS_PAGE_URL', 'https://uptime.example.com/status/casa?a=1'],
       ['REPORT_STATUS_PAGE_URL', 'https://uptime.example.com/status/casa/../../api'],
+      ['REPORT_MENU_URL', 'menu.example.com'],
+      ['REPORT_MENU_URL', 'https://menu.example.com/oggi'],
+      ['REPORT_MENU_URL', 'https://somebody@menu.example.com'],
+      ['REPORT_MENU_PAGES_URL', 'javascript:alert(1)'],
     ])('Then %s=%j stops the start, and the error names it', (key, value) => {
       expect.assertions(1);
 

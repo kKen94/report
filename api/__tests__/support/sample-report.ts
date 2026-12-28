@@ -49,7 +49,7 @@ export function sampleTrip(changes: Partial<ReportTrip> = {}): ReportTrip {
 
 /**
  * @param changes - what is not the usual: nobody has an appointment, nothing is due nor on its way, nobody is leaving,
- * nobody watches the services at home, and there are no sites to read.
+ * nobody watches the services at home, menu is not connected, and there are no sites to read.
  * @returns the report of seven in the morning of the first day, with a calendar that has just been read.
  */
 export function sampleReport(changes: Partial<Report> = {}): Report {
@@ -64,6 +64,7 @@ export function sampleReport(changes: Partial<Report> = {}): Report {
     parcels: [],
     trips: [],
     house: null,
+    kitchen: null,
     news: null,
     ...changes,
   };

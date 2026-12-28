@@ -5,6 +5,7 @@ import { dayLineOf } from './day-line.helper';
 import { dayLabelOf } from './days.helper';
 import { deadlineLineOf } from './deadlines.helper';
 import { houseTileOf } from './house.helper';
+import { kitchenTileOf } from './kitchen.helper';
 import { newsTileOf } from './news.helper';
 import { zoneOf } from './report.helper';
 import { skyAt } from './sky.helper';
@@ -36,6 +37,7 @@ export function todayOf(report: Report, read: readonly string[], now: number): T
     news: newsTileOf(report, read),
     trips: tripsTileOf(report, now),
     house: houseTileOf(report, now),
+    kitchen: kitchenTileOf(report, now),
     hours: weather ? hourRowsOf(weather, now, timeZone) : [],
     days: weather ? dayRowsOf(weather, now) : [],
     updated: weather && `Aggiornato ${sinceWhen(weather.readAt, now, timeZone)}`,

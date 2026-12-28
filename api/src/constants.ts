@@ -452,6 +452,16 @@ export const CONSTANTS = {
     /** For how long what it said last is worth a line in the morning notice. */
     FRESH_MS: 10 * 60_000,
   },
+  /** What there is to eat and to buy, as menu, the app of the recipes, says (https://github.com/kKen94/menu). */
+  KITCHEN: {
+    /** The address of menu, without a page: `https://<host>`. */
+    ADDRESS: /^https?:\/\/[^/?#@\s]+\/?$/,
+    /** Where in the shop a thing is, as menu says it, and the aisle of the ones it says in a way nobody knows. */
+    AISLES: ['produce', 'dairy_and_eggs', 'shelf', 'meat_and_fish', 'asian_shop', 'at_home', 'not_bought'],
+    ANY_AISLE: 'shelf',
+    /** The lines of the list still to look at: the others are taken. */
+    STATUSES: ['to_check', 'to_buy'],
+  },
   /** The news: a few stories a day, from the sites the person has written on the server. */
   NEWS: {
     /** A line of the sites' file: what the site is about, and its address as the last word. */

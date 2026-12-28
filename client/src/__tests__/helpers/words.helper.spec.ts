@@ -26,6 +26,7 @@ describe('Given the words helper', () => {
   it.each([
     ['a text that fits stays as it is', 'Mostra in centro', 16, 'Mostra in centro'],
     ['a longer one ends with a word', 'Mostra in centro', 12, 'Mostra in…'],
+    ['a cut after a comma leaves it out', 'Mostra, in centro', 9, 'Mostra…'],
     ['a long word is cut', 'Supercalifragilistico', 10, 'Supercalif…'],
     ['a word that would leave too little is cut too', 'Il precipitevolissimevolmente', 12, 'Il precipite…'],
   ])('Then %s', (_case, text, letters, short) => {

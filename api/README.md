@@ -45,6 +45,8 @@ outside production.
 | `REPORT_CLIENT_DIR`      | the folder of the client's build, which the api serves                                                                               | not set               |
 | `REPORT_MCP_TOKEN_FILE`  | the file with the MCP server's token: 32 characters or more of letters, digits and `-._~+/`; never logged                            | not set               |
 | `REPORT_STATUS_PAGE_URL` | the status page of Uptime Kuma that watches the services at home, `https://<host>/status/<slug>`; empty is none                      | not set               |
+| `REPORT_MENU_URL`        | where the api finds menu, which knows what there is to eat and to buy, `http://<host>:<port>`; empty is none                         | not set               |
+| `REPORT_MENU_PAGES_URL`  | where a phone opens menu, for the links to its pages, when it is another address; empty is the same one                              | not set               |
 | `REPORT_CALENDARS_FILE`  | the file with the calendars' secret addresses, `https://` or `webcal://`, one per line; `#` begins a comment                         | not set               |
 | `REPORT_DEPARTURES_FILE` | the file with what it takes to say when to leave: the key of TomTom and, on the next line, the address one leaves from; never logged | not set               |
 | `REPORT_NEWS_FILE`       | the file with the sites of the news, one per line: what the site is about, then the `https://` address of its feed or of its page    | not set               |
@@ -133,6 +135,9 @@ whatever the services outside do. Asking them is the work of
 - **The weather where the next trip goes** is asked for once an hour, however far the trip is.
 - **The services at home** are asked for every minute, on a status page of Uptime Kuma
   ([ADR 0012](../docs/adr/0012-the-services-at-home-from-a-status-page.md)). What it says stays in memory.
+- **What there is to eat and to buy** is asked for every minute too, to menu
+  ([ADR 0017](../docs/adr/0017-what-there-is-to-eat-from-menu.md)): the plan of seven days, and the shopping list. It
+  stays in memory, and when only one of the two arrives both stay as they were.
 - **The news** are gathered once a day, from six in the morning on, and again when the sites are others
   ([ADR 0013](../docs/adr/0013-a-few-news-that-end.md)). When no site answers they are asked for again after 15 minutes.
   Rules pick a few of them, one topic after the other, until Claude chooses.
@@ -286,6 +291,9 @@ The suite:
   feed is now.
 - **The log says "The services at home were not read":** it says it once, and tries again every minute. With
   `status 404` or `status 500` the status page of `REPORT_STATUS_PAGE_URL` does not exist, or is not published.
+- **The log says "menu was not read":** it says it once, and tries again every minute. With "answered something else
+  than what was asked" the address of `REPORT_MENU_URL` is one with a login in front of it, or menu is of another
+  release.
 - **The tests fail with "The database specs start Postgres with Docker":** Docker is not running; start it.
 - **`migrations.spec.ts` fails, "nothing is left to generate":** a change to the schema has no migration yet; generate
   it as in [How the code is organised](#how-the-code-is-organised).

@@ -37,6 +37,11 @@ what Docker can.
      [Uptime Kuma](https://github.com/louislam/uptime-kuma), `https://<host>/status/<slug>`, for the page Casa: each
      group of the status page is a window of the house. The app's container has to reach it, and whoever reaches it
      reads it, since a status page asks for no login;
+   - `REPORT_MENU_URL`, optional: the address the app's container finds [menu](https://github.com/kKen94/menu) at, for
+     the page Cena, such as `http://<host>:<port>`. It has to be one with no login in the way: not the public one, which
+     the reverse proxy keeps behind it;
+   - `REPORT_MENU_PAGES_URL`, only next to the one above: the `https://` address a phone opens menu at, which the links
+     of the page lead to;
    - `REPORT_HEARTBEAT_URL`, optional: the address of a push monitor of Uptime Kuma, which hears from every update and
      raises the alarm when one fails or none comes;
    - `COMPOSE_PROJECT_NAME`, only where Docker Compose already runs a project called `report`: another name for this

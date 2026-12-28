@@ -80,7 +80,7 @@ describe('Given the services at home', () => {
 
   it('Then what the page said ten minutes ago still holds, and what it said before does not', () => {
     expect.assertions(3);
-    const tenMinutes = CONSTANTS.HOUSE.FRESH_MS / CONSTANTS.HOUR_MS;
+    const tenMinutes = CONSTANTS.FRESH_MS / CONSTANTS.HOUR_MS;
     const house = { ...HOUSE, readAt: isoAt(10) };
 
     expect(said(house, 10 + tenMinutes)).toBe('Un guasto: Foto. Il resto funziona.');

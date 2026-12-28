@@ -24,6 +24,12 @@ export type IconName =
   | 'bed'
   | 'note'
   | 'home'
+  | 'kitchen'
+  | 'carrot'
+  | 'egg'
+  | 'basket'
+  | 'fish'
+  | 'bowl'
   | 'window'
   | 'out'
   | 'down';

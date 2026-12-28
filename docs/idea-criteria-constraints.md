@@ -37,6 +37,7 @@ The decisions already made, written so that they can be checked. The other docum
 | T2   | The last day to cancel a stay without paying is said two days before, and it ends when it does there.                                |
 | H1   | What stops working at home is said by the app and by the morning notice, and so is that nobody knows.                                |
 | H2   | A parcel says when it comes. The morning notice says it on that day, and the last day to pick one up two days before.                |
+| H3   | What there is for dinner and what is left to buy for it are said as menu knows them, never that all is there.                        |
 
 ### The news
 
@@ -48,7 +49,7 @@ The decisions already made, written so that they can be checked. The other docum
 
 | Code | Criterion                                                                                                                                                             |
 | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| R1   | The calendars, the status page of the services at home and the sites of the news are only read.                                                                       |
+| R1   | The calendars, the status page of the services at home, menu and the sites of the news are only read.                                                                 |
 | R2   | The deadlines, the trips and the parcels are written from a chat with Claude, which can choose the news too; the deadlines and the parcels are ticked off in the app. |
 
 ### Whoever it is about
@@ -85,9 +86,9 @@ The decisions already made, written so that they can be checked. The other docum
 | Viaggi, Casa | on a trip, the light and the weather of the place, the bookings and the last days to cancel them; at home, what is not working and the parcels on their way | works |
 | Notizie      | a few titles a day, from the sites one reads                                                                                                                | works |
 | Partenze     | in the agenda, when to leave to be there on time, by car                                                                                                    | works |
+| Cena         | what there is for dinner and what is left to buy, from [menu](https://github.com/kKen94/menu)                                                               | works |
 | Soldi        | what was spent, the subscriptions, what to set aside for the taxes                                                                                          | later |
 | Salute       | the sleep, the steps, a summary of the week                                                                                                                 | later |
-| Cena         | what there is for dinner and what is missing, from [menu](https://github.com/kKen94/menu)                                                                   | later |
 
 Before Soldi and Salute there are decisions to take on how a release arrives and on who reads what
 ([ADR 0009](adr/0009-public-code-private-data.md)).

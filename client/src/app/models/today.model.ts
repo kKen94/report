@@ -1,6 +1,7 @@
 import type { Agenda } from './agenda.model';
 import type { DayLine } from './day-line.model';
 import type { HouseTile } from './house-page.model';
+import type { KitchenTile } from './kitchen-page.model';
 import type { NewsTile } from './news-page.model';
 import type { Sentence } from './report.model';
 import type { DayRow, HourRow, SoonRow } from './rows.model';
@@ -21,6 +22,7 @@ export interface Today {
   news: NewsTile;
   trips: TripsTile;
   house: HouseTile;
+  kitchen: KitchenTile;
   hours: readonly HourRow[];
   days: readonly DayRow[];
   /** When the weather was forecast; nothing when there is none. */

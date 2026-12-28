@@ -32,3 +32,29 @@ export function stoppedCalendarsOf({ calendars, writtenAt }: Report, now: number
     return `Il ${which} non risponde: ultima lettura ${sinceWhen(readAt, now, timeZone)}.`;
   });
 }
+
+/**
+ * @param source - something the api asks every minute, with when it last answered.
+ * @param now - the moment it is.
+ * @returns whether what it said still holds.
+ */
+export function isFresh({ readAt }: { readAt: number | undefined }, now: number): boolean {
+  return readAt !== undefined && now - readAt <= CONSTANTS.FRESH_MS;
+}
+
+/**
+ * Says when something the api asks every minute last answered.
+ *
+ * @param source - the thing, with that moment.
+ * @param now - the moment it is.
+ * @param timeZone - the time zone of the place.
+ * @returns the line: `Aggiornato alle 9:58`, `Com’era ieri alle 14:05`. Nothing until it has answered.
+ */
+export function updatedOf(
+  { readAt }: { readAt: number | undefined },
+  now: number,
+  timeZone: string,
+): string | undefined {
+  if (readAt === undefined) return undefined;
+  return `${isFresh({ readAt }, now) ? 'Aggiornato' : 'Com’era'} ${sinceWhen(readAt, now, timeZone)}`;
+}

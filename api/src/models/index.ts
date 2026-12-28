@@ -21,6 +21,7 @@ export {
   UnauthorizedError,
   UnsupportedMediaTypeError,
 } from './http-error.model.ts';
+export type { Kitchen, Meal, MealDay, MenuSettings, ShoppingItem } from './kitchen.model.ts';
 export type { McpConfig } from './mcp-config.model.ts';
 export type { McpToolResult } from './mcp-tool-result.model.ts';
 export type { McpTool } from './mcp-tool.model.ts';

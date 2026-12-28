@@ -5,6 +5,7 @@ import { calendarService } from './calendar.service.ts';
 import { deadlineService } from './deadline.service.ts';
 import { departureService } from './departure.service.ts';
 import { houseService } from './house.service.ts';
+import { kitchenService } from './kitchen.service.ts';
 import { newsService } from './news.service.ts';
 import { parcelService } from './parcel.service.ts';
 import { placeService } from './place.service.ts';
@@ -33,9 +34,20 @@ export class ReportService {
       this.trips(now),
       newsService.read(),
     ]);
-    const house = houseService.read();
-    const days = departureService.on(agenda, place);
-    return { writtenAt: now, place, recentPlaces, weather, calendars, days, deadlines, parcels, trips, house, news };
+    return {
+      writtenAt: now,
+      place,
+      recentPlaces,
+      weather,
+      calendars,
+      days: departureService.on(agenda, place),
+      deadlines,
+      parcels,
+      trips,
+      house: houseService.read(),
+      kitchen: kitchenService.read(),
+      news,
+    };
   }
 
   /**

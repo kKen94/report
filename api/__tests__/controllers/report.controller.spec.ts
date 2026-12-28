@@ -5,6 +5,7 @@ import { createApp } from '@app';
 import type { Appointment } from '@models';
 import { reportService } from '@services';
 import { HOUSE } from '../mocks/house.mock.ts';
+import { KITCHEN } from '../mocks/kitchen.mock.ts';
 import { BOOK, FILM } from '../mocks/news.mock.ts';
 import { LAMP } from '../mocks/parcel.mock.ts';
 import { ISLAND, TOWN } from '../mocks/place.mock.ts';
@@ -60,6 +61,7 @@ describe('Given GET /api/report', () => {
             sampleTrip({ id: 2, note: null, stays: [HUT] }),
           ],
           house: HOUSE,
+          kitchen: KITCHEN,
           news: { gatheredAt: at(6), stories: [{ ...film, summary: text, why: 'ti piace il cinema' }] },
         }),
       );
@@ -173,6 +175,31 @@ describe('Given GET /api/report', () => {
                 { name: 'Dischi', state: 'maintenance' },
               ],
             },
+          ],
+        },
+        kitchen: {
+          address: 'https://menu.example.com',
+          readAt: '2027-01-04T05:59:00.000Z',
+          days: [
+            {
+              day: '2027-01-04',
+              dinner: {
+                servings: 2,
+                dishes: [
+                  { id: 'gnocchi-al-pesto', title: 'Gnocchi al pesto', minutes: 40 },
+                  { id: 'spinaci-al-limone', title: 'Spinaci al limone', minutes: 10 },
+                ],
+              },
+            },
+            {
+              day: '2027-01-06',
+              lunch: { servings: 4, dishes: [{ id: 'zuppa-di-ceci', title: 'Zuppa di ceci', minutes: 55 }] },
+            },
+          ],
+          shopping: [
+            { name: 'Patate', aisle: 'produce', status: 'to_buy', recipeId: 'gnocchi-al-pesto' },
+            { name: 'Farina', aisle: 'at_home', status: 'to_check', recipeId: 'gnocchi-al-pesto' },
+            { name: 'Caffè', aisle: 'shelf', status: 'to_buy' },
           ],
         },
         news: {

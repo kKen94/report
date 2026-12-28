@@ -108,6 +108,8 @@ describe('Given the values a field of the weather chooses from', () => {
       DAYLIGHTS,
       SERVICE_STATES: CONSTANTS.HOUSE.STATES,
       PARCEL_STEPS: CONSTANTS.PARCELS.STEPS,
+      AISLES: CONSTANTS.KITCHEN.AISLES,
+      SHOPPING_STATUSES: CONSTANTS.KITCHEN.STATUSES,
     });
   });
 });

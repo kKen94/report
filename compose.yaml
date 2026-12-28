@@ -10,6 +10,10 @@
 #                                                                  morning notice ask who sends it
 #     REPORT_STATUS_PAGE_URL=https://<host>/status/<slug>          optional: the status page of Uptime Kuma that
 #                                                                  watches the services at home, for the page Casa
+#     REPORT_MENU_URL=http://<host>:<port>                         optional: where the app's container finds menu, the
+#                                                                  app of the recipes, for the page Cena
+#     REPORT_MENU_PAGES_URL=https://<host>                         optional: where a phone opens it, when that is
+#                                                                  another address
 #     REPORT_HEARTBEAT_URL=<address>                               optional: where scripts/update.sh says how it goes
 #     COMPOSE_PROJECT_NAME=<name>                                  only where another project is called `report`
 # - `mcp-token`, the token Claude sends to /mcp, which git never sees either. Only the image's user, `node`
@@ -42,6 +46,8 @@ services:
       REPORT_DATABASE_URL: postgres://report:${REPORT_DB_PASSWORD:?Set REPORT_DB_PASSWORD in .env}@db:5432/report
       REPORT_PUBLIC_URL: ${REPORT_PUBLIC_URL:?Set REPORT_PUBLIC_URL in .env to the address the app opens at}
       REPORT_STATUS_PAGE_URL: ${REPORT_STATUS_PAGE_URL:-}
+      REPORT_MENU_URL: ${REPORT_MENU_URL:-}
+      REPORT_MENU_PAGES_URL: ${REPORT_MENU_PAGES_URL:-}
     # Mounted under /run/secrets, where the image reads them (the *_FILE variables of the Dockerfile).
     secrets:
       - report_mcp_token

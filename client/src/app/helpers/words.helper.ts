@@ -19,7 +19,7 @@ export function shortOf(text: string, letters: number): string {
   if (text.length <= letters) return text;
   const start = text.slice(0, letters);
   const lastSpace = start.lastIndexOf(' ');
-  return `${(lastSpace > letters / 2 ? start.slice(0, lastSpace) : start).trimEnd()}…`;
+  return `${(lastSpace > letters / 2 ? start.slice(0, lastSpace) : start).replace(/[\s,;:]+$/, '')}…`;
 }
 
 /**

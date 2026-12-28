@@ -6,6 +6,7 @@ export {
   deadlineTitleSchema,
 } from './deadline.schema.ts';
 export { environmentSchema } from './environment.schema.ts';
+export { planAnswerSchema, shoppingAnswerSchema } from './menu.schema.ts';
 export { stationsAnswerSchema } from './meteo-hub.schema.ts';
 export { chosenStorySchema, claudeStorySchema, storyChoiceSchema } from './news.schema.ts';
 export {

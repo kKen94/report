@@ -1,6 +1,7 @@
 import { CONSTANTS } from '@constants';
 import type { House, HousePage, HouseTile, Report, RowSection, ServiceGroup, WindowLight } from '@models';
-import { groupLineOf, houseWordsOf, isFresh, isStopped, isUnwatched } from './house-words.helper';
+import { isFresh, updatedOf } from './freshness.helper';
+import { groupLineOf, houseWordsOf, isStopped, isUnwatched } from './house-words.helper';
 import { isBoxDay, parcelRowsOf, parcelWordsOf } from './parcels.helper';
 import { zoneOf } from './report.helper';
 import { sinceWhen, wallClockOf } from './wall-clock.helper';
@@ -27,7 +28,6 @@ export function housePageOf(report: Report, now: number): HousePage {
   const { address, groups, readAt } = house;
   const lit = windows.filter(light => light === 'lit').length;
   const isKnown = groups.length > 0 && isFresh(house, now);
-  const when = readAt === undefined ? undefined : sinceWhen(readAt, now, timeZone);
   return {
     ...page,
     fact: isKnown
@@ -38,7 +38,7 @@ export function housePageOf(report: Report, now: number): HousePage {
       readAt === undefined || groups.length === 0
         ? undefined
         : servicesOf(groups, windows, isKnown ? now : readAt, timeZone),
-    updated: when && `${isFresh(house, now) ? 'Aggiornato' : 'Com’era'} ${when}`,
+    updated: updatedOf(house, now, timeZone),
     address,
   };
 }

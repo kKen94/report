@@ -7,6 +7,7 @@ import {
   calendarService,
   departureService,
   houseService,
+  kitchenService,
   newsService,
   noticeService,
   placeService,
@@ -38,6 +39,7 @@ describe('Given the work in the background', () => {
     vi.spyOn(noticeService, 'sendDue').mockResolvedValue();
     vi.spyOn(tripService, 'list').mockResolvedValue([]);
     vi.spyOn(houseService, 'refresh').mockResolvedValue();
+    vi.spyOn(kitchenService, 'refresh').mockResolvedValue();
     vi.spyOn(departureService, 'refresh').mockResolvedValue();
     vi.spyOn(newsService, 'refresh').mockResolvedValue(true);
   });
@@ -49,7 +51,7 @@ describe('Given the work in the background', () => {
 
   describe('When it starts', () => {
     it('Then everything is asked at once, for the place, and then again when it is old', async () => {
-      expect.assertions(7);
+      expect.assertions(8);
 
       background.start();
       await vi.advanceTimersByTimeAsync(0);
@@ -69,6 +71,11 @@ describe('Given the work in the background', () => {
       expect(noticeService.sendDue).toHaveBeenCalledTimes(11);
       // What the services at home say is of the minute.
       expect(vi.mocked(houseService.refresh).mock.calls.slice(0, 2)).toEqual([[at(9)], [at(9 + 1 / 60)]]);
+      // So is what menu says, of the day it is there.
+      expect(vi.mocked(kitchenService.refresh).mock.calls.slice(0, 2)).toEqual([
+        ['Europe/Rome', at(9)],
+        ['Europe/Rome', at(9 + 1 / 60)],
+      ]);
       // Who asks when to leave decides by itself how often.
       expect(vi.mocked(departureService.refresh).mock.calls.slice(0, 2)).toEqual([
         [TOWN, at(9)],

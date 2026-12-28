@@ -8,6 +8,7 @@ export { housePageOf } from './house.helper';
 export { keptNoticeOf } from './kept-notice.helper';
 export { keptReadOf } from './kept-read.helper';
 export { arrivedOf, keptReportOf, tickedOf, unsentAfter } from './kept-report.helper';
+export { kitchenPageOf } from './kitchen.helper';
 export { loadProblemOf } from './load-problem.helper';
 export { loaderOf } from './loader.helper';
 export { moonAgeAt, moonShadeOf } from './moon.helper';

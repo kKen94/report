@@ -1,6 +1,7 @@
 import { CONSTANTS } from '@constants';
 import type { House, Sentence, ServiceGroup } from '@models';
 import { dateIn, daysBetween, weekdayOf } from './days.helper';
+import { isFresh } from './freshness.helper';
 import { sinceWhen, wallClockOf } from './wall-clock.helper';
 import { capitalOf, inLetters, shortOf } from './words.helper';
 
@@ -61,15 +62,6 @@ export function groupLineOf({ name, services }: ServiceGroup, now: number, timeZ
   if (others.length > 0) return `${down.length} su ${services.length} non rispondono`;
   if (second !== undefined) return `${first.name} e ${second.name} non rispondono`;
   return say(first, `non risponde${first.since === undefined ? '' : ` ${forHowLong(first.since, now, timeZone)}`}`);
-}
-
-/**
- * @param house - the services.
- * @param now - the moment it is.
- * @returns whether what the status page said still holds.
- */
-export function isFresh({ readAt }: House, now: number): boolean {
-  return readAt !== undefined && now - readAt <= CONSTANTS.HOUSE.FRESH_MS;
 }
 
 /**

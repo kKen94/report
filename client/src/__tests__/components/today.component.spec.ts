@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { DENTIST } from '../mocks/appointment.mock';
 import { HOUSE } from '../mocks/house.mock';
+import { KITCHEN } from '../mocks/kitchen.mock';
 import { NEWS } from '../mocks/news.mock';
 import { TOWN } from '../mocks/place.mock';
 import { TODAY_ANSWER } from '../mocks/report.mock';
@@ -77,7 +78,7 @@ describe('Given the page of the day', () => {
     expect.assertions(3);
     localStorage.setItem(CONSTANTS.READ_STORAGE_KEY, '["film"]');
     const page = await openPage('/oggi');
-    await page.give({ ...TODAY_ANSWER, house: HOUSE, news: NEWS });
+    await page.give({ ...TODAY_ANSWER, house: HOUSE, kitchen: KITCHEN, news: NEWS });
 
     expect(textsOf(page, 'a.tile')).toEqual([
       'Agenda Videochiamata alle 11:30',
@@ -85,6 +86,7 @@ describe('Given the page of the day', () => {
       'Notizie Ne restano due, un minuto',
       'Viaggi Nessun viaggio in vista',
       'Casa Un guasto: Foto',
+      'Cena Gnocchi al pesto. Mancano due cose',
     ]);
     expect([...page.element().querySelectorAll('a.tile')].map(tile => tile.getAttribute('href'))).toEqual([
       '/agenda',
@@ -92,6 +94,7 @@ describe('Given the page of the day', () => {
       '/notizie',
       '/oggi/viaggi',
       '/oggi/casa',
+      '/oggi/cena',
     ]);
 
     find(page.element(), '[data-automation=agenda-tile] a').click();
@@ -178,6 +181,7 @@ describe('Given the page of the day', () => {
       'Notizie Nessun sito collegato',
       'Viaggi Nessun viaggio in vista',
       'Casa Nessun controllo collegato',
+      'Cena Nessun menu collegato',
     ]);
     expect(page.element().querySelector('report-day-line, report-sky, [aria-labelledby=hours], ol')).toBeNull();
   });

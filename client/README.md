@@ -1,7 +1,7 @@
 # client
 
-The web app of report: Oggi, Agenda, Notizie, Viaggi and Casa, on zoneless Angular 22 with Tailwind 4, installable on
-the phone as a PWA. It reaches the api only through the SDK that orval generates from the approved contract,
+The web app of report: Oggi, Agenda, Notizie, Viaggi, Casa and Cena, on zoneless Angular 22 with Tailwind 4, installable
+on the phone as a PWA. It reaches the api only through the SDK that orval generates from the approved contract,
 [api/openapi.json](../api/openapi.json). The pages are in Italian; the code, like the rest of the repo, is in English.
 
 ## Run it

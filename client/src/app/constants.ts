@@ -9,13 +9,14 @@ import type {
   NoticeState,
   NoticeWishes,
   Parcel,
+  ShoppingItem,
   Sky,
   ThemeOption,
   Tint,
 } from '@models';
 
 /** The hue of each page, on the wheel of oklch; the one of the day changes with the sky. */
-const HUES = { DAY: 250, AGENDA: 305, NEWS: 95, TRIPS: 205, HOUSE: 55 } as const;
+const HUES = { DAY: 250, AGENDA: 305, NEWS: 95, TRIPS: 205, HOUSE: 55, KITCHEN: 130 } as const;
 
 /** The pages, by what they are of: the sections, and the ones a tile of the day opens. */
 const PAGES = {
@@ -24,6 +25,7 @@ const PAGES = {
   NEWS: { path: '/notizie', label: 'Notizie', icon: 'news', hue: HUES.NEWS, isBright: true, opening: 'opening-news' },
   TRIPS: { path: '/oggi/viaggi', label: 'Viaggi', icon: 'plane', hue: HUES.TRIPS, opening: 'opening-trips' },
   HOUSE: { path: '/oggi/casa', label: 'Casa', icon: 'home', hue: HUES.HOUSE, opening: 'opening-house' },
+  KITCHEN: { path: '/oggi/cena', label: 'Cena', icon: 'kitchen', hue: HUES.KITCHEN, opening: 'opening-kitchen' },
 } as const satisfies Record<string, NavLink>;
 
 /**
@@ -67,6 +69,8 @@ export const CONSTANTS = {
   BUSY_WITH: 'dialog[open], details[open], input[type=search]:not(:placeholder-shown)',
   /** What a page adds to its address to be asked to the server, and not to the copy on the phone (Angular's own word). */
   FROM_SERVER: 'ngsw-bypass',
+  /** For how long what the api asks every minute holds, in milliseconds. */
+  FRESH_MS: 10 * 60_000,
   /** After this long without an answer a calendar has stopped, in milliseconds: the api asks it every ten minutes. */
   STOPPED_MS: 60 * 60_000,
   /** How long the search waits after the last letter before it asks the api, in milliseconds. */
@@ -83,7 +87,7 @@ export const CONSTANTS = {
   /** The sections: in the header on a wide screen, in the bar at the bottom on a phone. Each has a colour of its own. */
   NAV_LINKS: [PAGES.TODAY, PAGES.AGENDA, PAGES.NEWS] satisfies readonly NavLink[],
   /** The pages a tile of the day opens, and that lead back to it: the day stays the section they are in. */
-  SIDE_LINKS: [PAGES.TRIPS, PAGES.HOUSE] satisfies readonly NavLink[],
+  SIDE_LINKS: [PAGES.TRIPS, PAGES.HOUSE, PAGES.KITCHEN] satisfies readonly NavLink[],
   /** The deadlines, which are a part of the agenda. */
   DEADLINES_LINK: {
     path: PAGES.AGENDA.path,
@@ -257,8 +261,6 @@ export const CONSTANTS = {
   ],
   /** The services at home, which a status page watches. */
   HOUSE: {
-    /** For how long what the status page said holds, in milliseconds: the api asks it every minute. */
-    FRESH_MS: 10 * 60_000,
     /** The most letters of a name in a sentence. */
     NAME_LETTERS: 26,
     /** What the page says when all is well, and when nothing answers. */
@@ -276,6 +278,28 @@ export const CONSTANTS = {
     ],
     /** The windows of the house until somebody says how many they are. */
     WINDOWS: 4,
+  },
+  KITCHEN: {
+    /** What the page says when menu is not connected, and when nothing is planned for the evening. */
+    NOT_CONNECTED: { lead: 'Cena non è collegata.', rest: 'Serve l’app menu.' },
+    NOT_PLANNED: 'Stasera si improvvisa.',
+    /** How many days the plan has, from the one menu answered on. */
+    DAYS: 7,
+    /** The minute of the day after which the lunch of today is over. */
+    LUNCH_ENDS: 15 * 60,
+    /** The most letters of the main dish in the sentence, and of what goes with it next to its time. */
+    DISH_LETTERS: 48,
+    SIDES_LETTERS: 44,
+    /** The parts of a shop, in the order of the list, and how menu calls them. */
+    PLACES: {
+      produce: { title: 'Frutta e verdura', icon: 'carrot' },
+      dairy_and_eggs: { title: 'Latticini, formaggi e uova', icon: 'egg' },
+      shelf: { title: 'Scaffale', icon: 'basket' },
+      meat_and_fish: { title: 'Carne e pesce', icon: 'fish' },
+      asian_shop: { title: 'Negozio asiatico', icon: 'bowl' },
+    } satisfies Partial<Record<ShoppingItem['aisle'], { title: string; icon: IconName }>>,
+    /** Where to look for what is usually at home, before it is bought. */
+    AT_HOME: { title: 'Da controllare in casa', icon: 'home' },
   },
   PARCELS: {
     /** How far a parcel is, in order, and how the page says it: its road has a bar for each. */
@@ -408,6 +432,14 @@ export const CONSTANTS = {
     bed: 'M5 9a2 2 0 1 0 4 0a2 2 0 1 0-4 0M22 17v-3H2M2 8v9M12 14h10v-2a3 3 0 0 0-3-3h-7z',
     note: 'M13 20l7-7M13 20v-6a1 1 0 0 1 1-1h6V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z',
     home: 'M5 12H3l9-9l9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6',
+    kitchen: 'M19 3v12h-5c-.023-3.681 .184-7.406 5-12m0 12v6h-1v-3m-10-14v17m-3-17v3a3 3 0 1 0 6 0v-3',
+    carrot:
+      'M3 21s9.834-3.489 12.684-6.34a4.487 4.487 0 0 0 0-6.344a4.483 4.483 0 0 0-6.342 0c-2.86 2.861-6.347 12.689-6.347 12.689l.005-.005M9 13l-1.5-1.5M16 14l-2-2M22 8s-1.14-2-3-2c-1.406 0-3 2-3 2s1.14 2 3 2s3-2 3-2M16 2s-2 1.14-2 3s2 3 2 3s2-1.577 2-3c0-1.86-2-3-2-3',
+    egg: 'M19 14.083c0 4.154-2.966 6.74-7 6.917c-4.2 0-7-2.763-7-6.917c0-5.538 3.5-11.09 7-11.083c3.5 .007 7 5.545 7 11.083',
+    basket:
+      'M10 14a2 2 0 1 0 4 0a2 2 0 0 0-4 0M5.001 8h13.999a2 2 0 0 1 1.977 2.304l-1.255 7.152a3 3 0 0 1-2.966 2.544h-9.512a3 3 0 0 1-2.965-2.544l-1.255-7.152a2 2 0 0 1 1.977-2.304M17 10l-2-6M7 10l2-6',
+    fish: 'M16.69 7.44a6.973 6.973 0 0 0-1.69 4.56c0 1.747 .64 3.345 1.699 4.571M2 9.504c7.715 8.647 14.75 10.265 20 2.498c-5.25-7.761-12.285-6.142-20 2.504M18 11v.01M11.5 10.5c-.667 1-.667 2 0 3',
+    bowl: 'M4 11h16a1 1 0 0 1 1 1v.5c0 1.5-2.517 5.573-4 6.5v1a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-1c-1.687-1.054-4-5-4-6.5v-.5a1 1 0 0 1 1-1zM19 7l-14 1M19 2l-14 3',
     window: 'M12 3c-3.866 0-7 3.272-7 7v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10c0-3.728-3.134-7-7-7M5 13h14M12 3v18',
     out: 'M17 7L7 17M8 7h9v9',
     down: 'M6 9l6 6l6-6',

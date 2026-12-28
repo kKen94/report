@@ -10,6 +10,7 @@ export { IconComponent } from './icon/icon.component';
 export { LoadProblemComponent } from './load-problem/load-problem.component';
 export { PaperComponent } from './paper/paper.component';
 export { PlacePickerComponent } from './place-picker/place-picker.component';
+export { PlateComponent } from './plate/plate.component';
 export { RowListComponent } from './row-list/row-list.component';
 export { SettingsComponent } from './settings/settings.component';
 export { SkyComponent } from './sky/sky.component';

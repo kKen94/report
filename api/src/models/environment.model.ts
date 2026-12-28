@@ -1,5 +1,6 @@
 import type { CONSTANTS } from '@constants';
 import type { DepartureSettings } from './departure.model.ts';
+import type { MenuSettings } from './kitchen.model.ts';
 import type { NewsSite } from './news.model.ts';
 
 /** The api's configuration, read from the environment once, at startup. */
@@ -41,4 +42,6 @@ export interface Environment {
   publicUrl: string;
   /** The status page of Uptime Kuma that watches the services at home, `https://<host>/status/<slug>`. */
   statusPageUrl?: string;
+  /** Where menu is, which knows what there is to eat and to buy; nothing when it is left out. */
+  menu?: MenuSettings;
 }

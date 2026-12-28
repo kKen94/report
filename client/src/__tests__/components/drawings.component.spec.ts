@@ -6,6 +6,7 @@ import {
   HorizonComponent,
   IconComponent,
   PaperComponent,
+  PlateComponent,
   SkyComponent,
 } from '@components';
 import { CONSTANTS } from '@constants';
@@ -294,5 +295,19 @@ describe('Given the sky', () => {
     expect.assertions(1);
 
     expect(draw({}, { peeking }).dataset['peeking']).toBe(mark);
+  });
+});
+
+describe('Given the plate', () => {
+  it.each([
+    [true, 2],
+    [false, 0],
+  ])('Then it has a sprig on it when there is a dinner: %s', (full, leaves) => {
+    expect.assertions(2);
+
+    const element = render(PlateComponent, { full }).nativeElement as HTMLElement;
+
+    expect(element.querySelectorAll('circle')).toHaveLength(2);
+    expect(element.querySelectorAll('path')).toHaveLength(leaves);
   });
 });

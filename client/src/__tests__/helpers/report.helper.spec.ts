@@ -6,6 +6,7 @@ import { twilightOn } from '../../app/helpers/sun.helper';
 import { DENTIST } from '../mocks/appointment.mock';
 import { MONDAY } from '../mocks/day.mock';
 import { HOUSE } from '../mocks/house.mock';
+import { KITCHEN } from '../mocks/kitchen.mock';
 import { NEWS } from '../mocks/news.mock';
 import { BOOTS } from '../mocks/parcel.mock';
 import { TOWN } from '../mocks/place.mock';
@@ -98,6 +99,18 @@ describe('Given a report as the api writes it', () => {
       [atHourOf(9.3)],
     ]);
     expect(reportOf(sampleAnswer({ house: { address: HOUSE.address, groups: [] } })).house?.readAt).toBeUndefined();
+  });
+
+  it('Then what there is to eat has when menu answered as a number too, and nothing until it has', () => {
+    expect.assertions(3);
+    const { address, days, shopping } = KITCHEN;
+
+    expect(reportOf(sampleAnswer({ kitchen: KITCHEN })).kitchen).toEqual({
+      ...KITCHEN,
+      readAt: atHourOf(9 + 58 / 60),
+    });
+    expect(reportOf(sampleAnswer({ kitchen: { address, days, shopping } })).kitchen?.readAt).toBeUndefined();
+    expect(reportOf(sampleAnswer()).kitchen).toBeUndefined();
   });
 
   it('Then the news say when they were gathered as a number too, and nothing until they are', () => {

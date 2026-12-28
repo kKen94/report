@@ -11,6 +11,8 @@ export type { House, ServiceGroup } from './house.model';
 export type { IconName } from './icon-name.type';
 export type { KeptNotice } from './kept-notice.model';
 export type { KeptReport } from './kept-report.model';
+export type { KitchenPage, KitchenTile } from './kitchen-page.model';
+export type { Kitchen, Meal, MealDay, ShoppingItem } from './kitchen.model';
 export type { Light } from './light.type';
 export type { LoadProblem } from './load-problem.type';
 export type { Loadable } from './loadable.model';
@@ -27,6 +29,7 @@ export type { Place } from './place.type';
 export type {
   AppointmentAnswer,
   HouseAnswer,
+  KitchenAnswer,
   NewsAnswer,
   ReportAnswer,
   TripAnswer,
