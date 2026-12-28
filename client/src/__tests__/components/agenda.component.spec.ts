@@ -48,7 +48,7 @@ describe('Given the page of the agenda', () => {
   });
 
   it('Then it opens on the appointments of today, and goes to the ones of the day chosen', async () => {
-    expect.assertions(5);
+    expect.assertions(6);
     const page = await openPage('/agenda');
     await page.give(AGENDA_ANSWER);
 
@@ -64,9 +64,9 @@ describe('Given the page of the agenda', () => {
 
     expect(textsOf(page, '#day')).toEqual(['Giovedì 31 dicembre']);
     expect(textsOf(page, '[data-automation=events] li')).toEqual(['21:00 Veglione Fino alle 23']);
-    expect(
-      [...page.element().querySelectorAll('[aria-pressed=true]')].map(day => day.getAttribute('aria-label')),
-    ).toEqual(['giovedì 31 dicembre, un impegno']);
+    // What is drawn is an abbreviation: who hears the page gets the whole day, as the name of the button.
+    expect(textsOf(page, '[aria-pressed=true] > .sr-only')).toEqual(['giovedì 31 dicembre, un impegno']);
+    expect(textsOf(page, '[aria-pressed=true] > [aria-hidden=true]')).toEqual(['gio 31']);
   });
 
   it('Then an appointment with a way to go says when to leave, and what the hour is made of', async () => {

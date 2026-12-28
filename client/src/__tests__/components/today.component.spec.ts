@@ -103,7 +103,7 @@ describe('Given the page of the day', () => {
   });
 
   it('Then it has the weather of the hours and of the days', async () => {
-    expect.assertions(4);
+    expect.assertions(5);
     const page = await openPage('/oggi');
 
     await page.give(TODAY_ANSWER);
@@ -115,6 +115,8 @@ describe('Given the page of the day', () => {
       '13 nuvole 6°',
       '14 pioggia 6°',
     ]);
+    // The keyboard gets to the hours, to move them: not every browser does it by itself.
+    expect(find(page.element(), 'ol[aria-labelledby=hours]').tabIndex).toBe(0);
     expect(textsOf(page, '[aria-labelledby=hours] p')).toEqual(['Aggiornato alle 9:45 da Open-Meteo.com']);
     expect(textsOf(page, '[aria-labelledby=days] li').slice(0, 2)).toEqual([
       'Domani nuvole, minima −1° massima 8°',
