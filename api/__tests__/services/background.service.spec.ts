@@ -101,6 +101,17 @@ describe('Given the work in the background', () => {
       },
     );
 
+    it('Then the days are the ones of the place, wherever it is', async () => {
+      expect.assertions(2);
+      vi.mocked(placeService.list).mockResolvedValue({ current: { ...TOWN, timeZone: 'Asia/Tokyo' }, recent: [] });
+
+      background.start();
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(calendarService.refresh).toHaveBeenCalledExactlyOnceWith('Asia/Tokyo', at(9));
+      expect(kitchenService.refresh).toHaveBeenCalledExactlyOnceWith('Asia/Tokyo', at(9));
+    });
+
     it('Then without a place there is no weather to ask for, and the calendars are read all the same', async () => {
       expect.assertions(2);
       vi.mocked(placeService.list).mockResolvedValue({ current: null, recent: [] });

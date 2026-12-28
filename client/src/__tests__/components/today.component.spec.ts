@@ -11,6 +11,7 @@ import { TOWN } from '../mocks/place.mock';
 import { TODAY_ANSWER } from '../mocks/report.mock';
 import { type OpenPage, openPage } from '../support/open-page';
 import { find, textOf } from '../support/render';
+import { dinnerOfDishes } from '../support/sample-kitchen';
 import { atHourOf, sampleAnswer, sampleWeather } from '../support/sample-report';
 
 /**
@@ -103,6 +104,20 @@ describe('Given the page of the day', () => {
     await vi.waitUntil(() => router.url !== '/oggi');
 
     expect(router.url).toBe('/agenda');
+  });
+
+  it('Then the plate of Cena is full when a dinner is planned, and empty when none is', async () => {
+    expect.assertions(2);
+    const page = await openPage('/oggi');
+
+    for (const [kitchen, leaves] of [
+      [KITCHEN, 2],
+      [dinnerOfDishes(), 0],
+    ] as const) {
+      await page.give({ ...TODAY_ANSWER, kitchen });
+
+      expect(page.element().querySelectorAll('[data-automation=kitchen-tile] path.fill-strong')).toHaveLength(leaves);
+    }
   });
 
   it('Then it has the weather of the hours and of the days', async () => {

@@ -30,8 +30,10 @@ too. The page is only read: each of its parts leads to the page of menu where it
   tick from would have to agree with the first.
 - The page says what menu knows, and no more. A line that waits to be looked for at home is not called missing, and an
   empty list is «Niente da comprare», never «Hai tutto».
-- The amounts are left out: how two recipes add up is a rule of menu's, and it would be here a second time.
+- The amounts are left out: how two recipes add up is a rule of menu's, and it would be here a second time. The names
+  are the ones menu writes, «Uovo» when one is enough and «Uova» otherwise, so the page does not say one for many.
 - The two apps are released apart. An answer of another shape stops in the integration: the page keeps what menu said
   last, with its hour, and the log says it once. A part of the shop with a new name does not hide the rest of the list.
-- Nothing is saved: after a restart the first look asks again. What menu said holds for the seven days it told of, and
-  after them the page says that nobody knows.
+- Nothing is saved: after a restart the first look asks again. The plan holds for the seven days menu told of, and after
+  them the page says that nobody knows. The shopping list changes every day: once it is older than ten minutes, the
+  sentence says when it was read, in place of what is missing.

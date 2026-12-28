@@ -921,6 +921,12 @@
           "name": {
             "type": "string"
           },
+          "namePlural": {
+            "type": "string"
+          },
+          "pieces": {
+            "type": "number"
+          },
           "aisle": {
             "type": "string",
             "enum": [
@@ -957,6 +963,18 @@
             "type": "string"
           },
           "readAt": {
+            "oneOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "format": "date-time",
+                "type": "string"
+              }
+            ]
+          },
+          "from": {
             "oneOf": [
               {
                 "format": "date",

@@ -1,9 +1,10 @@
-import type { KitchenAnswer } from '@models';
+import type { KitchenAnswer, ShoppingItem } from '@models';
 
 /** What there is to eat and to buy on the Monday of the samples, as menu said two minutes before ten. */
 export const KITCHEN: KitchenAnswer = {
   address: 'https://menu.test',
   readAt: '2026-12-28T08:58:00.000Z',
+  from: '2026-12-28',
   days: [
     {
       day: '2026-12-28',
@@ -33,12 +34,29 @@ export const KITCHEN: KitchenAnswer = {
     },
   ],
   shopping: [
-    { name: 'Orate', aisle: 'meat_and_fish', status: 'to_buy', recipeId: 'orata-al-forno' },
-    { name: 'Patate', aisle: 'produce', status: 'to_buy', recipeId: 'gnocchi-al-pesto' },
-    { name: 'Limoni', aisle: 'produce', status: 'to_buy', recipeId: 'spinaci-al-limone' },
-    { name: 'patate', aisle: 'produce', status: 'to_buy', recipeId: 'patate-arrosto' },
+    {
+      name: 'Orata',
+      namePlural: 'Orate',
+      pieces: 6,
+      aisle: 'meat_and_fish',
+      status: 'to_buy',
+      recipeId: 'orata-al-forno',
+    },
+    { name: 'Patata', namePlural: 'Patate', aisle: 'produce', status: 'to_buy', recipeId: 'gnocchi-al-pesto' },
+    {
+      name: 'Limone',
+      namePlural: 'Limoni',
+      pieces: 1,
+      aisle: 'produce',
+      status: 'to_buy',
+      recipeId: 'spinaci-al-limone',
+    },
+    { name: 'patata', namePlural: 'patate', aisle: 'produce', status: 'to_buy', recipeId: 'patate-arrosto' },
     { name: 'Farina', aisle: 'at_home', status: 'to_check', recipeId: 'gnocchi-al-pesto' },
     { name: 'Olio', aisle: 'at_home', status: 'to_buy' },
     { name: 'Caffè', aisle: 'shelf', status: 'to_buy' },
   ],
 };
+
+/** Something to buy that is counted, as menu writes it when nobody has said how many. */
+export const EGG: ShoppingItem = { name: 'Uovo', namePlural: 'Uova', aisle: 'dairy_and_eggs', status: 'to_buy' };

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { openMeteoIntegration } from '@integrations';
 import { placeRepository } from '@repositories';
-import { PlaceService, weatherService } from '@services';
+import { PlaceService, kitchenService, weatherService } from '@services';
 import { TOWN } from '../mocks/place.mock.ts';
 import { at } from '../support/sample-weather.ts';
 
@@ -43,16 +43,18 @@ describe('Given the place service', () => {
   });
 
   it.each([true, false])(
-    'Then a choice is kept, and its weather asked for: whether it comes (%s) or not',
+    'Then a choice is kept, and its weather and its day at table asked for: whether the weather comes (%s) or not',
     async came => {
-      expect.assertions(3);
+      expect.assertions(4);
       const choose = vi.spyOn(placeRepository, 'choose').mockResolvedValue();
       const refresh = vi.spyOn(weatherService, 'refresh').mockResolvedValue(came);
+      const askMenu = vi.spyOn(kitchenService, 'refresh').mockResolvedValue();
 
       await new PlaceService().choose(TOWN, at(9));
 
       expect(choose).toHaveBeenCalledExactlyOnceWith(TOWN, at(9));
       expect(refresh).toHaveBeenCalledExactlyOnceWith(TOWN, at(9));
+      expect(askMenu).toHaveBeenCalledExactlyOnceWith('Europe/Rome', at(9));
       expect(choose.mock.invocationCallOrder[0]).toBeLessThan(refresh.mock.invocationCallOrder[0] ?? 0);
     },
   );

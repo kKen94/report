@@ -1,5 +1,5 @@
 <div
-  class="grid auto-rows-[minmax(182px,auto)] grid-cols-2 grid-rows-[auto] gap-3 px-4 desk:auto-rows-[clamp(182px,15.6vw,198px)] desk:grid-cols-4 desk:grid-rows-none desk:px-0"
+  class="grid auto-rows-[minmax(182px,auto)] grid-cols-2 grid-rows-[auto] gap-3 px-4 desk:auto-rows-[minmax(clamp(182px,15.6vw,198px),auto)] desk:grid-cols-4 desk:grid-rows-none desk:px-0"
 >
   <section
     class="relative col-span-2 row-auto -mx-4 mb-1 overflow-hidden rounded-b-[28px] bg-ground px-4 pb-[18px] text-ink transition-colors duration-500 desk:row-span-2 desk:m-0 desk:flex desk:flex-col desk:justify-end desk:rounded-[20px] desk:px-[18px] desk:pb-[15px] night:scheme-dark"
@@ -88,11 +88,15 @@
         [now]="now()"
       />
     </report-tile>
-    <report-tile style="--n: 5" [link]="pages.HOUSE" [line]="day.house.line" data-automation="house-tile">
-      <report-facade class="absolute inset-0" [windows]="day.house.windows" [box]="day.house.hasBox" />
+    <report-tile grows style="--n: 5" [link]="pages.HOUSE" [line]="day.house.line" data-automation="house-tile">
+      <report-facade
+        class="absolute right-0 bottom-0 h-[135px] w-full wide:h-[160px]"
+        [windows]="day.house.windows"
+        [box]="day.house.hasBox"
+      />
     </report-tile>
-    <report-tile style="--n: 6" [link]="pages.KITCHEN" [line]="day.kitchen.line" data-automation="kitchen-tile">
-      <report-plate class="absolute inset-0" [full]="day.kitchen.hasDinner" />
+    <report-tile grows style="--n: 6" [link]="pages.KITCHEN" [line]="day.kitchen.line" data-automation="kitchen-tile">
+      <report-plate class="absolute right-0 bottom-0 h-[135px] w-full wide:h-[160px]" [full]="day.kitchen.hasDinner" />
     </report-tile>
   }
 </div>

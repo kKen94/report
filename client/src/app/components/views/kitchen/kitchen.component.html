@@ -37,7 +37,7 @@
           <report-row-list [section]="meals">
             <p class="mt-0.5 text-sm text-quiet">Dal menu della settimana</p>
             @if (meals.rows.length === 0) {
-              <p class="mt-2.5">Per i prossimi giorni non c’è ancora niente.</p>
+              <p class="mt-2.5">{{ meals.empty }}</p>
             }
           </report-row-list>
           <p class="mt-3.5 flex flex-wrap gap-2.5">

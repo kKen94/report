@@ -124,7 +124,7 @@ time, which come as parameters: so a spec tries any hour of any day.
   [public/licences](public/licences): the app has to carry them. The Dockerfile adds the ones of the packages the app is
   made of.
 - The build warns when the first download, what a phone waits for the first time, goes over the 440 kB in
-  [angular.json](angular.json). It is 415 kB, 112 on the wire. `npx ng build --stats-json` writes what fills it in
+  [angular.json](angular.json), and says how big it is every time. `npx ng build --stats-json` writes what fills it in
   `dist/browser-stats.json`.
 
 ## Tests

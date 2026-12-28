@@ -2,6 +2,7 @@ import { CONSTANTS } from '@constants';
 import { openMeteoIntegration } from '@integrations';
 import type { Place } from '@models';
 import { placeRepository } from '@repositories';
+import { kitchenService } from './kitchen.service.ts';
 import { weatherService } from './weather.service.ts';
 
 /** Where the person is: every hour of the report is the one there. */
@@ -36,14 +37,15 @@ export class PlaceService {
 
   /**
    * Writes the report for a place from now on, with its weather already read: whoever changes place wants to see that one.
-   * When the weather does not come the place is changed all the same, with the last one it had there, if any.
+   * When the weather does not come the place is changed all the same, with the last one it had there, if any. menu is
+   * asked too: the day there can be another one.
    *
    * @param place - the place.
    * @param now - the moment of the choice.
    */
   async choose(place: Place, now = new Date()): Promise<void> {
     await placeRepository.choose(place, now);
-    await weatherService.refresh(place, now);
+    await Promise.all([weatherService.refresh(place, now), kitchenService.refresh(place.timeZone, now)]);
   }
 }
 

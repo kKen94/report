@@ -25,5 +25,6 @@ export { toHttpError } from './to-http-error.helper.ts';
 export { timeLimit } from './time-limit.helper.ts';
 export { tripProblems } from './trip-rules.helper.ts';
 export { unansweredError } from './unanswered-error.helper.ts';
+export { warnOnce } from './warn-once.helper.ts';
 export { weatherOf } from './weather.helper.ts';
 export { addDays, dayAt, daysBetween, hourAt, startOfDay, timeAt } from './zoned-time.helper.ts';

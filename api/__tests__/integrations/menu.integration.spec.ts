@@ -37,7 +37,7 @@ describe('Given menu, the app of the recipes', () => {
     await expect(new MenuIntegration().days(MENU.address, '2027-01-04')).resolves.toEqual(KITCHEN.days.slice(0, 1));
   });
 
-  it('Then of its shopping list there is what nobody has taken yet', async () => {
+  it('Then of its shopping list there is what nobody has taken yet, and how many of what is counted', async () => {
     expect.assertions(2);
     answer(SHOPPING_ANSWER);
 
@@ -47,16 +47,16 @@ describe('Given menu, the app of the recipes', () => {
 
   it('Then an aisle or a status nobody knows does not hide the rest of the list', async () => {
     expect.assertions(1);
-    const [potatoes] = SHOPPING_ANSWER.items;
+    const coffee = SHOPPING_ANSWER.items.at(-1);
     answer({
       items: [
-        { ...potatoes, name: 'Pane', aisle: 'bakery', recipe: undefined },
-        { ...potatoes, name: 'Latte', status: 'ordered' },
+        { ...coffee, name: 'Pane', aisle: 'bakery' },
+        { ...coffee, name: 'Latte', status: 'ordered' },
       ],
     });
 
     await expect(new MenuIntegration().shopping(MENU.address)).resolves.toEqual([
-      { name: 'Pane', aisle: 'shelf', status: 'to_buy', recipeId: null },
+      { ...KITCHEN.shopping.at(-1), name: 'Pane', aisle: 'shelf' },
     ]);
   });
 

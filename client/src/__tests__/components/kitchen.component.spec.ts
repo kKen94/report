@@ -44,7 +44,7 @@ describe('Given the page of the kitchen', () => {
     expect(textsOf(page, '[aria-labelledby=shopping] :is(h2, p, li)')).toEqual([
       'Da comprare',
       'Aggiornato alle 9:58',
-      'Frutta e verdura Patate, Limoni',
+      'Frutta e verdura Patate, Limone',
       'Scaffale Olio, Caffè',
       'Carne e pesce Orate',
       'Da controllare in casa Farina',

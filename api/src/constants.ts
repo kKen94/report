@@ -459,6 +459,8 @@ export const CONSTANTS = {
     /** Where in the shop a thing is, as menu says it, and the aisle of the ones it says in a way nobody knows. */
     AISLES: ['produce', 'dairy_and_eggs', 'shelf', 'meat_and_fish', 'asian_shop', 'at_home', 'not_bought'],
     ANY_AISLE: 'shelf',
+    /** The units of what is weighed or poured: a thing with any other one is counted. */
+    MEASURES: ['g', 'ml'],
     /** The lines of the list still to look at: the others are taken. */
     STATUSES: ['to_check', 'to_buy'],
   },

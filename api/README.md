@@ -31,8 +31,8 @@ It answers 200 with `{"status":"ok","version":"dev","database":"ok"}`, or 503 wh
 ## Environment
 
 The api does not start, and says which variable is wrong, when one is missing or invalid
-([environment.config.ts](src/configs/environment.config.ts)). The last five may be left out: the first two of them only
-outside production.
+([environment.config.ts](src/configs/environment.config.ts)). The first six always have to be there, `REPORT_CLIENT_DIR`
+and `REPORT_MCP_TOKEN_FILE` in production, and the others only for what they switch on.
 
 | Variable                 | Values                                                                                                                               | In `.env.local`       |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------- |
@@ -289,11 +289,12 @@ The suite:
   can read" answered with a page that does not name its feed: write the address of the feed itself. One that "sends the
   api to an address it may not call" has moved to an `http://` address, or to one of a network at home: write where the
   feed is now.
-- **The log says "The services at home were not read":** it says it once, and tries again every minute. With
+- **The log says "The services at home were not read":** it says each reason once, and tries again every minute. With
   `status 404` or `status 500` the status page of `REPORT_STATUS_PAGE_URL` does not exist, or is not published.
-- **The log says "menu was not read":** it says it once, and tries again every minute. With "answered something else
-  than what was asked" the address of `REPORT_MENU_URL` is one with a login in front of it, or menu is of another
-  release.
+- **The log says "menu was not read":** it says each reason once, and tries again every minute. With `status 401`, or
+  "sends the api to an address it may not call", the address of `REPORT_MENU_URL` is one with a login in front of it.
+  With `status 404` menu is of a release that has no plan of the week yet. With "answered something else than what was
+  asked" it is one or the other: a page of a login, or a menu that has changed its answers since.
 - **The tests fail with "The database specs start Postgres with Docker":** Docker is not running; start it.
 - **`migrations.spec.ts` fails, "nothing is left to generate":** a change to the schema has no migration yet; generate
   it as in [How the code is organised](#how-the-code-is-organised).

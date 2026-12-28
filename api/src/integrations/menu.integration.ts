@@ -24,11 +24,16 @@ export class MenuIntegration {
    * @throws ServiceUnavailableError when it does not answer, or answers something else.
    */
   async shopping(address: string): Promise<ShoppingItem[]> {
+    const { STATUSES, MEASURES } = CONSTANTS.KITCHEN;
     const { items } = await this.ask(new URL('/api/shopping', address), shoppingAnswerSchema);
-    return items.flatMap(({ name, aisle, status: said, recipe }) => {
-      const status = CONSTANTS.KITCHEN.STATUSES.find(each => each === said);
-      return status === undefined ? [] : [{ name, aisle, status, recipeId: recipe?.id ?? null }];
-    });
+    return items.flatMap(
+      ({ name, namePlural = null, quantity, quantityMax = quantity, unit, aisle, status, recipe }) => {
+        const known = STATUSES.find(each => each === status);
+        if (known === undefined) return [];
+        const pieces = MEASURES.some(measure => measure === unit) ? null : (quantityMax ?? null);
+        return [{ name, namePlural, pieces, aisle, status: known, recipeId: recipe?.id ?? null }];
+      },
+    );
   }
 
   /**

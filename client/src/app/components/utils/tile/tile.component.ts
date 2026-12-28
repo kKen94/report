@@ -20,6 +20,8 @@ export class TileComponent {
   readonly wide = input(false, { transform: booleanAttribute });
   /** Whether its drawing is beside the line on a phone too. */
   readonly beside = input(false, { transform: booleanAttribute });
+  /** Whether it gets taller for a line that would reach its drawing, instead of cutting the end of it. */
+  readonly grows = input(false, { transform: booleanAttribute });
 
   /** Whether it comes in with a movement: after a step back it is there already, for its page to close into. */
   protected readonly isNew = inject(Router).lastSuccessfulNavigation()?.trigger !== 'popstate';

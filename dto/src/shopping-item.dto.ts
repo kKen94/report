@@ -1,10 +1,20 @@
-import { IsIn, IsOptional, IsString } from 'class-validator';
+import { IsIn, IsNumber, IsOptional, IsString } from 'class-validator';
 import { REPORT_VALUES } from './constants.ts';
 
 /** A line of the shopping list that nobody has taken yet. The same thing can be there twice, for two recipes. */
 export class ShoppingItemDto {
   @IsString()
   name!: string;
+
+  /** The name of more than one, for a thing that is counted: `Uova` for `Uovo`. */
+  @IsOptional()
+  @IsString()
+  namePlural?: string;
+
+  /** How many are needed, at the most; none when it is weighed, or nobody wrote how much. */
+  @IsOptional()
+  @IsNumber()
+  pieces?: number;
 
   /** Where in the shop it is. */
   @IsIn(REPORT_VALUES.AISLES)

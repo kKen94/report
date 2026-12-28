@@ -17,9 +17,21 @@ export function capitalOf(text: string): string {
  */
 export function shortOf(text: string, letters: number): string {
   if (text.length <= letters) return text;
-  const start = text.slice(0, letters);
-  const lastSpace = start.lastIndexOf(' ');
-  return `${(lastSpace > letters / 2 ? start.slice(0, lastSpace) : start).replace(/[\s,;:]+$/, '')}…`;
+  // With the letter after them, which says whether a word ends there.
+  const words = text.slice(0, letters + 1).replace(/[\s,;:]+[^\s,;:]*$/, '');
+  return `${words.length > letters / 2 && words.length <= letters ? words : text.slice(0, letters)}…`;
+}
+
+/**
+ * @param name - a name.
+ * @returns it in small letters and with no accents, to tell whether two names are of the same thing.
+ */
+export function plainOf(name: string): string {
+  return name
+    .normalize('NFD')
+    .replaceAll(/\p{Diacritic}/gu, '')
+    .trim()
+    .toLowerCase();
 }
 
 /**

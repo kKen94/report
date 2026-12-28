@@ -2,10 +2,10 @@ import { CONSTANTS } from '@constants';
 import type { InfoRow, KitchenPage, KitchenTile, Meal, MealDay, Report, ShoppingItem } from '@models';
 import { dayIn } from './days.helper';
 import { updatedOf } from './freshness.helper';
-import { dinnerOf, isWeekKnown, kitchenWordsOf, namesOf } from './kitchen-words.helper';
+import { daysLeftOf, dinnerOf, kitchenWordsOf, namesOf } from './kitchen-words.helper';
 import { zoneOf } from './report.helper';
 import { wallClockOf } from './wall-clock.helper';
-import { capitalOf, inLetters, lengthOf, shortOf } from './words.helper';
+import { capitalOf, inLetters, lengthOf, plainOf, shortOf } from './words.helper';
 
 /**
  * Makes the page of the kitchen: the dinner of the evening, what to buy, and what there is to eat in the next days.
@@ -26,13 +26,22 @@ export function kitchenPageOf(report: Report, now: number): KitchenPage {
   const { day: today, minutes } = wallClockOf(now, timeZone);
   const dinner = dinnerOf(kitchen, now, timeZone);
   const recipe = dinner?.dishes[0]?.id;
-  const isKnown = isWeekKnown(kitchen, now, timeZone);
+  const daysLeft = daysLeftOf(kitchen, now, timeZone);
   return {
     words,
     fact: dinner && factOf(dinner),
     hasDinner: dinner !== undefined,
-    shopping: isKnown ? { id: 'shopping', title: 'Da comprare', rows: shoppingRowsOf(shopping) } : undefined,
-    meals: isKnown ? { id: 'meals', title: 'In programma', rows: mealRowsOf(days, today, minutes) } : undefined,
+    shopping: daysLeft > 0 ? { id: 'shopping', title: 'Da comprare', rows: shoppingRowsOf(shopping) } : undefined,
+    meals:
+      daysLeft > 0
+        ? {
+            id: 'meals',
+            title: 'In programma',
+            rows: mealRowsOf(days, today, minutes),
+            // On the last day menu told of, that nothing is planned after it is not known.
+            empty: daysLeft > 1 ? CONSTANTS.KITCHEN.NOTHING_AHEAD : CONSTANTS.KITCHEN.UNKNOWN_AHEAD,
+          }
+        : undefined,
     updated: updatedOf(kitchen, now, timeZone),
     links: {
       home: address,
@@ -83,11 +92,11 @@ function factOf({ servings, dishes }: Meal): { title: string; text: string } {
  */
 function shoppingRowsOf(shopping: readonly ShoppingItem[]): InfoRow[] {
   const { PLACES, AT_HOME } = CONSTANTS.KITCHEN;
-  const toBuy = Map.groupBy(
-    shopping.filter(({ status }) => status === 'to_buy'),
-    // What is usually at home, and is not there, is on the shelves: menu puts it there too.
-    ({ aisle }) => (aisle in PLACES ? aisle : 'shelf'),
-  );
+  const listed = shopping.filter(({ status }) => status === 'to_buy');
+  const known = new Map(listed.filter(({ aisle }) => aisle in PLACES).map(({ name, aisle }) => [plainOf(name), aisle]));
+  // Each thing is in one part of the shop. What is usually at home, and is not there, goes with the same thing for another
+  // recipe, or on the shelves: menu puts it there too.
+  const toBuy = Map.groupBy(listed, ({ name }) => known.get(plainOf(name)) ?? 'shelf');
   const rows = Object.entries(PLACES).map(([id, { title, icon }]) => ({
     id,
     icon,

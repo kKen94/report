@@ -10,8 +10,11 @@ export interface KitchenPage {
   hasDinner: boolean;
   /** What to buy, by the part of the shop it is in; nothing when menu has not answered for a week. */
   shopping: RowSection | undefined;
-  /** What there is to eat besides the dinner of the evening; nothing when menu has not answered for a week. */
-  meals: RowSection | undefined;
+  /**
+   * What there is to eat besides the dinner of the evening, and what to say when that is nothing; nothing at all when
+   * menu has not answered for a week.
+   */
+  meals: (RowSection & { empty: string }) | undefined;
   /** When menu answered. */
   updated: string | undefined;
   /** The pages of menu, and the one of the recipe of tonight; nothing when it is not connected. */

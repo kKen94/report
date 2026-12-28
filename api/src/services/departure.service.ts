@@ -1,6 +1,6 @@
 import { CONSTANTS } from '@constants';
 import { deps } from '@deps';
-import { addDays, dayAt, errandKeyOf, errandsOf, kilometresBetween, logger } from '@helpers';
+import { addDays, dayAt, errandKeyOf, errandsOf, kilometresBetween, logger, warnOnce } from '@helpers';
 import { tomTomIntegration } from '@integrations';
 import { type AgendaDay, type Departure, type Errand, type MapPoint, NotFoundError, type Place } from '@models';
 import { calendarService } from './calendar.service.ts';
@@ -16,8 +16,8 @@ export class DepartureService {
   private known = new Map<string, { departure: Departure | null; from: string | null; askedAt: number }>();
   /** Not before this moment, after a request that failed. */
   private waitsUntil = 0;
-  /** Whether it answered the last time, so the log says once that it does not. */
-  private answers = true;
+  /** Why it does not answer, as far as the log has said; empty while it does. */
+  private readonly told = new Set<string>();
 
   /**
    * @returns whether the server has what it takes: without the key and home, nobody is asked and nothing is said.
@@ -80,10 +80,9 @@ export class DepartureService {
         }
       }
       if (failure !== undefined) throw failure;
-      this.answers = true;
+      this.told.clear();
     } catch (error: unknown) {
-      if (this.answers) logger.warn('When to leave was not read', { reason: (error as Error).message });
-      this.answers = false;
+      warnOnce(this.told, 'When to leave was not read', error);
       this.waitsUntil = now.getTime() + CONSTANTS.DEPARTURES.RETRY_MS;
     }
   }

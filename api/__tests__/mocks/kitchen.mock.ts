@@ -7,6 +7,7 @@ export const MENU: MenuSettings = { address: 'http://menu.test:8080', pages: 'ht
 export const KITCHEN: Kitchen = {
   address: MENU.pages,
   readAt: new Date('2027-01-04T05:59:00Z'),
+  from: '2027-01-04',
   days: [
     {
       day: '2027-01-04',
@@ -26,9 +27,39 @@ export const KITCHEN: Kitchen = {
     },
   ],
   shopping: [
-    { name: 'Patate', aisle: 'produce', status: 'to_buy', recipeId: 'gnocchi-al-pesto' },
-    { name: 'Farina', aisle: 'at_home', status: 'to_check', recipeId: 'gnocchi-al-pesto' },
-    { name: 'Caffè', aisle: 'shelf', status: 'to_buy', recipeId: null },
+    {
+      name: 'Patata',
+      namePlural: 'Patate',
+      pieces: null,
+      aisle: 'produce',
+      status: 'to_buy',
+      recipeId: 'gnocchi-al-pesto',
+    },
+    {
+      name: 'Farina',
+      namePlural: null,
+      pieces: null,
+      aisle: 'at_home',
+      status: 'to_check',
+      recipeId: 'gnocchi-al-pesto',
+    },
+    {
+      name: 'Limone',
+      namePlural: 'Limoni',
+      pieces: 0.5,
+      aisle: 'produce',
+      status: 'to_buy',
+      recipeId: 'spinaci-al-limone',
+    },
+    {
+      name: 'Uovo',
+      namePlural: 'Uova',
+      pieces: 3,
+      aisle: 'dairy_and_eggs',
+      status: 'to_buy',
+      recipeId: 'zuppa-di-ceci',
+    },
+    { name: 'Caffè', namePlural: null, pieces: null, aisle: 'shelf', status: 'to_buy', recipeId: null },
   ],
 };
 
@@ -69,7 +100,7 @@ export const SHOPPING_ANSWER = {
   items: [
     {
       id: 1,
-      name: 'Patate',
+      name: 'Patata',
       namePlural: 'Patate',
       quantity: 500,
       unit: 'g',
@@ -87,6 +118,29 @@ export const SHOPPING_ANSWER = {
       aisle: 'at_home',
       status: 'to_check',
       recipe: { id: 'gnocchi-al-pesto', title: 'Gnocchi al pesto', servings: 2 },
+    },
+    {
+      id: 5,
+      name: 'Limone',
+      namePlural: 'Limoni',
+      quantity: 0.5,
+      unit: 'piece',
+      wholeOnly: false,
+      aisle: 'produce',
+      status: 'to_buy',
+      recipe: { id: 'spinaci-al-limone', title: 'Spinaci al limone', servings: 2 },
+    },
+    {
+      id: 6,
+      name: 'Uovo',
+      namePlural: 'Uova',
+      quantity: 2,
+      quantityMax: 3,
+      unit: 'piece',
+      wholeOnly: true,
+      aisle: 'dairy_and_eggs',
+      status: 'to_buy',
+      recipe: { id: 'zuppa-di-ceci', title: 'Zuppa di ceci', servings: 4 },
     },
     { id: 3, name: 'Basilico', wholeOnly: false, aisle: 'produce', status: 'taken' },
     { id: 4, name: 'Caffè', amountText: 'due pacchi', wholeOnly: false, aisle: 'shelf', status: 'to_buy' },

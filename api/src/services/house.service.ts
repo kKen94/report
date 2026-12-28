@@ -1,5 +1,5 @@
 import { deps } from '@deps';
-import { logger } from '@helpers';
+import { warnOnce } from '@helpers';
 import { uptimeKumaIntegration } from '@integrations';
 import type { House, ServiceGroup } from '@models';
 
@@ -10,8 +10,8 @@ import type { House, ServiceGroup } from '@models';
 export class HouseService {
   private readAt: Date | null = null;
   private groups: ServiceGroup[] = [];
-  /** Whether it answered the last time, so the log says once that it does not. */
-  private answers = true;
+  /** Why it does not answer, as far as the log has said; empty while it does. */
+  private readonly told = new Set<string>();
 
   /**
    * @returns how the services were when the page last answered; `null` when no page is connected.
@@ -32,10 +32,9 @@ export class HouseService {
     try {
       this.groups = this.remembering(await uptimeKumaIntegration.groups(address, now));
       this.readAt = now;
-      this.answers = true;
+      this.told.clear();
     } catch (error: unknown) {
-      if (this.answers) logger.warn('The services at home were not read', { reason: (error as Error).message });
-      this.answers = false;
+      warnOnce(this.told, 'The services at home were not read', error);
     }
   }
 

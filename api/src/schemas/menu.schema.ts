@@ -26,6 +26,10 @@ export const shoppingAnswerSchema = z.object({
   items: z.array(
     z.object({
       name: z.string(),
+      namePlural: z.string().optional(),
+      quantity: z.number().optional(),
+      quantityMax: z.number().optional(),
+      unit: z.string().optional(),
       aisle: z.enum(CONSTANTS.KITCHEN.AISLES).catch(CONSTANTS.KITCHEN.ANY_AISLE),
       status: z.string(),
       recipe: z.object({ id: z.string() }).optional(),

@@ -90,10 +90,11 @@ function houseOf({ address, readAt, groups }: HouseAnswer): House {
  * @param answer - what there is to eat and to buy, as the api gives it.
  * @returns it.
  */
-function kitchenOf({ address, readAt, days, shopping }: KitchenAnswer): Kitchen {
+function kitchenOf({ address, readAt, from, days, shopping }: KitchenAnswer): Kitchen {
   return {
     address,
     readAt: readAt === undefined ? undefined : instantOf(readAt),
+    from,
     days: [...days],
     shopping: [...shopping],
   };

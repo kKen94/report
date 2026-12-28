@@ -10,9 +10,10 @@
   <h2 class="relative flex items-center gap-[7px] text-[17px] leading-snug font-[620]">
     <report-icon [name]="link().icon" [size]="21" />{{ link().label }}
   </h2>
+  <!-- Under the words of a tile that grows there is the room its drawing takes: 135 pixels of it, 160 on a wide screen. -->
   <p
     class="relative mt-0.5 text-sm leading-[1.32] text-pretty wrap-anywhere halo"
-    [class]="beside() ? 'max-w-1/2' : 'line-clamp-3'"
+    [class]="beside() ? 'max-w-1/2' : grows() ? 'mb-[72px] wide:mb-[88px]' : 'line-clamp-3'"
     [class.desk:max-w-1/2]="wide()"
   >
     {{ line() }}

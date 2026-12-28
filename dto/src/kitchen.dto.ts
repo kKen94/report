@@ -9,12 +9,17 @@ export class KitchenDto {
   @IsString()
   address!: string;
 
-  /** When it last answered: the plan is of the seven days from then, and the list as it was. None until it has. */
+  /** When it last answered: the list is as it was then. None until it has. */
   @IsOptional()
   @IsISO8601()
   readAt?: string;
 
-  /** The days with something planned, in order. */
+  /** The first of the seven days it told of, as `YYYY-MM-DD`: of the others nobody knows. None until it has answered. */
+  @IsOptional()
+  @IsISO8601({ strict: true })
+  from?: string;
+
+  /** The ones of them with something planned, in order. */
   @ValidateNested({ each: true })
   @Type(() => MealDayDto)
   days!: MealDayDto[];

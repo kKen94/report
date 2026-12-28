@@ -28,8 +28,9 @@ describe('Given what there is to eat and to buy', () => {
   });
 
   it('Then without menu there is nothing to say, and nobody is asked', async () => {
-    expect.assertions(3);
+    expect.assertions(4);
     connect(undefined);
+    const warn = vi.spyOn(logger, 'warn');
     const kitchen = new KitchenService();
 
     await kitchen.refresh('Europe/Rome', at(7));
@@ -37,22 +38,29 @@ describe('Given what there is to eat and to buy', () => {
     expect(kitchen.read()).toBeNull();
     expect(menuIntegration.days).not.toHaveBeenCalled();
     expect(menuIntegration.shopping).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it('Then before menu answers nobody knows', () => {
     expect.assertions(1);
 
-    expect(new KitchenService().read()).toEqual({ address: MENU.pages, readAt: null, days: [], shopping: [] });
+    expect(new KitchenService().read()).toEqual({
+      address: MENU.pages,
+      readAt: null,
+      from: null,
+      days: [],
+      shopping: [],
+    });
   });
 
-  it('Then what menu says from today on is there, with when it said it, and where a phone opens it', async () => {
+  it('Then what menu says is there, with when, of which days, and where a phone opens it', async () => {
     expect.assertions(3);
     const kitchen = new KitchenService();
 
     // Eleven in the evening in Rome, the morning of the day after in Tokyo.
     await kitchen.refresh('Asia/Tokyo', at(23));
 
-    expect(kitchen.read()).toEqual({ ...KITCHEN, readAt: at(23) });
+    expect(kitchen.read()).toEqual({ ...KITCHEN, readAt: at(23), from: '2027-01-05' });
     expect(menuIntegration.days).toHaveBeenCalledExactlyOnceWith(MENU.address, '2027-01-05');
     expect(menuIntegration.shopping).toHaveBeenCalledExactlyOnceWith(MENU.address);
   });

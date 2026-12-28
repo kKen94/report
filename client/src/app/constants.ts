@@ -283,7 +283,12 @@ export const CONSTANTS = {
     /** What the page says when menu is not connected, and when nothing is planned for the evening. */
     NOT_CONNECTED: { lead: 'Cena non è collegata.', rest: 'Serve l’app menu.' },
     NOT_PLANNED: 'Stasera si improvvisa.',
-    /** How many days the plan has, from the one menu answered on. */
+    /** And when nobody knows, because menu does not answer. */
+    UNKNOWN: 'Non so cosa si mangia.',
+    /** What it says of the next days, when nothing is planned for them and when nobody knows. */
+    NOTHING_AHEAD: 'Per i prossimi giorni non c’è ancora niente.',
+    UNKNOWN_AHEAD: 'Dei prossimi giorni non so ancora niente.',
+    /** How many days the plan has, from the first one menu told of. */
     DAYS: 7,
     /** The minute of the day after which the lunch of today is over. */
     LUNCH_ENDS: 15 * 60,

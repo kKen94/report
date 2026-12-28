@@ -180,6 +180,7 @@ describe('Given GET /api/report', () => {
         kitchen: {
           address: 'https://menu.example.com',
           readAt: '2027-01-04T05:59:00.000Z',
+          from: '2027-01-04',
           days: [
             {
               day: '2027-01-04',
@@ -197,8 +198,30 @@ describe('Given GET /api/report', () => {
             },
           ],
           shopping: [
-            { name: 'Patate', aisle: 'produce', status: 'to_buy', recipeId: 'gnocchi-al-pesto' },
+            {
+              name: 'Patata',
+              namePlural: 'Patate',
+              aisle: 'produce',
+              status: 'to_buy',
+              recipeId: 'gnocchi-al-pesto',
+            },
             { name: 'Farina', aisle: 'at_home', status: 'to_check', recipeId: 'gnocchi-al-pesto' },
+            {
+              name: 'Limone',
+              namePlural: 'Limoni',
+              pieces: 0.5,
+              aisle: 'produce',
+              status: 'to_buy',
+              recipeId: 'spinaci-al-limone',
+            },
+            {
+              name: 'Uovo',
+              namePlural: 'Uova',
+              pieces: 3,
+              aisle: 'dairy_and_eggs',
+              status: 'to_buy',
+              recipeId: 'zuppa-di-ceci',
+            },
             { name: 'Caffè', aisle: 'shelf', status: 'to_buy' },
           ],
         },
@@ -235,6 +258,7 @@ describe('Given GET /api/report', () => {
           place: null,
           weather: sampleWeather({ hours, days, headlines: [] }),
           calendars: [{ key: 'home', name: null, readAt: null }],
+          kitchen: { ...KITCHEN, readAt: null, from: null, days: [], shopping: [] },
           news: { gatheredAt: null, stories: [{ ...book, summary: null, why: null }] },
         }),
       );
@@ -251,6 +275,7 @@ describe('Given GET /api/report', () => {
           headlines: [],
         },
         calendars: [{}],
+        kitchen: { address: 'https://menu.example.com', days: [], shopping: [] },
         days: [],
         deadlines: [],
         parcels: [],
