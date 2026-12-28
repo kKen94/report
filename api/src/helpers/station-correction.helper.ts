@@ -1,5 +1,6 @@
 import { CONSTANTS } from '@constants';
 import type { Correction, Forecast, MapPoint, PointForecast, StationReading } from '@models';
+import { kilometresBetween } from './distance.helper.ts';
 
 /**
  * Finds the stations that can say something of a place.
@@ -11,7 +12,7 @@ import type { Correction, Forecast, MapPoint, PointForecast, StationReading } fr
 export function nearestOf(place: MapPoint, readings: readonly StationReading[]): StationReading[] {
   const { RADIUS_KM, MOST } = CONSTANTS.STATIONS;
   return readings
-    .map(reading => ({ reading, far: distanceOf(place, reading) }))
+    .map(reading => ({ reading, far: kilometresBetween(place, reading) }))
     .filter(({ far }) => far <= RADIUS_KM)
     .sort((one, two) => one.far - two.far)
     .slice(0, MOST)
@@ -45,7 +46,7 @@ export function correctionOf(
     if (forecast === undefined || expected === undefined) return [];
     const degrees = reading.temperature - expected;
     const climb = Math.abs(forecast.elevation - here.elevation);
-    const weight = Math.exp(-distanceOf(place, reading) / REACH_KM - climb / REACH_M);
+    const weight = Math.exp(-kilometresBetween(place, reading) / REACH_KM - climb / REACH_M);
     return Math.abs(degrees) > MOST_DEGREES ? [] : [{ at: reading.at, degrees, weight }];
   });
   const middle = medianOf(errors.map(({ degrees }) => degrees));
@@ -110,17 +111,6 @@ function temperatureAt({ hours }: PointForecast, at: number): number | undefined
   const [from, to] = [hours[next - 1], hours[next]];
   if (from?.temperature == null || to?.temperature == null) return undefined;
   return from.temperature + ((to.temperature - from.temperature) * (at - from.at)) / (to.at - from.at);
-}
-
-/**
- * @param one - a point.
- * @param two - another one, not far from it.
- * @returns how far they are, in kilometres, as if the earth between them were flat.
- */
-function distanceOf(one: MapPoint, two: MapPoint): number {
-  const narrower = Math.cos((one.latitude * Math.PI) / 180);
-  const degrees = Math.hypot(one.latitude - two.latitude, (one.longitude - two.longitude) * narrower);
-  return degrees * CONSTANTS.STATIONS.DEGREE_KM;
 }
 
 /**

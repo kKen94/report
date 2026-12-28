@@ -67,6 +67,11 @@
                   event.title
                 }}</b>
                 <small class="block text-sm leading-snug text-quiet">{{ event.detail }}</small>
+                @if (event.departure) {
+                  <small class="mt-0.5 flex gap-1.5 text-sm leading-snug" data-automation="departure">
+                    <report-icon name="car" [size]="18" />{{ event.departure }}
+                  </small>
+                }
               </span>
             </li>
           } @empty {

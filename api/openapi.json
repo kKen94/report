@@ -530,6 +530,31 @@
   },
   "components": {
     "schemas": {
+      "DepartureDto": {
+        "properties": {
+          "at": {
+            "oneOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "format": "date-time",
+                "type": "string"
+              }
+            ]
+          },
+          "minutes": {
+            "exclusiveMinimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "at",
+          "minutes"
+        ]
+      },
       "AppointmentDto": {
         "properties": {
           "id": {
@@ -567,6 +592,9 @@
                 "type": "string"
               }
             ]
+          },
+          "departure": {
+            "$ref": "#/components/schemas/DepartureDto"
           }
         },
         "type": "object",

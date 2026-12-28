@@ -1,6 +1,6 @@
 <section
-  class="relative min-h-[344px] overflow-hidden rounded-b-[28px] bg-ground px-4 pt-2.5 text-ink transition-colors duration-500 desk:min-h-[330px] desk:rounded-[22px] desk:px-6 desk:py-5 night:scheme-dark"
-  [class]="scenic() ? 'pb-32' : 'pb-[18px]'"
+  class="relative flex min-h-[344px] flex-col overflow-hidden rounded-b-[28px] bg-ground px-4 pt-2.5 text-ink transition-colors duration-500 desk:min-h-[330px] desk:rounded-[22px] desk:px-6 desk:pt-5 desk:pb-[22px] night:scheme-dark"
+  [class]="scenic() && !fact() ? 'pb-32' : 'pb-[18px]'"
   [style.view-transition-name]="link().opening"
 >
   <!-- Over the drawing, which on a wide screen can be as tall as this box: the arrow has to take the press. -->
@@ -25,12 +25,16 @@
       </p>
     }
     @if (fact(); as fact) {
-      <p
-        class="absolute bottom-[18px] left-4 max-w-[43%] animate-enter text-sm leading-snug desk:bottom-[22px] desk:left-6 desk:max-w-[34%] desk:text-[15px]"
+      <!-- At the bottom, and never over the sentence: long words or large letters make the box taller. -->
+      <div
+        class="relative mt-auto flex max-w-[43%] animate-enter flex-col justify-end pt-3 desk:max-w-[34%]"
+        [class.min-h-[110px]]="scenic()"
         style="--n: 1"
       >
-        <b class="block text-[21px] leading-tight font-[620]">{{ fact.title }}</b> {{ fact.text }}
-      </p>
+        <p class="text-sm leading-snug desk:text-[15px]">
+          <b class="block text-[21px] leading-tight font-[620]">{{ fact.title }}</b> {{ fact.text }}
+        </p>
+      </div>
     }
   } @else if (failed()) {
     <p class="headline"><b class="block font-[620]">Qui è tutto vuoto,</b> per ora.</p>

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { CONSTANTS } from '@constants';
-import type { NewsSite, ProblemList } from '@models';
+import type { DepartureSettings, NewsSite, ProblemList } from '@models';
 
 /**
  * Reads the token the MCP server's callers send. What is wrong with the file is said without what it holds.
@@ -59,6 +59,26 @@ export function readNewsSites(path: string, problems: ProblemList): NewsSite[] {
     );
     return [];
   });
+}
+
+/**
+ * Reads what it takes to say when to leave: TomTom's key, and on the next line the address one leaves from. Blank lines
+ * and the ones that begin with `#` say nothing.
+ *
+ * @param path - the departures' file.
+ * @param problems - where to say what is wrong with it, without what it holds.
+ * @returns the key and the address; nothing when the file is empty.
+ */
+export function readDepartureSettings(path: string, problems: ProblemList): DepartureSettings | undefined {
+  const [key, home, ...others] = linesOf("The departures' file", path, problems).map(({ line }) => line);
+  if (key === undefined) return undefined;
+  // A key has no spaces, and an address has some: the two the wrong way round are found out here.
+  if (!/\s/.test(key) && home !== undefined && /\s/.test(home) && others.length === 0) return { key, home };
+  problems.addIssue(
+    `The departures' file ${path} must hold two lines, the key of TomTom and then the address one leaves from, ` +
+      'with its street and its town; or nothing',
+  );
+  return undefined;
 }
 
 /**

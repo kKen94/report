@@ -2,8 +2,8 @@ import { CONSTANTS } from '@constants';
 import type { Appointment, EventRow, Report, WeekDay } from '@models';
 import { appointmentsOf } from './agenda.helper';
 import { addDays, dayLabelOf, inDays, shortDayOf } from './days.helper';
-import { hourOf, untilEnd, wallClockOf } from './wall-clock.helper';
-import { capitalOf, shortOf } from './words.helper';
+import { atHour, hourOf, untilEnd, wallClockOf } from './wall-clock.helper';
+import { capitalOf, lengthOf, shortOf } from './words.helper';
 
 /**
  * Lists the days of the week strip, from today.
@@ -56,9 +56,13 @@ export function dayTitleOf(day: string, today: string): string {
  * @param timeZone - the time zone of the place.
  * @returns its row.
  */
-function eventRowOf({ id, title, where, time }: Appointment, day: string, now: number, timeZone: string): EventRow {
+function eventRowOf(appointment: Appointment, day: string, now: number, timeZone: string): EventRow {
+  const { id, title, where, time } = appointment;
   const place = where === undefined ? [] : [shortOf(where, CONSTANTS.AGENDA.WHERE_LETTERS)];
-  if (!time) return { id, title, time: undefined, detail: ['Tutto il giorno', ...place].join(', '), isOver: false };
+  if (!time) {
+    const detail = ['Tutto il giorno', ...place].join(', ');
+    return { id, title, time: undefined, detail, departure: undefined, isOver: false };
+  }
   const isOver = time.end <= now;
   // One that has no length is a moment: an alarm, a train that leaves.
   const { day: today } = wallClockOf(now, timeZone);
@@ -68,8 +72,24 @@ function eventRowOf({ id, title, where, time }: Appointment, day: string, now: n
     title,
     time: wallClockOf(time.start, timeZone).day === day ? hourOf(time.start, timeZone) : undefined,
     detail: [...(isOver ? ['Finito'] : until), ...place].join(', '),
+    departure: time.start > now ? departureOf(appointment, day, now, timeZone) : undefined,
     isOver,
   };
+}
+
+/**
+ * @param appointment - an appointment that has not begun.
+ * @param day - the day it is written under, as `YYYY-MM-DD`.
+ * @param now - the moment it is.
+ * @param timeZone - the time zone of the place.
+ * @returns when to leave for it: `Parti alle 8:25 (25 minuti in auto)`; nothing when nobody knows.
+ */
+function departureOf({ departure }: Appointment, day: string, now: number, timeZone: string): string | undefined {
+  if (!departure) return undefined;
+  const { at, minutes } = departure;
+  const before = wallClockOf(at, timeZone).day === day ? '' : 'la sera prima ';
+  const when = at <= now ? 'È ora di partire' : `Parti ${before}${atHour(at, timeZone)}`;
+  return `${when} (${lengthOf(minutes)} in auto)`;
 }
 
 /**

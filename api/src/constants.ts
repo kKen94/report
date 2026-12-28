@@ -238,8 +238,6 @@ export const CONSTANTS = {
     MOST: 12,
     /** How many have to agree: one or two can both be wrong. */
     FEWEST: 3,
-    /** How long a degree of latitude is, in kilometres. */
-    DEGREE_KM: 111.2,
     /** The zero of the Celsius degrees, in kelvins. */
     ZERO_KELVINS: 273.15,
     /** No forecast is wrong by more degrees than these: a station that says so is broken, or speaks of something else. */
@@ -256,6 +254,47 @@ export const CONSTANTS = {
     FADING_MS: 6 * HOUR_MS,
     /** How long the last correction is good for when the stations do not answer. */
     LASTS_MS: 3 * HOUR_MS,
+  },
+  /** How long a degree of latitude is, in kilometres. */
+  DEGREE_KM: 111.2,
+  /** When to leave for the appointments, by car, which TomTom says (https://docs.tomtom.com). */
+  DEPARTURES: {
+    /** Where an address is, and how long it takes from a point to another one. */
+    ADDRESSES_URL: 'https://api.tomtom.com/search/2/geocode/',
+    ROUTES_URL: 'https://api.tomtom.com/routing/1/calculateRoute/',
+    /** How long each request may take, and the longest answer the api reads, 1 MB: it asks for no map. */
+    TIMEOUT_MS: 5_000,
+    MAX_BYTES: 1_000_000,
+    /** What looks like an address in a calendar: it has a number in it, of the house or of the town, and is not a link. */
+    ADDRESS: /^(?!.*:\/\/).*\d/s,
+    /** The longest one worth asking for. */
+    ADDRESS_LETTERS: 200,
+    /** What TomTom finds has to be a street or a house, not a town, and very likely the one that was written. */
+    STREETS: ['Point Address', 'Address Range', 'Street', 'Cross Street'] as readonly string[],
+    LEAST_CONFIDENCE: 0.8,
+    /** How TomTom says that there is no way, or not in time. */
+    NO_WAY: { status: 400, message: 'TomTom finds no way to be there in time (status 400)' },
+    /** How far the addresses are looked for around home, in metres. */
+    AROUND_M: 150_000,
+    /** How far from home the place of the report can be: beyond, one is away, and does not leave from there. */
+    HOME_KM: 40,
+    /** Nearer than this one is already there. */
+    THERE_KM: 0.3,
+    /** How long before an appointment one looks for the way, and how many of them, the nearest first. */
+    AHEAD_MS: 24 * HOUR_MS,
+    MOST: 5,
+    /** An appointment that ends within this time from the next one is where one leaves from. */
+    SAME_OUTING_MS: 2 * HOUR_MS,
+    /** The time to park and reach the door. */
+    SPARE_MS: 10 * 60_000,
+    /** The hour to leave is said to the five minutes, always before. */
+    STEP_MS: 5 * 60_000,
+    /** How long an answer is good for: the last two hours the traffic is the one of the day, before it is the usual one. */
+    NEAR_MS: 2 * HOUR_MS,
+    NEAR_EVERY_MS: 10 * 60_000,
+    FAR_EVERY_MS: HOUR_MS,
+    /** How long before asking again, when TomTom does not answer. */
+    RETRY_MS: 5 * 60_000,
   },
   /** How a preposition joins the article of an hour: `alle 17`, `dalle 17`, `delle 17`. */
   JOINED_PREPOSITIONS: { a: 'all', da: 'dall', di: 'dell' },

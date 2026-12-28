@@ -17,8 +17,8 @@ export class MeteoHubIntegration {
    * @throws ServiceUnavailableError when it does not answer, or answers something else.
    */
   async temperatures({ latitude, longitude }: MapPoint, now: Date): Promise<StationReading[]> {
-    const { MEASURES, MAX_AGE_MS, MAX_BYTES, RADIUS_KM, DEGREE_KM, TIMEOUT_MS } = CONSTANTS.STATIONS;
-    const north = RADIUS_KM / DEGREE_KM;
+    const { MEASURES, MAX_AGE_MS, MAX_BYTES, RADIUS_KM, TIMEOUT_MS } = CONSTANTS.STATIONS;
+    const north = RADIUS_KM / CONSTANTS.DEGREE_KM;
     const east = north / Math.cos((latitude * Math.PI) / 180);
     const url = new URL(CONSTANTS.STATIONS.URL);
     url.search = new URLSearchParams({

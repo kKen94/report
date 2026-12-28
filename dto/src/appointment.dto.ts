@@ -1,4 +1,6 @@
-import { IsBoolean, IsISO8601, IsOptional, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsBoolean, IsISO8601, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { DepartureDto } from './departure.dto.ts';
 
 /** An appointment, as one of its days shows it. */
 export class AppointmentDto {
@@ -27,4 +29,10 @@ export class AppointmentDto {
   @IsOptional()
   @IsISO8601()
   end?: string;
+
+  /** When to leave for it, from where one is before; none when nobody knows, or it is too early to say. */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => DepartureDto)
+  departure?: DepartureDto;
 }

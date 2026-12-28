@@ -16,7 +16,8 @@ come one at a time: [where it stands](#where-it-stands) says how far it is. What
 
 1. **Say where you are.** The weather, the sunrise and every hour in the app are the ones of that place. On a trip,
    change the place, and the whole app follows.
-2. **Give it your calendars.** It reads them, and never writes in them.
+2. **Give it your calendars.** It reads them, and never writes in them. With a free key of
+   [TomTom](https://developer.tomtom.com/) it also says when to leave for an appointment, by car and with the traffic.
 3. **Tell Claude what is due,** such as “renew the identity card by 8 January”. It becomes a deadline in the app, to
    tick off when it is done. Tell it where you are going, and it becomes a trip: the light there, where you sleep, the
    last day to cancel. Let it read the mails of the couriers, and the page of home says what comes today.
@@ -46,6 +47,7 @@ come one at a time: [where it stands](#where-it-stands) says how far it is. What
 | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | Oggi: the sentence, the line, the next hours and the next days                                                  | works                                                                                         |
 | Agenda: the appointments of the week, and the deadlines                                                         | works                                                                                         |
+| When to leave for an appointment that has an address, from [TomTom](https://developer.tomtom.com/)              | tried on made-up answers, not with a true key yet                                             |
 | Viaggi: the light and the weather there, the bookings, readable without a network                               | works                                                                                         |
 | Casa: what is not working at home, from a status page of [Uptime Kuma](https://github.com/louislam/uptime-kuma) | tried on made-up answers, not on a real one yet                                               |
 | Parcels, on the page Casa: what is on its way, which Claude reads in the mails of the couriers                  | tried with made-up parcels, not from real mails yet                                           |
@@ -53,7 +55,7 @@ come one at a time: [where it stands](#where-it-stands) says how far it is. What
 | Writing the deadlines, the trips and the parcels from a chat with Claude                                        | works, through an [MCP](https://modelcontextprotocol.io) server inside the api                |
 | The morning notice                                                                                              | works; seen in Firefox on a computer, not on an iPhone yet                                    |
 | The app on the Home Screen                                                                                      | tried on a simulated iPhone, not on a real one yet                                            |
-| When to leave, money, health and dinner                                                                         | drawn, not built: [the pages, in order](docs/idea-criteria-constraints.md#the-pages-in-order) |
+| Money, health and dinner                                                                                        | drawn, not built: [the pages, in order](docs/idea-criteria-constraints.md#the-pages-in-order) |
 
 ## Your data stays with you
 
@@ -62,7 +64,8 @@ come one at a time: [where it stands](#where-it-stands) says how far it is. What
   and of your next trip, and the names you look for; in Italy, [Meteo-Hub](https://meteohub.agenziaitaliameteo.it/) gets
   a square of 50 km around the town; each calendar is asked for at its own address; the notice goes through the maker of
   your browser, encrypted, so only your browser reads it; and the sites of the news are asked for what they have, once a
-  day, without a word on who asks.
+  day, without a word on who asks. Only if you give the app a key for it, TomTom gets the address you leave from and the
+  ones of your next appointments, without their titles.
 - **Claude sees the deadlines, the trips, the parcels and the news,** and nothing else: not the appointments, nor where
   you are.
 - **The code is public, the data is not.** What the app knows of you is in its database, and the secrets are in files on

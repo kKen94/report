@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { loadEnvironment } from '@configs';
 import { CALENDARS_FILE, HOME_CALENDAR, WORK_CALENDAR } from '../mocks/calendar.mock.ts';
+import { DEPARTURES_FILE, SETTINGS } from '../mocks/departure.mock.ts';
 import { ENVIRONMENT } from '../mocks/environment.mock.ts';
 import { BOOKS, CINEMA, NEWS_FILE } from '../mocks/news.mock.ts';
 import { TOKEN } from '../mocks/secret.mock.ts';
@@ -141,6 +142,7 @@ describe('Given the environment variables the api reads', () => {
       ['REPORT_CALENDARS_FILE', join(folder, 'missing')],
       ['REPORT_NEWS_FILE', '   '],
       ['REPORT_NEWS_FILE', join(folder, 'missing')],
+      ['REPORT_DEPARTURES_FILE', join(folder, 'missing')],
       ['REPORT_STATUS_PAGE_URL', 'https://uptime.example.com'],
       ['REPORT_STATUS_PAGE_URL', 'https://uptime.example.com/dashboard'],
       ['REPORT_STATUS_PAGE_URL', 'uptime.example.com/status/casa'],
@@ -294,6 +296,40 @@ describe('Given the environment variables the api reads', () => {
         `Line 3 of the news sites' file ${path} must say what the site is about, and then its address, ` +
           'which begins with https://',
       );
+    });
+  });
+
+  describe('When there is a file with what the departures need', () => {
+    it('Then it has the key of TomTom, and the address one leaves from', () => {
+      expect.assertions(1);
+
+      const path = secretFile('departures', DEPARTURES_FILE);
+
+      expect(loadEnvironment({ ...valid, REPORT_DEPARTURES_FILE: path }).departures).toEqual(SETTINGS);
+    });
+
+    it('Then an empty file is a report that does not say when to leave', () => {
+      expect.assertions(1);
+
+      const path = secretFile('no-departures', '\n# Per ora no\n');
+
+      expect(loadEnvironment({ ...valid, REPORT_DEPARTURES_FILE: path }).departures).toBeUndefined();
+    });
+
+    it.each([
+      ['the key alone', 'una-chiave-finta'],
+      ['the address alone', 'Via dei Tigli 3, Borgo'],
+      ['the two the wrong way round', 'Via dei Tigli 3, Borgo\nuna-chiave-finta'],
+      ['a town of one word', 'una-chiave-finta\nBorgo'],
+      ['a line too many', `${DEPARTURES_FILE}Via Lunga 12, Borgo`],
+    ])('Then %s stops the start, and the error does not show what the file holds', (_case, text) => {
+      expect.assertions(2);
+
+      const path = secretFile('wrong-departures', text);
+      const load = (): unknown => loadEnvironment({ ...valid, REPORT_DEPARTURES_FILE: path });
+
+      expect(load).toThrow(`The departures' file ${path} must hold two lines, the key of TomTom and then the address`);
+      expect(load).not.toThrow(/finta|Tigli|Borgo/);
     });
   });
 

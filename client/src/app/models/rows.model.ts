@@ -5,9 +5,9 @@ import type { WindowLight } from './window-light.type';
 /** What comes next, on the page of the day. */
 export interface SoonRow {
   id: string;
-  /** What it marks: an appointment, or a weather. */
-  mark: 'appointment' | Condition;
-  /** When it starts; nothing when it takes the whole day. */
+  /** What it marks: an appointment, the hour to leave for it, or a weather. */
+  mark: 'appointment' | 'departure' | Condition;
+  /** When it starts; nothing when it takes the whole day, or it is now. */
   time: string | undefined;
   text: string;
 }
@@ -56,6 +56,8 @@ export interface EventRow {
   title: string;
   /** Until when it is, and where. */
   detail: string;
+  /** When to leave for it, and how long it takes; nothing when nobody knows, or it has begun. */
+  departure: string | undefined;
   isOver: boolean;
 }
 

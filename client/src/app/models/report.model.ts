@@ -94,4 +94,6 @@ export interface Appointment {
   where: string | undefined;
   /** When it starts and ends; nothing when it takes the whole day. */
   time: { start: number; end: number } | undefined;
+  /** When to leave for it, and the minutes it takes by car; nothing when nobody knows. */
+  departure: { at: number; minutes: number } | undefined;
 }

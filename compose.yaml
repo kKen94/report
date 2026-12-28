@@ -19,6 +19,8 @@
 #   change, `docker compose up --detach --force-recreate app` reads it again.
 # - `news`, the sites the news come from, one per line: what the site is about, and then its address. It belongs to
 #   `node` too; an empty file is a report without news.
+# - `departures`, the key of TomTom and, on the next line, the address one leaves from, to know when to leave for the
+#   appointments. It belongs to `node`, and git never sees it; an empty file is a report that does not say it.
 # - `backups`, the folder of the copies, which only the user that takes them reads and writes, `postgres` in the image
 #   (uid 999): `mkdir -m 700 backups && sudo chown 999:999 backups`.
 # - `compose.override.yaml`, which compose reads by itself, for what depends on the machine: how the reverse proxy
@@ -45,6 +47,7 @@ services:
       - report_mcp_token
       - report_calendars
       - report_news
+      - report_departures
     # The process can change nothing on disk: the client's build is read into memory at start.
     read_only: true
     tmpfs:
@@ -151,3 +154,6 @@ secrets:
   # The sites the news come from: not a secret, but it says what a person reads.
   report_news:
     file: ./news
+  # The key of TomTom, and the address one leaves from.
+  report_departures:
+    file: ./departures

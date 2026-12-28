@@ -10,12 +10,13 @@ client/.angular
 client/out-tsc
 client/src/app/api/generated
 
-# Secrets, the sites somebody reads and local settings never reach the image or its build cache
+# Secrets, the sites somebody reads, where somebody lives and local settings never reach the image or its build cache
 **/.env
 **/.env.*
 **/mcp-token
 calendars
 news
+departures
 
 # The copies of the database, on a machine that runs the stack from the repo's folder
 backups

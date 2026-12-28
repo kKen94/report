@@ -120,8 +120,14 @@ function weatherDayOf({ day, from, condition, low, high, daylight, sunrise, suns
  * @param answer - an appointment, as the api gives it.
  * @returns the appointment.
  */
-function appointmentOf({ id, title, where, allDay, start, end }: AppointmentAnswer): Appointment {
-  return { id, title, where, time: allDay ? undefined : { start: instantOf(start), end: instantOf(end) } };
+function appointmentOf({ id, title, where, allDay, start, end, departure }: AppointmentAnswer): Appointment {
+  return {
+    id,
+    title,
+    where,
+    time: allDay ? undefined : { start: instantOf(start), end: instantOf(end) },
+    departure: departure && { at: instantOf(departure.at), minutes: departure.minutes },
+  };
 }
 
 /**

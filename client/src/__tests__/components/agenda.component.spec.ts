@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { CONSTANTS } from '@constants';
+import { DENTIST } from '../mocks/appointment.mock';
 import { AGENDA_ANSWER } from '../mocks/report.mock';
 import { type OpenPage, openPage } from '../support/open-page';
 import { find, textOf } from '../support/render';
@@ -66,6 +67,17 @@ describe('Given the page of the agenda', () => {
     expect(
       [...page.element().querySelectorAll('[aria-pressed=true]')].map(day => day.getAttribute('aria-label')),
     ).toEqual(['giovedì 31 dicembre, un impegno']);
+  });
+
+  it('Then an appointment with a way to go says when to leave, and what the hour is made of', async () => {
+    expect.assertions(3);
+    const page = await openPage('/agenda');
+
+    await page.give(sampleAnswer({ days: [{ day: '2026-12-28', appointments: [DENTIST] }] }));
+
+    expect(textsOf(page, '[data-automation=departure]')).toEqual(['Parti alle 11:15 (25 minuti in auto)']);
+    expect(textsOf(page, '[data-automation=departure] path')).toHaveLength(1);
+    expect(textsOf(page, '#day ~ p')).toEqual([CONSTANTS.AGENDA.DEPARTURES_NOTE]);
   });
 
   it('Then a day without appointments says so, and a calendar that has stopped too', async () => {

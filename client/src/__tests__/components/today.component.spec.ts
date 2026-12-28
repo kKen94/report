@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CONSTANTS } from '@constants';
+import { DENTIST } from '../mocks/appointment.mock';
 import { HOUSE } from '../mocks/house.mock';
 import { NEWS } from '../mocks/news.mock';
 import { TOWN } from '../mocks/place.mock';
@@ -60,6 +61,16 @@ describe('Given the page of the day', () => {
     expect(textsOf(page, 'ul li')).toEqual(['11:30 Videochiamata', '14:00 Pioggia fino alle 18']);
     // The appointment has a dot, the rain its drawing.
     expect([...page.element().querySelectorAll('ul li')].map(row => !!row.querySelector('svg'))).toEqual([false, true]);
+  });
+
+  it('Then before an appointment with a way to go there is the hour to leave, with its drawing', async () => {
+    expect.assertions(2);
+    const page = await openPage('/oggi');
+
+    await page.give({ ...TODAY_ANSWER, days: [{ day: '2026-12-28', appointments: [DENTIST] }] });
+
+    expect(textsOf(page, 'ul li').slice(0, 2)).toEqual(['11:15 Si parte (25 minuti in auto)', '12:00 Dentista']);
+    expect(page.element().querySelector('ul li path')?.getAttribute('d')).toBe(CONSTANTS.ICONS.car);
   });
 
   it('Then its tiles say how things are, and each opens its page', async () => {

@@ -5,7 +5,7 @@ import { wetSpells } from './day-line.helper';
 import { addDays, weekdayOf } from './days.helper';
 import { weatherDayAt } from './sky.helper';
 import { hourOf, untilEnd, wallClockOf } from './wall-clock.helper';
-import { capitalOf, degreesOf } from './words.helper';
+import { capitalOf, degreesOf, lengthOf } from './words.helper';
 
 /**
  * Lists what comes next, under the line of the day: a few appointments, and the first thing that falls.
@@ -21,18 +21,30 @@ export function soonRowsOf(report: Report, now: number, timeZone: string, isTomo
   const day = isTomorrow ? addDays(today, 1) : today;
   // Only what begins in the day of the list has an hour there: tonight's dinner, under tomorrow, would be tomorrow's.
   const beginsThen = (start: number): boolean => start > now && wallClockOf(start, timeZone).day === day;
-  const appointments = appointmentsOf(report, day)
+  const listed = appointmentsOf(report, day)
     .filter(({ time }) => !time || time.end > now)
-    .slice(0, CONSTANTS.AGENDA.SOON)
-    .map(({ id, title, time }) => ({
-      from: time?.start ?? 0,
-      row: {
-        id,
-        mark: 'appointment' as const,
-        time: time && beginsThen(time.start) ? hourOf(time.start, timeZone) : undefined,
-        text: time && !beginsThen(time.start) ? `${title}, ${untilEnd(time.end, day, today, timeZone)}` : title,
-      },
-    }));
+    .slice(0, CONSTANTS.AGENDA.SOON);
+  const appointments = listed.map(({ id, title, time }) => ({
+    from: time?.start ?? 0,
+    row: {
+      id,
+      mark: 'appointment' as const,
+      time: time && beginsThen(time.start) ? hourOf(time.start, timeZone) : undefined,
+      text: time && !beginsThen(time.start) ? `${title}, ${untilEnd(time.end, day, today, timeZone)}` : title,
+    },
+  }));
+  // Of the next one alone: for the others the traffic still has time to change.
+  const next = listed.find(({ time }) => time && time.start > now)?.departure;
+  const isLate = next !== undefined && next.at <= now;
+  const departure = next && {
+    from: next.at,
+    row: {
+      id: 'departure',
+      mark: 'departure' as const,
+      time: isLate ? undefined : hourOf(next.at, timeZone),
+      text: `${isLate ? 'È ora di partire' : 'Si parte'} (${lengthOf(next.minutes)} in auto)`,
+    },
+  };
   const midnight = report.weather?.days.find(each => each.day === day)?.from ?? now;
   const spell = wetSpells(report, Math.max(now, midnight), midnight + CONSTANTS.DAY_MS).at(0);
   const falls = spell && {
@@ -44,7 +56,9 @@ export function soonRowsOf(report: Report, now: number, timeZone: string, isTomo
       text: `${capitalOf(CONSTANTS.CONDITIONS[spell.condition].word)} ${untilEnd(spell.to, day, today, timeZone)}`,
     },
   };
-  return [...appointments, ...(falls ? [falls] : [])].sort((one, two) => one.from - two.from).map(({ row }) => row);
+  return [...appointments, ...(departure ? [departure] : []), ...(falls ? [falls] : [])]
+    .sort((one, two) => one.from - two.from)
+    .map(({ row }) => row);
 }
 
 /**

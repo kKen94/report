@@ -1,5 +1,5 @@
 export type { AgendaPage } from './agenda-page.model';
-export type { Agenda } from './agenda.model';
+export type { Agenda, NextAppointment } from './agenda.model';
 export type { ApiErrorBody } from './api-error-body.type';
 export { ApiError } from './api-error.model';
 export type { ConditionLook } from './condition-look.model';

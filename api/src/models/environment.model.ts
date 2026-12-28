@@ -1,4 +1,5 @@
 import type { CONSTANTS } from '@constants';
+import type { DepartureSettings } from './departure.model.ts';
 import type { NewsSite } from './news.model.ts';
 
 /** The api's configuration, read from the environment once, at startup. */
@@ -31,6 +32,11 @@ export interface Environment {
   calendarAddresses: string[];
   /** The sites the news come from, read from the file `REPORT_NEWS_FILE` names; none when it is left out, or empty. */
   newsSites: NewsSite[];
+  /**
+   * What it takes to say when to leave for the appointments, read from the file `REPORT_DEPARTURES_FILE` names; nothing
+   * when it is left out, or empty.
+   */
+  departures?: DepartureSettings;
   /** Where the app is on the web, `https://…`: the browsers' makers get it with each notice, to know whose it is. */
   publicUrl: string;
   /** The status page of Uptime Kuma that watches the services at home, `https://<host>/status/<slug>`. */

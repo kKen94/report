@@ -1,9 +1,13 @@
+import type { Departure } from './departure.model.ts';
+
 /** An appointment with its hours. */
 interface TimedAppointment {
   allDay: false;
   start: Date;
   /** Never before the start; the same when it says no length. */
   end: Date;
+  /** When to leave for it; left out when nobody knows, as in what a calendar says. */
+  departure?: Departure;
 }
 
 /** An appointment of whole days, the same everywhere: a day has no time zone. */

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { reportOf } from '@helpers';
+import type { ReportAnswer } from '@models';
 import { zoneOf } from '../../app/helpers/report.helper';
+import { DENTIST } from '../mocks/appointment.mock';
 import { HOUSE } from '../mocks/house.mock';
 import { NEWS } from '../mocks/news.mock';
 import { BOOTS } from '../mocks/parcel.mock';
@@ -29,6 +31,18 @@ describe('Given a report as the api writes it', () => {
       { id: 'Festa', title: 'Festa', where: undefined, time: undefined },
       { id: 'Cena', title: 'Cena', where: 'Da Anna', time: { start: atHourOf(20), end: atHourOf(22) } },
     ]);
+  });
+
+  it('Then of the hour to leave for an appointment there is the moment too', () => {
+    expect.assertions(2);
+    const days = (at: string): ReportAnswer['days'] => [
+      { day: '2026-12-28', appointments: [{ ...DENTIST, departure: { at, minutes: 25 } }] },
+    ];
+
+    const report = reportOf(sampleAnswer({ days: days(isoAt(11.25)) }));
+
+    expect(report.days[0]?.appointments[0]?.departure).toEqual({ at: atHourOf(11.25), minutes: 25 });
+    expect(() => reportOf(sampleAnswer({ days: days('presto') }))).toThrow('Not a moment in ISO 8601');
   });
 
   it('Then a day without a sunrise says which kind it is', () => {

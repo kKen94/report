@@ -51,6 +51,11 @@ async function start(): Promise<void> {
     logger.info(
       `Reading ${environment.calendarAddresses.length} calendars, and ${environment.newsSites.length} sites for the news`,
     );
+    logger.info(
+      environment.departures === undefined
+        ? 'Not saying when to leave: REPORT_DEPARTURES_FILE is not set, or empty'
+        : 'Asking TomTom when to leave for the appointments',
+    );
     backgroundService.start();
   });
   server.on('error', (error: Error) => {

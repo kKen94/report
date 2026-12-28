@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Report, Weather } from '@models';
 import { dayRowsOf, hourRowsOf, readingAt, soonRowsOf, tomorrowReading } from '../../app/helpers/today-rows.helper';
+import { CALL, CHECK_UP, DENTIST } from '../mocks/appointment.mock';
 import { ROME } from '../mocks/place.mock';
 import { appointment, atHourOf, sampleReport, sampleWeather } from '../support/sample-report';
 
@@ -72,6 +73,37 @@ describe('Given what comes next', () => {
       'appointment | - | Cena, fino all’una',
       'rain | - | Pioggia fino alle 3',
       'appointment | 9:00 | Riunione',
+    ]);
+  });
+
+  it.each([
+    [10, ['appointment | 11:30 | Videochiamata', 'appointment | 12:00 | Dentista']],
+    [
+      11.5,
+      [
+        'departure | - | È ora di partire (25 minuti in auto)',
+        'appointment | - | Videochiamata, fino alle 12:15',
+        'appointment | 12:00 | Dentista',
+      ],
+    ],
+    [12, ['appointment | - | Videochiamata, fino alle 12:15', 'appointment | - | Dentista, fino alle 13']],
+  ])('Then at hour %f there is the hour to leave for the next appointment alone', (hour, rows) => {
+    expect.assertions(1);
+
+    expect(soonAt(sampleReport({ days: [{ day: '2026-12-28', appointments: [CALL, DENTIST] }] }), hour)).toEqual(rows);
+  });
+
+  it('Then the hour to leave comes before its appointment, today and tomorrow', () => {
+    expect.assertions(2);
+    const both = sampleReport({ days: [{ day: '2026-12-28', appointments: [DENTIST] }, CHECK_UP] });
+
+    expect(soonAt(both, 10)).toEqual([
+      'departure | 11:15 | Si parte (25 minuti in auto)',
+      'appointment | 12:00 | Dentista',
+    ]);
+    expect(soonAt(both, 19, true)).toEqual([
+      'departure | 8:00 | Si parte (1 ora e 12 in auto)',
+      'appointment | 9:00 | Visita',
     ]);
   });
 

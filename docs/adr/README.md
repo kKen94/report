@@ -26,6 +26,7 @@ consequences. It avoids reopening, or silently undoing, a choice whose reason ha
 | [0013](0013-a-few-news-that-end.md)                           | A few news a day, from the sites one reads                     | accepted, 2026-12-28 |
 | [0014](0014-parcels-from-the-mails.md)                        | Parcels come from the mails, and Claude reads them             | accepted, 2026-12-28 |
 | [0015](0015-temperatures-put-right-by-the-stations-around.md) | The temperatures are put right by the stations around          | accepted, 2026-12-28 |
+| [0016](0016-when-to-leave-by-car-from-home.md)                | When to leave is asked to TomTom, by car and from home         | accepted, 2026-12-28 |
 
 The map of the modules, their dependencies and the folders are in [architecture](../architecture.md).
 

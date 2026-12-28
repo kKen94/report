@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dayTitleOf, eventRowsOf, weekOf } from '../../app/helpers/agenda-rows.helper';
+import { CHECK_UP, DENTIST, NIGHT_TRAIN } from '../mocks/appointment.mock';
 import { MONDAY } from '../mocks/day.mock';
 import { appointment, atHourOf, sampleReport } from '../support/sample-report';
 
@@ -60,8 +61,29 @@ describe('Given the appointments of a day', () => {
     const rows = eventRowsOf(report, MONDAY, atHourOf(10), 'Europe/Rome');
 
     expect(rows.map(row => ({ ...row, detail: row.detail.replaceAll('\u00a0', ' ') }))).toEqual([
-      { id: event.id, title: event.title, time, detail, isOver },
+      { id: event.id, title: event.title, time, detail, departure: undefined, isOver },
     ]);
+  });
+
+  it.each([
+    ['before leaving', 10, MONDAY, DENTIST, 'Parti alle 11:15 (25 minuti in auto)'],
+    ['when it is time to go', 11.25, MONDAY, DENTIST, 'È ora di partire (25 minuti in auto)'],
+    ['once it has begun', 12, MONDAY, DENTIST, undefined],
+    ['the day before', 10, CHECK_UP.day, CHECK_UP.appointments[0], 'Parti alle 8 (1 ora e 12 in auto)'],
+    [
+      'the evening before',
+      20,
+      NIGHT_TRAIN.day,
+      NIGHT_TRAIN.appointments[0],
+      'Parti la sera prima alle 23:45 (20 minuti in auto)',
+    ],
+  ])('Then %s it says when to leave, as long as it is of use', (_case, hour, day, event, departure) => {
+    expect.assertions(1);
+    const report = sampleReport({ days: [{ day, appointments: event ? [event] : [] }] });
+
+    const [row] = eventRowsOf(report, day, atHourOf(hour), 'Europe/Rome');
+
+    expect(row?.departure?.replaceAll('\u00a0', ' ')).toBe(departure);
   });
 
   it('Then under another day «domani» is not the day after that one', () => {

@@ -84,10 +84,11 @@ jobs:
           echo "::add-mask::${SMOKE_MCP_TOKEN}"
           export REPORT_DB_PASSWORD SMOKE_MCP_TOKEN
           (umask 077 && printf '%s\n' "${SMOKE_MCP_TOKEN}" > mcp-token)
-          # No calendars and no sites for the news: the files are there, and empty.
+          # No calendars, no sites for the news and no key of TomTom: the files are there, and empty.
           : > calendars
           : > news
-          sudo chown 1000:1000 mcp-token calendars news
+          : > departures
+          sudo chown 1000:1000 mcp-token calendars news departures
           # The folder of the copies, for the user that takes them, `postgres` in the image.
           mkdir -m 700 backups && sudo chown 999:999 backups
           printf 'services:\n  app:\n    ports:\n      - 127.0.0.1:3000:3000\n' > "${RUNNER_TEMP}/compose.ci.yaml"

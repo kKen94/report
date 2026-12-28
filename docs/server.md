@@ -51,22 +51,29 @@ what Docker can.
    `(umask 077 && nano news) && sudo chown 1000:1000 news`. A line is what the site is about, in words of your own, and
    then the address of the site or of its feed, `Cinema https://<site>`. The app picks the stories of different topics
    in turn, in the order of the file. An empty file is a report without news.
-6. `backups`, the folder of the copies of the database, which only the user that takes them (uid 999) reads and writes:
+6. `departures`, what it takes to say when to leave for an appointment, by car, which that same user reads too:
+   `(umask 077 && nano departures) && sudo chown 1000:1000 departures`. On the first line a key of
+   [TomTom](https://developer.tomtom.com/), which is free and asks for no payment card; on the second the address you
+   leave from, with its street and its town. TomTom then gets that address and the ones of your next appointments, and
+   never their titles ([ADR 0016](adr/0016-when-to-leave-by-car-from-home.md)). An empty file is a report that does not
+   say it, and asks nobody.
+7. `backups`, the folder of the copies of the database, which only the user that takes them (uid 999) reads and writes:
    `mkdir -m 700 backups && sudo chown 999:999 backups`. The copy off the machine is left to the server's own backup.
-7. `compose.override.yaml`, what depends on the machine: how the reverse proxy reaches `app`, for example a port.
-8. `docker compose up --detach --wait`, which returns once the app and its database are healthy and the first copy has
+8. `compose.override.yaml`, what depends on the machine: how the reverse proxy reaches `app`, for example a port.
+9. `docker compose up --detach --wait`, which returns once the app and its database are healthy and the first copy has
    been taken, and restored to try it.
-9. From a clone of the repo, `SMOKE_MCP_TOKEN="$(sudo cat <folder>/mcp-token)"`
-   [scripts/smoke-test.sh](../scripts/smoke-test.sh) `<address> <commit>`, where `<folder>` is the server's folder of
-   the steps above, against the address the reverse proxy reaches the app at: the public address asks for the login
-   first, everywhere but on `/mcp`. A token that could not be read leaves the variable empty, and the smoke test stops
-   there.
-10. In the server's scheduler, `bash <folder>/scripts/update.sh` every 5 minutes, as the user of the folder. GitHub
+10. From a clone of the repo, `SMOKE_MCP_TOKEN="$(sudo cat <folder>/mcp-token)"`
+    [scripts/smoke-test.sh](../scripts/smoke-test.sh) `<address> <commit>`, where `<folder>` is the server's folder of
+    the steps above, against the address the reverse proxy reaches the app at: the public address asks for the login
+    first, everywhere but on `/mcp`. A token that could not be read leaves the variable empty, and the smoke test stops
+    there.
+11. In the server's scheduler, `bash <folder>/scripts/update.sh` every 5 minutes, as the user of the folder. GitHub
     answers 60 questions an hour to an address without an account, and a run asks one. The push monitor waits 20
     minutes, with no retries: a release that has to go back takes longer than a run with nothing to do.
 
-After a change to `calendars`, to `news` or to `mcp-token`, `docker compose up --detach --force-recreate app` reads them
-again; after one to `.env`, `docker compose up --detach` is enough.
+After a change to `calendars`, to `news`, to `departures` or to `mcp-token`,
+`docker compose up --detach --force-recreate app` reads them again; after one to `.env`, `docker compose up --detach` is
+enough.
 
 ## Every release after it
 
@@ -130,14 +137,19 @@ that publishes `127.0.0.1:3000:3000`. `docker compose down --volumes` removes th
 
 ## When something does not start
 
-- **`docker compose up` stops with "bind source path does not exist":** `mcp-token`, `calendars`, `news`, `backups` or
-  `scripts` is not there; write it as in [The first time](#the-first-time).
+- **`docker compose up` stops with "bind source path does not exist":** `mcp-token`, `calendars`, `news`, `departures`,
+  `backups` or `scripts` is not there; write it as in [The first time](#the-first-time).
 - **The app exits with "The token's file … cannot be read (EACCES)", or says it of another file:** the image's user, uid
-  1000, cannot read it; `sudo chown 1000:1000 mcp-token calendars news`.
+  1000, cannot read it; `sudo chown 1000:1000 mcp-token calendars news departures`.
 - **The app exits with "Line … of the calendars' file … must be an address that begins with https://":** that line is
   something else. The message does not show it, because it may hold a secret.
 - **The app exits with "Line … of the news sites' file …":** on that line the address is not the last word, does not
   begin with `https://`, or has nothing before it.
+- **The app exits with "The departures' file … must hold two lines":** it holds something else than a key and, on the
+  next line, an address of more than a word.
+- **No appointment says when to leave:** the app's log says at the start whether TomTom is asked, then when it does not
+  answer, or does not know the address you leave from. Of a single appointment it does not know the address, or it is
+  farther than 150 km from there: a street and a town in the calendar are enough.
 - **A site gives no news:** early in the morning the app's log says which one was not read, and why. One that answers
   with a page needs the address of its feed, when the page does not name it.
 - **The `backup` service is unhealthy, and logs "Permission denied":** its user, uid 999, cannot write in `backups`

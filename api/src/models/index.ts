@@ -3,6 +3,7 @@ export type { AgendaDay, AgendaWindow, Appointment, Calendar, CalendarContent } 
 export type { ClientFile, ClientFiles } from './client-file.model.ts';
 export type { Database, DatabaseOptions } from './database.model.ts';
 export type { ClaudeDeadline, Deadline, DeadlineChanges, NewDeadline } from './deadline.model.ts';
+export type { Departure, DepartureSettings, Drive, Errand } from './departure.model.ts';
 export type { Deps } from './deps.model.ts';
 export type { Environment } from './environment.model.ts';
 export type { FieldProblem } from './field-problem.model.ts';

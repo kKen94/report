@@ -46,6 +46,8 @@
                 <span class="grid w-3.5 shrink-0 place-items-center self-center">
                   @if (row.mark === 'appointment') {
                     <span class="size-2 rounded-full bg-ink"></span>
+                  } @else if (row.mark === 'departure') {
+                    <report-icon name="car" [size]="16" />
                   } @else {
                     <report-icon [name]="icons[row.mark].icon" [size]="16" />
                   }

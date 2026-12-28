@@ -1,3 +1,4 @@
+import { CONSTANTS } from '@constants';
 import type { AgendaPage, Report } from '@models';
 import { dayTitleOf, eventRowsOf, weekOf } from './agenda-rows.helper';
 import { agendaOf } from './agenda.helper';
@@ -20,15 +21,21 @@ export function agendaPageOf(report: Report, now: number, chosen: string | undef
   const week = weekOf(report, today);
   const day = week.find(each => each.day === chosen)?.day ?? today;
   const old = report.calendars.length === 0 ? undefined : oldReportOf(report, now, timeZone);
+  const events = eventRowsOf(report, day, now, timeZone);
+  const leaves = events.some(({ departure }) => departure !== undefined);
   return {
     agenda: agendaOf(report, now, timeZone),
     minutes,
     week,
     day,
     dayTitle: dayTitleOf(day, today),
-    events: eventRowsOf(report, day, now, timeZone),
+    events,
     empty: report.calendars.length === 0 ? 'Nessun calendario collegato.' : 'Nessun impegno in calendario.',
-    notes: [...(old === undefined ? [] : [old]), ...stoppedCalendarsOf(report, now, timeZone)],
+    notes: [
+      ...(old === undefined ? [] : [old]),
+      ...stoppedCalendarsOf(report, now, timeZone),
+      ...(leaves ? [CONSTANTS.AGENDA.DEPARTURES_NOTE] : []),
+    ],
     deadlines: deadlineRowsOf(report.deadlines, today),
   };
 }

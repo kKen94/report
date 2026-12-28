@@ -20,6 +20,7 @@ export type IconName =
   | 'offline'
   | 'back'
   | 'plane'
+  | 'car'
   | 'bed'
   | 'note'
   | 'home'

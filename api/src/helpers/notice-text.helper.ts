@@ -1,9 +1,9 @@
 import { CONSTANTS } from '@constants';
-import type { Appointment, NoticePayload, Parcel, Report } from '@models';
+import type { Appointment, Departure, NoticePayload, Parcel, Report } from '@models';
 import { addDays, dayAt, daysBetween, startOfDay, timeAt } from './zoned-time.helper.ts';
 
 /**
- * Writes the morning notice: the sentence of the moment, then the first appointment, what is to do by today, what
+ * Writes the morning notice: the sentence of the moment, then the first appointment and when to leave for it, what is to do by today, what
  * arrives, what a trip asks for and what has stopped at home.
  *
  * @param report - the report of the day.
@@ -78,7 +78,24 @@ function appointmentLines({ days, calendars, writtenAt }: Report, today: string,
   return [
     ...(whole.length > 0 ? [`Oggi: ${whole.join(', ')}.`] : []),
     `Alle ${next.at.replace(/^0/, '')} ${next.title}${more}.`,
+    ...(next.departure && next.start > writtenAt ? [departureLine(next.departure, writtenAt, timeZone)] : []),
   ];
+}
+
+/**
+ * @param departure - when to leave for the next appointment.
+ * @param writtenAt - the moment of the notice.
+ * @param timeZone - the zone of the place.
+ * @returns the line: `Parti alle 8:25 (24 minuti in auto).`
+ */
+function departureLine({ at, minutes }: Departure, writtenAt: Date, timeZone: string): string {
+  const when = at <= writtenAt ? 'È ora di partire' : `Parti al${theHour(timeAt(at, timeZone))}`;
+  const [hours, rest] = [Math.floor(minutes / 60), minutes % 60];
+  const long = [
+    ...(hours === 0 ? [] : [hours === 1 ? '1 ora' : `${hours} ore`]),
+    ...(rest === 0 ? [] : [rest === 1 ? '1 minuto' : `${rest} minuti`]),
+  ];
+  return `${when} (${long.join(' e ')} in auto).`;
 }
 
 /**

@@ -181,6 +181,8 @@ export const CONSTANTS = {
     WHERE_LETTERS: 60,
     /** Once around the dial: twelve hours. */
     SLICE_MS: 12 * 3_600_000,
+    /** What the hours to leave at are made of, under the appointments that have one. */
+    DEPARTURES_NOTE: 'Per l’ora di partenza conto il traffico previsto da TomTom, e 10 minuti per parcheggiare.',
   },
   /** The days around today that have a name, from the one before it. */
   NEAR_DAYS: ['ieri', 'oggi', 'domani'],
@@ -402,6 +404,7 @@ export const CONSTANTS = {
     contrast: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 3v18M12 9l4.65-4.65M12 14.3l7.37-7.37M12 19.6l8.85-8.85',
     back: 'M5 12h14M5 12l6 6M5 12l6-6',
     plane: 'M16 10h4a2 2 0 0 1 0 4h-4l-4 7H9l2-7H7l-2 2H2l2-4l-2-4h3l2 2h4L9 3h3z',
+    car: 'M5 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0M15 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0M5 17H3v-6l2-5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0H9m-6-6h15m-6 0V6',
     bed: 'M5 9a2 2 0 1 0 4 0a2 2 0 1 0-4 0M22 17v-3H2M2 8v9M12 14h10v-2a3 3 0 0 0-3-3h-7z',
     note: 'M13 20l7-7M13 20v-6a1 1 0 0 1 1-1h6V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z',
     home: 'M5 12H3l9-9l9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6',

@@ -1,5 +1,6 @@
 import { AgendaDayDto, AppointmentDto, CalendarDto } from 'dto';
 import type { AgendaDay, Calendar } from '@models';
+import { toDepartureDto } from './departure.mapper.ts';
 
 /**
  * @param day - a day from CalendarService.
@@ -18,6 +19,7 @@ export function toAgendaDayDto({ day, appointments }: AgendaDay): AgendaDayDto {
         // A whole day has no hours: the day it is in says it all.
         start: allDay ? undefined : appointment.start.toISOString(),
         end: allDay ? undefined : appointment.end.toISOString(),
+        departure: allDay || !appointment.departure ? undefined : toDepartureDto(appointment.departure),
       } satisfies AppointmentDto);
     }),
   } satisfies AgendaDayDto);

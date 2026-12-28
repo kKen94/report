@@ -2,6 +2,7 @@ import type { Server } from 'node:http';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '@app';
+import type { Appointment } from '@models';
 import { reportService } from '@services';
 import { HOUSE } from '../mocks/house.mock.ts';
 import { BOOK, FILM } from '../mocks/news.mock.ts';
@@ -42,7 +43,11 @@ describe('Given GET /api/report', () => {
           days: [
             {
               day: '2027-01-04',
-              appointments: [wholeDay('Ferie'), { ...appointment('Dentista', 9.5), where: 'Via Roma 1' }],
+              appointments: [
+                wholeDay('Ferie'),
+                { ...appointment('Dentista', 9.5), where: 'Via Roma 1', departure: { at: at(9), minutes: 18 } },
+                appointment('Cena', 20),
+              ] as Appointment[],
             },
           ],
           deadlines: [sampleDeadline({ note: 'Alle poste' }), sampleDeadline({ id: 2, doneAt: at(6) })],
@@ -98,6 +103,14 @@ describe('Given GET /api/report', () => {
                 allDay: false,
                 start: '2027-01-04T08:30:00.000Z',
                 end: '2027-01-04T09:30:00.000Z',
+                departure: { at: '2027-01-04T08:00:00.000Z', minutes: 18 },
+              },
+              {
+                id: 'calendar/Cena',
+                title: 'Cena',
+                allDay: false,
+                start: '2027-01-04T19:00:00.000Z',
+                end: '2027-01-04T20:00:00.000Z',
               },
             ],
           },

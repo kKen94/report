@@ -4,6 +4,7 @@ import {
   ReportService,
   calendarService,
   deadlineService,
+  departureService,
   houseService,
   newsService,
   parcelService,
@@ -26,6 +27,7 @@ describe('Given the report service', () => {
   beforeEach(() => {
     vi.spyOn(calendarService, 'list').mockResolvedValue(calendars);
     vi.spyOn(calendarService, 'agenda').mockResolvedValue(days);
+    vi.spyOn(departureService, 'on').mockImplementation(agenda => agenda);
     vi.spyOn(deadlineService, 'list').mockResolvedValue(deadlines);
     vi.spyOn(parcelService, 'list').mockResolvedValue([sampleParcel()]);
     vi.spyOn(weatherService, 'read').mockResolvedValue(sampleWeather());
@@ -62,6 +64,16 @@ describe('Given the report service', () => {
     expect(deadlineService.list).toHaveBeenCalledExactlyOnceWith(at(18));
     expect(parcelService.list).toHaveBeenCalledExactlyOnceWith(at(18));
     expect(tripService.list).toHaveBeenCalledExactlyOnceWith(at(18));
+  });
+
+  it('Then the appointments have when to leave for them, from where the person is', async () => {
+    expect.assertions(2);
+    vi.spyOn(placeService, 'list').mockResolvedValue({ current: TOWN, recent: [] });
+    const said = [{ day: '2027-01-04', appointments: [] }];
+    vi.mocked(departureService.on).mockReturnValue(said);
+
+    await expect(new ReportService().write(at(18))).resolves.toMatchObject({ days: said });
+    expect(departureService.on).toHaveBeenCalledExactlyOnceWith(days, TOWN);
   });
 
   it('Then of the trips only the next one has the weather there', async () => {

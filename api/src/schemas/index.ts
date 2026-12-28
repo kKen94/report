@@ -15,6 +15,7 @@ export {
   pointsAnswerSchema,
 } from './open-meteo.schema.ts';
 export { parcelInputSchema, parcelSchema } from './parcel.schema.ts';
+export { addressesAnswerSchema, routesAnswerSchema } from './tomtom.schema.ts';
 export {
   claudePlaceSchema,
   placeIdSchema,

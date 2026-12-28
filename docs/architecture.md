@@ -32,6 +32,7 @@ flowchart LR
   integ -->|"forecast, places"| meteo["Open-Meteo"]
   integ -->|"what the stations measure"| hub["Meteo-Hub"]
   integ -->|"iCal files, read only"| calendars["Calendars"]
+  integ -->|"addresses and hours, to say when to leave"| tomtom["TomTom"]
   integ -->|"a status page, read only"| kuma["Uptime Kuma"]
   integ -->|"feeds, once a day"| news["The sites one reads"]
   integ -->|"morning notice"| push["Browsers' makers: Apple, Google, Mozilla, Microsoft"]
@@ -46,26 +47,26 @@ Every module has its own folder in `api/src`, or a file at its root, and an arch
 (`api/__tests__/architecture/modules.spec.ts`) checks who can import whom. A module the table does not list cannot
 exist.
 
-| Module       | Folder or file  | What it does                                                                                                                                                           | Can import                                                   |
-| ------------ | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| app          | `app.ts`        | builds the Koa app: the middlewares, the MCP server, the routes and the client's files                                                                                 | routing, MCP tools, middlewares, models, constants           |
-| server       | `server.ts`     | startup: environment, logger, the client's files, database and migrations, listening, the work in the background, shutdown                                             | app, configs, db, deps, services, helpers, constants         |
-| contract     | `openapi.ts`    | the OpenAPI document of the routes, from their decorators and the dto classes                                                                                          | routing, helpers, models, constants                          |
-| routing      | `routing.ts`    | how the routes are served, the same for the app and for the contract: the prefix, the validation of what comes in                                                      | controllers, constants                                       |
-| controller   | `controllers/`  | the HTTP routes and the shape of the incoming data                                                                                                                     | services, mappers, constants                                 |
-| MCP tools    | `mcp/`          | the tools for Claude, one class each with its Zod schemas                                                                                                              | services, schemas, mappers, models, constants                |
-| schema       | `schemas/`      | the Zod schemas: a deadline, a trip, a parcel and a story, which several MCP tools share, the answers of Open-Meteo, of Meteo-Hub and of Uptime Kuma, the environment  | helpers, constants                                           |
-| middleware   | `middlewares/`  | errors, request id and access log, the release in every answer, JSON bodies alone, the client's files, the MCP server behind its token and `Origin`                    | helpers, configs, models, constants                          |
-| service      | `services/`     | the data rules, and what the api does by itself                                                                                                                        | repositories, integrations, helpers, models, constants, deps |
-| repository   | `repositories/` | the queries: with `db/`, the only place with Drizzle                                                                                                                   | db, models, constants, deps                                  |
-| integrations | `integrations/` | the services outside: Open-Meteo, Meteo-Hub, the calendars' files, Uptime Kuma, the feeds of the news, the notices to the browsers                                     | schemas, helpers, models, constants, deps                    |
-| mapper       | `mappers/`      | from a model to a `dto`, and back                                                                                                                                      | models, constants                                            |
-| helper       | `helpers/`      | small shared pieces: the logger, days and hours in a zone, the words of a sky, the sentences of a day, the reading of a calendar and of a feed, the choice of the news | models, constants                                            |
-| model        | `models/`       | every interface, type and enum, and the HTTP errors                                                                                                                    | types alone (`import type`): constants, db, any library      |
-| config       | `configs/`      | the environment, read and checked at startup                                                                                                                           | schemas, models, constants                                   |
-| dependencies | `deps.ts`       | what comes from outside, bound once by each entry point                                                                                                                | models                                                       |
-| constants    | `constants.ts`  | every fixed value, even one a single file reads                                                                                                                        | nothing                                                      |
-| database     | `db/`           | the tables, the generated migrations, the connection pool                                                                                                              | models, constants                                            |
+| Module       | Folder or file  | What it does                                                                                                                                                                     | Can import                                                   |
+| ------------ | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| app          | `app.ts`        | builds the Koa app: the middlewares, the MCP server, the routes and the client's files                                                                                           | routing, MCP tools, middlewares, models, constants           |
+| server       | `server.ts`     | startup: environment, logger, the client's files, database and migrations, listening, the work in the background, shutdown                                                       | app, configs, db, deps, services, helpers, constants         |
+| contract     | `openapi.ts`    | the OpenAPI document of the routes, from their decorators and the dto classes                                                                                                    | routing, helpers, models, constants                          |
+| routing      | `routing.ts`    | how the routes are served, the same for the app and for the contract: the prefix, the validation of what comes in                                                                | controllers, constants                                       |
+| controller   | `controllers/`  | the HTTP routes and the shape of the incoming data                                                                                                                               | services, mappers, constants                                 |
+| MCP tools    | `mcp/`          | the tools for Claude, one class each with its Zod schemas                                                                                                                        | services, schemas, mappers, models, constants                |
+| schema       | `schemas/`      | the Zod schemas: a deadline, a trip, a parcel and a story, which several MCP tools share, the answers of Open-Meteo, of Meteo-Hub, of TomTom and of Uptime Kuma, the environment | helpers, constants                                           |
+| middleware   | `middlewares/`  | errors, request id and access log, the release in every answer, JSON bodies alone, the client's files, the MCP server behind its token and `Origin`                              | helpers, configs, models, constants                          |
+| service      | `services/`     | the data rules, and what the api does by itself                                                                                                                                  | repositories, integrations, helpers, models, constants, deps |
+| repository   | `repositories/` | the queries: with `db/`, the only place with Drizzle                                                                                                                             | db, models, constants, deps                                  |
+| integrations | `integrations/` | the services outside: Open-Meteo, Meteo-Hub, the calendars' files, TomTom, Uptime Kuma, the feeds of the news, the notices to the browsers                                       | schemas, helpers, models, constants, deps                    |
+| mapper       | `mappers/`      | from a model to a `dto`, and back                                                                                                                                                | models, constants                                            |
+| helper       | `helpers/`      | small shared pieces: the logger, days and hours in a zone, the words of a sky, the sentences of a day, the reading of a calendar and of a feed, the choice of the news           | models, constants                                            |
+| model        | `models/`       | every interface, type and enum, and the HTTP errors                                                                                                                              | types alone (`import type`): constants, db, any library      |
+| config       | `configs/`      | the environment, read and checked at startup                                                                                                                                     | schemas, models, constants                                   |
+| dependencies | `deps.ts`       | what comes from outside, bound once by each entry point                                                                                                                          | models                                                       |
+| constants    | `constants.ts`  | every fixed value, even one a single file reads                                                                                                                                  | nothing                                                      |
+| database     | `db/`           | the tables, the generated migrations, the connection pool                                                                                                                        | models, constants                                            |
 
 Some libraries belong to a few modules only, so replacing one touches those modules and nothing else:
 
@@ -193,9 +194,11 @@ report/
 
 1. Every minute the background service looks whether something is due, and asks the status page how the services at home
    are. Every 10 minutes it asks Open-Meteo for the weather of the place, the weather stations around it for how far off
-   it is, and each calendar for its file; every hour, Open-Meteo for the weather where the next trip goes.
+   it is, and each calendar for its file; every hour, Open-Meteo for the weather where the next trip goes. When there is
+   an appointment to go to, it asks TomTom when to leave, more often as the hour comes near.
 2. The integrations check what comes back; the repositories keep it, with the moment it came. What does not come leaves
-   the answer before it where it is. How the services at home are stays in memory: it is good for a few minutes.
+   the answer before it where it is. How the services at home are, and when to leave, stay in memory: they are good for
+   a few minutes, or an hour.
 3. The app asks for `GET /api/report`. The report service reads what is kept, for the days of the place, and writes the
    sentences of the sky, each with the moment it begins at. It asks nobody outside, so it answers at once.
 4. The report service of the client keeps the answer in the browser, and the page is drawn from it at the minute it is:

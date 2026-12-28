@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { morningNotice, welcomeNotice } from '@helpers';
-import type { House, Report, WatchedService } from '@models';
+import type { Appointment, House, Report, WatchedService } from '@models';
 import { HOUSE } from '../mocks/house.mock.ts';
 import { COAST } from '../mocks/place.mock.ts';
 import { HUT, INN } from '../mocks/trip.mock.ts';
@@ -89,6 +89,30 @@ describe('Given the report of the morning', () => {
       const writtenAt = at(7 + 20 / 3_600);
 
       expect(bodyOf({ writtenAt, days: [{ day: '2027-01-04', appointments }] })).toBe(expected);
+    });
+
+    it.each([
+      ['some minutes', 7, 9.5, 9, 25, 'Parti alle 9 (25 minuti in auto).'],
+      ['one minute', 7, 9.5, 9.25, 1, 'Parti alle 9:15 (1 minuto in auto).'],
+      ['an hour', 7, 14, 12.75, 60, 'Parti alle 12:45 (1 ora in auto).'],
+      ['some hours', 1, 4, 1.5, 145, 'Parti all’1:30 (2 ore e 25 minuti in auto).'],
+      ['an hour and a minute', 7, 14, 12.5, 61, 'Parti alle 12:30 (1 ora e 1 minuto in auto).'],
+      ['more than there are left', 7, 7.5, 7, 25, 'È ora di partire (25 minuti in auto).'],
+    ])('Then with %s to get to the first one it says when to leave', (_case, hour, start, leave, minutes, expected) => {
+      expect.assertions(1);
+      const next = { ...appointment('Dentista', start), departure: { at: at(leave), minutes } } as Appointment;
+
+      expect(bodyOf({ writtenAt: at(hour), days: [{ day: '2027-01-04', appointments: [next] }] }).split('\n')).toEqual([
+        expect.stringContaining('Dentista'),
+        expected,
+      ]);
+    });
+
+    it('Then it does not say when to leave for one that has begun', () => {
+      expect.assertions(1);
+      const turn = { ...appointment('Turno', 6, 14), departure: { at: at(5.5), minutes: 20 } } as Appointment;
+
+      expect(bodyOf({ days: [{ day: '2027-01-04', appointments: [turn] }] })).toBe('Alle 6:00 Turno.');
     });
 
     it('Then the ones of tomorrow wait for tomorrow', () => {

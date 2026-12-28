@@ -5,6 +5,7 @@ export { REPORT_VALUES } from './constants.ts';
 export { DeadlineDoneDto } from './deadline-done.dto.ts';
 export { DeadlineListDto } from './deadline-list.dto.ts';
 export { DeadlineDto } from './deadline.dto.ts';
+export { DepartureDto } from './departure.dto.ts';
 export { HeadlineDto } from './headline.dto.ts';
 export { HealthDto } from './health.dto.ts';
 export { HouseDto } from './house.dto.ts';

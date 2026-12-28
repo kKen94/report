@@ -3,6 +3,7 @@ import { addDays, dayAt } from '@helpers';
 import type { Report, ReportTrip } from '@models';
 import { calendarService } from './calendar.service.ts';
 import { deadlineService } from './deadline.service.ts';
+import { departureService } from './departure.service.ts';
 import { houseService } from './house.service.ts';
 import { newsService } from './news.service.ts';
 import { parcelService } from './parcel.service.ts';
@@ -23,7 +24,7 @@ export class ReportService {
     const { current: place, recent: recentPlaces } = await placeService.list();
     const timeZone = place?.timeZone ?? CONSTANTS.FIRST_TIME_ZONE;
     const today = dayAt(now, timeZone);
-    const [weather, calendars, days, deadlines, parcels, trips, news] = await Promise.all([
+    const [weather, calendars, agenda, deadlines, parcels, trips, news] = await Promise.all([
       place === null ? null : weatherService.read(place, now),
       calendarService.list(),
       calendarService.agenda({ from: today, to: addDays(today, CONSTANTS.AGENDA_DAYS), timeZone }),
@@ -33,6 +34,7 @@ export class ReportService {
       newsService.read(),
     ]);
     const house = houseService.read();
+    const days = departureService.on(agenda, place);
     return { writtenAt: now, place, recentPlaces, weather, calendars, days, deadlines, parcels, trips, house, news };
   }
 
