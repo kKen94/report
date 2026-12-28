@@ -15,7 +15,7 @@ import { capitalOf, freeTimeOf, lengthOf, shortOf } from './words.helper';
 export function agendaOf(report: Report, now: number, timeZone: string): Agenda {
   const { day: today } = wallClockOf(now, timeZone);
   const going = goingOf(report, now, today);
-  const next = nextOf(report, now, today);
+  const next = nextOf(report, now);
   const until = going?.time?.end ?? (next && changeOf(next, now)) ?? Infinity;
   return {
     words: wordsOf(report, now, timeZone),
@@ -53,7 +53,7 @@ function changeOf({ appointment: { departure }, time }: NextAppointment, now: nu
  * @returns the appointment; nothing when there is none, or when it is time to leave it for the next one.
  */
 function goingOf(report: Report, now: number, today: string): Appointment | undefined {
-  const next = nextOf(report, now, today);
+  const next = nextOf(report, now);
   if (next && isTimeToGo(next.appointment, now)) return undefined;
   return appointmentsOf(report, today).find(({ time }) => time && time.start <= now && now < time.end);
 }
@@ -63,12 +63,10 @@ function goingOf(report: Report, now: number, today: string): Appointment | unde
  *
  * @param report - the report.
  * @param now - the moment it is.
- * @param today - the day it is, as `YYYY-MM-DD`.
  * @returns the appointment, with its day and its time; nothing when there is none in the days of the report.
  */
-function nextOf({ days }: Report, now: number, today: string): NextAppointment | undefined {
+function nextOf({ days }: Report, now: number): NextAppointment | undefined {
   return days
-    .filter(({ day }) => day >= today)
     .flatMap(({ day, appointments }) =>
       appointments.flatMap(appointment => {
         const { time } = appointment;
@@ -102,7 +100,7 @@ function wordsOf(report: Report, now: number, timeZone: string): Sentence {
   if (going?.time) {
     return { lead: `${titleOf(going)},`, rest: `${untilEnd(going.time.end, today, today, timeZone)}.` };
   }
-  const next = nextOf(report, now, today);
+  const next = nextOf(report, now);
   if (next && isTimeToGo(next.appointment, now)) {
     return { lead: 'È ora di partire:', rest: `${titleOf(next.appointment)} ${atHour(next.time.start, timeZone)}.` };
   }
@@ -166,7 +164,7 @@ function lineOf(report: Report, now: number, timeZone: string): string {
   const { day: today } = wallClockOf(now, timeZone);
   const going = goingOf(report, now, today);
   if (going?.time) return `${titleOf(going)}, ${untilEnd(going.time.end, today, today, timeZone)}`;
-  const next = nextOf(report, now, today);
+  const next = nextOf(report, now);
   if (!next) return 'Nessun impegno in vista';
   const title = titleOf(next.appointment);
   const what = `${title} ${atHour(next.time.start, timeZone)}`;

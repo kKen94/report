@@ -132,13 +132,14 @@ describe('Given TomTom', () => {
       ['a page', '<html></html>'],
       ['no way at all', { routes: [] }],
       ['an hour that is not one', JSON.stringify(ROUTES_ANSWER).replace('2027-01-04T08:25:30+01:00', 'presto')],
-    ])('Then %s is an error that says whose it is', async (_case, body) => {
-      expect.assertions(1);
+    ])('Then %s is an error that says whose it is, and the way is not asked for again', async (_case, body) => {
+      expect.assertions(2);
       answer(body);
 
       await expect(new TomTomIntegration().departure(drive, key)).rejects.toThrow(
         new ServiceUnavailableError('TomTom answered something else than what was asked'),
       );
+      expect(asked).toHaveBeenCalledTimes(1);
     });
   });
 });

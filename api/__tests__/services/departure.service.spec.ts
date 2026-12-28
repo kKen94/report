@@ -185,15 +185,18 @@ describe('Given the hours to leave at', () => {
 
     it('Then away from home nothing is asked, and what was said is not there until they are back', async () => {
       expect.assertions(3);
+      const appointments = [placed('Dentista', 12)];
+      agenda(...appointments);
       const service = new DepartureService();
       await service.refresh(TOWN, at(7));
-      const days = [{ day: '2027-01-04', appointments: [placed('Dentista', 9)] }];
 
+      // At home it would be time to ask again.
       await service.refresh(ISLAND, at(8.5));
 
+      const days = [{ day: '2027-01-04', appointments }];
       expect(departure).toHaveBeenCalledTimes(1);
       expect([ISLAND, null].map(place => service.on(days, place))).toEqual([days, days]);
-      expect(said(service, placed('Dentista', 9))).toEqual([expect.objectContaining({ minutes: 25 })]);
+      expect(said(service, ...appointments)).toEqual([expect.objectContaining({ minutes: 25 })]);
     });
 
     it('Then a home TomTom does not know is said in the log, once, without the address', async () => {
@@ -224,6 +227,15 @@ describe('Given the hours to leave at', () => {
       ]);
       expect(departure).not.toHaveBeenCalled();
       expect(logger.warn).not.toHaveBeenCalled();
+    });
+
+    it('Then what is left of an address without its street is not asked for: a town is not an address', async () => {
+      expect.assertions(1);
+      agenda(placed('Pilates', 9, 'Via Corta 3, Borgo'));
+
+      await new DepartureService().refresh(TOWN, at(7));
+
+      expect(find.mock.calls.map(([address]) => address)).toEqual([home, 'Via Corta 3, Borgo']);
     });
 
     it('Then with the name of the place in front it finds the street', async () => {
@@ -295,7 +307,7 @@ describe('Given the hours to leave at', () => {
     });
 
     it('Then what it said stays, the log says it once, and it is asked again after five minutes', async () => {
-      expect.assertions(4);
+      expect.assertions(5);
       const service = new DepartureService();
       await service.refresh(TOWN, at(7));
       departure.mockRejectedValue(new ServiceUnavailableError('TomTom does not answer (TimeoutError)'));
@@ -312,6 +324,11 @@ describe('Given the hours to leave at', () => {
       await service.refresh(TOWN, at(7.5));
 
       expect(said(service, placed('Dentista', 9))).toEqual([{ at: at(8.25), minutes: 30 }]);
+
+      departure.mockRejectedValue(new ServiceUnavailableError('TomTom does not answer (TimeoutError)'));
+      await service.refresh(TOWN, at(7.75));
+
+      expect(logger.warn).toHaveBeenCalledTimes(2);
     });
   });
 });

@@ -114,6 +114,18 @@ describe('Given the page of the agenda', () => {
     expect(boxesOf(page).map(({ checked }) => checked)).toEqual([true, false]);
   });
 
+  it.each([
+    ['without a calendar it says how to connect one', [], ['Come si collega un calendario']],
+    ['with one it does not', AGENDA_ANSWER.calendars, []],
+  ])('Then %s', async (_case, calendars, expected) => {
+    expect.assertions(1);
+    const page = await openPage('/agenda');
+
+    await page.give({ ...AGENDA_ANSWER, calendars });
+
+    expect(textsOf(page, '#calendars')).toEqual(expected);
+  });
+
   it('Then without deadlines it says how to have one', async () => {
     expect.assertions(1);
     const page = await openPage('/agenda');

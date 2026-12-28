@@ -18,6 +18,7 @@ describe('Given the page of the agenda', () => {
     const page = agendaPageOf(report, atHourOf(10), undefined);
 
     expect(page).toMatchObject({
+      isConnected: true,
       agenda: { words: { rest: 'poi Cena.' } },
       minutes: 600,
       day: '2026-12-28',
@@ -39,11 +40,20 @@ describe('Given the page of the agenda', () => {
     expect(agendaPageOf(report, atHourOf(24 * 4 + 10), '2026-12-31')).toMatchObject({ dayTitle: 'Oggi', events: [] });
   });
 
+  it('Then a report of some days ago says when the appointments were read', () => {
+    expect.assertions(1);
+
+    expect(agendaPageOf(report, atHourOf(24 * 2 + 10), undefined).notes).toContainEqual(
+      expect.stringMatching(/^Impegni letti lunedì/),
+    );
+  });
+
   it('Then without a calendar it says why it is empty', () => {
     expect.assertions(1);
 
-    expect(agendaPageOf(sampleReport({ calendars: [] }), atHourOf(10), undefined).empty).toBe(
-      'Nessun calendario collegato.',
-    );
+    expect(agendaPageOf(sampleReport({ calendars: [] }), atHourOf(10), undefined)).toMatchObject({
+      isConnected: false,
+      empty: 'Nessun calendario collegato.',
+    });
   });
 });

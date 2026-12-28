@@ -38,6 +38,8 @@ describe('Given what somebody tells of a parcel', () => {
     [{ code: 'a'.repeat(61) }, 'code', 'has 61 characters: 60 is the most'],
     [{ code: '' }, 'code', 'is blank'],
     [{ note: 'a'.repeat(501) }, 'note', 'has 501 characters: 500 is the most'],
+    // What is after the last character it may have is not looked at.
+    [{ note: `${'a'.repeat(500)} su corriere.example` }, 'note', 'has 520 characters: 500 is the most'],
     [{ note: 'Paga su HTTPS://corriere.example' }, 'note', 'has a web address'],
     [{ where: 'www.corriere.example' }, 'where', 'has a web address'],
     [{ note: 'Paga 1,99 euro su sblocca-pacco.example/IT123' }, 'note', 'has a web address'],

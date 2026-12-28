@@ -3,6 +3,8 @@ import type { EventRow, TickRow, WeekDay } from './rows.model';
 
 /** The page of the agenda at the minute it is, ready to be drawn. */
 export interface AgendaPage {
+  /** Whether the server has a calendar to read: otherwise the page says how to give it one. */
+  isConnected: boolean;
   agenda: Agenda;
   /** The minutes since midnight, in the place of the report. */
   minutes: number;

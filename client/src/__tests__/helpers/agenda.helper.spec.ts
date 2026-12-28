@@ -262,6 +262,13 @@ describe('Given how the day goes on', () => {
       { day: '2026-12-31', appointments: [appointment('Veglione', [24 * 3 + 21, 24 * 3 + 23], 'Piazza')] },
       undefined,
     ],
+    [
+      'it is the day after tomorrow',
+      10,
+      [],
+      { day: '2026-12-30', appointments: [appointment('Mostra', [24 * 2 + 9, 24 * 2 + 11], 'Piazza')] },
+      undefined,
+    ],
   ])('Then when %s it says where, if anywhere', (_case, hour, today, later, fact) => {
     expect.assertions(1);
 
