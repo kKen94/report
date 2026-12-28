@@ -166,7 +166,7 @@
                 }
               }
             },
-            "description": "The key."
+            "description": "The key, and what there is to ask for."
           },
           "500": {
             "description": "Something failed on the api’s side. The message is a generic one: the real error is only in the log.",
@@ -183,7 +183,7 @@
         "tags": [
           "Notice"
         ],
-        "description": "The public half of the api’s VAPID keys: the browser asks its maker for an address that takes the notices signed with the other half alone. It never changes."
+        "description": "The public half of the api’s VAPID keys: the browser asks its maker for an address that takes the notices signed with the other half alone. It never changes. `departures` says whether there is a notice of when to leave too: only where the server has what it takes to know it."
       }
     },
     "/api/notices": {
@@ -215,7 +215,7 @@
                 }
               }
             },
-            "description": "A value is wrong, or the `endpoint` is not of a browser’s maker."
+            "description": "A value is wrong, nothing is asked for, or the `endpoint` is not of a browser’s maker."
           },
           "404": {
             "content": {
@@ -248,11 +248,11 @@
             "description": "The maker’s server does not take the notice."
           }
         },
-        "summary": "Asks for the morning notice, or changes its time",
+        "summary": "Asks for the notices, or changes which ones",
         "tags": [
           "Notice"
         ],
-        "description": "Every morning at the `time` given, there where the person is, the browser gets the title of the day with the first appointment and what is due. It gets a first notice right away, to try the way: when that cannot leave, nothing is kept. The same browser asking again changes the time."
+        "description": "With a `time`, every morning at that time, there where the person is, the browser gets the title of the day with the first appointment and what is due. With `departures`, it is told ten minutes before it is time to leave for an appointment. It gets a first notice right away, to try the way: when that cannot leave, nothing is kept. The same browser asking again has what it asks for now, and no first notice when it only takes one of the two away."
       }
     },
     "/api/notices/stop": {
@@ -297,7 +297,7 @@
             }
           }
         },
-        "summary": "Stops the morning notice",
+        "summary": "Stops the notices",
         "tags": [
           "Notice"
         ],
@@ -927,11 +927,15 @@
         "properties": {
           "publicKey": {
             "type": "string"
+          },
+          "departures": {
+            "type": "boolean"
           }
         },
         "type": "object",
         "required": [
-          "publicKey"
+          "publicKey",
+          "departures"
         ]
       },
       "NoticeSubscriptionDto": {
@@ -952,14 +956,16 @@
           "time": {
             "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
             "type": "string"
+          },
+          "departures": {
+            "type": "boolean"
           }
         },
         "type": "object",
         "required": [
           "endpoint",
           "p256dh",
-          "auth",
-          "time"
+          "auth"
         ]
       },
       "ParcelArrivedDto": {

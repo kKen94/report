@@ -1,7 +1,7 @@
-/** What the browser keeps of the morning notice the api was asked for. */
-export interface KeptNotice {
+import type { NoticeWishes } from './notice-wishes.model';
+
+/** What the browser keeps of the notices the api was asked for. */
+export interface KeptNotice extends NoticeWishes {
   /** The address the api writes to. */
   endpoint: string;
-  /** When it arrives, as `HH:MM`. */
-  time: string;
 }

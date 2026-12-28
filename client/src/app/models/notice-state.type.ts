@@ -1,5 +1,5 @@
 /**
- * How the morning notice is on this device: it arrives (`on`) or not (`off`), it needs the installed app (`install`),
- * the person has refused it (`blocked`), or the browser has none (`unsupported`).
+ * How the notices are on this device: they can be asked for (`ready`), they need the installed app (`install`), the
+ * person has refused them (`blocked`), or the browser has none (`unsupported`).
  */
-export type NoticeState = 'on' | 'off' | 'install' | 'blocked' | 'unsupported';
+export type NoticeState = 'ready' | 'install' | 'blocked' | 'unsupported';

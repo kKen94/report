@@ -25,7 +25,15 @@ export type { McpConfig } from './mcp-config.model.ts';
 export type { McpToolResult } from './mcp-tool-result.model.ts';
 export type { McpTool } from './mcp-tool.model.ts';
 export type { ChosenStory, ClaudeStory, News, NewsDay, NewsSite, Story, StoryChoice } from './news.model.ts';
-export type { NoticeAddress, NoticeKeys, NoticePayload, NoticeSubscription } from './notice.model.ts';
+export type {
+  NoticeAddress,
+  NoticeDelivery,
+  NoticeKeys,
+  NoticeOffer,
+  NoticePayload,
+  NoticeSubscription,
+  NoticeWishes,
+} from './notice.model.ts';
 export type { OccurrenceDetails } from './occurrence-details.model.ts';
 export type { OpenApiDocument, OpenApiOperation, OpenApiPathItem } from './openapi.model.ts';
 export type { OutsideRequest } from './outside-request.model.ts';

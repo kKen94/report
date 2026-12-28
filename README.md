@@ -53,7 +53,7 @@ come one at a time: [where it stands](#where-it-stands) says how far it is. What
 | Parcels, on the page Casa: what is on its way, which Claude reads in the mails of the couriers                  | tried with made-up parcels, not from real mails yet                                           |
 | Notizie: a few stories a day, from the feeds of the sites you read, chosen by rules or by Claude                | works                                                                                         |
 | Writing the deadlines, the trips and the parcels from a chat with Claude                                        | works, through an [MCP](https://modelcontextprotocol.io) server inside the api                |
-| The morning notice                                                                                              | works; seen in Firefox on a computer, not on an iPhone yet                                    |
+| Notices: the morning one and, for who wants it, one ten minutes before leaving for an appointment               | work; seen in Firefox on a computer, not on an iPhone yet                                     |
 | The app on the Home Screen                                                                                      | tried on a simulated iPhone, not on a real one yet                                            |
 | Money, health and dinner                                                                                        | drawn, not built: [the pages, in order](docs/idea-criteria-constraints.md#the-pages-in-order) |
 

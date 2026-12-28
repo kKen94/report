@@ -21,7 +21,7 @@ describe('Given a route that writes', () => {
 
   beforeEach(() => {
     vi.spyOn(noticeService, 'unsubscribe').mockResolvedValue();
-    vi.spyOn(noticeService, 'publicKey').mockResolvedValue('public');
+    vi.spyOn(noticeService, 'offer').mockResolvedValue({ publicKey: 'public', departures: false });
   });
 
   describe('When the body is of a kind another site can send', () => {
@@ -89,7 +89,7 @@ describe('Given a route that writes', () => {
       const response = await request(server).get('/api/notices/key').set(headers);
 
       expect(response.status).toBe(200);
-      expect(noticeService.publicKey).toHaveBeenCalledOnce();
+      expect(noticeService.offer).toHaveBeenCalledOnce();
     });
   });
 });

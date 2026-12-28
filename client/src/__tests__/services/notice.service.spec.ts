@@ -7,13 +7,14 @@ import { BehaviorSubject, type Observable, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { errorInterceptor } from '@interceptors';
+import type { NoticeWishes } from '@models';
 import { NoticeService } from '@services';
-import { DEVICE } from '../mocks/notice.mock';
+import { BOTH, DEVICE, MORNING, OFFER } from '../mocks/notice.mock';
 
 /** The address a browser gives for this device, as the service reads it. */
 type Address = Pick<PushSubscription, 'endpoint' | 'toJSON'>;
 
-describe('Given the morning notice', () => {
+describe('Given the notices', () => {
   let http: HttpTestingController;
   const subscription = new BehaviorSubject<Address | null>(null);
   const requestSubscription = vi.fn<(options: { serverPublicKey: string }) => Promise<Address>>();
@@ -44,13 +45,14 @@ describe('Given the morning notice', () => {
   const settle = (): Promise<void> => new Promise(resolve => setTimeout(resolve));
 
   /**
-   * Has the browser keep a notice asked for on an earlier visit.
+   * Has the browser keep the notices asked for on an earlier visit: the morning one, at a quarter to seven.
    *
-   * @param time - when it arrives.
    * @param endpoint - the address the api was given.
+   * @param wishes - what is not so.
    */
-  const keepNotice = (time: string, endpoint = DEVICE.endpoint): void => {
-    localStorage.setItem(CONSTANTS.NOTICE_STORAGE_KEY, JSON.stringify({ endpoint, time }));
+  const keepNotice = (endpoint = DEVICE.endpoint, wishes: Partial<NoticeWishes> = {}): void => {
+    const kept = { endpoint, time: '06:45', departures: false, ...wishes };
+    localStorage.setItem(CONSTANTS.NOTICE_STORAGE_KEY, JSON.stringify(kept));
   };
 
   /**
@@ -90,34 +92,38 @@ describe('Given the morning notice', () => {
   });
 
   describe('When a device is looked at', () => {
-    it('Then the notice is off until it is asked for, and proposed at half past seven', () => {
-      expect.assertions(2);
+    it('Then there is none until it is asked for, and the morning one is proposed at half past seven', () => {
+      expect.assertions(4);
 
       const notice = open();
 
-      expect(notice.state()).toBe('off');
+      expect(notice.state()).toBe('ready');
+      expect(notice.wishes()).toEqual({ time: null, departures: false });
       expect(notice.time()).toBe('07:30');
+      expect(notice.hasDepartures()).toBe(false);
     });
 
-    it('Then one asked for on an earlier visit is on, at its time', () => {
-      expect.assertions(2);
-      keepNotice('06:45');
+    it('Then those asked for on an earlier visit are on', () => {
+      expect.assertions(3);
+      keepNotice(DEVICE.endpoint, { departures: true });
       subscription.next(DEVICE);
 
       const notice = open();
 
-      expect(notice.state()).toBe('on');
+      expect(notice.wishes()).toMatchObject({ time: '06:45', departures: true });
       expect(notice.time()).toBe('06:45');
+      // The api has not said yet that there is one, but it was asked for.
+      expect(notice.hasDepartures()).toBe(true);
     });
 
-    it('Then one asked for at an address the browser has changed since is off, at the same time', () => {
+    it('Then those asked for at an address the browser has changed since are off, at the same time', () => {
       expect.assertions(2);
-      keepNotice('06:45', 'https://push.example/before');
+      keepNotice('https://push.example/before');
       subscription.next(DEVICE);
 
       const notice = open();
 
-      expect(notice.state()).toBe('off');
+      expect(notice.wishes()).toEqual(CONSTANTS.NO_NOTICES);
       expect(notice.time()).toBe('06:45');
     });
 
@@ -147,14 +153,14 @@ describe('Given the morning notice', () => {
 
     it('Then a browser that cannot say its address has none', () => {
       expect.assertions(1);
-      keepNotice('06:45');
+      keepNotice();
 
       expect(
         open(
           true,
           throwError(() => new Error('No push here')),
-        ).state(),
-      ).toBe('off');
+        ).wishes(),
+      ).toEqual(CONSTANTS.NO_NOTICES);
     });
   });
 
@@ -168,25 +174,27 @@ describe('Given the morning notice', () => {
 
       vi.stubGlobal('Notification', { permission: 'granted' });
       const ready = notice.prepare();
-      await answer({ publicKey: 'key' });
+      await answer(OFFER);
       await ready;
 
-      expect(notice.state()).toBe('off');
+      expect(notice.state()).toBe('ready');
     });
 
     it('Then the key is asked for once, so the browser can put its question right after the tap', async () => {
-      expect.assertions(4);
+      expect.assertions(5);
       const notice = open();
 
       const ready = notice.prepare();
 
-      await expect(answer({ publicKey: 'key' })).resolves.toEqual(['GET', '/api/notices/key', null]);
+      await expect(answer(OFFER)).resolves.toEqual(['GET', '/api/notices/key', null]);
       await ready;
       await notice.prepare();
 
+      expect(notice.hasDepartures()).toBe(true);
+
       expect(http.match(() => true)).toEqual([]);
 
-      const asked = notice.ask('07:00');
+      const asked = notice.ask(MORNING);
 
       // Already asked to the browser, with nothing to wait for before.
       expect(requestPermission).toHaveBeenCalledOnce();
@@ -218,37 +226,62 @@ describe('Given the morning notice', () => {
   });
 
   describe('When the notice is asked for', () => {
-    it('Then the api gets the address of the device and the time, and the browser keeps the time', async () => {
-      expect.assertions(5);
+    it('Then the api gets the address of the device and the time, and the browser keeps it', async () => {
+      expect.assertions(4);
       const notice = open();
 
-      const asked = notice.ask('07:00');
-      await answer({ publicKey: 'key' });
+      const asked = notice.ask(MORNING);
+      await answer(OFFER);
 
       await expect(answer(null)).resolves.toEqual([
         'PUT',
         '/api/notices',
-        { endpoint: DEVICE.endpoint, p256dh: 'half', auth: 'secret', time: '07:00' },
+        { endpoint: DEVICE.endpoint, p256dh: 'half', auth: 'secret', ...MORNING },
       ]);
       await expect(asked).resolves.toBeUndefined();
-      expect(notice.state()).toBe('on');
-      expect(notice.time()).toBe('07:00');
+      expect(notice.wishes()).toMatchObject(MORNING);
       expect(JSON.parse(localStorage.getItem(CONSTANTS.NOTICE_STORAGE_KEY) ?? '')).toEqual({
         endpoint: DEVICE.endpoint,
-        time: '07:00',
+        ...MORNING,
       });
     });
 
     it.each([
+      ['both', BOTH, BOTH, '07:00'],
+      ['the one of when to leave alone', { time: null, departures: true }, { departures: true }, '07:30'],
+    ])(
+      'Then with %s the api gets that, and the time stays or goes back to the proposed one',
+      async (_case, wishes, sent, time) => {
+        expect.assertions(3);
+        const notice = open();
+
+        const asked = notice.ask(wishes);
+        await answer(OFFER);
+
+        await expect(answer(null)).resolves.toContainEqual({
+          endpoint: DEVICE.endpoint,
+          p256dh: 'half',
+          auth: 'secret',
+          ...sent,
+        });
+
+        await asked;
+
+        expect(notice.wishes()).toMatchObject(wishes);
+        expect(notice.time()).toBe(time);
+      },
+    );
+
+    it.each([
       ['denied', 'blocked'],
-      ['default', 'off'],
+      ['default', 'ready'],
     ] as const)('Then an answer that is not a yes (%s) is not a failure', async (permission, state) => {
       expect.assertions(3);
       const notice = open();
       requestPermission.mockResolvedValue(permission);
 
-      const asked = notice.ask('07:00');
-      await answer({ publicKey: 'key' });
+      const asked = notice.ask(MORNING);
+      await answer(OFFER);
 
       await expect(asked).resolves.toBeUndefined();
       expect(notice.state()).toBe(state);
@@ -260,24 +293,24 @@ describe('Given the morning notice', () => {
       const notice = open();
       requestSubscription.mockRejectedValue(new DOMException('No push service', 'AbortError'));
 
-      const asked = notice.ask('07:00');
-      await answer({ publicKey: 'key' });
+      const asked = notice.ask(MORNING);
+      await answer(OFFER);
 
       await expect(asked).resolves.toBe('no-address');
-      expect(notice.state()).toBe('off');
+      expect(notice.wishes()).toEqual(CONSTANTS.NO_NOTICES);
     });
 
     it('Then a browser that never says anything is not waited for longer than a request', async () => {
       expect.assertions(2);
       const notice = open();
       const ready = notice.prepare();
-      await answer({ publicKey: 'key' });
+      await answer(OFFER);
       await ready;
       requestSubscription.mockReturnValue(new Promise(() => undefined));
       vi.useFakeTimers();
       const ended = vi.fn();
 
-      void notice.ask('07:00').then(ended);
+      void notice.ask(MORNING).then(ended);
       await vi.advanceTimersByTimeAsync(CONSTANTS.REQUEST_TIMEOUT_MS - 1);
 
       expect(ended).not.toHaveBeenCalled();
@@ -291,12 +324,12 @@ describe('Given the morning notice', () => {
       expect.assertions(2);
       const notice = open();
 
-      const asked = notice.ask('07:00');
+      const asked = notice.ask(MORNING);
       await settle();
       http.expectOne('/api/notices/key').error(new ProgressEvent('error'));
 
       await expect(asked).resolves.toBe('offline');
-      expect(notice.state()).toBe('off');
+      expect(notice.wishes()).toEqual(CONSTANTS.NO_NOTICES);
     });
 
     it('Then an address without its keys goes as it is: the api says what is wrong with it', async () => {
@@ -304,10 +337,10 @@ describe('Given the morning notice', () => {
       const notice = open();
       requestSubscription.mockResolvedValue({ ...DEVICE, toJSON: () => ({}) });
 
-      const asked = notice.ask('07:00');
-      await answer({ publicKey: 'key' });
+      const asked = notice.ask(MORNING);
+      await answer(OFFER);
 
-      await expect(answer(null)).resolves.toContainEqual({ endpoint: '', p256dh: '', auth: '', time: '07:00' });
+      await expect(answer(null)).resolves.toContainEqual({ endpoint: '', p256dh: '', auth: '', ...MORNING });
 
       await asked;
     });
@@ -315,7 +348,7 @@ describe('Given the morning notice', () => {
 
   describe('When the notice is stopped', () => {
     beforeEach(() => {
-      keepNotice('07:00');
+      keepNotice();
       subscription.next(DEVICE);
     });
 
@@ -329,7 +362,7 @@ describe('Given the morning notice', () => {
       await stopped;
 
       expect(unsubscribe).toHaveBeenCalledOnce();
-      expect(notice.state()).toBe('off');
+      expect(notice.wishes()).toEqual(CONSTANTS.NO_NOTICES);
       expect(localStorage.getItem(CONSTANTS.NOTICE_STORAGE_KEY)).toBeNull();
     });
 
@@ -342,7 +375,7 @@ describe('Given the morning notice', () => {
       http.expectOne('/api/notices/stop').error(new ProgressEvent('error'));
 
       await expect(stopped).resolves.toBeUndefined();
-      expect(notice.state()).toBe('off');
+      expect(notice.wishes()).toEqual(CONSTANTS.NO_NOTICES);
     });
 
     it('Then a device the browser has already forgotten tells nobody', async () => {
@@ -366,14 +399,14 @@ describe('Given the morning notice', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(refuse);
     const notice = open();
 
-    expect(notice.state()).toBe('off');
+    expect(notice.wishes()).toEqual(CONSTANTS.NO_NOTICES);
 
-    const asked = notice.ask('07:00');
-    await answer({ publicKey: 'key' });
+    const asked = notice.ask(MORNING);
+    await answer(OFFER);
     await answer(null);
 
     await expect(asked).resolves.toBeUndefined();
-    expect(notice.state()).toBe('on');
+    expect(notice.wishes()).toMatchObject(MORNING);
   });
 
   it('Then a page without a window, or without notices, can still say so', () => {

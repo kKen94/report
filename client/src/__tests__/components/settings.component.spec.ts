@@ -5,6 +5,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlacePickerComponent, SettingsComponent } from '@components';
+import { CONSTANTS } from '@constants';
 import { NoticeService } from '@services';
 import { enableDialogs } from '../support/dialogs';
 import { find, render, textOf } from '../support/render';
@@ -17,7 +18,13 @@ describe('Given the settings', () => {
   beforeEach(() => {
     enableDialogs();
     prepare.mockResolvedValue();
-    const notices = { state: signal('off'), time: signal('07:30'), prepare };
+    const notices = {
+      state: signal('ready'),
+      wishes: signal(CONSTANTS.NO_NOTICES),
+      time: signal('07:30'),
+      hasDepartures: signal(true),
+      prepare,
+    };
     fixture = render(SettingsComponent, {}, [
       provideHttpClient(),
       provideHttpClientTesting(),
@@ -54,7 +61,7 @@ describe('Given the settings', () => {
     expect([...sheet.querySelectorAll('h2, h3')].map(textOf)).toEqual([
       'Impostazioni',
       'Dove sei',
-      'Avviso del mattino',
+      'Avvisi',
       'Aspetto',
     ]);
     expect(sheet.getAttribute('aria-labelledby')).toBe(sheet.querySelector('h2')?.id);

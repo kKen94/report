@@ -5,11 +5,11 @@ import { catchError, firstValueFrom, from, of, timeout } from 'rxjs';
 import { NoticeController } from '@api';
 import { CONSTANTS } from '@constants';
 import { keptNoticeOf, loadProblemOf } from '@helpers';
-import type { KeptNotice, NoticeProblem, NoticeState } from '@models';
+import type { KeptNotice, NoticeOffer, NoticeProblem, NoticeState, NoticeWishes } from '@models';
 
 /**
- * The morning notice on this device. The browser asks the person and gives an address of its own; the api sends the
- * notice there, every morning at the time chosen, even when the app is closed.
+ * The notices on this device. The browser asks the person and gives an address of its own; the api sends them there, even
+ * when the app is closed: every morning at the time chosen, and when it is nearly time to leave for an appointment.
  */
 @Injectable({ providedIn: 'root' })
 export class NoticeService {
@@ -24,18 +24,23 @@ export class NoticeService {
   );
   private readonly permission = signal(this.readPermission());
   private readonly asked = signal(this.saved());
-  private key: string | undefined;
+  private readonly offer = signal<NoticeOffer | undefined>(undefined);
 
-  /** How the notice is on this device. */
+  /** Whether this device can have them. */
   readonly state = computed<NoticeState>(() => {
     if (!this.isSupported) return this.isUninstalledIphone() ? 'install' : 'unsupported';
-    if (this.permission() === 'denied') return 'blocked';
-    // An address the browser has changed since is not the one the api writes to.
-    const isAsked = this.asked() !== undefined && this.asked()?.endpoint === this.subscription()?.endpoint;
-    return isAsked ? 'on' : 'off';
+    return this.permission() === 'denied' ? 'blocked' : 'ready';
   });
-  /** The time it arrives at, or is proposed at, as `HH:MM`. */
+  /** Which ones arrive on it. */
+  readonly wishes = computed<NoticeWishes>(() => {
+    const asked = this.asked();
+    // An address the browser has changed since is not the one the api writes to.
+    return asked !== undefined && asked.endpoint === this.subscription()?.endpoint ? asked : CONSTANTS.NO_NOTICES;
+  });
+  /** The time the morning one arrives at, or is proposed at, as `HH:MM`. */
   readonly time = computed(() => this.asked()?.time ?? CONSTANTS.NOTICE_TIME);
+  /** Whether there is one that says when to leave: until the api says so, only where it has been asked for. */
+  readonly hasDepartures = computed(() => this.offer()?.departures ?? this.wishes().departures);
 
   /**
    * Gets ready to ask, when the person opens the settings or comes back to them: in the meantime the notices may have
@@ -44,39 +49,40 @@ export class NoticeService {
    */
   async prepare(): Promise<void> {
     this.permission.set(this.readPermission());
-    if (!this.isSupported || this.key !== undefined) return;
+    if (!this.isSupported || this.offer() !== undefined) return;
     try {
-      await this.readKey();
+      await this.readOffer();
     } catch {
       // Asking says why, when the person does.
     }
   }
 
   /**
-   * Has the notice arrive every morning from now on, after the browser has asked the person; and one right away, to see
-   * that it works. Asking again changes the time.
+   * Has the notices arrive from now on, after the browser has asked the person; and one right away, to see that they do.
+   * Asking again changes which ones.
    *
-   * @param time - when, as `HH:MM`.
+   * @param wishes - which ones: at least one of the two.
    * @returns why it did not work; nothing when it did, or when the person did not say yes.
    */
-  async ask(time: string): Promise<NoticeProblem | undefined> {
+  async ask({ time, departures }: NoticeWishes): Promise<NoticeProblem | undefined> {
     try {
-      const serverPublicKey = this.key ?? (await this.readKey());
+      const { publicKey: serverPublicKey } = this.offer() ?? (await this.readOffer());
       this.permission.set(await Notification.requestPermission());
       if (this.permission() !== 'granted') return undefined;
       const subscription = await this.readSubscription(serverPublicKey);
       if (!subscription) return 'no-address';
       const { endpoint, keys = {} } = subscription.toJSON();
       const address = { endpoint: endpoint ?? '', p256dh: keys['p256dh'] ?? '', auth: keys['auth'] ?? '' };
-      await firstValueFrom(this.api.subscribe({ ...address, time }, this.options));
-      this.keep({ endpoint: address.endpoint, time });
+      const wishes = time === null ? { departures } : { time, departures };
+      await firstValueFrom(this.api.subscribe({ ...address, ...wishes }, this.options));
+      this.keep({ endpoint: address.endpoint, time, departures });
       return undefined;
     } catch (error) {
       return loadProblemOf(error);
     }
   }
 
-  /** Stops the notice on this device. */
+  /** Stops the notices on this device. */
   async stop(): Promise<void> {
     const endpoint = this.subscription()?.endpoint;
     this.keep(undefined);
@@ -90,12 +96,12 @@ export class NoticeService {
   }
 
   /**
-   * @returns the public half of the api's keys, which the browser wants to know who will write to it.
+   * @returns what the api says before it is asked for the notices: from now on it is at hand.
    */
-  private async readKey(): Promise<string> {
-    const { publicKey } = await firstValueFrom(this.api.key(this.options));
-    this.key = publicKey;
-    return publicKey;
+  private async readOffer(): Promise<NoticeOffer> {
+    const offer = await firstValueFrom(this.api.key(this.options));
+    this.offer.set(offer);
+    return offer;
   }
 
   /**
@@ -134,7 +140,7 @@ export class NoticeService {
   /**
    * Keeps what the api was asked for, and has the browser keep it.
    *
-   * @param asked - the time, and the address it was given; nothing once the notice has stopped.
+   * @param asked - the notices, and the address it was given; nothing once they have stopped.
    */
   private keep(asked: KeptNotice | undefined): void {
     this.asked.set(asked);

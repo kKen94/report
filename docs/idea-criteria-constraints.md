@@ -14,13 +14,13 @@ The decisions already made, written so that they can be checked. The other docum
 
 ### The day
 
-| Code | Criterion                                                                                                                 |
-| ---- | ------------------------------------------------------------------------------------------------------------------------- |
-| D1   | The first page says the day in one sentence, true at the moment it is read.                                               |
-| D2   | The day is also a line, from the sunrise to the sunset, with the light, the rain, the appointments and the moment it is.  |
-| D3   | What the app does not know, it says: how old the weather is, which calendar has not answered. A missing value is no zero. |
-| D4   | The sentence comes in the morning too, as a notice, at the time chosen.                                                   |
-| D5   | An appointment with an address says when to leave for it, by car and with the traffic. What is not known is not said.     |
+| Code | Criterion                                                                                                                                                              |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1   | The first page says the day in one sentence, true at the moment it is read.                                                                                            |
+| D2   | The day is also a line, from the sunrise to the sunset, with the light, the rain, the appointments and the moment it is.                                               |
+| D3   | What the app does not know, it says: how old the weather is, which calendar has not answered. A missing value is no zero.                                              |
+| D4   | The sentence comes in the morning too, as a notice, at the time chosen.                                                                                                |
+| D5   | An appointment with an address says when to leave for it, by car and with the traffic. What is not known is not said. Who wants it gets a notice shortly before, once. |
 
 ### The place
 

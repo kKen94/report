@@ -3,7 +3,7 @@ import { noticeKeys, noticeSubscriptions } from '@db';
 import { deps } from '@deps';
 import type { NoticeKeys, NoticeSubscription } from '@models';
 
-/** Reads and writes the browsers that want the morning notice, and the keys the notices are signed with. */
+/** Reads and writes the browsers that want the notices, and the keys these are signed with. */
 export class NoticeRepository {
   /**
    * Gives the pair of keys, which is one forever: the browsers take the notices from that alone.
@@ -25,18 +25,30 @@ export class NoticeRepository {
   }
 
   /**
-   * @returns the browsers that want the notice.
+   * @returns the browsers that want a notice.
    */
   async list(): Promise<NoticeSubscription[]> {
     return deps().database.select().from(noticeSubscriptions);
   }
 
   /**
+   * @param endpoint - the address of a browser.
+   * @returns what is kept of it; nothing when it is not there.
+   */
+  async find(endpoint: string): Promise<NoticeSubscription | undefined> {
+    const [kept] = await deps()
+      .database.select()
+      .from(noticeSubscriptions)
+      .where(eq(noticeSubscriptions.endpoint, endpoint));
+    return kept;
+  }
+
+  /**
    * Keeps a browser, or what it says now when it is already there.
    *
-   * @param subscription - its address, its keys, and when it wants the notice.
+   * @param subscription - its address, its keys, and what it wants: what it was told before stays.
    */
-  async save(subscription: NoticeSubscription): Promise<void> {
+  async save(subscription: Omit<NoticeSubscription, 'toldStart'>): Promise<void> {
     await deps()
       .database.insert(noticeSubscriptions)
       .values(subscription)
@@ -53,7 +65,7 @@ export class NoticeRepository {
   }
 
   /**
-   * Says that a browser has had the notice of a day, before it is sent: if the api stops in the middle, a notice that
+   * Says that a browser has had the morning notice of a day, before it is sent: if the api stops in the middle, a notice that
    * does not come is better than one that comes again every minute.
    *
    * @param endpoint - the browser.
@@ -68,6 +80,27 @@ export class NoticeRepository {
         and(
           eq(noticeSubscriptions.endpoint, endpoint),
           sql`${noticeSubscriptions.sentDay} is distinct from ${day}::date`,
+        ),
+      )
+      .returning({ endpoint: noticeSubscriptions.endpoint });
+    return marked.length > 0;
+  }
+
+  /**
+   * Says that a browser has been told to leave for an appointment, before the notice is sent: the same as above.
+   *
+   * @param endpoint - the browser.
+   * @param start - when the appointment begins; the one before it, or `null`, to take it back.
+   * @returns whether it was not said already.
+   */
+  async markTold(endpoint: string, start: Date | null): Promise<boolean> {
+    const marked = await deps()
+      .database.update(noticeSubscriptions)
+      .set({ toldStart: start })
+      .where(
+        and(
+          eq(noticeSubscriptions.endpoint, endpoint),
+          sql`${noticeSubscriptions.toldStart} is distinct from ${start?.toISOString() ?? null}::timestamptz`,
         ),
       )
       .returning({ endpoint: noticeSubscriptions.endpoint });

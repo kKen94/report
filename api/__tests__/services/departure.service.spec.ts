@@ -68,6 +68,16 @@ describe('Given the hours to leave at', () => {
     initDeps(bound);
   });
 
+  it('Then it says whether the server has what it takes', () => {
+    expect.assertions(2);
+
+    expect(new DepartureService().isOn()).toBe(true);
+
+    initDeps(bound);
+
+    expect(new DepartureService().isOn()).toBe(false);
+  });
+
   describe('When TomTom answers', () => {
     it('Then the appointment has when to leave, to the five minutes before, and how long it takes', async () => {
       expect.assertions(4);

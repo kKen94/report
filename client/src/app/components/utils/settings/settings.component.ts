@@ -14,7 +14,7 @@ import { NoticeSwitchComponent } from '../notice-switch/notice-switch.component'
 import { PlacePickerComponent } from '../place-picker/place-picker.component';
 import { ThemeSwitchComponent } from '../theme-switch/theme-switch.component';
 
-/** The settings, in a sheet over the page: where the person is, the morning notice, and the theme. */
+/** The settings, in a sheet over the page: where the person is, the notices, and the theme. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IconComponent, NoticeSwitchComponent, PlacePickerComponent, ThemeSwitchComponent],

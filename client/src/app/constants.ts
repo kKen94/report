@@ -7,6 +7,7 @@ import type {
   LoadProblem,
   NavLink,
   NoticeState,
+  NoticeWishes,
   Parcel,
   Sky,
   ThemeOption,
@@ -38,6 +39,8 @@ export const CONSTANTS = {
   READ_STORAGE_KEY: 'report.read',
   /** Where the browser keeps the time it asked the morning notice for, and the address it gave. */
   NOTICE_STORAGE_KEY: 'report.notice',
+  /** What arrives where nothing was asked for. */
+  NO_NOTICES: { time: null, departures: false } satisfies NoticeWishes,
   /** The language the pages are written in. */
   LOCALE: 'it-IT',
   /** The time zone of the days until a place is chosen: the api's own. */
@@ -307,15 +310,14 @@ export const CONSTANTS = {
     missing: { title: 'Qui non c’è niente.', text: 'Quello che cerchi non esiste, o ha cambiato indirizzo.' },
     failed: { title: 'Qualcosa non ha funzionato.', text: 'Il server ha risposto con un errore. Riprova tra poco.' },
   } satisfies Record<LoadProblem, { title: string; text: string }>,
-  /** What the settings say of the morning notice. */
+  /** Why there is no notice to ask for on a device, in the settings. */
   NOTICE_TEXTS: {
-    on: 'Il titolo del giorno e il primo impegno, ogni mattina.',
-    off: 'Il titolo del giorno e il primo impegno, ogni mattina.',
-    install: 'Su iPhone arriva solo all’app installata: tocca Condividi, poi «Aggiungi alla schermata Home».',
+    ready: '',
+    install: 'Su iPhone arrivano solo all’app installata: tocca Condividi, poi «Aggiungi alla schermata Home».',
     blocked: 'Gli avvisi sono bloccati: riattivali per report nelle impostazioni del telefono o del browser.',
     unsupported: 'Questo browser non riceve avvisi.',
   } satisfies Record<NoticeState, string>,
-  /** What they say when the browser has no address to receive it at. */
+  /** What they say when the browser has no address to receive them at. */
   NOTICE_NO_ADDRESS: 'Gli avvisi non si attivano: controlla la connessione e riprova.',
   /** The drawings of the scene of the sky; positions in hundredths of its width, the rest in pixels. */
   SCENE: {

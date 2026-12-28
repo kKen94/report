@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { morningNotice, welcomeNotice } from '@helpers';
+import { departureNotice, morningNotice, welcomeNotice } from '@helpers';
 import type { Appointment, House, Report, WatchedService } from '@models';
 import { HOUSE } from '../mocks/house.mock.ts';
 import { COAST } from '../mocks/place.mock.ts';
@@ -257,11 +257,47 @@ describe('Given the report of the morning', () => {
   });
 });
 
-describe('Given a browser that has just asked for the notice', () => {
-  it('Then the first one says when the others will come', () => {
-    expect.assertions(2);
+describe('Given an appointment to go to', () => {
+  it.each([
+    ['ten minutes before', at(19.75), 20.5, 24, 'Parti alle 19:55', 'Alle 20:30 Cena, a 24 minuti in auto.'],
+    ['at that hour', at(19 + 55 / 60), 20.5, 24, 'È ora di partire', 'Alle 20:30 Cena, a 24 minuti in auto.'],
+    ['for one at one', at(19.75), 25, 65, 'Parti alle 19:55', 'All’1 Cena, a 1 ora e 5 minuti in auto.'],
+  ])('Then %s its notice says it, and a tap opens the agenda', (_case, now, start, minutes, title, body) => {
+    expect.assertions(3);
 
-    expect(welcomeNotice('07:30').notification.body).toBe('Ogni mattina alle 7:30 arriva qui il rapporto del giorno.');
-    expect(welcomeNotice('10:00').notification.body).toContain('alle 10:00');
+    const departure = { at: at(19 + 55 / 60), minutes };
+    const { notification } = departureNotice({ title: 'Cena', start: at(start), departure }, now, 'Europe/Rome');
+
+    expect(notification).toMatchObject({ title, body });
+    expect(notification.data.onActionClick.default.url).toBe('/agenda');
+    // Or it would take the place of the morning one on the phone.
+    expect(notification.tag).not.toBe(morningNotice(sampleReport()).notification.tag);
+  });
+});
+
+describe('Given a browser that has just asked for the notices', () => {
+  it.each([
+    [
+      'the morning one',
+      { time: '07:30', departures: false },
+      'Avviso attivo',
+      'Ogni mattina alle 7:30 arriva qui il rapporto del giorno.',
+    ],
+    [
+      'the one of when to leave',
+      { time: null, departures: true },
+      'Avviso attivo',
+      'Quando devi uscire per un impegno ti arriva qui l’ora di partire, 10 minuti prima.',
+    ],
+    [
+      'both',
+      { time: '10:00', departures: true },
+      'Avvisi attivi',
+      'Ogni mattina alle 10 arriva qui il rapporto del giorno.\nQuando devi uscire per un impegno ti arriva qui l’ora di partire, 10 minuti prima.',
+    ],
+  ])('Then with %s the first one says when the others will come', (_case, wishes, title, body) => {
+    expect.assertions(1);
+
+    expect(welcomeNotice(wishes).notification).toMatchObject({ title, body });
   });
 });

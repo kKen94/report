@@ -1,7 +1,13 @@
 import { WebPushError, generateVAPIDKeys, sendNotification } from 'web-push';
 import { CONSTANTS } from '@constants';
 import { deps } from '@deps';
-import { type NoticeAddress, type NoticeKeys, type NoticePayload, ServiceUnavailableError } from '@models';
+import {
+  type NoticeAddress,
+  type NoticeDelivery,
+  type NoticeKeys,
+  type NoticePayload,
+  ServiceUnavailableError,
+} from '@models';
 
 /** The servers of the browsers' makers, which take a notice to one browser (Web Push). They cannot read it. */
 export class WebPushIntegration {
@@ -18,6 +24,7 @@ export class WebPushIntegration {
    * @param address - where the browser gets its notices, with the keys only it can read them with.
    * @param payload - the notice.
    * @param keys - the pair it was promised to come from.
+   * @param delivery - for how long it is of use, and whether a phone that saves its battery is to be woken for it.
    * @returns `sent`, or `gone` when the browser does not want notices any more: its address must be forgotten.
    * @throws ServiceUnavailableError when the server does not take it: trying again can help.
    */
@@ -25,12 +32,14 @@ export class WebPushIntegration {
     { endpoint, p256dh, auth }: NoticeAddress,
     payload: NoticePayload,
     keys: NoticeKeys,
+    { lastsMs, urgency }: NoticeDelivery,
   ): Promise<'sent' | 'gone'> {
     try {
       await sendNotification({ endpoint, keys: { p256dh, auth } }, JSON.stringify(payload), {
         // Whom the maker writes to when something is wrong with the notices: the app itself.
         vapidDetails: { subject: deps().environment.publicUrl, ...keys },
-        TTL: CONSTANTS.NOTICES.LATE_MS / CONSTANTS.SECOND_MS,
+        TTL: Math.ceil(lastsMs / CONSTANTS.SECOND_MS),
+        urgency,
         timeout: CONSTANTS.OUTSIDE.TIMEOUT_MS,
       });
       return 'sent';

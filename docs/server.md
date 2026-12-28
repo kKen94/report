@@ -110,8 +110,8 @@ of the last 3 first days of the month, plus the last 5 taken before a release.
 4. `docker compose start app`: the api applies the migrations the copy does not have yet;
 5. when everything is there, `docker compose exec backup dropdb report_damaged`. What was written after the copy is only
    in that database, so look there first;
-6. on each device that gets the morning notice, switch it off and on again in the app's settings: the copy may not have
-   its address, and the app cannot know.
+6. on each device that gets the notices, switch them off and on again in the app's settings: the copy may not have its
+   address, and the app cannot know.
 
 ## The reverse proxy and Claude
 

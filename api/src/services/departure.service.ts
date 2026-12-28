@@ -20,6 +20,13 @@ export class DepartureService {
   private answers = true;
 
   /**
+   * @returns whether the server has what it takes: without the key and home, nobody is asked and nothing is said.
+   */
+  isOn(): boolean {
+    return deps().environment.departures !== undefined;
+  }
+
+  /**
    * Writes next to the appointments when to leave for them.
    *
    * @param days - the days of the agenda.

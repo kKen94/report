@@ -1,30 +1,46 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONSTANTS } from '@constants';
-import type { NoticeProblem, NoticeState } from '@models';
+import type { NoticeProblem, NoticeState, NoticeWishes } from '@models';
 import { NoticeService } from '@services';
 import { NoticeSwitchComponent } from '../../app/components/utils/notice-switch/notice-switch.component';
 import { find, render, textOf } from '../support/render';
 
-describe('Given the switch of the morning notice', () => {
-  const state = signal<NoticeState>('off');
-  const time = signal('07:30');
-  const ask = vi.fn<(time: string) => Promise<NoticeProblem | undefined>>();
+describe('Given the switches of the notices', () => {
+  const state = signal<NoticeState>('ready');
+  const wishes = signal<NoticeWishes>(CONSTANTS.NO_NOTICES);
+  const hasDepartures = signal(true);
+  const time = computed(() => wishes().time ?? '07:30');
+  const ask = vi.fn<(asked: NoticeWishes) => Promise<NoticeProblem | undefined>>();
   const stop = vi.fn<() => Promise<void>>();
   const prepare = vi.fn<() => Promise<void>>();
   let fixture: ComponentFixture<NoticeSwitchComponent>;
   let element: HTMLElement;
 
-  const toggle = (): HTMLElement => find(element, '[data-automation=notice-switch]');
+  const morning = (): HTMLElement => find(element, '[data-automation=notice-morning] button');
+  const departures = (): HTMLElement => find(element, '[data-automation=notice-departures] button');
   const field = (): HTMLInputElement => find(element, '[data-automation=notice-time]') as HTMLInputElement;
   /** Lets the component follow the answer: it does it a moment later. */
   const settle = async (): Promise<void> => {
     await new Promise(resolve => setTimeout(resolve));
     fixture.detectChanges();
   };
+  /** Which are on, as who hears the page is told: the morning one, then the other. */
+  const on = (): (string | null)[] =>
+    [...element.querySelectorAll('[role=switch]')].map(each => each.getAttribute('aria-checked'));
 
   const said = (): string => textOf(find(element, '[aria-live=polite]'));
+
+  /**
+   * Has the device get some notices already.
+   *
+   * @param kept - which ones.
+   */
+  const has = (kept: NoticeWishes): void => {
+    wishes.set(kept);
+    fixture.detectChanges();
+  };
 
   /**
    * Writes a time.
@@ -38,18 +54,22 @@ describe('Given the switch of the morning notice', () => {
   };
 
   beforeEach(() => {
-    state.set('off');
-    time.set('07:30');
-    ask.mockResolvedValue(undefined);
+    state.set('ready');
+    wishes.set(CONSTANTS.NO_NOTICES);
+    hasDepartures.set(true);
+    ask.mockImplementation(asked => {
+      wishes.set(asked);
+      return Promise.resolve(undefined);
+    });
     stop.mockResolvedValue();
     fixture = render(NoticeSwitchComponent, {}, [
-      { provide: NoticeService, useValue: { state, time, ask, stop, prepare } },
+      { provide: NoticeService, useValue: { state, wishes, hasDepartures, time, ask, stop, prepare } },
     ]);
     element = fixture.nativeElement as HTMLElement;
   });
 
   it.each(Object.keys(CONSTANTS.NOTICE_TEXTS) as NoticeState[])(
-    'Then on a device where it is %s it says so, with a switch only where there is something to switch',
+    'Then on a device where they are %s there is something to switch, or why there is not',
     how => {
       expect.assertions(2);
 
@@ -57,29 +77,91 @@ describe('Given the switch of the morning notice', () => {
       fixture.detectChanges();
 
       expect(said()).toBe(CONSTANTS.NOTICE_TEXTS[how]);
-      expect(element.querySelector('[role=switch]')?.getAttribute('aria-checked')).toBe(
-        { on: 'true', off: 'false', install: undefined, blocked: undefined, unsupported: undefined }[how],
-      );
+      expect(on()).toEqual(how === 'ready' ? ['false', 'false'] : []);
     },
   );
 
-  it('Then switching it on asks for it at the time in the field, once', async () => {
-    expect.assertions(5);
+  it('Then where nobody knows when to leave there is the morning one alone', () => {
+    expect.assertions(2);
+
+    hasDepartures.set(false);
+    fixture.detectChanges();
+
+    expect(on()).toEqual(['false']);
+    expect(textOf(element)).not.toContain('partire');
+  });
+
+  it('Then switching the morning one on asks for it at the time in the field, once', async () => {
+    expect.assertions(6);
     write('06:45');
 
     expect(ask).not.toHaveBeenCalled();
 
-    toggle().click();
-    toggle().click();
+    morning().click();
+    morning().click();
+    departures().click();
     fixture.detectChanges();
 
     expect(said()).toBe('Un attimo…');
-    expect(toggle().getAttribute('aria-busy')).toBe('true');
-    expect(ask).toHaveBeenCalledExactlyOnceWith('06:45');
+    expect(morning().getAttribute('aria-busy')).toBe('true');
+    expect(ask).toHaveBeenCalledExactlyOnceWith({ time: '06:45', departures: false });
 
     await settle();
 
-    expect(toggle().getAttribute('aria-busy')).toBe('false');
+    expect(morning().getAttribute('aria-busy')).toBe('false');
+    expect(on()).toEqual(['true', 'false']);
+  });
+
+  it.each([
+    ['the morning one, with the other', { time: null, departures: true }, morning, { time: '07:30', departures: true }],
+    ['the other, alone', { time: null, departures: false }, departures, { time: null, departures: true }],
+    [
+      'the other, with the morning one',
+      { time: '07:30', departures: false },
+      departures,
+      { time: '07:30', departures: true },
+    ],
+    [
+      'the morning one off, and the other stays',
+      { time: '07:30', departures: true },
+      morning,
+      { time: null, departures: true },
+    ],
+    [
+      'the other off, and the morning one stays',
+      { time: '07:30', departures: true },
+      departures,
+      { time: '07:30', departures: false },
+    ],
+  ])('Then one does not touch the other: %s', async (_case, before, which, after) => {
+    expect.assertions(2);
+    has(before);
+
+    which().click();
+    await settle();
+
+    expect(ask).toHaveBeenCalledExactlyOnceWith(after);
+    expect(stop).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['the morning one', { time: '07:00', departures: false }, morning],
+    ['the other', { time: null, departures: true }, departures],
+  ])('Then with the last one off (%s) nothing arrives any more', async (_case, before, which) => {
+    expect.assertions(3);
+    has(before);
+    ask.mockResolvedValue('offline');
+    write('08:00');
+    await settle();
+    ask.mockClear();
+
+    which().click();
+    fixture.detectChanges();
+
+    expect(stop).toHaveBeenCalledOnce();
+    expect(ask).not.toHaveBeenCalled();
+    // What went wrong before is over too.
+    expect(said()).toBe('');
   });
 
   it.each([
@@ -92,7 +174,7 @@ describe('Given the switch of the morning notice', () => {
       ask.mockResolvedValue(problem);
       write('06:45');
 
-      toggle().click();
+      morning().click();
       await settle();
 
       expect(said()).toBe(text);
@@ -100,21 +182,9 @@ describe('Given the switch of the morning notice', () => {
     },
   );
 
-  it('Then switching it off stops it', () => {
-    expect.assertions(2);
-    state.set('on');
-    fixture.detectChanges();
-
-    toggle().click();
-
-    expect(stop).toHaveBeenCalledOnce();
-    expect(ask).not.toHaveBeenCalled();
-  });
-
   it('Then once it is on a new time counts at once, but not a half written one', () => {
     expect.assertions(2);
-    state.set('on');
-    fixture.detectChanges();
+    has({ time: '07:30', departures: true });
 
     write('');
 
@@ -122,7 +192,7 @@ describe('Given the switch of the morning notice', () => {
 
     write('08:15');
 
-    expect(ask).toHaveBeenCalledExactlyOnceWith('08:15');
+    expect(ask).toHaveBeenCalledExactlyOnceWith({ time: '08:15', departures: true });
   });
 
   it('Then a clock that changes at every stop of its wheels sends one time after the other, and the last one stays', async () => {
@@ -132,25 +202,24 @@ describe('Given the switch of the morning notice', () => {
       asked =>
         new Promise(resolve => {
           end = (): void => {
-            time.set(asked);
+            wishes.set(asked);
             resolve(undefined);
           };
         }),
     );
-    state.set('on');
-    fixture.detectChanges();
+    has({ time: '07:30', departures: true });
 
     write('08:30');
     write('08:45');
     write('08:15');
 
-    expect(ask).toHaveBeenCalledExactlyOnceWith('08:30');
+    expect(ask).toHaveBeenCalledExactlyOnceWith({ time: '08:30', departures: true });
 
     end();
     await settle();
 
     expect(field().value).toBe('08:15');
-    expect(ask.mock.calls).toEqual([['08:30'], ['08:15']]);
+    expect(ask.mock.calls).toEqual([[{ time: '08:30', departures: true }], [{ time: '08:15', departures: true }]]);
 
     end();
     await settle();
@@ -168,9 +237,8 @@ describe('Given the switch of the morning notice', () => {
 
   it('Then a new time that did not get through leaves the one the notice arrives at', async () => {
     expect.assertions(2);
-    state.set('on');
+    has({ time: '07:30', departures: false });
     ask.mockResolvedValue('offline');
-    fixture.detectChanges();
 
     write('08:15');
 

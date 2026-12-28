@@ -1,4 +1,4 @@
-import type { NoticeAddress, NoticeKeys, NoticePayload } from '@models';
+import type { NoticeAddress, NoticeDelivery, NoticeKeys, NoticePayload } from '@models';
 
 /**
  * A made-up phone, as a browser describes itself: the server is Apple's, one of those the api writes to, but nobody has
@@ -12,6 +12,9 @@ export const PHONE: NoticeAddress = {
 
 /** The keys the api signs with, where nobody checks the signature. */
 export const NOTICE_KEYS: NoticeKeys = { publicKey: 'public', privateKey: 'private' };
+
+/** How a notice that cannot wait travels: for twenty minutes, and half a second. */
+export const DELIVERY: NoticeDelivery = { lastsMs: 1_200_500, urgency: 'high' };
 
 /** What a notice says, as far as the specs look at it. */
 export const NOTICE_PAYLOAD = { notification: { title: 'Sole fino alle 16:45.' } } as NoticePayload;

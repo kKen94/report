@@ -1,7 +1,7 @@
-@if (state() === 'on' || state() === 'off') {
+@if (state() === 'ready') {
   <div class="flex items-center justify-between gap-3">
     <label class="chip">
-      Alle
+      Ogni mattina alle
       <input
         class="bg-transparent font-[620]"
         type="time"
@@ -10,22 +10,27 @@
         (change)="setTime($event)"
       />
     </label>
-    <button
-      class="group p-1.5"
-      type="button"
-      role="switch"
-      aria-label="Avviso del mattino"
-      data-automation="notice-switch"
-      [attr.aria-checked]="state() === 'on'"
-      [attr.aria-busy]="busy()"
-      (click)="toggle()"
-    >
-      <span class="block h-8 w-14 rounded-full bg-shape p-1 transition-colors group-aria-checked:bg-ink">
-        <span
-          class="block size-6 rounded-full bg-paper transition-transform ease-smooth group-aria-checked:translate-x-6"
-        ></span>
-      </span>
-    </button>
+    <report-switch
+      label="Avviso del mattino"
+      data-automation="notice-morning"
+      [isOn]="isMorningOn()"
+      [isBusy]="busy()"
+      (pressed)="toggleMorning()"
+    />
   </div>
+  <p class="mt-2 text-[15px] text-quiet">Il titolo del giorno e il primo impegno.</p>
+  @if (hasDepartures()) {
+    <div class="mt-4 flex items-center justify-between gap-3">
+      <span class="font-[580]">Quando è ora di partire</span>
+      <report-switch
+        label="Avviso per partire"
+        data-automation="notice-departures"
+        [isOn]="isDepartureOn()"
+        [isBusy]="busy()"
+        (pressed)="toggleDepartures()"
+      />
+    </div>
+    <p class="mt-2 text-[15px] text-quiet">Poco prima di uscire in auto, per gli impegni con un indirizzo.</p>
+  }
 }
 <p class="mt-2.5 text-[15px] text-quiet" aria-live="polite">{{ text() }}</p>

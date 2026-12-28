@@ -101,17 +101,17 @@ migration that is not generated, such as one that installs an extension, starts 
 
 ## The routes
 
-| Route                      | What it does                                                                                  |
-| -------------------------- | --------------------------------------------------------------------------------------------- |
-| `GET /api/health`          | says that the api and its database answer, and which version runs                             |
-| `GET /api/report`          | reads the report of the day, whole: what every page is drawn from                             |
-| `GET /api/places?name=`    | finds the places with a name, to choose from                                                  |
-| `PUT /api/places/current`  | writes the report for a place from now on, and answers with it                                |
-| `PATCH /api/deadlines/:id` | says whether a deadline is done, and answers with them all                                    |
-| `PATCH /api/parcels/:id`   | says whether a parcel has arrived, and answers with them all                                  |
-| `GET /api/notices/key`     | reads the key a browser needs to ask for its notices                                          |
-| `PUT /api/notices`         | sends the morning notice to a browser, at the time it asks for; a first one leaves right away |
-| `POST /api/notices/stop`   | stops it                                                                                      |
+| Route                      | What it does                                                                                                                     |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/health`          | says that the api and its database answer, and which version runs                                                                |
+| `GET /api/report`          | reads the report of the day, whole: what every page is drawn from                                                                |
+| `GET /api/places?name=`    | finds the places with a name, to choose from                                                                                     |
+| `PUT /api/places/current`  | writes the report for a place from now on, and answers with it                                                                   |
+| `PATCH /api/deadlines/:id` | says whether a deadline is done, and answers with them all                                                                       |
+| `PATCH /api/parcels/:id`   | says whether a parcel has arrived, and answers with them all                                                                     |
+| `GET /api/notices/key`     | reads the key a browser needs to ask for its notices, and whether there is one of when to leave                                  |
+| `PUT /api/notices`         | sends a browser the notices it asks for: the morning one, at a time, and the one of when to leave; a first one leaves right away |
+| `POST /api/notices/stop`   | stops them                                                                                                                       |
 
 What each takes and answers is in [the contract](#the-contract). Every answer under `/api` carries
 `Cache-Control: no-store`, so what Claude has just written is there at the next request, and `X-Release`, the version
@@ -138,6 +138,8 @@ whatever the services outside do. Asking them is the work of
   Rules pick a few of them, one topic after the other, until Claude chooses.
 - **The morning notice** leaves once a day for each browser, at the time it asked for. One that cannot leave is tried
   again for an hour, and then it is too late for a morning notice.
+- **The notice of when to leave** goes to the browsers that want it, ten minutes before the hour, once for each
+  appointment. It is of use until a quarter of an hour after: then it is not sent any more, nor delivered.
 
 What holds everywhere:
 

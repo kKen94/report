@@ -1,10 +1,10 @@
 import { CONSTANTS } from '@constants';
-import type { Appointment, Departure, NoticePayload, Parcel, Report } from '@models';
+import type { Appointment, Departure, NoticePayload, NoticeWishes, Parcel, Report } from '@models';
 import { addDays, dayAt, daysBetween, startOfDay, timeAt } from './zoned-time.helper.ts';
 
 /**
- * Writes the morning notice: the sentence of the moment, then the first appointment and when to leave for it, what is to do by today, what
- * arrives, what a trip asks for and what has stopped at home.
+ * Writes the morning notice: the sentence of the moment, then the first appointment and when to leave for it, what is to
+ * do by today, what arrives, what a trip asks for and what has stopped at home.
  *
  * @param report - the report of the day.
  * @returns the notice.
@@ -22,33 +22,57 @@ export function morningNotice(report: Report): NoticePayload {
     ...tripLines(report, today, timeZone),
     ...houseLines(report),
   ];
-  return noticeOf(title, lines.join('\n'));
+  return noticeOf(title, lines.join('\n'), CONSTANTS.NOTICES.MORNING);
 }
 
 /**
- * Writes what a browser gets as soon as it asks for the notice: if it shows up, so will the others.
+ * Writes the notice of when to leave: the hour, then the appointment and how far it is.
  *
- * @param time - when it asked to have it.
+ * @param appointment - its title, when it begins and when to leave for it.
+ * @param now - the moment it is sent.
+ * @param timeZone - the zone of the place.
  * @returns the notice.
  */
-export function welcomeNotice(time: string): NoticePayload {
-  return noticeOf('Avviso attivo', `Ogni mattina alle ${time.replace(/^0/, '')} arriva qui il rapporto del giorno.`);
+export function departureNotice(
+  { title, start, departure }: { title: string; start: Date; departure: Departure },
+  now: Date,
+  timeZone: string,
+): NoticePayload {
+  const body = `Al${theHour(timeAt(start, timeZone))} ${title}, a ${longOf(departure)} in auto.`;
+  return noticeOf(leavingOf(departure, now, timeZone), body, CONSTANTS.NOTICES.DEPARTURE);
+}
+
+/**
+ * Writes what a browser gets as soon as it asks for the notices: if it shows up, so will the others.
+ *
+ * @param wishes - which ones it asked for.
+ * @returns the notice.
+ */
+export function welcomeNotice({ time, departures }: NoticeWishes): NoticePayload {
+  const before = CONSTANTS.DEPARTURES.NOTICE_MS / CONSTANTS.MINUTE_MS;
+  const lines = [
+    ...(time === null ? [] : [`Ogni mattina al${theHour(time)} arriva qui il rapporto del giorno.`]),
+    ...(departures
+      ? [`Quando devi uscire per un impegno ti arriva qui l’ora di partire, ${before} minuti prima.`]
+      : []),
+  ];
+  return noticeOf(lines.length === 1 ? 'Avviso attivo' : 'Avvisi attivi', lines.join('\n'), CONSTANTS.NOTICES.MORNING);
 }
 
 /**
  * @param title - the first line.
  * @param body - the rest.
- * @returns the notice, which opens today's page.
+ * @param kind - the page it opens, and the name it goes by.
+ * @returns the notice.
  */
-function noticeOf(title: string, body: string): NoticePayload {
-  const { PAGE, ICON } = CONSTANTS.NOTICES;
+function noticeOf(title: string, body: string, { page, tag }: { page: string; tag: string }): NoticePayload {
   return {
     notification: {
       title,
       body,
-      icon: ICON,
-      tag: 'report',
-      data: { onActionClick: { default: { operation: 'navigateLastFocusedOrOpen', url: PAGE } } },
+      icon: CONSTANTS.NOTICES.ICON,
+      tag,
+      data: { onActionClick: { default: { operation: 'navigateLastFocusedOrOpen', url: page } } },
     },
   };
 }
@@ -78,24 +102,32 @@ function appointmentLines({ days, calendars, writtenAt }: Report, today: string,
   return [
     ...(whole.length > 0 ? [`Oggi: ${whole.join(', ')}.`] : []),
     `Alle ${next.at.replace(/^0/, '')} ${next.title}${more}.`,
-    ...(next.departure && next.start > writtenAt ? [departureLine(next.departure, writtenAt, timeZone)] : []),
+    ...(next.departure && next.start > writtenAt
+      ? [`${leavingOf(next.departure, writtenAt, timeZone)} (${longOf(next.departure)} in auto).`]
+      : []),
   ];
 }
 
 /**
- * @param departure - when to leave for the next appointment.
- * @param writtenAt - the moment of the notice.
+ * @param departure - when to leave for an appointment.
+ * @param now - the moment it is said.
  * @param timeZone - the zone of the place.
- * @returns the line: `Parti alle 8:25 (24 minuti in auto).`
+ * @returns the hour: `Parti alle 8:25`, or `È ora di partire` from that hour on.
  */
-function departureLine({ at, minutes }: Departure, writtenAt: Date, timeZone: string): string {
-  const when = at <= writtenAt ? 'È ora di partire' : `Parti al${theHour(timeAt(at, timeZone))}`;
+function leavingOf({ at }: Departure, now: Date, timeZone: string): string {
+  return at <= now ? 'È ora di partire' : `Parti al${theHour(timeAt(at, timeZone))}`;
+}
+
+/**
+ * @param departure - when to leave for an appointment.
+ * @returns how long it takes: `24 minuti`, `1 ora e 5 minuti`.
+ */
+function longOf({ minutes }: Departure): string {
   const [hours, rest] = [Math.floor(minutes / 60), minutes % 60];
-  const long = [
+  return [
     ...(hours === 0 ? [] : [hours === 1 ? '1 ora' : `${hours} ore`]),
     ...(rest === 0 ? [] : [rest === 1 ? '1 minuto' : `${rest} minuti`]),
-  ];
-  return `${when} (${long.join(' e ')} in auto).`;
+  ].join(' e ');
 }
 
 /**

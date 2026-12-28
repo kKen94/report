@@ -1,0 +1,15 @@
+<button
+  class="group p-1.5"
+  type="button"
+  role="switch"
+  [attr.aria-label]="label()"
+  [attr.aria-checked]="isOn()"
+  [attr.aria-busy]="isBusy()"
+  (click)="pressed.emit()"
+>
+  <span class="block h-8 w-14 rounded-full bg-shape p-1 transition-colors group-aria-checked:bg-ink">
+    <span
+      class="block size-6 rounded-full bg-paper transition-transform ease-smooth group-aria-checked:translate-x-6"
+    ></span>
+  </span>
+</button>

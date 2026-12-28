@@ -14,7 +14,7 @@ export { logger } from './logger.helper.ts';
 export { runMcpTool } from './mcp-tool.helper.ts';
 export { choiceOf, choiceProblems, gatheredOf } from './news-choice.helper.ts';
 export { feedAddressIn, storiesOf } from './news-feed.helper.ts';
-export { morningNotice, welcomeNotice } from './notice-text.helper.ts';
+export { departureNotice, morningNotice, welcomeNotice } from './notice-text.helper.ts';
 export { operationsOf } from './openapi.helper.ts';
 export { askOutside } from './outside-request.helper.ts';
 export { parcelAfter, parcelProblems, windowProblems } from './parcel-rules.helper.ts';

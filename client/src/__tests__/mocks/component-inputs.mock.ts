@@ -21,6 +21,7 @@ export const COMPONENT_INPUTS: Record<string, Record<string, unknown>> = {
   PaperComponent: { read: [true, false] },
   RowListComponent: { section: { id: 'stays', title: 'Dove dormi', rows: [] } },
   SkyComponent: { sky: CONSTANTS.FIRST_SKY, condition: 'clear', now: atHourOf(12) },
+  SwitchComponent: { label: 'Avviso del mattino', isOn: false },
   TickListComponent: { rows: [], empty: 'Niente' },
   TileComponent: { link: CONSTANTS.PAGES.AGENDA, line: 'Niente fino a domani' },
   WeatherSourceComponent: { updated: 'Aggiornato alle 9:45', stations: 12 },

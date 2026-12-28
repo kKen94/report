@@ -18,8 +18,10 @@ export type { Loader } from './loader.model';
 export type { NavLink } from './nav-link.model';
 export type { NewsPage, NewsTile } from './news-page.model';
 export type { News, Story } from './news.model';
+export type { NoticeOffer } from './notice-offer.model';
 export type { NoticeProblem } from './notice-problem.type';
 export type { NoticeState } from './notice-state.type';
+export type { NoticeWishes } from './notice-wishes.model';
 export type { Parcel } from './parcel.type';
 export type { Place } from './place.type';
 export type {

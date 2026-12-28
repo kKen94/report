@@ -80,8 +80,9 @@ time, which come as parameters: so a spec tries any hour of any day.
 - **Every hour is the one of the place,** never the phone's: only
   [wall-clock.helper.ts](src/app/helpers/wall-clock.helper.ts) reads a moment as a day and an hour, and it takes the
   zone. The time comes from `CLOCK`.
-- **The morning notice** ([notice.service.ts](src/app/services/notice.service.ts)) is asked for with a tap, as browsers
-  want; on the iPhone it needs the app on the Home Screen. The service worker shows it and opens the app from it.
+- **The notices** ([notice.service.ts](src/app/services/notice.service.ts)), the morning one and the one of when to
+  leave, are asked for with a tap each, as browsers want; on the iPhone they need the app on the Home Screen. The
+  service worker shows them and opens the app from them. The second is there only when the api knows when to leave.
 
 ## Colours, drawings and theme
 

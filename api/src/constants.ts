@@ -19,6 +19,7 @@ export const CONSTANTS = {
   LOCALE: 'it-IT',
   /** How long they last, in milliseconds. */
   SECOND_MS: 1_000,
+  MINUTE_MS: 60_000,
   HOUR_MS,
   /**
    * Where a site keeps its metadata (RFC 8615), which is never a page of the client: a client that looks there for an
@@ -315,6 +316,9 @@ export const CONSTANTS = {
     FAR_EVERY_MS: HOUR_MS,
     /** How long before asking again, when TomTom does not answer. */
     RETRY_MS: 5 * 60_000,
+    /** How long before the hour to leave its notice is sent, and until how long after it is still of use. */
+    NOTICE_MS: 10 * 60_000,
+    NOTICE_LATE_MS: 15 * 60_000,
   },
   /** How a preposition joins the article of an hour: `alle 17`, `dalle 17`, `delle 17`. */
   JOINED_PREPOSITIONS: { a: 'all', da: 'dall', di: 'dell' },
@@ -540,9 +544,12 @@ export const CONSTANTS = {
     HOSTS: /^(?:[\w-]+\.)*(?:push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/,
     /** After this long the notice is about a morning that is over, so it is not sent, nor delivered, any more. */
     LATE_MS: 60 * 60_000,
-    /** What the notice opens. */
-    PAGE: '/oggi',
+    /** How they travel: for as long as above, and no phone that saves its battery is woken for them. */
+    DELIVERY: { lastsMs: 60 * 60_000, urgency: 'normal' },
     ICON: '/icons/icon-192.png',
+    /** What each opens, and the name it goes by on the phone: the next one with the same name takes its place. */
+    MORNING: { page: '/oggi', tag: 'report' },
+    DEPARTURE: { page: '/agenda', tag: 'report-departure' },
   },
   /** What the api does by itself, besides answering. */
   BACKGROUND: {

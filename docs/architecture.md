@@ -35,7 +35,7 @@ flowchart LR
   integ -->|"addresses and hours, to say when to leave"| tomtom["TomTom"]
   integ -->|"a status page, read only"| kuma["Uptime Kuma"]
   integ -->|"feeds, once a day"| news["The sites one reads"]
-  integ -->|"morning notice"| push["Browsers' makers: Apple, Google, Mozilla, Microsoft"]
+  integ -->|"notices"| push["Browsers' makers: Apple, Google, Mozilla, Microsoft"]
   backup --> db
   update -->|"the newest commit and its image"| github["GitHub: main and the registry"]
   update -->|"a copy first, then the new release"| app

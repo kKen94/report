@@ -124,14 +124,17 @@ export const news = snakeCase.table('news', {
   chosen: jsonb().$type<StoryChoice[]>().notNull(),
 });
 
-/** The browsers that want the morning notice. */
+/** The browsers that want the notices. */
 export const noticeSubscriptions = snakeCase.table('notice_subscriptions', {
   endpoint: text().primaryKey(),
   p256dh: text().notNull(),
   auth: text().notNull(),
-  /** There where the person is, as `HH:MM`. */
-  time: text().notNull(),
+  /** When they want the morning one, there where the person is, as `HH:MM`; `null` when they do not. */
+  time: text(),
   sentDay: date({ mode: 'string' }),
+  /** Whether they want to be told when to leave for an appointment, and when the last one they were told about begins. */
+  departures: boolean().notNull().default(false),
+  toldStart: timestamp({ withTimezone: true }),
 });
 
 /** The keys the notices are signed with: one row, made at the first use. New ones would silence every browser. */

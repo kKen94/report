@@ -1,0 +1,106 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2c5e435b-0078-4d99-93a2-98040a69638f",
+  "prevIds": [
+    "d7af15c5-91ab-4e8d-a0a4-17d21123c16f"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "notice_subscriptions",
+        "departures"
+      ],
+      "writes": [
+        "s|col|public.notice_subscriptions.departures",
+        "n|col|public.notice_subscriptions.departures",
+        "e|col|public.notice_subscriptions.departures"
+      ],
+      "reads": [
+        "n|tbl|public.notice_subscriptions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "notice_subscriptions",
+        "told_start"
+      ],
+      "writes": [
+        "s|col|public.notice_subscriptions.told_start",
+        "n|col|public.notice_subscriptions.told_start",
+        "e|col|public.notice_subscriptions.told_start"
+      ],
+      "reads": [
+        "n|tbl|public.notice_subscriptions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "notice_subscriptions",
+        "time"
+      ],
+      "writes": [
+        "s|colprop|public.notice_subscriptions.time.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.notice_subscriptions",
+        "n|sch|public",
+        "n|col|public.notice_subscriptions.time"
+      ],
+      "sqlHash": "714e146acb32d86c"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notice_subscriptions",
+        "name": "departures",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notice_subscriptions",
+        "name": "told_start",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"notice_subscriptions\",\"time\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

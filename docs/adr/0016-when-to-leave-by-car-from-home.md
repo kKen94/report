@@ -29,6 +29,8 @@ empty nothing is asked and nothing is said.
 - For the five nearest appointments of the next 24 hours, asked every hour, and every ten minutes in the last two hours
   before leaving.
 - Only while the place of the report is within 40 km of home: on a trip one leaves from somewhere else.
+- On the pages always; as a notice on the phone, ten minutes before, only for who switches it on. It is not a part of
+  the morning one: some want to hear of the day and not be told to go, and the other way round.
 
 ## Consequences
 
@@ -37,8 +39,8 @@ empty nothing is asked and nothing is said.
 - **An address that is not understood has no hour to leave at.** An hour for the wrong street is worse than none, so
   what TomTom finds has to be a street or a house, within 150 km of home, and almost surely the one that was written: a
   town alone is not enough. A text without a number, or with a link in it, is not even asked for.
-- Nothing is saved: an answer is good for an hour at most, and lives in memory. When TomTom does not answer, the last
-  hour it said stays.
+- No answer is saved: it is good for an hour at most, and lives in memory. When TomTom does not answer, the last hour it
+  said stays.
 - Five appointments ask for about 170 routes a day at most, 5,000 a month.
 - Whoever goes by bus, by bicycle or on foot cannot use the hour: the page always says that it is by car.
 - It has been tried on made-up answers, in the shape the documentation gives, and not with a true key yet. An answer of
