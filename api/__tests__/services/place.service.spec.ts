@@ -32,6 +32,16 @@ describe('Given the place service', () => {
     await expect(new PlaceService().list()).resolves.toEqual({ current: null, recent: [] });
   });
 
+  it.each([
+    ['of the place', [{ ...TOWN, timeZone: 'Asia/Tokyo' }, TOWN], 'Asia/Tokyo'],
+    ['in Rome, before any choice', [], 'Europe/Rome'],
+  ])('Then the hour is the one %s', async (_case, places, timeZone) => {
+    expect.assertions(1);
+    vi.spyOn(placeRepository, 'list').mockResolvedValue(places);
+
+    await expect(new PlaceService().timeZone()).resolves.toBe(timeZone);
+  });
+
   it.each([true, false])(
     'Then a choice is kept, and its weather asked for: whether it comes (%s) or not',
     async came => {

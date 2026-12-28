@@ -3,7 +3,7 @@ import { places } from '@db';
 import { deps, initDeps } from '@deps';
 import type { Deps } from '@models';
 import { ForecastRepository, PlaceRepository } from '@repositories';
-import { TOWN } from '../mocks/place.mock.ts';
+import { ISLAND, TOWN } from '../mocks/place.mock.ts';
 import { at, sampleForecast } from '../support/sample-weather.ts';
 import { type TestDatabase, createTestDatabase } from '../support/test-database.ts';
 
@@ -63,7 +63,7 @@ describe('Given the places that were chosen', () => {
 
   describe('When a place has a forecast', () => {
     it('Then the last one saved is read, whole, and each place has its own', async () => {
-      expect.assertions(3);
+      expect.assertions(2);
       await repository.choose(TOWN, at(1));
       await repository.choose(city, at(2));
       await forecasts.save(TOWN.id, { readAt: at(1), forecast: sampleForecast(() => ({ temperature: null })) });
@@ -71,7 +71,14 @@ describe('Given the places that were chosen', () => {
 
       await expect(forecasts.find(TOWN.id)).resolves.toEqual({ readAt: at(2), forecast: sampleForecast() });
       await expect(forecasts.find(city.id)).resolves.toBeNull();
-      await expect(forecasts.save(99, { readAt: at(1), forecast: sampleForecast() })).rejects.toThrow();
+    });
+
+    it('Then a place nobody has chosen may have one too: somebody is going there', async () => {
+      expect.assertions(2);
+      await forecasts.save(ISLAND.id, { readAt: at(1), forecast: sampleForecast() });
+
+      await expect(forecasts.find(ISLAND.id)).resolves.toEqual({ readAt: at(1), forecast: sampleForecast() });
+      await expect(repository.list(5)).resolves.toEqual([]);
     });
   });
 });

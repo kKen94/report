@@ -446,7 +446,7 @@
         "tags": [
           "Report"
         ],
-        "description": "Everything the app shows: where the person is, the weather there, the appointments of the next 60 days and the deadlines. The days and the hours are the ones of the `place`; every moment is in ISO 8601. The api answers with what it has kept, at once: how old it is says `readAt`, of the `weather` and of each of the `calendars`. What nobody knows is left out, and is never a zero."
+        "description": "Everything the app shows: where the person is, the weather there, the appointments of the next 60 days, the deadlines and the trips. The days and the hours are the ones of the `place`; every moment is in ISO 8601. The api answers with what it has kept, at once: how old it is says `readAt`, of the `weather` and of each of the `calendars`. What nobody knows is left out, and is never a zero."
       }
     }
   },
@@ -642,6 +642,86 @@
           "database"
         ]
       },
+      "WatchedServiceDto": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down",
+              "maintenance"
+            ]
+          },
+          "since": {
+            "oneOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "format": "date-time",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "state"
+        ]
+      },
+      "ServiceGroupDto": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/WatchedServiceDto"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "services"
+        ]
+      },
+      "HouseDto": {
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "readAt": {
+            "oneOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "format": "date-time",
+                "type": "string"
+              }
+            ]
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceGroupDto"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "address",
+          "groups"
+        ]
+      },
       "HttpErrorDto": {
         "properties": {
           "code": {
@@ -764,6 +844,37 @@
         "type": "object",
         "required": [
           "places"
+        ]
+      },
+      "StayDto": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "where": {
+            "type": "string"
+          },
+          "from": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "to": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "cancelBy": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "from",
+          "to"
         ]
       },
       "WeatherDayDto": {
@@ -927,6 +1038,48 @@
           "headlines"
         ]
       },
+      "TripDto": {
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "place": {
+            "$ref": "#/components/schemas/PlaceDto"
+          },
+          "firstDay": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "lastDay": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "stays": {
+            "items": {
+              "$ref": "#/components/schemas/StayDto"
+            },
+            "type": "array"
+          },
+          "weather": {
+            "$ref": "#/components/schemas/WeatherDto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "place",
+          "firstDay",
+          "lastDay",
+          "stays"
+        ]
+      },
       "ReportDto": {
         "properties": {
           "writtenAt": {
@@ -970,6 +1123,15 @@
               "$ref": "#/components/schemas/DeadlineDto"
             },
             "type": "array"
+          },
+          "trips": {
+            "items": {
+              "$ref": "#/components/schemas/TripDto"
+            },
+            "type": "array"
+          },
+          "house": {
+            "$ref": "#/components/schemas/HouseDto"
           }
         },
         "type": "object",
@@ -978,7 +1140,8 @@
           "recentPlaces",
           "calendars",
           "days",
-          "deadlines"
+          "deadlines",
+          "trips"
         ]
       }
     }

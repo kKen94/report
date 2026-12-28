@@ -30,21 +30,18 @@ export const forecastAnswerSchema = z.object({
   }),
 });
 
-/** The places of a name. With nothing to give, it leaves the list out. */
-export const placesAnswerSchema = z.object({
-  results: z
-    .array(
-      z.object({
-        id: z.int(),
-        name: z.string(),
-        latitude: z.number(),
-        longitude: z.number(),
-        // A place without a zone, such as an ocean, has no hour to show.
-        timezone: z.string().optional(),
-        admin1: z.string().optional(),
-        admin2: z.string().optional(),
-        country: z.string().optional(),
-      }),
-    )
-    .default([]),
+/** A place, by its number. */
+export const placeAnswerSchema = z.object({
+  id: z.int(),
+  name: z.string(),
+  latitude: z.number(),
+  longitude: z.number(),
+  // A place without a zone, such as an ocean, has no hour to show.
+  timezone: z.string().optional(),
+  admin1: z.string().optional(),
+  admin2: z.string().optional(),
+  country: z.string().optional(),
 });
+
+/** The places of a name. With nothing to give, it leaves the list out. */
+export const placesAnswerSchema = z.object({ results: z.array(placeAnswerSchema).default([]) });

@@ -1,0 +1,29 @@
+<svg class="size-full" viewBox="0 0 162 156" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+  <rect class="fill-shape" x="78" y="92" width="68" height="70" />
+  <path class="fill-strong" d="M68 94l44-36 44 36z" />
+  @for (pane of panes(); track $index) {
+    @switch (pane.light) {
+      @case ('lit') {
+        <rect
+          class="piece animate-pop fill-lit"
+          [style.--n]="pane.turn"
+          [attr.x]="pane.x"
+          [attr.y]="pane.y"
+          [attr.width]="pane.side"
+          [attr.height]="pane.side"
+          [attr.rx]="pane.side * 0.19"
+        />
+      }
+      @default {
+        <rect
+          [class]="pane.light === 'unlit' ? 'fill-unlit' : 'fill-ground'"
+          [attr.x]="pane.x"
+          [attr.y]="pane.y"
+          [attr.width]="pane.side"
+          [attr.height]="pane.side"
+          [attr.rx]="pane.side * 0.19"
+        />
+      }
+    }
+  }
+</svg>

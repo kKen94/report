@@ -11,6 +11,16 @@ export const APP_ROUTES: Routes = [
     loadComponent: () => import('./components/views/today/today.component').then(m => m.TodayComponent),
   },
   {
+    path: 'oggi/viaggi',
+    title: 'Viaggi · report',
+    loadComponent: () => import('./components/views/trips/trips.component').then(m => m.TripsComponent),
+  },
+  {
+    path: 'oggi/casa',
+    title: 'Casa · report',
+    loadComponent: () => import('./components/views/house/house.component').then(m => m.HouseComponent),
+  },
+  {
     path: 'agenda',
     title: 'Agenda · report',
     loadComponent: () => import('./components/views/agenda/agenda.component').then(m => m.AgendaComponent),

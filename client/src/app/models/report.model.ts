@@ -1,6 +1,8 @@
 import type { Condition } from './condition.type';
 import type { Deadline } from './deadline.type';
+import type { House } from './house.model';
 import type { Place } from './place.type';
+import type { Trip } from './trip.model';
 
 /**
  * The report of the day, as the pages read it: the api's own, with every moment as a number, the milliseconds since
@@ -14,6 +16,10 @@ export interface Report {
   calendars: readonly Calendar[];
   days: readonly AgendaDay[];
   deadlines: readonly Deadline[];
+  /** The ones that were not over when it was written, the nearest first. */
+  trips: readonly Trip[];
+  /** The services at home; nothing when no status page is connected. */
+  house: House | undefined;
 }
 
 /** The weather of the place. */
@@ -43,9 +49,11 @@ export interface WeatherDay {
   condition: Condition;
   low: number | undefined;
   high: number | undefined;
-  /** When the sun rises and sets; `always` or `never` up, on some days near the poles. */
-  sun: { rise: number; set: number } | 'always' | 'never';
+  sun: SunHours;
 }
+
+/** When the sun rises and sets on a day; `always` or `never` up, on some days near the poles. */
+export type SunHours = { rise: number; set: number } | 'always' | 'never';
 
 /** A sentence in two parts: the first says how things are, the second what to do. */
 export interface Sentence {

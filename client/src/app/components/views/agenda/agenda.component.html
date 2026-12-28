@@ -1,37 +1,17 @@
-<section
-  class="relative min-h-[344px] overflow-hidden rounded-b-[28px] bg-ground px-4 pt-2.5 pb-[18px] [view-transition-name:opening] desk:min-h-[330px] desk:rounded-[22px] desk:px-6 desk:py-5"
+<report-hero
+  [link]="link"
+  [words]="page()?.agenda?.words"
+  [fact]="page()?.agenda?.fact"
+  [failed]="problem() !== undefined"
 >
-  <h1 class="sr-only text-[17px] font-[620] desk:not-sr-only desk:mb-3! desk:flex! desk:items-center desk:gap-2">
-    <report-icon name="calendar" />Agenda
-  </h1>
   @if (page(); as page) {
     <report-dial
       class="absolute right-0 bottom-0 h-[268px] w-full desk:h-[330px]"
       [minutes]="page.minutes"
       [slice]="page.agenda.slice"
     />
-    @for (words of [page.agenda.words]; track words.lead + words.rest) {
-      <p
-        class="relative animate-enter headline desk:max-w-[19ch] desk:text-[clamp(34px,4.6vw,52px)]"
-        data-automation="headline"
-      >
-        <b class="block font-[620]">{{ words.lead }}</b> <span class="block">{{ words.rest }}</span>
-      </p>
-    }
-    @if (page.agenda.fact; as fact) {
-      <p
-        class="absolute bottom-[18px] left-4 max-w-[43%] animate-enter text-sm leading-snug desk:bottom-[22px] desk:left-6 desk:max-w-[34%] desk:text-[15px]"
-        style="--n: 1"
-      >
-        <b class="block text-[21px] leading-tight font-[620]">{{ fact.title }}</b> {{ fact.text }}
-      </p>
-    }
-  } @else if (problem()) {
-    <p class="headline"><b class="block font-[620]">Qui è tutto vuoto,</b> per ora.</p>
-  } @else {
-    <p class="animate-late headline">Un attimo…</p>
   }
-</section>
+</report-hero>
 
 @if (problem(); as problem) {
   <report-load-problem

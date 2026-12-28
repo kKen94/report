@@ -9,18 +9,20 @@ consequences. It avoids reopening, or silently undoing, a choice whose reason ha
 - **The criteria** cited in the ADRs (D1, W2…) are the ones in
   [idea, criteria and constraints](../idea-criteria-constraints.md).
 
-| No.                                             | Decision                                                       | Status               |
-| ----------------------------------------------- | -------------------------------------------------------------- | -------------------- |
-| [0001](0001-the-same-base-as-menu.md)           | The same base as menu, with its checks from the first commit   | accepted, 2026-12-27 |
-| [0002](0002-who-gets-in.md)                     | Who gets in: the proxy's login for the app, a token for Claude | accepted, 2026-12-27 |
-| [0003](0003-every-hour-is-the-place-s.md)       | Every hour is the one of the place                             | accepted, 2026-12-27 |
-| [0004](0004-sentences-by-rules.md)              | The sentences are written by rules, not by an AI               | accepted, 2026-12-27 |
-| [0005](0005-weather-from-open-meteo.md)         | The weather comes from Open-Meteo, and the api asks for it     | accepted, 2026-12-27 |
-| [0006](0006-calendars-by-secret-address.md)     | The appointments come from the calendars' secret addresses     | accepted, 2026-12-27 |
-| [0007](0007-releases-reach-the-server.md)       | Releases reach the server by themselves                        | accepted, 2026-12-27 |
-| [0008](0008-the-app-starts-again-by-itself.md)  | An open app starts again on a new release by itself            | accepted, 2026-12-27 |
-| [0009](0009-public-code-private-data.md)        | The code is public, the data is not                            | accepted, 2026-12-27 |
-| [0010](0010-every-page-opens-from-the-phone.md) | Every page opens from the phone                                | accepted, 2026-12-28 |
+| No.                                                     | Decision                                                       | Status               |
+| ------------------------------------------------------- | -------------------------------------------------------------- | -------------------- |
+| [0001](0001-the-same-base-as-menu.md)                   | The same base as menu, with its checks from the first commit   | accepted, 2026-12-27 |
+| [0002](0002-who-gets-in.md)                             | Who gets in: the proxy's login for the app, a token for Claude | accepted, 2026-12-27 |
+| [0003](0003-every-hour-is-the-place-s.md)               | Every hour is the one of the place                             | accepted, 2026-12-27 |
+| [0004](0004-sentences-by-rules.md)                      | The sentences are written by rules, not by an AI               | accepted, 2026-12-27 |
+| [0005](0005-weather-from-open-meteo.md)                 | The weather comes from Open-Meteo, and the api asks for it     | accepted, 2026-12-27 |
+| [0006](0006-calendars-by-secret-address.md)             | The appointments come from the calendars' secret addresses     | accepted, 2026-12-27 |
+| [0007](0007-releases-reach-the-server.md)               | Releases reach the server by themselves                        | accepted, 2026-12-27 |
+| [0008](0008-the-app-starts-again-by-itself.md)          | An open app starts again on a new release by itself            | accepted, 2026-12-27 |
+| [0009](0009-public-code-private-data.md)                | The code is public, the data is not                            | accepted, 2026-12-27 |
+| [0010](0010-every-page-opens-from-the-phone.md)         | Every page opens from the phone                                | accepted, 2026-12-28 |
+| [0011](0011-trips-are-written-from-a-chat.md)           | Trips are written from a chat, and their light is computed     | accepted, 2026-12-28 |
+| [0012](0012-the-services-at-home-from-a-status-page.md) | The services at home come from a status page                   | accepted, 2026-12-28 |
 
 The map of the modules, their dependencies and the folders are in [architecture](../architecture.md).
 

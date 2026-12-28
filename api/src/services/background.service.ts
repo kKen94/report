@@ -1,13 +1,16 @@
 import { CONSTANTS } from '@constants';
 import { causesOf, logger } from '@helpers';
 import { calendarService } from './calendar.service.ts';
+import { houseService } from './house.service.ts';
 import { noticeService } from './notice.service.ts';
 import { placeService } from './place.service.ts';
+import { tripService } from './trip.service.ts';
 import { weatherService } from './weather.service.ts';
 
 /**
- * What the api does by itself: it keeps the weather and the calendars fresh, and sends the morning notice. It looks once a
- * minute whether there is something to do, one look at a time, from when server.ts starts it to when it stops it.
+ * What the api does by itself: it keeps the weather, the calendars and the services at home fresh, and sends the morning
+ * notice. It looks once a minute whether there is something to do, one look at a time, from when server.ts starts it to
+ * when it stops it.
  */
 export class BackgroundService {
   private timer: NodeJS.Timeout | undefined;
@@ -15,6 +18,8 @@ export class BackgroundService {
   /** When each is to be asked again, in milliseconds since 1970: at the start, at once. */
   private nextWeather = 0;
   private nextCalendars = 0;
+  /** The same for the place of the next trip: another place is asked for at once. */
+  private nextAway = { placeId: 0, at: 0 };
 
   /** Looks now, and then once a minute. */
   start(): void {
@@ -49,7 +54,7 @@ export class BackgroundService {
       const { current } = await placeService.list();
       const timeZone = current?.timeZone ?? CONSTANTS.FIRST_TIME_ZONE;
       const at = now.getTime();
-      const { FRESH_MS, RETRY_MS } = CONSTANTS.BACKGROUND;
+      const { FRESH_MS, AWAY_MS, RETRY_MS } = CONSTANTS.BACKGROUND;
       await Promise.all([
         (async (): Promise<void> => {
           if (current === null || at < this.nextWeather) return;
@@ -59,6 +64,15 @@ export class BackgroundService {
           if (at < this.nextCalendars) return;
           this.nextCalendars = at + ((await calendarService.refresh(timeZone, now)) ? FRESH_MS : RETRY_MS);
         })(),
+        (async (): Promise<void> => {
+          const [trip] = await tripService.list(now);
+          // Once they are there, the weather of the trip is the one of the report.
+          if (trip === undefined || trip.place.id === current?.id) return;
+          if (trip.place.id === this.nextAway.placeId && at < this.nextAway.at) return;
+          const wait = (await weatherService.refresh(trip.place, now)) ? AWAY_MS : RETRY_MS;
+          this.nextAway = { placeId: trip.place.id, at: at + wait };
+        })(),
+        houseService.refresh(now),
       ]);
       await noticeService.sendDue(now);
     } catch (error: unknown) {

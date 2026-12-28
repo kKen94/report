@@ -1,5 +1,5 @@
 import { CONSTANTS } from '@constants';
-import { type OutsideRequest, ServiceUnavailableError } from '@models';
+import { HttpError, NotFoundError, type OutsideRequest, ServiceUnavailableError } from '@models';
 
 /**
  * Asks a service outside for something and reads its answer, with a limit on how long it takes and on how long it is.
@@ -9,19 +9,21 @@ import { type OutsideRequest, ServiceUnavailableError } from '@models';
  *
  * @param request - the address, the service's name and the type of the answer.
  * @returns the answer's text.
+ * @throws NotFoundError when it says that what is asked for does not exist, if the request tells how it says so.
  * @throws ServiceUnavailableError when it does not answer in time, answers with an error, or answers too much.
  */
-export async function askOutside({ url, name, accept }: OutsideRequest): Promise<string> {
+export async function askOutside({ url, name, accept, missing }: OutsideRequest): Promise<string> {
   const signal = AbortSignal.timeout(CONSTANTS.OUTSIDE.TIMEOUT_MS);
   try {
     const response = await fetch(url, {
       signal,
       headers: { Accept: accept, 'User-Agent': CONSTANTS.OUTSIDE.USER_AGENT },
     });
+    if (response.status === missing?.status) throw new NotFoundError(missing.message);
     if (!response.ok) throw new ServiceUnavailableError(`${name} answered with an error (status ${response.status})`);
     return await textUpTo(response, CONSTANTS.OUTSIDE.MAX_BYTES, name);
   } catch (error: unknown) {
-    if (error instanceof ServiceUnavailableError) throw error;
+    if (error instanceof HttpError) throw error;
     throw new ServiceUnavailableError(`${name} does not answer (${reasonOf(error)})`);
   }
 }

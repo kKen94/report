@@ -1,9 +1,11 @@
 import { CONSTANTS } from '@constants';
 import { addDays, dayAt } from '@helpers';
-import type { Report } from '@models';
+import type { Report, ReportTrip } from '@models';
 import { calendarService } from './calendar.service.ts';
 import { deadlineService } from './deadline.service.ts';
+import { houseService } from './house.service.ts';
 import { placeService } from './place.service.ts';
+import { tripService } from './trip.service.ts';
 import { weatherService } from './weather.service.ts';
 
 /**
@@ -19,13 +21,26 @@ export class ReportService {
     const { current: place, recent: recentPlaces } = await placeService.list();
     const timeZone = place?.timeZone ?? CONSTANTS.FIRST_TIME_ZONE;
     const today = dayAt(now, timeZone);
-    const [weather, calendars, days, deadlines] = await Promise.all([
+    const [weather, calendars, days, deadlines, trips] = await Promise.all([
       place === null ? null : weatherService.read(place, now),
       calendarService.list(),
       calendarService.agenda({ from: today, to: addDays(today, CONSTANTS.AGENDA_DAYS), timeZone }),
       deadlineService.list(now),
+      this.trips(now),
     ]);
-    return { writtenAt: now, place, recentPlaces, weather, calendars, days, deadlines };
+    const house = houseService.read();
+    return { writtenAt: now, place, recentPlaces, weather, calendars, days, deadlines, trips, house };
+  }
+
+  /**
+   * @param now - the moment the report is written.
+   * @returns the trips, the next one with the weather there: of the others it is too early to say.
+   */
+  private async trips(now: Date): Promise<ReportTrip[]> {
+    const [next, ...others] = await tripService.list(now);
+    if (next === undefined) return [];
+    const weather = await weatherService.read(next.place, now);
+    return [{ ...next, weather }, ...others.map(trip => ({ ...trip, weather: null }))];
   }
 }
 

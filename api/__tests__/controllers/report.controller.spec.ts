@@ -3,9 +3,11 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '@app';
 import { reportService } from '@services';
-import { TOWN } from '../mocks/place.mock.ts';
+import { HOUSE } from '../mocks/house.mock.ts';
+import { ISLAND, TOWN } from '../mocks/place.mock.ts';
+import { HUT, INN } from '../mocks/trip.mock.ts';
 import { closeServer, listenOnLoopback } from '../support/loopback-server.ts';
-import { appointment, sampleDeadline, sampleReport, wholeDay } from '../support/sample-report.ts';
+import { appointment, sampleDeadline, sampleReport, sampleTrip, wholeDay } from '../support/sample-report.ts';
 import { at, daysOf, hoursOf, sampleWeather } from '../support/sample-weather.ts';
 
 // Through the real Koa app, on a real port: what matters here is what the client reads, and what is left out of it.
@@ -34,6 +36,11 @@ describe('Given GET /api/report', () => {
             },
           ],
           deadlines: [sampleDeadline({ note: 'Alle poste' }), sampleDeadline({ id: 2, doneAt: at(6) })],
+          trips: [
+            sampleTrip({ stays: [INN], weather: sampleWeather({ hours: [], days: [], headlines: [] }) }),
+            sampleTrip({ id: 2, note: null, stays: [HUT] }),
+          ],
+          house: HOUSE,
         }),
       );
 
@@ -83,6 +90,40 @@ describe('Given GET /api/report', () => {
           { id: 1, title: 'Pagare il bollo', day: '2027-01-04', note: 'Alle poste', done: false },
           { id: 2, title: 'Pagare il bollo', day: '2027-01-04', done: true },
         ],
+        trips: [
+          {
+            id: 1,
+            name: 'Giro dell’isola',
+            place: ISLAND,
+            firstDay: '2027-02-06',
+            lastDay: '2027-02-11',
+            note: 'Prenotazione ABC123',
+            stays: [INN],
+            weather: { readAt: '2027-01-04T08:00:00.000Z', hours: [], days: [], headlines: [] },
+          },
+          {
+            id: 2,
+            name: 'Giro dell’isola',
+            place: ISLAND,
+            firstDay: '2027-02-06',
+            lastDay: '2027-02-11',
+            stays: [{ name: 'Rifugio', from: '2027-02-09', to: '2027-02-11' }],
+          },
+        ],
+        house: {
+          address: 'https://uptime.test/status/casa',
+          readAt: '2027-01-04T05:59:00.000Z',
+          groups: [
+            { name: 'Foto', services: [{ name: 'Album', state: 'down', since: '2027-01-04T04:00:00.000Z' }] },
+            {
+              name: 'Musica',
+              services: [
+                { name: 'Radio', state: 'up' },
+                { name: 'Dischi', state: 'maintenance' },
+              ],
+            },
+          ],
+        },
       });
     });
   });
@@ -118,6 +159,7 @@ describe('Given GET /api/report', () => {
         calendars: [{}],
         days: [],
         deadlines: [],
+        trips: [],
       });
     });
 

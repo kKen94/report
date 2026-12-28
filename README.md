@@ -9,8 +9,8 @@
 
 <p align="center">Free and open source · it runs on a server of your own · the app speaks Italian</p>
 
-**It is young.** Two pages work, Oggi (today) and Agenda, and the others come one at a time:
-[where it stands](#where-it-stands) says how far it is. What you see in the pictures is made up.
+**It is young.** Four pages work, Oggi (today), Agenda, Viaggi (trips) and Casa (home), and the others come one at a
+time: [where it stands](#where-it-stands) says how far it is. What you see in the pictures is made up.
 
 ## How it works
 
@@ -18,7 +18,8 @@
    change the place, and the whole app follows.
 2. **Give it your calendars.** It reads them, and never writes in them.
 3. **Tell Claude what is due,** such as “renew the identity card by 8 January”. It becomes a deadline in the app, to
-   tick off when it is done.
+   tick off when it is done. Tell it where you are going, and it becomes a trip: the light there, where you sleep, the
+   last day to cancel.
 4. **Read the sentence in the morning.** It comes as a notice, at the time you choose.
 
 ## What makes it different
@@ -37,22 +38,24 @@
 
 ## Where it stands
 
-| Piece                                                          | State                                                                                         |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Oggi: the sentence, the line, the next hours and the next days | works                                                                                         |
-| Agenda: the appointments of the week, and the deadlines        | works                                                                                         |
-| Writing the deadlines from a chat with Claude                  | works, through an [MCP](https://modelcontextprotocol.io) server inside the api                |
-| The morning notice                                             | works; seen in Firefox on a computer, not on an iPhone yet                                    |
-| The app on the Home Screen                                     | tried on a simulated iPhone, not on a real one yet                                            |
-| Trips, home, news, money, health and dinner                    | drawn, not built: [the pages, in order](docs/idea-criteria-constraints.md#the-pages-in-order) |
+| Piece                                                                                                           | State                                                                                         |
+| --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Oggi: the sentence, the line, the next hours and the next days                                                  | works                                                                                         |
+| Agenda: the appointments of the week, and the deadlines                                                         | works                                                                                         |
+| Viaggi: the light and the weather there, the bookings, readable without a network                               | works                                                                                         |
+| Casa: what is not working at home, from a status page of [Uptime Kuma](https://github.com/louislam/uptime-kuma) | tried on made-up answers, not on a real one yet                                               |
+| Writing the deadlines and the trips from a chat with Claude                                                     | works, through an [MCP](https://modelcontextprotocol.io) server inside the api                |
+| The morning notice                                                                                              | works; seen in Firefox on a computer, not on an iPhone yet                                    |
+| The app on the Home Screen                                                                                      | tried on a simulated iPhone, not on a real one yet                                            |
+| When to leave, news, parcels, money, health and dinner                                                          | drawn, not built: [the pages, in order](docs/idea-criteria-constraints.md#the-pages-in-order) |
 
 ## Your data stays with you
 
 - **It runs on your server,** behind your own login. There is no analytics, and the app talks to that server alone.
-- **What leaves the server is little.** [Open-Meteo](https://open-meteo.com/) gets the coordinates of the town you
-  chose, and the names you look for; each calendar is asked for at its own address; the notice goes through the maker of
-  your browser, encrypted, so only your browser reads it.
-- **Claude sees the deadlines,** and nothing else: not the appointments, nor where you are.
+- **What leaves the server is little.** [Open-Meteo](https://open-meteo.com/) gets the coordinates of the town you chose
+  and of your next trip, and the names you look for; each calendar is asked for at its own address; the notice goes
+  through the maker of your browser, encrypted, so only your browser reads it.
+- **Claude sees the deadlines and the trips,** and nothing else: not the appointments, nor where you are.
 - **The code is public, the data is not.** What the app knows of you is in its database, and the secrets are in files on
   your server: [the rule](docs/adr/0009-public-code-private-data.md) is one of the decisions of the project.
 

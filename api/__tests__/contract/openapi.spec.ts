@@ -103,7 +103,7 @@ describe('Given the values a field of the weather chooses from', () => {
     // dto may not import the api's constants, nor the api's constants dto: the two lists must stay the same.
     const { CONDITIONS, DAYLIGHTS } = CONSTANTS.WEATHER;
 
-    expect(REPORT_VALUES).toStrictEqual({ CONDITIONS, DAYLIGHTS });
+    expect(REPORT_VALUES).toStrictEqual({ CONDITIONS, DAYLIGHTS, SERVICE_STATES: CONSTANTS.HOUSE.STATES });
   });
 });
 

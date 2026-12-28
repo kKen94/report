@@ -1,4 +1,5 @@
 import { BadRequestError, type FieldProblem } from '@models';
+import { isDay } from './zoned-time.helper.ts';
 
 /**
  * Refuses data that breaks the rules, with every problem at once, so that one more try is enough.
@@ -38,4 +39,16 @@ export function blankProblems(field: string, text: string | null | undefined): F
 export function lengthProblems(field: string, text: string | null | undefined, longest: number): FieldProblem[] {
   const length = text?.length ?? 0;
   return length > longest ? [{ field, problem: `has ${length} characters: ${longest} is the most` }] : [];
+}
+
+/**
+ * Checks that a day, when it is there, is one of the calendar.
+ *
+ * @param field - where the day is.
+ * @param day - the day; `null` or left out when there is none.
+ * @returns the problem, in a list to spread; empty when there is none.
+ */
+export function dayProblems(field: string, day: string | null | undefined): FieldProblem[] {
+  if (day === null || day === undefined || isDay(day)) return [];
+  return [{ field, problem: `is ${JSON.stringify(day)}: write a day that exists, as YYYY-MM-DD` }];
 }

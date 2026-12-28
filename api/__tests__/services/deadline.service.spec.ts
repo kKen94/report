@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BadRequestError, NotFoundError } from '@models';
 import { deadlineRepository } from '@repositories';
 import { DeadlineService, placeService } from '@services';
-import { TOWN } from '../mocks/place.mock.ts';
 import { sampleDeadline } from '../support/sample-report.ts';
 import { at } from '../support/sample-weather.ts';
 
@@ -12,7 +11,7 @@ describe('Given the deadline service', () => {
   const saved = sampleDeadline();
 
   beforeEach(() => {
-    vi.spyOn(placeService, 'list').mockResolvedValue({ current: TOWN, recent: [] });
+    vi.spyOn(placeService, 'timeZone').mockResolvedValue('Europe/Rome');
   });
 
   describe('When they are listed', () => {
@@ -22,20 +21,10 @@ describe('Given the deadline service', () => {
 
       await expect(service.list(at(9))).resolves.toEqual([saved]);
 
-      vi.mocked(placeService.list).mockResolvedValue({ current: { ...TOWN, timeZone: 'Asia/Tokyo' }, recent: [] });
+      vi.mocked(placeService.timeZone).mockResolvedValue('Asia/Tokyo');
       await service.list(at(9));
 
       expect(list.mock.calls).toEqual([[at(0)], [new Date('2027-01-03T15:00:00Z')]]);
-    });
-
-    it('Then before any place is chosen, today is the one in Rome', async () => {
-      expect.assertions(1);
-      vi.mocked(placeService.list).mockResolvedValue({ current: null, recent: [] });
-      const list = vi.spyOn(deadlineRepository, 'list').mockResolvedValue([]);
-
-      await service.list(at(0.5));
-
-      expect(list).toHaveBeenCalledExactlyOnceWith(at(0));
     });
   });
 

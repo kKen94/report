@@ -31,6 +31,7 @@ flowchart LR
   svc --> integ
   integ -->|"forecast, places"| meteo["Open-Meteo"]
   integ -->|"iCal files, read only"| calendars["Calendars"]
+  integ -->|"a status page, read only"| kuma["Uptime Kuma"]
   integ -->|"morning notice"| push["Browsers' makers: Apple, Google, Mozilla, Microsoft"]
   backup --> db
   update -->|"the newest commit and its image"| github["GitHub: main and the registry"]
@@ -51,11 +52,11 @@ exist.
 | routing      | `routing.ts`    | how the routes are served, the same for the app and for the contract: the prefix, the validation of what comes in                                   | controllers, constants                                       |
 | controller   | `controllers/`  | the HTTP routes and the shape of the incoming data                                                                                                  | services, mappers, constants                                 |
 | MCP tools    | `mcp/`          | the tools for Claude, one class each with its Zod schemas                                                                                           | services, schemas, mappers, models, constants                |
-| schema       | `schemas/`      | the Zod schemas: a deadline, which several MCP tools share, the answers of Open-Meteo, the environment                                              | helpers, constants                                           |
+| schema       | `schemas/`      | the Zod schemas: a deadline and a trip, which several MCP tools share, the answers of Open-Meteo and of Uptime Kuma, the environment                | helpers, constants                                           |
 | middleware   | `middlewares/`  | errors, request id and access log, the release in every answer, JSON bodies alone, the client's files, the MCP server behind its token and `Origin` | helpers, configs, models, constants                          |
 | service      | `services/`     | the data rules, and what the api does by itself                                                                                                     | repositories, integrations, helpers, models, constants, deps |
 | repository   | `repositories/` | the queries: with `db/`, the only place with Drizzle                                                                                                | db, models, constants, deps                                  |
-| integrations | `integrations/` | the services outside: Open-Meteo, the calendars' files, the notices to the browsers                                                                 | schemas, helpers, models, constants, deps                    |
+| integrations | `integrations/` | the services outside: Open-Meteo, the calendars' files, Uptime Kuma, the notices to the browsers                                                    | schemas, helpers, models, constants, deps                    |
 | mapper       | `mappers/`      | from a model to a `dto`, and back                                                                                                                   | models, constants                                            |
 | helper       | `helpers/`      | small shared pieces: the logger, days and hours in a zone, the words of a sky, the sentences of a day, the reading of a calendar                    | models, constants                                            |
 | model        | `models/`       | every interface, type and enum, and the HTTP errors                                                                                                 | types alone (`import type`): constants, db, any library      |
@@ -110,17 +111,17 @@ Every module has its own folder in `client/src/app`, or a file at its root, and 
 (`client/src/__tests__/architecture/modules.spec.ts`) checks who can import whom. A module the table does not list
 cannot exist.
 
-| Module       | Folder or file      | What it does                                                                                                                                                                                           | Can import                                                                              |
-| ------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| app          | `app.*.ts`          | the shell around every page, the providers and the routes                                                                                                                                              | pages (with `import()` only), pieces, facades, interceptors, helpers, models, constants |
-| pages        | `components/views/` | Oggi and Agenda                                                                                                                                                                                        | pieces, facades, helpers, models, constants                                             |
-| pieces       | `components/utils/` | the reused pieces: the sky, the day line, the drawings of the tiles, the icons, the bar of the sections, the settings and what is in them, what to say when something does not load                    | facades, helpers, models, constants                                                     |
-| facades      | `services/`         | the report, the notices, the theme, the colours of the page, the minute it is, the release of the app that runs; the first two on top of the SDK, and what the pages read in signals                   | SDK, helpers, models, constants                                                         |
-| SDK          | `api/generated/`    | generated by orval from the approved contract, [api/openapi.json](../api/openapi.json); ignored by git                                                                                                 | nothing                                                                                 |
-| interceptors | `interceptors/`     | every failed request becomes an `ApiError`, the login's 401 included; the release the api answers with is kept                                                                                         | helpers, models, constants                                                              |
-| helper       | `helpers/`          | the clock, days and hours in the zone of the place, what each page writes and draws from the report, the moon, what the browser keeps, why something did not load, the release the page was built from | models, constants                                                                       |
-| model        | `models/`           | every interface, type and enum, and the `ApiError` class                                                                                                                                               | types alone (`import type`): constants, `dto`, any library                              |
-| constants    | `constants.ts`      | every fixed value: the sections, the hues, the words and the drawings of each weather, the storage keys, the locale                                                                                    | types alone: models                                                                     |
+| Module       | Folder or file      | What it does                                                                                                                                                                                                                  | Can import                                                                              |
+| ------------ | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| app          | `app.*.ts`          | the shell around every page, the providers and the routes                                                                                                                                                                     | pages (with `import()` only), pieces, facades, interceptors, helpers, models, constants |
+| pages        | `components/views/` | Oggi and Agenda, and the pages that open from a tile of Oggi: Viaggi and Casa                                                                                                                                                 | pieces, facades, helpers, models, constants                                             |
+| pieces       | `components/utils/` | the reused pieces: the top of a page and the tile that opens it, their drawings, the sky, the day line, the icons, the bar of the sections, the settings and what is in them, what to say when something does not load        | facades, helpers, models, constants                                                     |
+| facades      | `services/`         | the report, the notices, the theme, the colours of the page, the minute it is, the release of the app that runs; the first two on top of the SDK, and what the pages read in signals                                          | SDK, helpers, models, constants                                                         |
+| SDK          | `api/generated/`    | generated by orval from the approved contract, [api/openapi.json](../api/openapi.json); ignored by git                                                                                                                        | nothing                                                                                 |
+| interceptors | `interceptors/`     | every failed request becomes an `ApiError`, the login's 401 included; the release the api answers with is kept                                                                                                                | helpers, models, constants                                                              |
+| helper       | `helpers/`          | the clock, days and hours in the zone of the place, what each page writes and draws from the report, the sun of a place and the moon, what the browser keeps, why something did not load, the release the page was built from | models, constants                                                                       |
+| model        | `models/`           | every interface, type and enum, and the `ApiError` class                                                                                                                                                                      | types alone (`import type`): constants, `dto`, any library                              |
+| constants    | `constants.ts`      | every fixed value: the sections, the hues, the words and the drawings of each weather, the storage keys, the locale                                                                                                           | types alone: models                                                                     |
 
 The styles are not a module: [styles.css](../client/src/styles.css) holds the Tailwind theme, the palette every page
 makes of its hue, in light and dark, and the font.
@@ -187,15 +188,16 @@ report/
 
 ## How a report is made
 
-1. Every minute the background service looks whether something is due. Every 10 minutes it asks Open-Meteo for the
-   weather of the place, and each calendar for its file.
+1. Every minute the background service looks whether something is due, and asks the status page how the services at home
+   are. Every 10 minutes it asks Open-Meteo for the weather of the place, and each calendar for its file; every hour,
+   for the weather where the next trip goes.
 2. The integrations check what comes back; the repositories keep it, with the moment it came. What does not come leaves
-   the answer before it where it is.
+   the answer before it where it is. How the services at home are stays in memory: it is good for a few minutes.
 3. The app asks for `GET /api/report`. The report service reads what is kept, for the days of the place, and writes the
    sentences of the sky, each with the moment it begins at. It asks nobody outside, so it answers at once.
 4. The report service of the client keeps the answer in the browser, and the page is drawn from it at the minute it is:
    as the day goes on, the sentence, the sky and what comes next change without a new request.
-5. A tick on a deadline shows at once, and goes to the api before the next request. A deadline Claude adds on `/mcp` is
-   there at the next report.
+5. A tick on a deadline shows at once, and goes to the api before the next request. A deadline or a trip Claude writes
+   on `/mcp` is there at the next report.
 6. In the morning, at the time a browser asked for, the background service writes the same report, and its sentence
    leaves as a notice.

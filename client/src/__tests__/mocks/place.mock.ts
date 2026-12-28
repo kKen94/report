@@ -23,6 +23,20 @@ export const TOKYO: Place = {
   timeZone: 'Asia/Tokyo',
 };
 
+/** A made-up island: its clocks are two hours behind Rome's. */
+export const ISLAND: Place = {
+  id: 3,
+  name: 'Isola',
+  area: 'Arcipelago',
+  latitude: 38.7,
+  longitude: -27.2,
+  timeZone: 'Atlantic/Azores',
+};
+
+/** Two places near the poles, on the clocks of Rome: at the end of December the sun never rises on one, nor sets on the other. */
+export const NORTH: Place = { id: 4, name: 'Nord', area: 'Artide', latitude: 78, longitude: 15, timeZone: ROME };
+export const SOUTH: Place = { id: 5, name: 'Sud', area: 'Antartide', latitude: -78, longitude: 15, timeZone: ROME };
+
 /** The search of a place before anybody writes in it. */
 export const NOTHING_ASKED: Loadable<{ places: Place[] }> = {
   value: undefined,

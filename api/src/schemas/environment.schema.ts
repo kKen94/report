@@ -3,10 +3,10 @@ import { CONSTANTS } from '@constants';
 import { readCalendarAddresses, readMcpToken } from '@helpers';
 
 /**
- * The variables the api reads. All of them are required, but for the calendars' file and, outside production, the
- * client's folder and the MCP token's file: the values for a developer's machine are in api/.env.local, the production
- * ones in the image and the compose file, so a variable missing in production stops the start instead of taking a value
- * meant for somewhere else.
+ * The variables the api reads. All of them are required, but for the calendars' file, the status page and, outside
+ * production, the client's folder and the MCP token's file: the values for a developer's machine are in api/.env.local,
+ * the production ones in the image and the compose file, so a variable missing in production stops the start instead of
+ * taking a value meant for somewhere else.
  */
 export const environmentSchema = z
   .object({
@@ -29,6 +29,16 @@ export const environmentSchema = z
     REPORT_CALENDARS_FILE: z.string().trim().min(1).transform(readCalendarAddresses).optional(),
     // Where the app opens: the services that carry a notice to a phone ask who sends it.
     REPORT_PUBLIC_URL: z.url({ protocol: /^https$/ }),
+    // The status page of Uptime Kuma that watches the services at home. Left empty, as compose.yaml writes a variable
+    // nobody has set, it is a report without them.
+    REPORT_STATUS_PAGE_URL: z
+      .literal('')
+      .or(
+        z
+          .string()
+          .regex(CONSTANTS.HOUSE.STATUS_PAGE, 'Must be a status page of Uptime Kuma: https://<host>/status/<slug>'),
+      )
+      .optional(),
   })
   .refine(variables => variables.NODE_ENV !== 'production' || variables.REPORT_CLIENT_DIR !== undefined, {
     message: "Required in production: the folder of the client's build, which the api serves",

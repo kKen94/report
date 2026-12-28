@@ -60,6 +60,15 @@ export function addDays(day: string, days: number): string {
 }
 
 /**
+ * @param from - a day, as `YYYY-MM-DD`.
+ * @param to - another one.
+ * @returns how many days there are from one to the other; negative when the other comes before.
+ */
+export function daysBetween(from: string, to: string): number {
+  return Temporal.PlainDate.from(from).until(to).days;
+}
+
+/**
  * @param text - a text.
  * @returns whether it is a day of the calendar, written `YYYY-MM-DD`: `2026-02-30` is not.
  */

@@ -24,8 +24,9 @@ describe('Given the pages of the app', () => {
     harness = await RouterTestingHarness.create();
   });
 
-  it.each(CONSTANTS.NAV_LINKS)('Then $path opens its page, titled $label', async ({ path, label }) => {
+  it.each([...CONSTANTS.NAV_LINKS, ...CONSTANTS.SIDE_LINKS])('Then $path opens its page, titled $label', async link => {
     expect.assertions(3);
+    const { path, label } = link;
 
     await harness.navigateByUrl(path);
 

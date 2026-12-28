@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { atHour, hourOf, sinceWhen, untilEnd, wallClockOf } from '../../app/helpers/wall-clock.helper';
+import { atHour, hourOf, itIs, sinceWhen, untilEnd, wallClockOf } from '../../app/helpers/wall-clock.helper';
 import { MONDAY } from '../mocks/day.mock';
 import { ROME } from '../mocks/place.mock';
 import { atHourOf } from '../support/sample-report';
@@ -33,17 +33,18 @@ describe('Given the clock on the wall of a place', () => {
   });
 
   it.each([
-    [7 + 5 / 60, '7:05', 'alle 7:05'],
-    [14, '14:00', 'alle 14'],
-    [1, '1:00', 'all’una'],
-    [1.5, '1:30', 'all’1:30'],
-    [0, '0:00', 'a mezzanotte'],
-    [0.25, '0:15', 'alle 0:15'],
-  ])('Then hour %f is %s, and %s in a sentence', (hour, text, sentence) => {
-    expect.assertions(2);
+    [7 + 5 / 60, '7:05', 'alle 7:05', 'sono le 7:05'],
+    [14, '14:00', 'alle 14', 'sono le 14:00'],
+    [1, '1:00', 'all’una', 'è l’1:00'],
+    [1.5, '1:30', 'all’1:30', 'è l’1:30'],
+    [0, '0:00', 'a mezzanotte', 'sono le 0:00'],
+    [0.25, '0:15', 'alle 0:15', 'sono le 0:15'],
+  ])('Then hour %f is %s, and %s in a sentence, or %s', (hour, text, sentence, now) => {
+    expect.assertions(3);
 
     expect(hourOf(atHourOf(hour), ROME)).toBe(text);
     expect(plain(atHour(atHourOf(hour), ROME))).toBe(sentence);
+    expect(plain(itIs(atHourOf(hour), ROME))).toBe(now);
   });
 
   it('Then the hour of a sentence stays on the line of its first word', () => {

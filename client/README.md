@@ -1,7 +1,7 @@
 # client
 
-The web app of report: Oggi and Agenda, on zoneless Angular 22 with Tailwind 4, installable on the phone as a PWA. It
-reaches the api only through the SDK that orval generates from the approved contract,
+The web app of report: Oggi, Agenda, Viaggi and Casa, on zoneless Angular 22 with Tailwind 4, installable on the phone
+as a PWA. It reaches the api only through the SDK that orval generates from the approved contract,
 [api/openapi.json](../api/openapi.json). The pages are in Italian; the code, like the rest of the repo, is in English.
 
 ## Run it
@@ -57,9 +57,10 @@ Each kind of file has a golden example, the file to copy when you write a new on
 | spec        | [today.component.spec.ts](src/__tests__/components/today.component.spec.ts), a page with a fixed clock and the api's answers written in the spec |
 
 To add a page: a folder in `components/views/` with the component and its template, a route in
-[app.routes.ts](src/app/app.routes.ts) that loads it with `loadComponent` and gives it a title, and, for one of the four
-sections of the bar, its link in `NAV_LINKS` in [constants.ts](src/app/constants.ts). What it writes is made by a helper
-of its own, from the report and the time, which come as parameters: so a spec tries any hour of any day.
+[app.routes.ts](src/app/app.routes.ts) that loads it with `loadComponent` and gives it a title, and its link in
+[constants.ts](src/app/constants.ts): in `NAV_LINKS` for one of the four sections of the bar, in `SIDE_LINKS` for one a
+tile of Oggi opens, which gets an arrow back. What it writes is made by a helper of its own, from the report and the
+time, which come as parameters: so a spec tries any hour of any day.
 
 ## The data on the pages
 
@@ -87,6 +88,10 @@ of its own, from the report and the time, which come as parameters: so a spec tr
 - **The sky** ([sky.component.ts](src/app/components/utils/sky/sky.component.ts)) draws the weather of the moment shown,
   in day, twilight and night. A clear one has no clouds, heavy rain and storms have no sun, and the moon has its true
   phase ([moon.helper.ts](src/app/helpers/moon.helper.ts)).
+- **A tile opens into its page,** and the page closes back into it: the two share a name (`opening` in
+  [constants.ts](src/app/constants.ts)), and the browser moves one into the other.
+- **The light of a trip** is computed ([sun.helper.ts](src/app/helpers/sun.helper.ts)), so there is one for every day
+  and every place, also without a network ([ADR 0011](../docs/adr/0011-trips-are-written-from-a-chat.md)).
 - **Motion** stops for whoever asks the system for less of it.
 - **The theme** (Auto, Chiaro, Scuro) is in the settings. The browser keeps the choice, and [theme.js](public/theme.js)
   sets it again before the first paint, so a page never flashes the other theme.
@@ -112,8 +117,8 @@ of its own, from the report and the time, which come as parameters: so a spec tr
 - The licences of the font, of the icons and of Tailwind CSS, whose rules are most of the stylesheet, are in
   [public/licences](public/licences): the app has to carry them. The Dockerfile adds the ones of the packages the app is
   made of.
-- The build warns when the first download, what a phone waits for the first time, goes over the 400 kB in
-  [angular.json](angular.json). It is 383 kB, 104 on the wire. `npx ng build --stats-json` writes what fills it in
+- The build warns when the first download, what a phone waits for the first time, goes over the 440 kB in
+  [angular.json](angular.json). It is 409 kB, 111 on the wire. `npx ng build --stats-json` writes what fills it in
   `dist/browser-stats.json`.
 
 ## Tests

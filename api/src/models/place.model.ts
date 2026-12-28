@@ -10,3 +10,16 @@ export interface Place {
   /** The IANA name of its time zone. */
   timeZone: string;
 }
+
+/** A place, as Claude reads it. */
+export interface ClaudePlace extends Pick<Place, 'id' | 'name' | 'timeZone'> {
+  area?: string;
+}
+
+/** A place, as Open-Meteo gives it: with its region and its province, when it has them. */
+export interface FoundPlace extends Pick<Place, 'id' | 'name' | 'latitude' | 'longitude'> {
+  timezone?: string;
+  admin1?: string;
+  admin2?: string;
+  country?: string;
+}

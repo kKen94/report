@@ -1,14 +1,18 @@
-import { NgTemplateOutlet, ViewportScroller } from '@angular/common';
+import { ViewportScroller } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import {
   ChecklistComponent,
   DayLineComponent,
+  DayListComponent,
   DialComponent,
+  FacadeComponent,
+  HorizonComponent,
   IconComponent,
   LoadProblemComponent,
   PlacePickerComponent,
   SkyComponent,
+  TileComponent,
+  WeatherSourceComponent,
 } from '@components';
 import { CONSTANTS } from '@constants';
 import { momentOf, todayOf } from '@helpers';
@@ -24,13 +28,16 @@ import { ClockService, ReportService, TintService } from '@services';
   imports: [
     ChecklistComponent,
     DayLineComponent,
+    DayListComponent,
     DialComponent,
+    FacadeComponent,
+    HorizonComponent,
     IconComponent,
     LoadProblemComponent,
-    NgTemplateOutlet,
     PlacePickerComponent,
-    RouterLink,
     SkyComponent,
+    TileComponent,
+    WeatherSourceComponent,
   ],
   selector: 'report-today',
   templateUrl: './today.component.html',
@@ -40,8 +47,9 @@ export class TodayComponent {
   private readonly viewport = inject(ViewportScroller);
 
   protected readonly icons = CONSTANTS.CONDITIONS;
-  /** The hue of the tiles, which lead to the agenda. */
-  protected readonly agendaHue = CONSTANTS.AGENDA_TINT.hue;
+  /** Where the tiles lead. */
+  protected readonly pages = CONSTANTS.PAGES;
+  protected readonly deadlines = CONSTANTS.DEADLINES_LINK;
   protected readonly now = inject(ClockService).now;
   protected readonly report = this.reports.report;
   protected readonly loading = this.reports.loading;

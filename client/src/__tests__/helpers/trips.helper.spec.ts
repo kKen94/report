@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest';
+import { CONSTANTS } from '@constants';
+import { tripsPageOf } from '@helpers';
+import { tripsTileOf } from '../../app/helpers/trips.helper';
+import { ISLAND } from '../mocks/place.mock';
+import { TRIP, TRIP_GOING_ON } from '../mocks/trip.mock';
+import { atHourOf, sampleReport, sampleWeather } from '../support/sample-report';
+
+describe('Given the page of the trips', () => {
+  it('Then it is of the first one that is not over', () => {
+    expect.assertions(3);
+    const over = { ...TRIP, id: 7, name: 'Finito', firstDay: '2026-12-20', lastDay: '2026-12-27' };
+    const weather = sampleWeather(['clear', 72]);
+
+    const page = tripsPageOf(sampleReport({ trips: [over, { ...TRIP, weather }] }), atHourOf(12.25));
+
+    expect(page).toMatchObject({
+      words: { lead: 'Giro dell’isola tra 40 giorni.' },
+      note: 'Prenotazione ABC123',
+      hint: undefined,
+      // The forecast does not reach it.
+      days: [],
+    });
+    expect(page.lights.map(({ name }) => name)).toEqual(['Borgo', 'Isola']);
+    expect([page.way?.toFixed(2), page.updated?.replaceAll('\u00a0', ' ')]).toEqual(['0.50', 'Aggiornato alle 9:45']);
+  });
+
+  it('Then once there it has the weather of the days that are left, and says how to have the hours of there', () => {
+    expect.assertions(3);
+    const trips = [{ ...TRIP_GOING_ON, weather: sampleWeather() }];
+
+    const page = tripsPageOf(sampleReport({ trips }), atHourOf(10));
+
+    expect(page.days.map(({ day }) => day)).toEqual(['2026-12-29', '2026-12-30']);
+    expect(page.hint).toBe('Quando arrivi scegli Isola nelle impostazioni: le ore diventano quelle di là.');
+    expect(tripsPageOf(sampleReport({ trips, place: ISLAND }), atHourOf(10)).hint).toBeUndefined();
+  });
+
+  it.each([
+    ['begins tomorrow', '2026-12-29', '2026-12-30', undefined, ['2026-12-29', '2026-12-30']],
+    ['begins today', '2026-12-28', '2026-12-29', expect.stringContaining('Quando arrivi'), ['2026-12-29']],
+    ['ends today', '2026-12-26', '2026-12-28', expect.stringContaining('Quando arrivi'), []],
+  ])('Then of one that %s it has the days that are of the trip', (_case, firstDay, lastDay, hint: unknown, days) => {
+    expect.assertions(3);
+    const trip = { ...TRIP_GOING_ON, firstDay, lastDay, weather: sampleWeather() };
+
+    const page = tripsPageOf(sampleReport({ trips: [trip] }), atHourOf(10));
+
+    expect(page.words.lead).toMatch(/^Giro dell’isola, /);
+    expect(page.hint).toEqual(hint);
+    expect(page.days.map(({ day }) => day)).toEqual(days);
+  });
+
+  it('Then without a forecast it has the light all the same, which is computed', () => {
+    expect.assertions(2);
+
+    const page = tripsPageOf(sampleReport({ trips: [TRIP] }), atHourOf(14));
+
+    expect([page.updated, page.days]).toEqual([undefined, []]);
+    expect(page.way).toBeGreaterThan(0.2);
+  });
+
+  it.each([
+    ['here', sampleReport({ trips: [] }), 12.25, 0.5],
+    ['here, by night', sampleReport({ trips: [] }), 22, undefined],
+    ['nowhere yet', sampleReport({ trips: [], place: undefined }), 22, 0.5],
+  ])('Then without a trip it says how to have one, with the sun of %s', (_case, report, hour, way) => {
+    expect.assertions(2);
+
+    const page = tripsPageOf(report, atHourOf(hour));
+
+    expect(page).toMatchObject({ words: CONSTANTS.NO_TRIP, lights: [], sections: [] });
+    expect(page.way === undefined ? undefined : Number(page.way.toFixed(2))).toBe(way);
+  });
+});
+
+describe('Given the tile of the trips', () => {
+  it('Then it says how far the next one is, with the sun there', () => {
+    expect.assertions(2);
+
+    const tile = tripsTileOf(sampleReport({ trips: [TRIP] }), atHourOf(8.5));
+
+    expect(tile.line.replaceAll('\u00a0', ' ')).toBe('Giro dell’isola tra 40 giorni. Là sono le 6:30');
+    expect(tile.way).toBeUndefined();
+  });
+
+  it('Then without one it says so, with the sun of here', () => {
+    expect.assertions(2);
+
+    const tile = tripsTileOf(sampleReport({ trips: [] }), atHourOf(12.25));
+
+    expect(tile.line).toBe('Nessun viaggio in vista');
+    expect(tile.way).toBeCloseTo(0.5, 2);
+  });
+});

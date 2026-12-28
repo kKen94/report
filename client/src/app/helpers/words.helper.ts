@@ -42,5 +42,40 @@ export function freeTimeOf(minutes: number): string {
   const hours = Math.floor(halves / 2);
   const half = halves % 2 === 1 ? ' e mezza' : '';
   if (hours === 1) return `Un’ora${half} libera`;
-  return `${capitalOf(CONSTANTS.HOURS_IN_LETTERS[hours] ?? String(hours))} ore${half} libere`;
+  return `${capitalOf(inLetters(hours))} ore${half} libere`;
+}
+
+/**
+ * @param count - how many hours, or nights.
+ * @returns it as a sentence writes it: in letters up to 24, `sei`, and in digits after.
+ */
+export function inLetters(count: number): string {
+  return CONSTANTS.NUMBERS_IN_LETTERS[count] ?? String(count);
+}
+
+/**
+ * Says how long something lasts, as a sentence does: to the half hour.
+ *
+ * @param minutes - the minutes, up to a day.
+ * @returns the time: `sei ore e mezza`, `un’ora`, `mezz’ora`, `pochi minuti`.
+ */
+export function aboutHoursOf(minutes: number): string {
+  const halves = Math.round(minutes / 30);
+  if (halves < 2) return halves === 1 ? 'mezz’ora' : 'pochi minuti';
+  const hours = Math.floor(halves / 2);
+  const half = halves % 2 === 1 ? ' e mezza' : '';
+  return hours === 1 ? `un’ora${half}` : `${inLetters(hours)} ore${half}`;
+}
+
+/**
+ * Writes how long something lasts, to the minute.
+ *
+ * @param minutes - the minutes.
+ * @returns the time: `9 ore e 12`, `1 ora`, `30 minuti`.
+ */
+export function lengthOf(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return rest === 1 ? '1 minuto' : `${rest} minuti`;
+  return `${hours} ${hours === 1 ? 'ora' : 'ore'}${rest > 0 ? ` e ${rest}` : ''}`;
 }

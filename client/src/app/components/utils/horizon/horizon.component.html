@@ -1,0 +1,22 @@
+<svg class="size-full overflow-visible" viewBox="0 0 335 156" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  @if (sun(); as sun) {
+    <circle class="piece animate-rise fill-sun" [attr.cx]="sun.x" [attr.cy]="sun.y" r="27" />
+  } @else {
+    <g transform="translate(244 66) scale(0.6) rotate(-18)">
+      <circle class="fill-lit" r="29" />
+      <path class="fill-shape" [attr.d]="moon().path" [attr.transform]="moon().isWaning ? 'scale(-1 1)' : null" />
+    </g>
+    @for (star of stars; track star.x) {
+      <circle class="fill-lit" [attr.cx]="star.x" [attr.cy]="star.y" [attr.r]="star.radius" />
+    }
+  }
+  <path class="fill-shape" d="M116.2 120L160.2 70l8 5 7.8-5 7.8 5 8-5L235.8 120z" />
+  <path class="fill-strong" d="M188.1 120L226 80l37.9 40z" />
+  <!-- The sea goes on past the drawing, as far as the widest page. -->
+  <rect class="fill-strong" x="-460" y="118" width="1260" height="50" />
+  <g class="stroke-ground" stroke-width="3" stroke-linecap="round">
+    <path class="origin-left animate-across [transform-box:fill-box]" d="M250 130h52" />
+    <path class="origin-left animate-across [transform-box:fill-box]" style="--n: 2" d="M262 141h30" />
+    <path class="origin-left animate-across [transform-box:fill-box]" style="--n: 3" d="M60 134h34" />
+  </g>
+</svg>

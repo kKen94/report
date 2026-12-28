@@ -2,8 +2,12 @@ import { CONSTANTS } from '@constants';
 import type {
   Appointment,
   AppointmentAnswer,
+  House,
+  HouseAnswer,
   Report,
   ReportAnswer,
+  Trip,
+  TripAnswer,
   Weather,
   WeatherAnswer,
   WeatherDay,
@@ -32,6 +36,8 @@ export function reportOf(answer: ReportAnswer): Report {
       appointments: appointments.map(each => appointmentOf(each)),
     })),
     deadlines: [...answer.deadlines],
+    trips: (answer.trips ?? []).map(trip => tripOf(trip)),
+    house: answer.house && houseOf(answer.house),
   };
 }
 
@@ -41,6 +47,33 @@ export function reportOf(answer: ReportAnswer): Report {
  */
 export function zoneOf(report: Report): string {
   return report.place?.timeZone ?? CONSTANTS.FIRST_TIME_ZONE;
+}
+
+/**
+ * @param answer - a trip, as the api gives it.
+ * @returns the trip.
+ */
+function tripOf({ id, name, place, firstDay, lastDay, note, stays, weather }: TripAnswer): Trip {
+  return { id, name, place, firstDay, lastDay, note, stays: [...stays], weather: weather && weatherOf(weather) };
+}
+
+/**
+ * @param answer - the services at home, as the api gives them.
+ * @returns the services.
+ */
+function houseOf({ address, readAt, groups }: HouseAnswer): House {
+  return {
+    address,
+    readAt: readAt === undefined ? undefined : instantOf(readAt),
+    groups: groups.map(({ name, services }) => ({
+      name,
+      services: services.map(service => ({
+        name: service.name,
+        state: service.state,
+        since: service.since === undefined ? undefined : instantOf(service.since),
+      })),
+    })),
+  };
 }
 
 /**

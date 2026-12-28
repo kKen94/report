@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { morningNotice, welcomeNotice } from '@helpers';
-import type { Report } from '@models';
-import { appointment, sampleDeadline, sampleReport, wholeDay } from '../support/sample-report.ts';
+import type { House, Report, WatchedService } from '@models';
+import { HOUSE } from '../mocks/house.mock.ts';
+import { HUT, INN } from '../mocks/trip.mock.ts';
+import { appointment, sampleDeadline, sampleReport, sampleTrip, wholeDay } from '../support/sample-report.ts';
 import { at, sampleWeather } from '../support/sample-weather.ts';
 
 /**
@@ -112,6 +114,62 @@ describe('Given the report of the morning', () => {
       ];
 
       expect(bodyOf({ deadlines })).toBe('Nessun impegno oggi.\nScade oggi: Bollo, Tagliando.\nIn ritardo: Bolletta.');
+    });
+  });
+
+  describe('When there is a trip', () => {
+    it.each([
+      ['today', '2027-01-04', '\nOggi si parte: Giro dell’isola.'],
+      ['tomorrow', '2027-01-05', '\nDomani si parte: Giro dell’isola.'],
+      ['in two days', '2027-01-06', ''],
+      ['since yesterday', '2027-01-03', ''],
+    ])('Then it says so the day they leave and the one before: %s', (_case, firstDay, line) => {
+      expect.assertions(1);
+
+      const trips = [sampleTrip({ firstDay, stays: [] })];
+
+      expect(bodyOf({ trips })).toBe(`Nessun impegno oggi.${line}`);
+    });
+
+    it.each([
+      ['2027-01-07', ''],
+      ['2027-01-06', '\nLocanda del Porto: puoi disdire gratis fino a dopodomani.'],
+      ['2027-01-05', '\nLocanda del Porto: puoi disdire gratis fino a domani.'],
+      ['2027-01-04', '\nLocanda del Porto: puoi disdire gratis fino a oggi.'],
+      ['2027-01-03', ''],
+    ])('Then the last days to cancel a stay are told, and not the ones before nor after: %s', (cancelBy, line) => {
+      expect.assertions(1);
+
+      const trips = [sampleTrip({ stays: [HUT] }), sampleTrip({ id: 2, stays: [{ ...INN, cancelBy }] })];
+
+      expect(bodyOf({ trips })).toBe(`Nessun impegno oggi.${line}`);
+    });
+  });
+
+  describe('When the services at home are watched', () => {
+    /** The services, each with its name and how it is, all in one group. */
+    const watched = (...services: [string, WatchedService['state']][]): House => ({
+      ...HOUSE,
+      groups: [{ name: 'Tutto', services: services.map(([name, state]) => ({ name, state, since: null })) }],
+    });
+
+    it.each([
+      ['all well', watched(['Radio', 'up']), ''],
+      ['one being worked on', watched(['Dischi', 'maintenance']), ''],
+      ['one down', watched(['Album', 'down'], ['Radio', 'up']), '\nNon risponde: Album.'],
+      ['two down', watched(['Album', 'down'], ['Radio', 'down']), '\nNon rispondono: Album, Radio.'],
+      ['the same one down in two groups', watched(['Album', 'down'], ['Album', 'down']), '\nNon risponde: Album.'],
+      ['nobody who has ever said', { ...HOUSE, readAt: null, groups: [] }, '\nUptime Kuma non risponde.'],
+      ['what it said ten minutes ago', { ...HOUSE, readAt: at(7 - 1 / 6) }, '\nNon risponde: Album.'],
+      [
+        'what it said just before that',
+        { ...HOUSE, readAt: new Date(at(7 - 1 / 6).getTime() - 1) },
+        '\nUptime Kuma non risponde.',
+      ],
+    ])('Then with %s it says what does not answer, and no more', (_case, house, line) => {
+      expect.assertions(1);
+
+      expect(bodyOf({ house })).toBe(`Nessun impegno oggi.${line}`);
     });
   });
 });

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { IconComponent, SettingsComponent, TabBarComponent } from '@components';
+import { BackLinkComponent, IconComponent, SettingsComponent, TabBarComponent } from '@components';
 import { CONSTANTS } from '@constants';
 import { ReleaseService, ReportService } from '@services';
 
@@ -12,7 +12,15 @@ import { ReleaseService, ReportService } from '@services';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:visibilitychange)': 'comeBack()', '(window:online)': 'refresh()' },
-  imports: [IconComponent, RouterLink, RouterLinkActive, RouterOutlet, SettingsComponent, TabBarComponent],
+  imports: [
+    BackLinkComponent,
+    IconComponent,
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+    SettingsComponent,
+    TabBarComponent,
+  ],
   selector: 'report-root',
   templateUrl: './app.component.html',
 })
@@ -23,11 +31,12 @@ export class AppComponent {
 
   /** The sections, in the order the header lists them. */
   protected readonly links = CONSTANTS.NAV_LINKS;
-  /** The section that is open; none until the first page is. */
-  protected readonly section = computed(() => {
-    const url = this.router.lastSuccessfulNavigation()?.finalUrl?.toString() ?? '';
-    return this.links.find(({ path }) => url.startsWith(path));
-  });
+  /** The address of the page that is open; empty until the first one is. */
+  private readonly url = computed(() => this.router.lastSuccessfulNavigation()?.finalUrl?.toString() ?? '');
+  /** The page that is open, when a tile opens it. */
+  protected readonly side = computed(() => CONSTANTS.SIDE_LINKS.find(({ path }) => this.url().startsWith(path)));
+  /** The page that is open. */
+  protected readonly page = computed(() => this.side() ?? this.links.find(({ path }) => this.url().startsWith(path)));
 
   constructor() {
     this.reports.keepFresh();

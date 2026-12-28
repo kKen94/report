@@ -1,0 +1,32 @@
+import { z } from 'zod';
+import { toClaudePlace } from '@mappers';
+import type { McpTool } from '@models';
+import { claudePlaceSchema, placeNameSchema } from '@schemas';
+import { placeService } from '@services';
+
+/** `find_places`: the places of a name, with the id the trips take. */
+export class FindPlacesTool implements McpTool {
+  readonly name = 'find_places';
+  readonly title = 'Find a place';
+  readonly description =
+    'Looks for a place on the map by its name, for add_trip and change_trip, which take its id. Returns six at most, the ' +
+    'most likely first: when two could be the one, ask the person which. It gets the name alone, and saves nothing.';
+  readonly inputSchema = z.object({ name: placeNameSchema }).strict();
+  readonly outputSchema = z.object({
+    places: z.array(claudePlaceSchema).describe('The places, the most likely first; none when nothing has that name.'),
+  });
+  readonly annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
+
+  /**
+   * @param input - the name.
+   * @returns the places.
+   * @throws ServiceUnavailableError when the search does not answer.
+   */
+  async run({ name }: z.output<FindPlacesTool['inputSchema']>): Promise<z.output<FindPlacesTool['outputSchema']>> {
+    const places = await placeService.search(name);
+    return this.outputSchema.parse({ places: places.map(place => toClaudePlace(place)) });
+  }
+}
+
+/** The instance the MCP server registers. */
+export const findPlacesTool = new FindPlacesTool();

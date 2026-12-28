@@ -1,0 +1,23 @@
+<ol>
+  @for (row of days(); track row.day) {
+    <li
+      class="grid min-h-12 grid-cols-[92px_25px_34px_1fr_34px] items-center gap-2.5 border-t border-hair last:border-b"
+    >
+      <b class="font-[580]">{{ row.name }}</b>
+      <report-icon [name]="row.icon" />
+      <span class="text-right text-quiet"
+        ><span class="sr-only">{{ row.word }}, minima </span>{{ row.low }}</span
+      >
+      <span class="relative h-2 rounded-full bg-ground">
+        @if (row.range; as range) {
+          <span
+            class="absolute inset-y-0 min-w-2 rounded-full bg-strong"
+            [style.left.%]="range.from"
+            [style.width.%]="range.size"
+          ></span>
+        }
+      </span>
+      <span><span class="sr-only">massima </span>{{ row.high }}</span>
+    </li>
+  }
+</ol>

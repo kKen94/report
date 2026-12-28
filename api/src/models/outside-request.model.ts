@@ -5,4 +5,6 @@ export interface OutsideRequest {
   name: string;
   /** The type of the answer the api reads. */
   accept: string;
+  /** The status it answers with when what is asked for does not exist, and what to say then; none when it always does. */
+  missing?: { status: number; message: string };
 }

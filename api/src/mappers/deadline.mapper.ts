@@ -1,6 +1,6 @@
 import { DeadlineDto, DeadlineListDto } from 'dto';
-import { CONSTANTS } from '@constants';
 import type { ClaudeDeadline, Deadline } from '@models';
+import { toWeekday } from './day.mapper.ts';
 
 /**
  * @param deadline - a deadline from DeadlineService.
@@ -21,10 +21,7 @@ export function toDeadlineDto({ id, title, day, note, doneAt }: Deadline): Deadl
  * @returns what Claude reads of it: the day of the week too, which tells a wrong day at a glance.
  */
 export function toClaudeDeadline({ id, title, day, note, doneAt }: Deadline): ClaudeDeadline {
-  const weekday = new Intl.DateTimeFormat(CONSTANTS.LOCALE, { weekday: 'long', timeZone: 'UTC' }).format(
-    Date.parse(day),
-  );
-  return { id, title, day, weekday, note: note ?? undefined, done: doneAt !== null };
+  return { id, title, day, weekday: toWeekday(day), note: note ?? undefined, done: doneAt !== null };
 }
 
 /**

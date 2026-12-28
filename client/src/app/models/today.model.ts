@@ -1,8 +1,10 @@
 import type { Agenda } from './agenda.model';
 import type { DayLine } from './day-line.model';
+import type { HouseTile } from './house-page.model';
 import type { Sentence } from './report.model';
 import type { DayRow, HourRow, SoonRow } from './rows.model';
 import type { Sky } from './sky.model';
+import type { TripsTile } from './trips-page.model';
 
 /** The page of the day at the minute it is, ready to be drawn. */
 export interface Today {
@@ -15,6 +17,8 @@ export interface Today {
   agenda: Agenda;
   /** The line on the tile of the deadlines, and whether each one is done. */
   deadlines: { line: string; done: readonly boolean[] };
+  trips: TripsTile;
+  house: HouseTile;
   hours: readonly HourRow[];
   days: readonly DayRow[];
   /** When the weather was forecast; nothing when there is none. */

@@ -1,9 +1,10 @@
 import { CONSTANTS } from '@constants';
 import type { Appointment, NoticePayload, Report } from '@models';
-import { dayAt, timeAt } from './zoned-time.helper.ts';
+import { addDays, dayAt, daysBetween, timeAt } from './zoned-time.helper.ts';
 
 /**
- * Writes the morning notice: the sentence of the moment, then the first appointment and what is to do by today.
+ * Writes the morning notice: the sentence of the moment, then the first appointment, what is to do by today, what a trip
+ * asks for and what has stopped at home.
  *
  * @param report - the report of the day.
  * @returns the notice.
@@ -14,7 +15,13 @@ export function morningNotice(report: Report): NoticePayload {
   const today = dayAt(writtenAt, timeZone);
   const headline = weather?.headlines.findLast(({ from }) => from <= writtenAt);
   const title = headline ? `${headline.lead} ${headline.rest}` : 'Il rapporto di oggi è pronto.';
-  return noticeOf(title, [...appointmentLines(report, today, timeZone), ...deadlineLines(report, today)].join('\n'));
+  const lines = [
+    ...appointmentLines(report, today, timeZone),
+    ...deadlineLines(report, today),
+    ...tripLines(report, today),
+    ...houseLines(report),
+  ];
+  return noticeOf(title, lines.join('\n'));
 }
 
 /**
@@ -86,4 +93,38 @@ function deadlineLines({ deadlines }: Report, today: string): string[] {
       .join(', ');
   const [due, late] = [titles(day => day === today), titles(day => day < today)];
   return [...(due ? [`Scade oggi: ${due}.`] : []), ...(late ? [`In ritardo: ${late}.`] : [])];
+}
+
+/**
+ * @param report - the report of the day.
+ * @param today - the day it is there.
+ * @returns a line for a trip that begins today or tomorrow, and one for each stay whose last days to cancel are these.
+ */
+function tripLines({ trips }: Report, today: string): string[] {
+  const { NEAR_DAYS } = CONSTANTS;
+  return trips.flatMap(({ name, firstDay, stays }) => {
+    const leaving = [today, addDays(today, 1)].indexOf(firstDay);
+    return [
+      ...(leaving === -1 ? [] : [`${leaving === 0 ? 'Oggi' : 'Domani'} si parte: ${name}.`]),
+      ...stays.flatMap(stay => {
+        const day = stay.cancelBy === null ? undefined : NEAR_DAYS[daysBetween(today, stay.cancelBy)];
+        return day === undefined ? [] : [`${stay.name}: puoi disdire gratis fino a ${day}.`];
+      }),
+    ];
+  });
+}
+
+/**
+ * @param report - the report of the day.
+ * @returns a line on the services at home that do not answer, or on who watches them when it does not say; none when all
+ * is well, or nobody watches them.
+ */
+function houseLines({ house, writtenAt }: Report): string[] {
+  if (house === null) return [];
+  const isFresh = house.readAt !== null && writtenAt.getTime() - house.readAt.getTime() <= CONSTANTS.HOUSE.FRESH_MS;
+  if (!isFresh) return ['Uptime Kuma non risponde.'];
+  const stopped = house.groups.flatMap(({ services }) => services.filter(({ state }) => state === 'down'));
+  // The same service can be in more than one group.
+  const names = [...new Set(stopped.map(({ name }) => name))];
+  return names.length === 0 ? [] : [`Non ${names.length === 1 ? 'risponde' : 'rispondono'}: ${names.join(', ')}.`];
 }

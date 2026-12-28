@@ -1,5 +1,5 @@
 import { CONSTANTS } from '@constants';
-import type { Light, Sky, Weather, WeatherDay } from '@models';
+import type { Light, Sky, SunHours, Weather, WeatherDay } from '@models';
 
 /**
  * @param weather - the weather; nothing when it is not known.
@@ -41,7 +41,7 @@ export function skyAt(weather: Weather | undefined, instant: number): Sky {
  * @param instant - the moment.
  * @returns the light there is.
  */
-function lightAt(sun: WeatherDay['sun'], instant: number): Light {
+export function lightAt(sun: SunHours, instant: number): Light {
   const { TWILIGHT_MS, GOLDEN_MS } = CONSTANTS.SKY;
   if (sun === 'always') return 'day';
   if (sun === 'never') return 'night';
@@ -55,7 +55,7 @@ function lightAt(sun: WeatherDay['sun'], instant: number): Light {
  * @param instant - the moment.
  * @returns how far the sun is between its two ends, from 0 to 1; by night, the moon between the same two.
  */
-function wayAt({ from, sun }: WeatherDay, instant: number): number {
+export function wayAt({ from, sun }: Pick<WeatherDay, 'from' | 'sun'>, instant: number): number {
   // Up, or down, all day: it goes around, highest in the middle of the day.
   if (typeof sun === 'string') return Math.min(1, (instant - from) / CONSTANTS.DAY_MS);
   const { TWILIGHT_MS } = CONSTANTS.SKY;

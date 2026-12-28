@@ -1,0 +1,45 @@
+<report-hero scenic side [link]="link" [words]="page()?.words" [fact]="page()?.fact" [failed]="problem() !== undefined">
+  @if (page(); as page) {
+    <report-facade class="absolute right-0 bottom-0 h-[268px] w-full desk:h-[330px]" [windows]="page.windows" />
+  }
+</report-hero>
+
+@if (problem(); as problem) {
+  <report-load-problem
+    class="block px-4 pt-4 desk:px-0"
+    [problem]="problem"
+    [stale]="page() !== undefined"
+    [retrying]="loading()"
+    (retry)="retry()"
+  />
+}
+
+@if (page(); as page) {
+  <div
+    class="grid grid-cols-[minmax(0,1fr)] gap-[34px] px-4 pt-7 desk:grid-cols-[repeat(2,minmax(0,1fr))] desk:gap-11 desk:px-0 desk:pt-[34px]"
+  >
+    @if (page.services; as services) {
+      <report-row-list class="animate-enter" style="--n: 1" [section]="services">
+        <p class="mt-0.5 text-sm text-quiet" data-automation="updated">{{ page.updated }}</p>
+      </report-row-list>
+    }
+    <section class="animate-enter" style="--n: 2" aria-labelledby="watcher">
+      @if (page.address; as address) {
+        <h2 id="watcher" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Chi li guarda</h2>
+        <p class="mt-1.5 text-pretty">
+          Uptime Kuma. Ogni finestra è un gruppo della sua pagina di stato, e si spegne quando qualcosa lì dentro non
+          risponde.
+        </p>
+        <a class="mt-3.5 chip" target="_blank" rel="noreferrer" [href]="address" data-automation="status-page">
+          Apri la pagina di stato<report-icon name="out" [size]="18" />
+        </a>
+      } @else {
+        <h2 id="watcher" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Come si collega</h2>
+        <p class="mt-1.5 text-pretty">
+          In Uptime Kuma crea una pagina di stato con i gruppi che vuoi vedere: ogni gruppo è una finestra. Poi scrivi
+          il suo indirizzo in <code class="text-[0.92em] wrap-anywhere">REPORT_STATUS_PAGE_URL</code>, sul server.
+        </p>
+      }
+    </section>
+  </div>
+}

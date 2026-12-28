@@ -6,4 +6,17 @@ export {
   deadlineTitleSchema,
 } from './deadline.schema.ts';
 export { environmentSchema } from './environment.schema.ts';
-export { forecastAnswerSchema, placesAnswerSchema } from './open-meteo.schema.ts';
+export { forecastAnswerSchema, placeAnswerSchema, placesAnswerSchema } from './open-meteo.schema.ts';
+export {
+  claudePlaceSchema,
+  placeIdSchema,
+  placeNameSchema,
+  stayInputSchema,
+  tripFirstDaySchema,
+  tripIdSchema,
+  tripLastDaySchema,
+  tripNameSchema,
+  tripNoteSchema,
+  tripSchema,
+} from './trip.schema.ts';
+export { beatsAnswerSchema, statusPageAnswerSchema } from './uptime-kuma.schema.ts';

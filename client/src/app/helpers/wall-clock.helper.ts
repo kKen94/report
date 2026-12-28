@@ -52,6 +52,18 @@ export function atHour(instant: number, timeZone: string): string {
 }
 
 /**
+ * Says what time it is.
+ *
+ * @param instant - the moment.
+ * @param timeZone - the time zone of the place.
+ * @returns the hour, with the verb that goes with it: `sono le 14:11`, `è l’1:11`.
+ */
+export function itIs(instant: number, timeZone: string): string {
+  const text = hourOf(instant, timeZone);
+  return text.startsWith('1:') ? `è l’${text}` : `sono le\u00a0${text}`;
+}
+
+/**
  * Writes when something ends.
  *
  * @param end - the moment it ends.

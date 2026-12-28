@@ -10,7 +10,7 @@ import {
   text,
   timestamp,
 } from 'drizzle-orm/pg-core';
-import type { Forecast } from '@models';
+import type { Forecast, Place, Stay } from '@models';
 
 /**
  * The database's tables, written in TypeScript: drizzle-kit generates the SQL migrations from this file
@@ -32,11 +32,12 @@ export const places = snakeCase.table('places', {
   chosenAt: timestamp({ withTimezone: true }).notNull(),
 });
 
-/** The last forecast of each place, as Open-Meteo gave it: it stays when the next one does not come. */
+/**
+ * The last forecast of each place, as Open-Meteo gave it: it stays when the next one does not come. The place is one that
+ * was chosen, or the one of a trip, which is in no table of places: nobody has said they are there.
+ */
 export const forecasts = snakeCase.table('forecasts', {
-  placeId: integer()
-    .primaryKey()
-    .references(() => places.id, { onDelete: 'cascade' }),
+  placeId: integer().primaryKey(),
   readAt: timestamp({ withTimezone: true }).notNull(),
   forecast: jsonb().$type<Forecast>().notNull(),
 });
@@ -82,6 +83,18 @@ export const deadlines = snakeCase.table(
   },
   table => [index().on(table.day)],
 );
+
+/** The trips, each with the places to sleep: they are written and read together, so they are in its row. */
+export const trips = snakeCase.table('trips', {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  name: text().notNull(),
+  place: jsonb().$type<Place>().notNull(),
+  firstDay: date({ mode: 'string' }).notNull(),
+  lastDay: date({ mode: 'string' }).notNull(),
+  note: text(),
+  stays: jsonb().$type<Stay[]>().notNull(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
 
 /** The browsers that want the morning notice. */
 export const noticeSubscriptions = snakeCase.table('notice_subscriptions', {

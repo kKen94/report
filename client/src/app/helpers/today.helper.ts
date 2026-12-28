@@ -4,9 +4,11 @@ import { agendaOf } from './agenda.helper';
 import { dayLineOf } from './day-line.helper';
 import { dayLabelOf } from './days.helper';
 import { deadlineLineOf } from './deadlines.helper';
+import { houseTileOf } from './house.helper';
 import { zoneOf } from './report.helper';
 import { skyAt } from './sky.helper';
 import { dayRowsOf, hourRowsOf, readingAt, soonRowsOf, tomorrowReading } from './today-rows.helper';
+import { tripsTileOf } from './trips.helper';
 import { atHour, sinceWhen, wallClockOf } from './wall-clock.helper';
 import { capitalOf } from './words.helper';
 
@@ -29,6 +31,8 @@ export function todayOf(report: Report, now: number): Today {
     soon: soonRowsOf(report, now, timeZone, line?.isTomorrow ?? false),
     agenda: agendaOf(report, now, timeZone),
     deadlines: { line: deadlineLineOf(deadlines, day), done: deadlines.map(({ done }) => done) },
+    trips: tripsTileOf(report, now),
+    house: houseTileOf(report, now),
     hours: weather ? hourRowsOf(weather, now, timeZone) : [],
     days: weather ? dayRowsOf(weather, now) : [],
     updated: weather && `Aggiornato ${sinceWhen(weather.readAt, now, timeZone)}`,

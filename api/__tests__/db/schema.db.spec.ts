@@ -1,12 +1,11 @@
 import { eq } from 'drizzle-orm';
 import { type PgTable, getTableConfig } from 'drizzle-orm/pg-core';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { appointments, calendars, deadlines, forecasts, places } from '@db';
+import { appointments, calendars, deadlines, forecasts } from '@db';
 import { deps, initDeps } from '@deps';
 import type { Deps } from '@models';
-import { calendarRepository, forecastRepository, placeRepository } from '@repositories';
-import { CITY, TOWN } from '../mocks/place.mock.ts';
-import { at, sampleForecast } from '../support/sample-weather.ts';
+import { calendarRepository } from '@repositories';
+import { at } from '../support/sample-weather.ts';
 import { type TestDatabase, createTestDatabase } from '../support/test-database.ts';
 
 /**
@@ -28,11 +27,11 @@ function belongingsOf(table: PgTable): unknown[] {
 
 describe('Given the tables of the report', () => {
   describe('When their definition is read', () => {
-    it('Then a forecast belongs to its place, which has one', () => {
+    it('Then a place has one forecast, and may be the place of a trip, which nobody has chosen', () => {
       expect.assertions(2);
 
-      expect(belongingsOf(forecasts)).toEqual([{ from: ['place_id'], to: ['places', 'id'], onDelete: 'cascade' }]);
       expect(forecasts.placeId.primary).toBe(true);
+      expect(belongingsOf(forecasts)).toEqual([]);
     });
 
     it('Then an appointment belongs to its calendar, where nothing else has its id', () => {
@@ -77,20 +76,6 @@ describe('Given the tables of the report', () => {
 
     afterAll(async () => {
       await testDatabase.drop();
-    });
-
-    it('Then the forecast goes with its place, and the other places keep theirs', async () => {
-      expect.assertions(2);
-      const saved = { readAt: at(1), forecast: sampleForecast() };
-      for (const place of [TOWN, CITY]) {
-        await placeRepository.choose(place, at(1));
-        await forecastRepository.save(place.id, saved);
-      }
-
-      await testDatabase.database.delete(places).where(eq(places.id, CITY.id));
-
-      await expect(forecastRepository.find(CITY.id)).resolves.toBeNull();
-      await expect(forecastRepository.find(TOWN.id)).resolves.toEqual(saved);
     });
 
     it('Then the appointments go with their calendar, and the other calendars keep theirs', async () => {

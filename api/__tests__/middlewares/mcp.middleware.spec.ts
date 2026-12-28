@@ -115,6 +115,11 @@ describe('Given the api app with the MCP server on', () => {
         'add_deadline',
         'change_deadline',
         'remove_deadline',
+        'list_trips',
+        'find_places',
+        'add_trip',
+        'change_trip',
+        'remove_trip',
       ]);
       expect(tools[0]).toEqual(
         expect.objectContaining({

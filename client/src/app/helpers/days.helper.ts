@@ -64,15 +64,30 @@ export function dayLabelOf(day: string): string {
  * Writes a date inside a sentence, where the article changes with the number.
  *
  * @param day - the day, as `YYYY-MM-DD`.
- * @param before - the word before it: `il` for the day itself, `al` after «fino».
+ * @param before - the word before it: `il` for the day itself, `al` after «fino», `dal` for the first of many.
  * @returns the date: `il 4 gennaio`, `l’8 gennaio`, `il 1° gennaio`; `al 4 gennaio`, `all’8 gennaio`.
  */
-export function dateIn(day: string, before: 'il' | 'al'): string {
+export function dateIn(day: string, before: 'il' | 'al' | 'dal'): string {
   const noon = noonOf(day);
   const number = noon.getUTCDate();
   const month = DAY_FORMATS.month.format(noon);
-  if (number === 8 || number === 11) return `${before === 'il' ? 'l’' : 'all’'}${number} ${month}`;
+  if (number === 8 || number === 11) return `${before === 'il' ? 'l’' : `${before}l’`}${number} ${month}`;
   return `${before} ${number === 1 ? '1°' : number} ${month}`;
+}
+
+/**
+ * Writes the days something lasts.
+ *
+ * @param from - the first one, as `YYYY-MM-DD`.
+ * @param to - the last one.
+ * @returns the days: `dal 6 all’11 febbraio`, `dal 30 gennaio al 2 febbraio`; `il 6 febbraio` when it is one.
+ */
+export function spanOf(from: string, to: string): string {
+  if (from === to) return dateIn(from, 'il');
+  const start = dateIn(from, 'dal');
+  // Two days of the same month say it once.
+  const isSameMonth = from.slice(0, 7) === to.slice(0, 7);
+  return `${isSameMonth ? start.slice(0, start.lastIndexOf(' ')) : start} ${dateIn(to, 'al')}`;
 }
 
 /**

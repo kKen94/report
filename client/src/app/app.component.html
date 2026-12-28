@@ -5,10 +5,15 @@
     class="mx-auto flex h-14 max-w-[1240px] items-center justify-between pr-[max(0.375rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] desk:grid desk:h-16 desk:grid-cols-[1fr_auto_1fr] desk:px-5"
   >
     <!-- On a phone the header has the name of the page, which the page's own title says to who does not see it. -->
-    @if (section(); as here) {
-      <p class="flex items-center gap-2 text-xl font-[620] desk:hidden" aria-hidden="true">
-        <report-icon [name]="here.icon" />{{ here.label }}
-      </p>
+    @if (page(); as here) {
+      <div class="flex items-center gap-1 desk:hidden">
+        @if (side()) {
+          <report-back-link class="-ml-2.5" />
+        }
+        <p class="flex items-center gap-2 text-xl font-[620]" aria-hidden="true">
+          <report-icon [name]="here.icon" />{{ here.label }}
+        </p>
+      </div>
     }
     <a
       class="hidden min-h-11 items-center gap-2.5 justify-self-start text-xl font-[680] tracking-[-0.01em] no-underline desk:flex"

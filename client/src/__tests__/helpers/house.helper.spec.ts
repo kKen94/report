@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import { CONSTANTS } from '@constants';
+import { housePageOf } from '@helpers';
+import { houseTileOf } from '../../app/helpers/house.helper';
+import { HOUSE } from '../mocks/house.mock';
+import { houseWith } from '../support/sample-house';
+import { atHourOf, isoAt, sampleReport } from '../support/sample-report';
+
+describe('Given the page of the services at home', () => {
+  it('Then each group is a window, dark when something in it is down', () => {
+    expect.assertions(4);
+
+    const page = housePageOf(sampleReport({ house: HOUSE }), atHourOf(10));
+
+    expect(page).toMatchObject({
+      words: { lead: 'Un guasto: Foto.' },
+      windows: ['lit', 'lit', 'unlit'],
+      fact: { title: '2 luci su 3', text: 'una finestra per servizio' },
+      address: HOUSE.address,
+    });
+    expect(page.updated?.replaceAll('\u00a0', ' ')).toBe('Aggiornato alle 9:58');
+    expect(page.services?.rows.map(({ icon, title, detail, light }) => [icon, title, detail, light])).toEqual([
+      ['window', 'Musica', 'Tutto a posto', 'lit'],
+      ['window', 'Luci', 'In manutenzione', 'lit'],
+      ['window', 'Foto', 'Album non risponde da 42 minuti', 'unlit'],
+    ]);
+    // Two groups can have the same name.
+    expect(new Set(page.services?.rows.map(({ id }) => id)).size).toBe(3);
+  });
+
+  it('Then one window alone is one light', () => {
+    expect.assertions(2);
+    const factOf = (state: 'up' | 'down'): string | undefined =>
+      housePageOf(sampleReport({ house: houseWith({ Rete: [['Rete', state]] }) }), atHourOf(10)).fact?.title;
+
+    expect(factOf('up')).toBe('1 luce su 1');
+    expect(factOf('down')).toBe('0 luci su 1');
+  });
+
+  it('Then when the page has not answered for a while its windows say nothing, and the list is of then', () => {
+    expect.assertions(3);
+
+    const page = housePageOf(sampleReport({ house: HOUSE }), atHourOf(15));
+
+    expect(page).toMatchObject({ windows: ['unknown', 'unknown', 'unknown'], fact: undefined });
+    expect(page.updated?.replaceAll('\u00a0', ' ')).toBe('Com’era alle 9:58');
+    expect(page.services?.rows.map(({ detail, light }) => [detail, light])).toEqual([
+      ['Tutto a posto', 'unknown'],
+      ['In manutenzione', 'unknown'],
+      ['Album non risponde da 40 minuti', 'unknown'],
+    ]);
+  });
+
+  it.each([
+    ['no status page', undefined, undefined, undefined],
+    ['one that has never answered', { address: HOUSE.address, groups: [] }, HOUSE.address, undefined],
+    [
+      'an empty one',
+      { address: HOUSE.address, readAt: isoAt(9.99), groups: [] },
+      HOUSE.address,
+      'Aggiornato alle\u00a09:59',
+    ],
+  ])('Then with %s there is no list, and the house has its windows all the same', (_case, house, address, updated) => {
+    expect.assertions(2);
+
+    const page = housePageOf(sampleReport({ house }), atHourOf(10));
+
+    expect(page).toMatchObject({ services: undefined, fact: undefined, address, updated });
+    expect(page.windows).toEqual(Array.from({ length: CONSTANTS.HOUSE.WINDOWS }, () => 'unknown'));
+  });
+});
+
+describe('Given the tile of the services at home', () => {
+  it.each([
+    ['all is well', houseWith({ Musica: [['Radio', 'up']] }), 10, 'Tutto funziona', ['lit']],
+    ['something is down', HOUSE, 10, 'Un guasto: Foto', ['lit', 'lit', 'unlit']],
+    ['it was seen long ago', HOUSE, 34, 'Ultima risposta ieri alle 9:58', ['unknown', 'unknown', 'unknown']],
+  ])('Then when %s it says so', (_case, house, hour, line, windows) => {
+    expect.assertions(1);
+
+    const tile = houseTileOf(sampleReport({ house }), atHourOf(hour));
+
+    expect({ ...tile, line: tile.line.replaceAll('\u00a0', ' ') }).toEqual({ line, windows });
+  });
+
+  it.each([
+    [undefined, 'Nessun controllo collegato'],
+    [{ address: HOUSE.address, groups: [] }, 'Uptime Kuma non risponde'],
+  ])('Then with %j nobody knows', (house, line) => {
+    expect.assertions(1);
+
+    expect(houseTileOf(sampleReport({ house }), atHourOf(10)).line).toBe(line);
+  });
+});

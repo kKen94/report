@@ -1,5 +1,6 @@
 import type { Condition } from './condition.type';
 import type { IconName } from './icon-name.type';
+import type { WindowLight } from './window-light.type';
 
 /** What comes next, on the page of the day. */
 export interface SoonRow {
@@ -65,4 +66,21 @@ export interface DeadlineRow {
   /** How far its day is, and what helps to do it. */
   detail: string;
   isDone: boolean;
+}
+
+/** A part of a page with a title, and a line for each thing it lists. */
+export interface RowSection {
+  id: string;
+  title: string;
+  rows: readonly InfoRow[];
+}
+
+/** A thing, with its drawing and what there is to know of it. */
+export interface InfoRow {
+  id: string;
+  icon: IconName;
+  /** How the drawing is, when it is a window of the house. */
+  light?: WindowLight | undefined;
+  title: string;
+  detail: string;
 }

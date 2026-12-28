@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { capitalOf, degreesOf, freeTimeOf, shortOf } from '../../app/helpers/words.helper';
+import {
+  aboutHoursOf,
+  capitalOf,
+  degreesOf,
+  freeTimeOf,
+  inLetters,
+  lengthOf,
+  shortOf,
+} from '../../app/helpers/words.helper';
 
 describe('Given the words helper', () => {
   it('Then a sentence begins with a capital letter, and nothing else changes', () => {
@@ -40,10 +48,32 @@ describe('Given the words helper', () => {
     [120, 'Due ore libere'],
     [155, 'Due ore e mezza libere'],
     [360, 'Sei ore libere'],
-    [420, '7 ore libere'],
+    [420, 'Sette ore libere'],
   ])('Then %i free minutes read %s', (minutes, text) => {
     expect.assertions(1);
 
     expect(freeTimeOf(minutes)).toBe(text);
+  });
+
+  it('Then a number is in letters up to 24, and in digits after', () => {
+    expect.assertions(1);
+
+    expect([1, 7, 24, 25].map(inLetters)).toEqual(['una', 'sette', 'ventiquattro', '25']);
+  });
+
+  it.each([
+    [0, 'pochi minuti', '0 minuti'],
+    [1, 'pochi minuti', '1 minuto'],
+    [20, 'mezz’ora', '20 minuti'],
+    [60, 'un’ora', '1 ora'],
+    [85, 'un’ora e mezza', '1 ora e 25'],
+    [552, 'nove ore', '9 ore e 12'],
+    [570, 'nove ore e mezza', '9 ore e 30'],
+    [1_440, 'ventiquattro ore', '24 ore'],
+  ])('Then something of %i minutes lasts about %s, and exactly %s', (minutes, about, exactly) => {
+    expect.assertions(2);
+
+    expect(aboutHoursOf(minutes)).toBe(about);
+    expect(lengthOf(minutes)).toBe(exactly);
   });
 });

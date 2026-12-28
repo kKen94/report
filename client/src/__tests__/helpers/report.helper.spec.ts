@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { reportOf } from '@helpers';
 import { zoneOf } from '../../app/helpers/report.helper';
+import { HOUSE } from '../mocks/house.mock';
+import { TRIP } from '../mocks/trip.mock';
 import { appointment, atHourOf, isoAt, sampleAnswer, sampleWeather } from '../support/sample-report';
 
 describe('Given a report as the api writes it', () => {
@@ -50,6 +52,36 @@ describe('Given a report as the api writes it', () => {
     expect.assertions(1);
 
     expect(() => reportOf(answer)).toThrow('Not a moment in ISO 8601');
+  });
+
+  it('Then its trips have their weather with its moments as numbers too', () => {
+    expect.assertions(2);
+
+    const { trips } = reportOf(sampleAnswer({ trips: [{ ...TRIP, weather: sampleWeather() }, TRIP] }));
+
+    expect(trips.map(({ weather }) => weather?.readAt)).toEqual([atHourOf(9.75), undefined]);
+    expect(trips[1]).toEqual({ ...TRIP, weather: undefined });
+  });
+
+  it('Then the services at home have their moments as numbers too, and what nobody knows stays unknown', () => {
+    expect.assertions(3);
+
+    const { house } = reportOf(sampleAnswer({ house: HOUSE }));
+
+    expect(house).toMatchObject({ address: HOUSE.address, readAt: atHourOf(9 + 58 / 60) });
+    expect(house?.groups.map(({ services }) => services.map(({ since }) => since))).toEqual([
+      [undefined, undefined],
+      [undefined],
+      [atHourOf(9.3)],
+    ]);
+    expect(reportOf(sampleAnswer({ house: { address: HOUSE.address, groups: [] } })).house?.readAt).toBeUndefined();
+  });
+
+  it('Then one the phone kept from a release without trips has none', () => {
+    expect.assertions(1);
+    const { trips: _trips, ...older } = sampleAnswer({ trips: [TRIP] });
+
+    expect(reportOf(older).trips).toEqual([]);
   });
 
   it('Then its hours are the place’s, and the ones of Rome until there is a place', () => {

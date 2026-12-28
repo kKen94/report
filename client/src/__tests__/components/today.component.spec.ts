@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CONSTANTS } from '@constants';
+import { HOUSE } from '../mocks/house.mock';
 import { TOWN } from '../mocks/place.mock';
 import { TODAY_ANSWER } from '../mocks/report.mock';
 import { type OpenPage, openPage } from '../support/open-page';
@@ -60,16 +61,25 @@ describe('Given the page of the day', () => {
     expect([...page.element().querySelectorAll('ul li')].map(row => !!row.querySelector('svg'))).toEqual([false, true]);
   });
 
-  it('Then its tiles say how the day goes and what is left to do, and open the agenda there', async () => {
-    expect.assertions(4);
+  it('Then its tiles say how things are, and each opens its page', async () => {
+    expect.assertions(3);
     const page = await openPage('/oggi');
-    await page.give(TODAY_ANSWER);
+    await page.give({ ...TODAY_ANSWER, house: HOUSE });
 
-    expect(textsOf(page, 'a.tile')).toEqual(['Agenda Videochiamata alle 11:30', 'Scadenze Pagare il bollo domani']);
-    expect(find(page.element(), '[data-automation=agenda-tile]').getAttribute('href')).toBe('/agenda');
-    expect(find(page.element(), '[data-automation=deadlines-tile]').getAttribute('href')).toBe('/agenda#scadenze');
+    expect(textsOf(page, 'a.tile')).toEqual([
+      'Agenda Videochiamata alle 11:30',
+      'Scadenze Pagare il bollo domani',
+      'Viaggi Nessun viaggio in vista',
+      'Casa Un guasto: Foto',
+    ]);
+    expect([...page.element().querySelectorAll('a.tile')].map(tile => tile.getAttribute('href'))).toEqual([
+      '/agenda',
+      '/agenda#scadenze',
+      '/oggi/viaggi',
+      '/oggi/casa',
+    ]);
 
-    find(page.element(), '[data-automation=agenda-tile]').click();
+    find(page.element(), '[data-automation=agenda-tile] a').click();
     const router = TestBed.inject(Router);
     // The other page is loaded now, the first time it opens.
     await vi.waitUntil(() => router.url !== '/oggi');
@@ -145,7 +155,12 @@ describe('Given the page of the day', () => {
       'Lunedì 28 dicembre, Borgo',
       `${CONSTANTS.NO_HEADLINE.lead} ${CONSTANTS.NO_HEADLINE.rest}`,
     ]);
-    expect(textsOf(page, 'a')).toEqual(['Agenda Nessun calendario collegato', 'Scadenze Nessuna scadenza']);
+    expect(textsOf(page, 'a')).toEqual([
+      'Agenda Nessun calendario collegato',
+      'Scadenze Nessuna scadenza',
+      'Viaggi Nessun viaggio in vista',
+      'Casa Nessun controllo collegato',
+    ]);
     expect(page.element().querySelector('report-day-line, report-sky, [aria-labelledby=hours], ol')).toBeNull();
   });
 

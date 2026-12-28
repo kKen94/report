@@ -1,0 +1,9 @@
+<a
+  class="grid size-11 place-items-center rounded-full"
+  [href]="home.path"
+  [attr.aria-label]="'Torna a ' + home.label"
+  data-automation="back"
+  (click)="goBack($event)"
+>
+  <report-icon name="back" />
+</a>

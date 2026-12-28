@@ -16,4 +16,11 @@ export type IconName =
   | 'close'
   | 'search'
   | 'contrast'
-  | 'offline';
+  | 'offline'
+  | 'back'
+  | 'plane'
+  | 'bed'
+  | 'note'
+  | 'home'
+  | 'window'
+  | 'out';

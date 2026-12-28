@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { ChecklistComponent, DialComponent, IconComponent, SkyComponent } from '@components';
+import {
+  ChecklistComponent,
+  DialComponent,
+  FacadeComponent,
+  HorizonComponent,
+  IconComponent,
+  SkyComponent,
+} from '@components';
 import { CONSTANTS } from '@constants';
 import { moonAgeAt, moonShadeOf } from '@helpers';
-import type { Condition, Sky } from '@models';
+import type { Condition, Sky, WindowLight } from '@models';
 import { CLEAR_NOON } from '../mocks/sky.mock';
 import { find, render } from '../support/render';
 import { atHourOf } from '../support/sample-report';
@@ -71,6 +78,123 @@ describe('Given the sheet of the deadlines', () => {
 
     expect(element.querySelectorAll('g')).toHaveLength(lines);
     expect(element.querySelectorAll('path')).toHaveLength(ticks);
+  });
+});
+
+describe('Given the horizon of a trip', () => {
+  /**
+   * @param way - how far the sun is on its way; nothing by night.
+   * @param now - the moment it is.
+   * @returns the horizon, drawn.
+   */
+  const draw = (way: number | undefined, now = atHourOf(12)): HTMLElement =>
+    render(HorizonComponent, { way, now }).nativeElement as HTMLElement;
+
+  it.each([
+    [0, 84, 118],
+    [0.5, 165, 90],
+    [1, 246, 118],
+  ])('Then at %f of its way the sun is at %i, %i, and there is no moon', (way, x, y) => {
+    expect.assertions(2);
+
+    const element = draw(way);
+    const [sun] = [...element.querySelectorAll('.fill-sun')].map(part => [
+      Number(part.getAttribute('cx')),
+      Number(part.getAttribute('cy')),
+    ]);
+
+    expect(sun?.map(Math.round)).toEqual([x, y]);
+    expect(element.querySelector('.fill-lit')).toBeNull();
+  });
+
+  it.each([
+    ['2026-12-16T18:00:00Z', null],
+    ['2026-12-28T18:00:00Z', 'scale(-1 1)'],
+  ])('Then by night there are the stars and the moon of %s', (moment, turned) => {
+    expect.assertions(3);
+    const now = Date.parse(moment);
+
+    const element = draw(undefined, now);
+
+    expect(element.querySelector('.fill-sun')).toBeNull();
+    expect(element.querySelectorAll('.fill-lit')).toHaveLength(1 + CONSTANTS.HORIZON_STARS.length);
+    expect(
+      attributesOf(element, 'g .fill-shape', 'd').concat(attributesOf(element, 'g .fill-shape', 'transform')),
+    ).toEqual([moonShadeOf(moonAgeAt(now)).path, turned]);
+  });
+});
+
+describe('Given the front of the house', () => {
+  /**
+   * @param windows - its windows.
+   * @returns where each is, and how wide, in tenths.
+   */
+  const panesOf = (windows: readonly WindowLight[]): number[][] => {
+    const element = render(FacadeComponent, { windows }).nativeElement as HTMLElement;
+    return [...element.querySelectorAll('rect')]
+      .slice(1)
+      .map(pane => ['x', 'y', 'width'].map(name => Math.round(Number(pane.getAttribute(name)) * 10) / 10));
+  };
+
+  it('Then a window is lit, dark, or of the colour of the wall behind when nobody knows', () => {
+    expect.assertions(1);
+
+    const element = render(FacadeComponent, { windows: ['lit', 'unlit', 'unknown'] }).nativeElement as HTMLElement;
+
+    expect(attributesOf(element, 'rect', 'class').map(name => name?.split(' ').at(-1))).toEqual([
+      'fill-shape',
+      'fill-lit',
+      'fill-unlit',
+      'fill-ground',
+    ]);
+  });
+
+  it.each([
+    ['one', 1, [[100, 111, 24]]],
+    [
+      'two, side by side',
+      2,
+      [
+        [89.4, 114.4, 17.2],
+        [117.4, 114.4, 17.2],
+      ],
+    ],
+    [
+      'three, the last one in the middle',
+      3,
+      [
+        [90, 102, 16],
+        [118, 102, 16],
+        [104, 128, 16],
+      ],
+    ],
+    [
+      'four',
+      4,
+      [
+        [90, 102, 16],
+        [118, 102, 16],
+        [90, 128, 16],
+        [118, 128, 16],
+      ],
+    ],
+  ])('Then %s of them are in their place', (_case, count, expected) => {
+    expect.assertions(1);
+
+    expect(panesOf(Array.from({ length: count }, () => 'lit' as const))).toEqual(expected);
+  });
+
+  it.each([5, 7, 11, 16, 41])('Then %i of them stay on the wall, one beside the other', count => {
+    expect.assertions(3);
+
+    const panes = panesOf(Array.from({ length: count }, () => 'lit' as const));
+    const isOver = ([x = 0, y = 0, side = 0]: number[], [left = 0, top = 0]: number[]): boolean =>
+      Math.abs(x - left) < side && Math.abs(y - top) < side;
+
+    expect(panes).toHaveLength(count);
+    // The wall goes from 78 to 146, and under the roof from 92 to the edge of the drawing, 156.
+    expect(panes.every(([x = 0, y = 0, side = 0]) => x > 80 && x + side < 144 && y > 94 && y + side < 154)).toBe(true);
+    expect(panes.some((pane, index) => panes.slice(index + 1).some(other => isOver(pane, other)))).toBe(false);
   });
 });
 

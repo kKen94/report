@@ -1,7 +1,7 @@
 import { CONSTANTS } from '@constants';
 import { askOutside } from '@helpers';
-import { type Forecast, type Place, ServiceUnavailableError } from '@models';
-import { forecastAnswerSchema, placesAnswerSchema } from '@schemas';
+import { type Forecast, type FoundPlace, NotFoundError, type Place, ServiceUnavailableError } from '@models';
+import { forecastAnswerSchema, placeAnswerSchema, placesAnswerSchema } from '@schemas';
 
 /**
  * Open-Meteo: the weather forecasts, and the places by their name. It asks for no key, and gets only the point on the map
@@ -76,16 +76,54 @@ export class OpenMeteoIntegration {
       placesAnswerSchema,
     );
     const seen = new Set<string>();
-    return results.flatMap(({ id, name: found, latitude, longitude, timezone, admin1, admin2, country }) => {
-      if (timezone === undefined) return [];
-      const joined = (parts: (string | undefined)[]): string =>
-        parts.filter(part => part !== undefined && part !== found).join(', ');
-      const wide = joined([admin1, country]);
+    return results.flatMap(found => {
+      const place = this.placeOf(found);
+      if (place === null) return [];
+      const label = `${place.name}, ${place.area ?? ''}`;
       // Of two places that would read the same the first is the likely one: the other says its province too.
-      const area = seen.has(`${found}, ${wide}`) ? joined([admin2, admin1, country]) : wide;
-      seen.add(`${found}, ${wide}`);
-      return [{ id, name: found, area: area === '' ? null : area, latitude, longitude, timeZone: timezone }];
+      const told = seen.has(label) ? { ...place, area: this.areaOf(found, found.admin2) } : place;
+      seen.add(label);
+      return [told];
     });
+  }
+
+  /**
+   * Asks for a place by its number.
+   *
+   * @param id - its number in GeoNames, as {@link search} gives it.
+   * @returns the place.
+   * @throws NotFoundError when no place has that number, or it has no time zone.
+   * @throws ServiceUnavailableError when it does not answer, or answers something else.
+   */
+  async place(id: number): Promise<Place> {
+    const url = new URL(CONSTANTS.WEATHER.PLACE_URL);
+    url.search = new URLSearchParams({ id: String(id), language: 'it', format: 'json' }).toString();
+    const message = `There is no place with the id ${id}`;
+    const missing = { status: CONSTANTS.WEATHER.UNKNOWN_PLACE_STATUS, message };
+    const place = this.placeOf(
+      this.read(await askOutside({ url, name: 'Open-Meteo', accept: 'application/json', missing }), placeAnswerSchema),
+    );
+    if (place === null) throw new NotFoundError(message);
+    return place;
+  }
+
+  /**
+   * @param found - a place, as Open-Meteo gives it.
+   * @returns the place; `null` when it has no time zone, so no hour to show.
+   */
+  private placeOf(found: FoundPlace): Place | null {
+    const { id, name, latitude, longitude, timezone: timeZone } = found;
+    return timeZone === undefined ? null : { id, name, area: this.areaOf(found), latitude, longitude, timeZone };
+  }
+
+  /**
+   * @param found - a place, as Open-Meteo gives it.
+   * @param province - its province, for one that would read as another without it.
+   * @returns where it is, from the nearest to the widest; `null` when nobody says.
+   */
+  private areaOf({ name, admin1, country }: FoundPlace, province?: string): string | null {
+    const area = [province, admin1, country].filter(part => part !== undefined && part !== name).join(', ');
+    return area === '' ? null : area;
   }
 
   /**

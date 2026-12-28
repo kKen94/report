@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, dayAt, startOfDay, timeAt } from '@helpers';
+import { addDays, dayAt, daysBetween, startOfDay, timeAt } from '@helpers';
 import { hourAt, isDay, isTimeZone, momentOf } from '../../src/helpers/zoned-time.helper.ts';
 
 describe('Given a moment and a place', () => {
@@ -51,6 +51,20 @@ describe('Given a day', () => {
     expect(lengthOf('2026-10-25')).toBe(25);
     expect(addDays('2026-03-28', 3)).toBe('2026-03-31');
     expect(addDays('2027-01-01', -1)).toBe('2026-12-31');
+  });
+});
+
+describe('Given two days', () => {
+  it.each([
+    ['2027-01-04', '2027-01-04', 0],
+    ['2026-12-30', '2027-01-04', 5],
+    ['2027-01-04', '2026-12-30', -5],
+    // The clocks change in between.
+    ['2027-03-01', '2027-04-01', 31],
+  ])('Then from %s to %s there are %d', (from, to, days) => {
+    expect.assertions(1);
+
+    expect(daysBetween(from, to)).toBe(days);
   });
 });
 

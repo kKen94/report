@@ -1,5 +1,6 @@
-import type { Appointment, Deadline, Report } from '@models';
+import type { Appointment, Deadline, Report, ReportTrip } from '@models';
 import { TOWN } from '../mocks/place.mock.ts';
+import { NEW_TRIP } from '../mocks/trip.mock.ts';
 import { at, sampleWeather } from './sample-weather.ts';
 
 /**
@@ -30,7 +31,16 @@ export function sampleDeadline(changes: Partial<Deadline> = {}): Deadline {
 }
 
 /**
- * @param changes - what is not the usual: nobody has an appointment, and nothing is due.
+ * @param changes - what is not the usual.
+ * @returns a trip a month after the first day of the samples, with two places to sleep; the weather there is not known.
+ */
+export function sampleTrip(changes: Partial<ReportTrip> = {}): ReportTrip {
+  return { id: 1, ...NEW_TRIP, weather: null, ...changes };
+}
+
+/**
+ * @param changes - what is not the usual: nobody has an appointment, nothing is due, nobody is leaving, and
+ * nobody watches the services at home.
  * @returns the report of seven in the morning of the first day, with a calendar that has just been read.
  */
 export function sampleReport(changes: Partial<Report> = {}): Report {
@@ -42,6 +52,8 @@ export function sampleReport(changes: Partial<Report> = {}): Report {
     calendars: [{ key: 'home', name: 'Casa', readAt: at(6.9) }],
     days: [],
     deadlines: [],
+    trips: [],
+    house: null,
     ...changes,
   };
 }

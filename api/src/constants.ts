@@ -130,6 +130,8 @@ export const CONSTANTS = {
   PLACES: {
     /** How many a search gives. */
     FOUND: 6,
+    /** The longest name to look for. */
+    NAME_LENGTH: 100,
     /** How many of the places chosen before are kept at hand. */
     RECENT: 5,
   },
@@ -137,6 +139,9 @@ export const CONSTANTS = {
   WEATHER: {
     FORECAST_URL: 'https://api.open-meteo.com/v1/forecast',
     SEARCH_URL: 'https://geocoding-api.open-meteo.com/v1/search',
+    PLACE_URL: 'https://geocoding-api.open-meteo.com/v1/get',
+    /** What it answers with when no place has the number it is asked for. */
+    UNKNOWN_PLACE_STATUS: 400,
     /** What the sky does, from the best to the worst for who is outside; the drawings of the app are one for each. */
     CONDITIONS: ['clear', 'partly', 'cloud', 'drizzle', 'shower', 'rain', 'storm', 'snow', 'fog'],
     /** Whether the sun rises and sets, or is up all day, or all night. */
@@ -259,10 +264,32 @@ export const CONSTANTS = {
     /** What an appointment without a title is called. */
     UNTITLED: 'Impegno senza titolo',
   },
+  /** Today and the days after it that have a name: the ones in which the last day to cancel a stay is worth a word. */
+  NEAR_DAYS: ['oggi', 'domani', 'dopodomani'],
   /** The days the report has the appointments of, today included. */
   AGENDA_DAYS: 60,
   /** What a deadline may hold: Claude writes them. */
   DEADLINES: { TITLE_LENGTH: 200, NOTE_LENGTH: 1_000 },
+  /** What a trip may hold: Claude writes them too. */
+  TRIPS: {
+    NAME_LENGTH: 100,
+    NOTE_LENGTH: 2_000,
+    /** The longest trip, in days: in the last day of a longer one the year is wrong. */
+    LONGEST_DAYS: 183,
+    /** The places to sleep of a trip: how many at most, and what each may hold. */
+    STAYS: { MOST: 30, NAME_LENGTH: 200, WHERE_LENGTH: 300, NOTE_LENGTH: 1_000 },
+  },
+  /** The services at home, as a status page of Uptime Kuma shows them (https://github.com/louislam/uptime-kuma). */
+  HOUSE: {
+    /** The address of a status page, as a browser opens it: `https://<host>/status/<slug>`. */
+    STATUS_PAGE: /^https?:\/\/[^/?#@\s]+\/status\/[\w-]+\/?$/,
+    /** Whether a service answers, or is being worked on. */
+    STATES: ['up', 'down', 'maintenance'],
+    /** What each status of a beat means; one that is being tried again is not down yet. */
+    BEATS: { 0: 'down', 1: 'up', 2: 'up', 3: 'maintenance' } as Readonly<Record<number, 'up' | 'down' | 'maintenance'>>,
+    /** For how long what it said last is worth a line in the morning notice. */
+    FRESH_MS: 10 * 60_000,
+  },
   /** The morning notice, which the browser's maker delivers (Web Push, RFC 8030). */
   NOTICES: {
     /**
@@ -282,6 +309,8 @@ export const CONSTANTS = {
     EVERY_MS: 60_000,
     /** How long the weather and the calendars are good for: Open-Meteo has news every 15 minutes. */
     FRESH_MS: 10 * 60_000,
+    /** How long the weather of the next trip is good for: nobody is there yet. */
+    AWAY_MS: HOUR_MS,
     /** How long it waits before asking again who did not answer. */
     RETRY_MS: 3 * 60_000,
   },

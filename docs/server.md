@@ -33,9 +33,12 @@ what Docker can.
      it;
    - `REPORT_PUBLIC_URL`, the `https://` address the app opens at: the services that carry the morning notice ask who
      sends it;
-   - `REPORT_HEARTBEAT_URL`, optional: the address of a push monitor of
-     [Uptime Kuma](https://github.com/louislam/uptime-kuma), which hears from every update and raises the alarm when one
-     fails or none comes;
+   - `REPORT_STATUS_PAGE_URL`, optional: the address of a status page of
+     [Uptime Kuma](https://github.com/louislam/uptime-kuma), `https://<host>/status/<slug>`, for the page Casa: each
+     group of the status page is a window of the house. The app's container has to reach it, and whoever reaches it
+     reads it, since a status page asks for no login;
+   - `REPORT_HEARTBEAT_URL`, optional: the address of a push monitor of Uptime Kuma, which hears from every update and
+     raises the alarm when one fails or none comes;
    - `COMPOSE_PROJECT_NAME`, only where Docker Compose already runs a project called `report`: another name for this
      one, or Docker takes the containers of the two for the same ones, and replaces them.
 3. `mcp-token`, the token Claude sends to the MCP server, which only the image's user (uid 1000) reads:
@@ -58,7 +61,8 @@ what Docker can.
    answers 60 questions an hour to an address without an account, and a run asks one. The push monitor waits 20 minutes,
    with no retries: a release that has to go back takes longer than a run with nothing to do.
 
-After a change to `calendars` or to `mcp-token`, `docker compose up --detach --force-recreate app` reads them again.
+After a change to `calendars` or to `mcp-token`, `docker compose up --detach --force-recreate app` reads them again;
+after one to `.env`, `docker compose up --detach` is enough.
 
 ## Every release after it
 

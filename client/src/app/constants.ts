@@ -12,8 +12,16 @@ import type {
   Tint,
 } from '@models';
 
-/** The hue of each section, on the wheel of oklch; the one of the day changes with the sky. */
-const HUES = { DAY: 250, AGENDA: 305 } as const;
+/** The hue of each page, on the wheel of oklch; the one of the day changes with the sky. */
+const HUES = { DAY: 250, AGENDA: 305, TRIPS: 205, HOUSE: 55 } as const;
+
+/** The pages, by what they are of: the sections, and the ones a tile of the day opens. */
+const PAGES = {
+  TODAY: { path: '/oggi', label: 'Oggi', icon: 'sun', hue: HUES.DAY },
+  AGENDA: { path: '/agenda', label: 'Agenda', icon: 'calendar', hue: HUES.AGENDA, opening: 'opening-agenda' },
+  TRIPS: { path: '/oggi/viaggi', label: 'Viaggi', icon: 'plane', hue: HUES.TRIPS, opening: 'opening-trips' },
+  HOUSE: { path: '/oggi/casa', label: 'Casa', icon: 'home', hue: HUES.HOUSE, opening: 'opening-house' },
+} as const satisfies Record<string, NavLink>;
 
 /**
  * The client's fixed values: the same on every device. Every fixed value is here, even one that a single file reads, so
@@ -34,6 +42,8 @@ export const CONSTANTS = {
   MINUTE_MS: 60_000,
   HOUR_MS: 3_600_000,
   DAY_MS: 86_400_000,
+  /** The minutes of a day. */
+  DAY_MINUTES: 1_440,
   /** How long a request waits for an answer, in milliseconds: a signal can be there and not work. */
   REQUEST_TIMEOUT_MS: 15_000,
   /** How often the pages look at the time, in milliseconds: the minute they show is never late by more. */
@@ -62,13 +72,21 @@ export const CONSTANTS = {
   NOTICE_TIME: '07:30',
   /** How far from the top a part of a page stops, under the header that stays there, in pixels. */
   HEADER_SPACE_PX: 84,
-  /** The colours of the agenda, on its page and on the tiles that lead to it. */
-  AGENDA_TINT: { hue: HUES.AGENDA, chroma: 1, night: false } satisfies Tint,
+  PAGES,
   /** The sections: in the header on a wide screen, in the bar at the bottom on a phone. Each has a colour of its own. */
-  NAV_LINKS: [
-    { path: '/oggi', label: 'Oggi', icon: 'sun', hue: HUES.DAY },
-    { path: '/agenda', label: 'Agenda', icon: 'calendar', hue: HUES.AGENDA },
-  ] satisfies readonly NavLink[],
+  NAV_LINKS: [PAGES.TODAY, PAGES.AGENDA] satisfies readonly NavLink[],
+  /** The pages a tile of the day opens, and that lead back to it: the day stays the section they are in. */
+  SIDE_LINKS: [PAGES.TRIPS, PAGES.HOUSE] satisfies readonly NavLink[],
+  /** The deadlines, which are a part of the agenda. */
+  DEADLINES_LINK: {
+    path: PAGES.AGENDA.path,
+    fragment: 'scadenze',
+    label: 'Scadenze',
+    icon: 'deadlines',
+    hue: HUES.AGENDA,
+  } satisfies NavLink,
+  /** The colours of the agenda. */
+  AGENDA_TINT: { hue: HUES.AGENDA, chroma: 1, night: false } satisfies Tint,
   /** The choices of the theme switch, in its order: Auto follows the system. */
   THEME_OPTIONS: [
     { mode: 'auto', label: 'Auto', icon: 'contrast' },
@@ -159,8 +177,63 @@ export const CONSTANTS = {
   },
   /** The days around today that have a name, from the one before it. */
   NEAR_DAYS: ['ieri', 'oggi', 'domani'],
-  /** The numbers a sentence writes in letters, as they go with «ore». */
-  HOURS_IN_LETTERS: ['zero', 'una', 'due', 'tre', 'quattro', 'cinque', 'sei'],
+  /** The numbers a sentence writes in letters, as they go with «ore» and «notti». */
+  NUMBERS_IN_LETTERS: [
+    'zero',
+    'una',
+    'due',
+    'tre',
+    'quattro',
+    'cinque',
+    'sei',
+    'sette',
+    'otto',
+    'nove',
+    'dieci',
+    'undici',
+    'dodici',
+    'tredici',
+    'quattordici',
+    'quindici',
+    'sedici',
+    'diciassette',
+    'diciotto',
+    'diciannove',
+    'venti',
+    'ventuno',
+    'ventidue',
+    'ventitré',
+    'ventiquattro',
+  ],
+  /** From how many days before the last one to cancel a stay it goes on the tile of the trips. */
+  CANCEL_NOTICE_DAYS: 2,
+  /** What the page of the trips says when there is none. */
+  NO_TRIP: { lead: 'Nessun viaggio in vista.', rest: 'Raccontane uno a Claude.' },
+  /** The stars over the horizon drawn for the trips, by night. */
+  HORIZON_STARS: [
+    { x: 58, y: 84, radius: 2 },
+    { x: 110, y: 62, radius: 1.6 },
+    { x: 206, y: 56, radius: 2 },
+    { x: 300, y: 58, radius: 1.6 },
+    { x: 312, y: 84, radius: 1.6 },
+  ],
+  /** The services at home, which a status page watches. */
+  HOUSE: {
+    /** For how long what the status page said holds, in milliseconds: the api asks it every minute. */
+    FRESH_MS: 10 * 60_000,
+    /** The most letters of a name in a sentence. */
+    NAME_LETTERS: 26,
+    /** What the page says when all is well, and when nothing answers. */
+    ALL_WELL: { lead: 'Tutto funziona.', rest: 'Non c’è niente da fare.' },
+    ALL_DOWN: { lead: 'È tutto fermo.', rest: 'Guarda prima la rete.' },
+    /** What the page says when no status page is connected, and when the one connected has nothing in it. */
+    NOT_CONNECTED: { lead: 'Casa non è collegata.', rest: 'Serve una pagina di stato.' },
+    EMPTY: { lead: 'La pagina di stato è vuota.', rest: 'Aggiungi i servizi da guardare.' },
+    /** The windows of the house until somebody says how many they are. */
+    WINDOWS: 4,
+  },
+  /** The front of the house: where its windows can be, the part of its place each takes, and the widest one. */
+  FACADE: { LEFT: 84, TOP: 97, WIDTH: 56, HEIGHT: 52, SHARE: 8 / 13, WIDEST: 24 },
   /** The lines of the sheet drawn for the deadlines: how far down each is, and how long. */
   CHECKLIST_LINES: [
     { y: 87, width: 42 },
@@ -273,6 +346,13 @@ export const CONSTANTS = {
     close: 'M18 6L6 18M6 6l12 12',
     search: 'M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6',
     contrast: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 3v18M12 9l4.65-4.65M12 14.3l7.37-7.37M12 19.6l8.85-8.85',
+    back: 'M5 12h14M5 12l6 6M5 12l6-6',
+    plane: 'M16 10h4a2 2 0 0 1 0 4h-4l-4 7H9l2-7H7l-2 2H2l2-4l-2-4h3l2 2h4L9 3h3z',
+    bed: 'M5 9a2 2 0 1 0 4 0a2 2 0 1 0-4 0M22 17v-3H2M2 8v9M12 14h10v-2a3 3 0 0 0-3-3h-7z',
+    note: 'M13 20l7-7M13 20v-6a1 1 0 0 1 1-1h6V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z',
+    home: 'M5 12H3l9-9l9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6',
+    window: 'M12 3c-3.866 0-7 3.272-7 7v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10c0-3.728-3.134-7-7-7M5 13h14M12 3v18',
+    out: 'M17 7L7 17M8 7h9v9',
     offline:
       'M12 18h.01M9.172 15.172a4 4 0 0 1 5.656 0M6.343 12.343a7.963 7.963 0 0 1 3.864-2.14m4.163.155a7.965 7.965 0 0 1 3.287 2M3.515 9.515A12 12 0 0 1 7.059 7.06m3.101-.92a12 12 0 0 1 10.325 3.374M3 3l18 18',
   } satisfies Record<IconName, string>,

@@ -74,6 +74,26 @@ describe('Given the shell', () => {
     expect(textOf(find(element, 'header p'))).toBe('Agenda');
   });
 
+  it('Then a page that a tile opens has its own name there, with the way back, and its section stays marked', async () => {
+    expect.assertions(3);
+
+    const element = await renderAt('/oggi/viaggi');
+    const back = find(element, 'header [data-automation=back]');
+
+    expect(textOf(find(element, 'header p'))).toBe('Viaggi');
+    expect([back.getAttribute('href'), back.getAttribute('aria-label')]).toEqual(['/oggi', 'Torna a Oggi']);
+    expect(linksOf(element.querySelector('report-tab-bar nav'))).toEqual([
+      ['Oggi', 'page'],
+      ['Agenda', null],
+    ]);
+  });
+
+  it('Then a section has no way back', async () => {
+    expect.assertions(1);
+
+    expect((await renderAt('/oggi')).querySelector('header [data-automation=back]')).toBeNull();
+  });
+
   it('Then the brand leads to Oggi, and says so', async () => {
     expect.assertions(2);
 

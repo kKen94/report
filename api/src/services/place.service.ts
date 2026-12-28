@@ -26,6 +26,15 @@ export class PlaceService {
   }
 
   /**
+   * @returns the time zone of the place the report is for: every day of it begins at midnight there. Until a place is
+   * chosen it is Rome's.
+   */
+  async timeZone(): Promise<string> {
+    const { current } = await this.list();
+    return current?.timeZone ?? CONSTANTS.FIRST_TIME_ZONE;
+  }
+
+  /**
    * Writes the report for a place from now on, with its weather already read: whoever changes place wants to see that one.
    * When the weather does not come the place is changed all the same, with the last one it had there, if any.
    *

@@ -1,8 +1,8 @@
 import { type Mock, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OpenMeteoIntegration } from '@integrations';
-import { ServiceUnavailableError } from '@models';
+import { NotFoundError, ServiceUnavailableError } from '@models';
 import { FORECAST_ANSWER } from '../mocks/forecast.mock.ts';
-import { TOWN } from '../mocks/place.mock.ts';
+import { ISLAND, TOWN } from '../mocks/place.mock.ts';
 
 describe('Given Open-Meteo', () => {
   let asked: Mock<typeof fetch>;
@@ -154,11 +154,63 @@ describe('Given Open-Meteo', () => {
       ]);
     });
 
+    it('Then of two that would read the same and have no province, nothing more can be said', async () => {
+      expect.assertions(1);
+      const town = { name: 'Borgo', latitude: 43.8, longitude: 11.2, timezone: 'Europe/Rome' };
+      answer({ results: [1, 2].map(id => ({ ...town, id })) });
+
+      const places = await new OpenMeteoIntegration().search('borgo');
+
+      expect(places.map(({ area }) => area)).toEqual([null, null]);
+    });
+
     it('Then a name of nowhere has no places', async () => {
       expect.assertions(1);
       answer({ generationtime_ms: 0.5 });
 
       await expect(new OpenMeteoIntegration().search('Xyzzy')).resolves.toEqual([]);
+    });
+  });
+
+  describe('When it is asked for a place by its number', () => {
+    it('Then it gets the number alone, and gives the place that has it', async () => {
+      expect.assertions(3);
+      answer({
+        id: 3,
+        name: 'Isola',
+        latitude: 38.7,
+        longitude: -27.2,
+        timezone: 'Atlantic/Azores',
+        admin1: 'Arcipelago',
+        admin2: 'Isola',
+      });
+
+      await expect(new OpenMeteoIntegration().place(3)).resolves.toEqual(ISLAND);
+      expect(`${address().origin}${address().pathname}`).toBe('https://geocoding-api.open-meteo.com/v1/get');
+      expect(Object.fromEntries(address().searchParams)).toEqual({ id: '3', language: 'it', format: 'json' });
+    });
+
+    it.each([
+      ['a number of no place', new Response('{"error":true,"reason":"Location ID not found."}', { status: 400 })],
+      ['a place with no hour', new Response('{"id":3,"name":"Oceano","latitude":0,"longitude":0}')],
+    ])('Then %s is not a place to go to', async (_case, response) => {
+      expect.assertions(2);
+      asked.mockResolvedValue(response);
+
+      const asking = new OpenMeteoIntegration().place(3);
+
+      await expect(asking).rejects.toBeInstanceOf(NotFoundError);
+      await expect(asking).rejects.toThrow('There is no place with the id 3');
+    });
+
+    it('Then when it fails, the error names it, and it was asked for its data', async () => {
+      expect.assertions(2);
+      asked.mockResolvedValue(new Response('Bad gateway', { status: 502 }));
+
+      await expect(new OpenMeteoIntegration().place(3)).rejects.toThrow(
+        'Open-Meteo answered with an error (status 502)',
+      );
+      expect(asked.mock.calls[0]?.[1]?.headers).toMatchObject({ Accept: 'application/json' });
     });
   });
 });

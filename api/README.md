@@ -1,8 +1,8 @@
 # api
 
 The HTTP api of report, on Koa 3 and routing-controllers, and its MCP server. One Node process serves both, and it is
-the only one that touches the database: Postgres 18, through Drizzle. It also works by itself: it keeps the weather and
-the calendars fresh, and sends the morning notice.
+the only one that touches the database: Postgres 18, through Drizzle. It also works by itself: it keeps the weather, the
+calendars and the services at home fresh, and sends the morning notice.
 
 ## Run it
 
@@ -31,20 +31,21 @@ It answers 200 with `{"status":"ok","version":"dev","database":"ok"}`, or 503 wh
 ## Environment
 
 The api does not start, and says which variable is wrong, when one is missing or invalid
-([environment.config.ts](src/configs/environment.config.ts)). The last three may be left out: the first two of them only
+([environment.config.ts](src/configs/environment.config.ts)). The last four may be left out: the first two of them only
 outside production.
 
-| Variable                | Values                                                                                                       | In `.env.local`       |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------- |
-| `NODE_ENV`              | `development` (readable logs), `test`, `production` (JSON)                                                   | `development`         |
-| `PORT`                  | the port to listen on, 1 to 65535                                                                            | `3010`                |
-| `LOG_LEVEL`             | `error`, `warn`, `info`, `http`, `verbose`, `debug`, `silly`                                                 | `debug`               |
-| `APP_VERSION`           | the running build's version, which `GET /api/health` returns and every answer under `/api` carries           | `dev`                 |
-| `REPORT_DATABASE_URL`   | `postgres://user:password@host:port/database`; never logged                                                  | the dev database      |
-| `REPORT_PUBLIC_URL`     | the `https://` address the app opens at: the services that carry the notices ask who sends them              | `https://report.test` |
-| `REPORT_CLIENT_DIR`     | the folder of the client's build, which the api serves                                                       | not set               |
-| `REPORT_MCP_TOKEN_FILE` | the file with the MCP server's token: 32 characters or more of letters, digits and `-._~+/`; never logged    | not set               |
-| `REPORT_CALENDARS_FILE` | the file with the calendars' secret addresses, `https://` or `webcal://`, one per line; `#` begins a comment | not set               |
+| Variable                 | Values                                                                                                          | In `.env.local`       |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `NODE_ENV`               | `development` (readable logs), `test`, `production` (JSON)                                                      | `development`         |
+| `PORT`                   | the port to listen on, 1 to 65535                                                                               | `3010`                |
+| `LOG_LEVEL`              | `error`, `warn`, `info`, `http`, `verbose`, `debug`, `silly`                                                    | `debug`               |
+| `APP_VERSION`            | the running build's version, which `GET /api/health` returns and every answer under `/api` carries              | `dev`                 |
+| `REPORT_DATABASE_URL`    | `postgres://user:password@host:port/database`; never logged                                                     | the dev database      |
+| `REPORT_PUBLIC_URL`      | the `https://` address the app opens at: the services that carry the notices ask who sends them                 | `https://report.test` |
+| `REPORT_CLIENT_DIR`      | the folder of the client's build, which the api serves                                                          | not set               |
+| `REPORT_MCP_TOKEN_FILE`  | the file with the MCP server's token: 32 characters or more of letters, digits and `-._~+/`; never logged       | not set               |
+| `REPORT_STATUS_PAGE_URL` | the status page of Uptime Kuma that watches the services at home, `https://<host>/status/<slug>`; empty is none | not set               |
+| `REPORT_CALENDARS_FILE`  | the file with the calendars' secret addresses, `https://` or `webcal://`, one per line; `#` begins a comment    | not set               |
 
 Without `REPORT_CLIENT_DIR` the api serves only `/api`: on a developer's machine `ng serve` serves the client. In the
 image it is the client's build, which the api reads into memory when it starts and serves from there, with the routes
@@ -120,6 +121,9 @@ whatever the services outside do. Asking them is the work of
 
 - **The weather and the calendars** are asked for every 10 minutes, or after 3 when somebody did not answer. The last
   good answer stays, with the moment it came: the app says how old it is.
+- **The weather where the next trip goes** is asked for once an hour, however far the trip is.
+- **The services at home** are asked for every minute, on a status page of Uptime Kuma
+  ([ADR 0012](../docs/adr/0012-the-services-at-home-from-a-status-page.md)). What it says stays in memory.
 - **The morning notice** leaves once a day for each browser, at the time it asked for. One that cannot leave is tried
   again for an hour, and then it is too late for a morning notice.
 
@@ -192,6 +196,11 @@ Every answer of `/mcp` carries `Cache-Control: no-store`, so no cache keeps it; 
 | `add_deadline`    | adds something to do by a day; the same one twice is added once      |
 | `change_deadline` | changes the fields given of a deadline                               |
 | `remove_deadline` | takes out one written by mistake; what is done is ticked off instead |
+| `list_trips`      | lists the trips that are not over, with where to sleep               |
+| `find_places`     | finds a place by its name, for the trip that goes there              |
+| `add_trip`        | writes a trip; the same one twice is added once                      |
+| `change_trip`     | changes the fields given of a trip; the stays are given all together |
+| `remove_trip`     | takes out one written by mistake, or one that will not be            |
 
 A tool is a class in [mcp](src/mcp), and [check-service.tool.ts](src/mcp/check-service.tool.ts) is the one to copy: a
 name in snake_case, a `title`, a description that says what the tool does, what it returns and what it does not do,
@@ -245,6 +254,8 @@ The suite:
 - **The log says "The weather was not refreshed", or "Calendar 2 was not refreshed":** the reason is on the same line,
   such as `ENOTFOUND` or `status 404`; the number is the calendar's place among the addresses in the file. The last good
   answer stays, and the api tries again after 3 minutes. A calendar that answers 404 has a new secret address.
+- **The log says "The services at home were not read":** it says it once, and tries again every minute. With
+  `status 404` or `status 500` the status page of `REPORT_STATUS_PAGE_URL` does not exist, or is not published.
 - **The tests fail with "The database specs start Postgres with Docker":** Docker is not running; start it.
 - **`migrations.spec.ts` fails, "nothing is left to generate":** a change to the schema has no migration yet; generate
   it as in [How the code is organised](#how-the-code-is-organised).

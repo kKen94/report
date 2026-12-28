@@ -33,6 +33,8 @@ describe('Given the page of the day', () => {
       soon: [{ mark: 'rain' }, { mark: 'appointment' }],
       agenda: { words: { rest: 'poi Cena.' } },
       deadlines: { line: 'Pagare il bollo domani', done: [false, true] },
+      trips: { line: 'Nessun viaggio in vista' },
+      house: { line: 'Nessun controllo collegato' },
     });
     expect([today.hours.length, today.days.length, plain(today.updated)]).toEqual([12, 6, 'Aggiornato alle 9:45']);
   });

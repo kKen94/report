@@ -1,4 +1,3 @@
-import { CONSTANTS } from '@constants';
 import { dayAt, deadlineProblems, refuseProblems, startOfDay } from '@helpers';
 import { type Deadline, type DeadlineChanges, type NewDeadline, NotFoundError } from '@models';
 import { deadlineRepository } from '@repositories';
@@ -11,7 +10,7 @@ export class DeadlineService {
    * @returns the ones to do and the ones done today, so a tick by mistake can be taken back; the nearest first.
    */
   async list(now = new Date()): Promise<Deadline[]> {
-    const timeZone = await this.timeZone();
+    const timeZone = await placeService.timeZone();
     return deadlineRepository.list(startOfDay(dayAt(now, timeZone), timeZone));
   }
 
@@ -25,7 +24,7 @@ export class DeadlineService {
    */
   async add({ title, day, note }: NewDeadline, now = new Date()): Promise<Deadline> {
     const deadline = { title: title.trim(), day, note: note?.trim() ?? null };
-    refuseProblems(deadlineProblems(deadline, dayAt(now, await this.timeZone())));
+    refuseProblems(deadlineProblems(deadline, dayAt(now, await placeService.timeZone())));
     return deadlineRepository.add(deadline);
   }
 
@@ -41,7 +40,7 @@ export class DeadlineService {
    */
   async change(id: number, { title, day, note }: DeadlineChanges, now = new Date()): Promise<Deadline> {
     const changes = { title: title?.trim(), day, note: note?.trim() ?? note };
-    refuseProblems(deadlineProblems(changes, dayAt(now, await this.timeZone())));
+    refuseProblems(deadlineProblems(changes, dayAt(now, await placeService.timeZone())));
     return this.found(id, await deadlineRepository.change(id, changes));
   }
 
@@ -67,14 +66,6 @@ export class DeadlineService {
    */
   async remove(id: number): Promise<Deadline> {
     return this.found(id, await deadlineRepository.remove(id));
-  }
-
-  /**
-   * @returns the zone of the place the report is for: a deadline is of the day it is there.
-   */
-  private async timeZone(): Promise<string> {
-    const { current } = await placeService.list();
-    return current?.timeZone ?? CONSTANTS.FIRST_TIME_ZONE;
   }
 
   /**

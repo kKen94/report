@@ -68,33 +68,47 @@
   </section>
 
   @if (day(); as day) {
-    <a
-      class="tile animate-enter tint [view-transition-name:opening] desk:col-span-2 desk:rounded-[20px]"
+    <report-tile
+      class="desk:col-span-2"
       style="--n: 1"
-      [style.--h]="agendaHue"
-      routerLink="/agenda"
+      [link]="pages.AGENDA"
+      [line]="day.agenda.line"
       data-automation="agenda-tile"
     >
       <report-dial class="absolute inset-0" [minutes]="day.minutes" [slice]="day.agenda.slice" />
-      <h2 class="relative flex items-center gap-[7px] text-[17px] leading-snug font-[620]">
-        <report-icon name="calendar" [size]="21" />Agenda
-      </h2>
-      <p class="relative mt-0.5 line-clamp-3 text-sm leading-[1.32] text-pretty">{{ day.agenda.line }}</p>
-    </a>
-    <a
-      class="tile animate-enter tint desk:col-span-2 desk:rounded-[20px]"
+    </report-tile>
+    <report-tile
+      class="desk:col-span-2"
       style="--n: 2"
-      [style.--h]="agendaHue"
-      routerLink="/agenda"
-      fragment="scadenze"
+      [link]="deadlines"
+      [line]="day.deadlines.line"
       data-automation="deadlines-tile"
     >
       <report-checklist class="absolute inset-0" [done]="day.deadlines.done" />
-      <h2 class="relative flex items-center gap-[7px] text-[17px] leading-snug font-[620]">
-        <report-icon name="deadlines" [size]="21" />Scadenze
-      </h2>
-      <p class="relative mt-0.5 line-clamp-3 text-sm leading-[1.32] text-pretty">{{ day.deadlines.line }}</p>
-    </a>
+    </report-tile>
+    <report-tile
+      class="col-span-2"
+      style="--n: 3"
+      [link]="pages.TRIPS"
+      [line]="day.trips.line"
+      data-automation="trips-tile"
+    >
+      <report-horizon
+        class="absolute right-0 bottom-0 h-full w-full desk:aspect-[335/156] desk:w-auto"
+        [way]="day.trips.way"
+        [now]="now()"
+      />
+    </report-tile>
+    <report-tile
+      beside
+      class="col-span-2"
+      style="--n: 4"
+      [link]="pages.HOUSE"
+      [line]="day.house.line"
+      data-automation="house-tile"
+    >
+      <report-facade class="absolute inset-0" [windows]="day.house.windows" />
+    </report-tile>
   }
 </div>
 
@@ -112,19 +126,10 @@
   <div
     class="grid grid-cols-[minmax(0,1fr)] gap-[34px] px-4 pt-7 desk:gap-9 desk:px-0 desk:pt-[34px] wide:grid-cols-[repeat(2,minmax(0,1fr))] wide:gap-11"
   >
-    <!-- The licence of the forecast asks for a link next to it: https://open-meteo.com/en/licence. -->
-    <ng-template #source>
-      <p class="mt-0.5 text-[15px] text-quiet">
-        {{ day.updated }} da
-        <a class="underline underline-offset-2" href="https://open-meteo.com/" target="_blank" rel="noreferrer"
-          >Open-Meteo.com</a
-        >
-      </p>
-    </ng-template>
     @if (day.hours.length > 0) {
       <section class="animate-enter" style="--n: 3" aria-labelledby="hours">
         <h2 id="hours" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Ora per ora</h2>
-        <ng-container [ngTemplateOutlet]="source" />
+        <report-weather-source class="mt-0.5" [updated]="day.updated" />
         <ol
           class="relative -mx-4 mt-2.5 flex [scrollbar-width:none] overflow-x-auto overscroll-x-contain px-2.5 desk:mx-0 desk:mt-3 desk:px-0"
         >
@@ -145,31 +150,9 @@
         <h2 id="days" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Prossimi giorni</h2>
         <!-- An old forecast has days left when its hours are over. -->
         @if (day.hours.length === 0) {
-          <ng-container [ngTemplateOutlet]="source" />
+          <report-weather-source class="mt-0.5" [updated]="day.updated" />
         }
-        <ol class="mt-2.5">
-          @for (row of day.days; track row.day) {
-            <li
-              class="grid min-h-12 grid-cols-[92px_25px_34px_1fr_34px] items-center gap-2.5 border-t border-hair last:border-b"
-            >
-              <b class="font-[580]">{{ row.name }}</b>
-              <report-icon [name]="row.icon" />
-              <span class="text-right text-quiet"
-                ><span class="sr-only">{{ row.word }}, minima </span>{{ row.low }}</span
-              >
-              <span class="relative h-2 rounded-full bg-ground">
-                @if (row.range; as range) {
-                  <span
-                    class="absolute inset-y-0 min-w-2 rounded-full bg-strong"
-                    [style.left.%]="range.from"
-                    [style.width.%]="range.size"
-                  ></span>
-                }
-              </span>
-              <span><span class="sr-only">massima </span>{{ row.high }}</span>
-            </li>
-          }
-        </ol>
+        <report-day-list class="mt-2.5" [days]="day.days" />
       </section>
     }
   </div>

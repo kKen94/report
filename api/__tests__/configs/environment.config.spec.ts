@@ -46,6 +46,16 @@ describe('Given the environment variables the api reads', () => {
       });
     });
 
+    it.each([
+      ['https://uptime.example.com/status/casa', 'https://uptime.example.com/status/casa'],
+      ['http://192.0.2.7:3001/status/home-lab/', 'http://192.0.2.7:3001/status/home-lab/'],
+      ['', undefined],
+    ])('Then the status page %j is %j: an empty one is none', (value, address) => {
+      expect.assertions(1);
+
+      expect(loadEnvironment({ ...valid, REPORT_STATUS_PAGE_URL: value }).statusPageUrl).toBe(address);
+    });
+
     it('Then a postgresql:// address is accepted too', () => {
       expect.assertions(1);
 
@@ -127,10 +137,26 @@ describe('Given the environment variables the api reads', () => {
       ['REPORT_PUBLIC_URL', 'http://report.example.com'],
       ['REPORT_CALENDARS_FILE', '   '],
       ['REPORT_CALENDARS_FILE', join(folder, 'missing')],
+      ['REPORT_STATUS_PAGE_URL', 'https://uptime.example.com'],
+      ['REPORT_STATUS_PAGE_URL', 'https://uptime.example.com/dashboard'],
+      ['REPORT_STATUS_PAGE_URL', 'uptime.example.com/status/casa'],
+      ['REPORT_STATUS_PAGE_URL', 'ftp://uptime.example.com/status/casa'],
+      ['REPORT_STATUS_PAGE_URL', 'https://uptime.example.com/status/casa?a=1'],
+      ['REPORT_STATUS_PAGE_URL', 'https://uptime.example.com/status/casa/../../api'],
     ])('Then %s=%j stops the start, and the error names it', (key, value) => {
       expect.assertions(1);
 
       expect(() => loadEnvironment({ ...valid, [key]: value })).toThrow(`at ${key}`);
+    });
+  });
+
+  describe('When REPORT_STATUS_PAGE_URL is the address of another page', () => {
+    it('Then the error says what the one of a status page looks like', () => {
+      expect.assertions(1);
+
+      expect(() => loadEnvironment({ ...valid, REPORT_STATUS_PAGE_URL: 'https://uptime.example.com' })).toThrow(
+        'Must be a status page of Uptime Kuma: https://<host>/status/<slug>',
+      );
     });
   });
 

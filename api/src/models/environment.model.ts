@@ -30,4 +30,6 @@ export interface Environment {
   calendarAddresses: string[];
   /** Where the app is on the web, `https://…`: the browsers' makers get it with each notice, to know whose it is. */
   publicUrl: string;
+  /** The status page of Uptime Kuma that watches the services at home, `https://<host>/status/<slug>`. */
+  statusPageUrl?: string;
 }

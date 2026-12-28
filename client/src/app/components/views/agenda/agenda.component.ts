@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { DialComponent, IconComponent, LoadProblemComponent } from '@components';
+import { DialComponent, HeroComponent, IconComponent, LoadProblemComponent } from '@components';
 import { CONSTANTS } from '@constants';
 import { agendaPageOf } from '@helpers';
 import { ClockService, ReportService, TintService } from '@services';
@@ -10,7 +10,7 @@ import { ClockService, ReportService, TintService } from '@services';
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DialComponent, IconComponent, LoadProblemComponent],
+  imports: [DialComponent, HeroComponent, IconComponent, LoadProblemComponent],
   selector: 'report-agenda',
   styleUrl: './agenda.component.css',
   templateUrl: './agenda.component.html',
@@ -19,6 +19,7 @@ export class AgendaComponent {
   private readonly reports = inject(ReportService);
   private readonly now = inject(ClockService).now;
 
+  protected readonly link = CONSTANTS.PAGES.AGENDA;
   protected readonly loading = this.reports.loading;
   protected readonly problem = this.reports.problem;
   /** The day the person has chosen; nothing until they do. */

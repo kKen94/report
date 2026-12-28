@@ -1,8 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { logger } from '@helpers';
-import { BackgroundService, calendarService, noticeService, placeService, weatherService } from '@services';
-import { TOWN } from '../mocks/place.mock.ts';
+import type { Place } from '@models';
+import {
+  BackgroundService,
+  calendarService,
+  houseService,
+  noticeService,
+  placeService,
+  tripService,
+  weatherService,
+} from '@services';
+import { CITY, ISLAND, TOWN } from '../mocks/place.mock.ts';
+import { NEW_TRIP } from '../mocks/trip.mock.ts';
 import { at } from '../support/sample-weather.ts';
 
 /**
@@ -23,6 +33,8 @@ describe('Given the work in the background', () => {
     vi.spyOn(weatherService, 'refresh').mockResolvedValue(true);
     vi.spyOn(calendarService, 'refresh').mockResolvedValue(true);
     vi.spyOn(noticeService, 'sendDue').mockResolvedValue();
+    vi.spyOn(tripService, 'list').mockResolvedValue([]);
+    vi.spyOn(houseService, 'refresh').mockResolvedValue();
   });
 
   afterEach(async () => {
@@ -32,7 +44,7 @@ describe('Given the work in the background', () => {
 
   describe('When it starts', () => {
     it('Then everything is asked at once, for the place, and then again when it is old', async () => {
-      expect.assertions(5);
+      expect.assertions(6);
 
       background.start();
       await vi.advanceTimersByTimeAsync(0);
@@ -50,6 +62,8 @@ describe('Given the work in the background', () => {
         2, 2,
       ]);
       expect(noticeService.sendDue).toHaveBeenCalledTimes(11);
+      // What the services at home say is of the minute.
+      expect(vi.mocked(houseService.refresh).mock.calls.slice(0, 2)).toEqual([[at(9)], [at(9 + 1 / 60)]]);
     });
 
     it.each([
@@ -79,6 +93,66 @@ describe('Given the work in the background', () => {
 
       expect(weatherService.refresh).not.toHaveBeenCalled();
       expect(calendarService.refresh).toHaveBeenCalledExactlyOnceWith('Europe/Rome', at(9));
+    });
+  });
+
+  describe('When there is a trip', () => {
+    /** Makes the places of the trips the ones given, the next one first. */
+    const goingTo = (...places: Place[]): void => {
+      vi.mocked(tripService.list).mockResolvedValue(places.map((place, id) => ({ id, ...NEW_TRIP, place })));
+    };
+
+    /** How many times the weather of a place was asked for. */
+    const timesAsked = (place: Place): number =>
+      vi.mocked(weatherService.refresh).mock.calls.filter(([asked]) => asked.id === place.id).length;
+
+    it('Then the weather of the next one is asked for once an hour, and of the others never', async () => {
+      expect.assertions(4);
+      goingTo(ISLAND, CITY);
+
+      background.start();
+      await minutesPass(59);
+
+      expect(timesAsked(ISLAND)).toBe(1);
+
+      await minutesPass(1);
+
+      expect(timesAsked(ISLAND)).toBe(2);
+      expect(timesAsked(CITY)).toBe(0);
+      expect(weatherService.refresh).toHaveBeenLastCalledWith(ISLAND, at(10));
+    });
+
+    it('Then one that did not come is asked again sooner', async () => {
+      expect.assertions(1);
+      goingTo(ISLAND);
+      vi.mocked(weatherService.refresh).mockResolvedValue(false);
+
+      background.start();
+      await minutesPass(3);
+
+      expect(timesAsked(ISLAND)).toBe(2);
+    });
+
+    it('Then another place is asked for at once', async () => {
+      expect.assertions(1);
+      goingTo(ISLAND);
+      background.start();
+      await minutesPass(5);
+
+      goingTo(CITY);
+      await minutesPass(1);
+
+      expect(timesAsked(CITY)).toBe(1);
+    });
+
+    it('Then once they are there, its weather is the one of the report, asked for once', async () => {
+      expect.assertions(1);
+      goingTo(TOWN);
+
+      background.start();
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(timesAsked(TOWN)).toBe(1);
     });
   });
 

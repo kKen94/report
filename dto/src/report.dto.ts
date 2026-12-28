@@ -3,7 +3,9 @@ import { IsISO8601, IsOptional, ValidateNested } from 'class-validator';
 import { AgendaDayDto } from './agenda-day.dto.ts';
 import { CalendarDto } from './calendar.dto.ts';
 import { DeadlineDto } from './deadline.dto.ts';
+import { HouseDto } from './house.dto.ts';
 import { PlaceDto } from './place.dto.ts';
+import { TripDto } from './trip.dto.ts';
 import { WeatherDto } from './weather.dto.ts';
 
 /** The report of the day, whole: every page is drawn from it, so the last one is enough where there is no network. */
@@ -43,4 +45,15 @@ export class ReportDto {
   @ValidateNested({ each: true })
   @Type(() => DeadlineDto)
   deadlines!: DeadlineDto[];
+
+  /** The trips that are not over, the nearest first. */
+  @ValidateNested({ each: true })
+  @Type(() => TripDto)
+  trips!: TripDto[];
+
+  /** The services at home; none when no status page is connected. */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => HouseDto)
+  house?: HouseDto;
 }

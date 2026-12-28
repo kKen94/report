@@ -8,6 +8,7 @@ export type { Environment } from './environment.model.ts';
 export type { FieldProblem } from './field-problem.model.ts';
 export type { Forecast, ForecastDay, ForecastHour, ForecastMoment, SavedForecast } from './forecast.model.ts';
 export type { HealthReport } from './health.model.ts';
+export type { House, ServiceGroup, WatchedService } from './house.model.ts';
 export {
   BadRequestError,
   ForbiddenError,
@@ -26,10 +27,11 @@ export type { NoticeAddress, NoticeKeys, NoticePayload, NoticeSubscription } fro
 export type { OccurrenceDetails } from './occurrence-details.model.ts';
 export type { OpenApiDocument, OpenApiOperation, OpenApiPathItem } from './openapi.model.ts';
 export type { OutsideRequest } from './outside-request.model.ts';
-export type { Place } from './place.model.ts';
+export type { ClaudePlace, FoundPlace, Place } from './place.model.ts';
 export type { ProblemList } from './problem-list.model.ts';
 export type { Report } from './report.model.ts';
 export type { RequestContext } from './request-context.model.ts';
+export type { ClaudeStay, ClaudeTrip, NewTrip, ReportTrip, Stay, Trip, TripChanges, TripDraft } from './trip.model.ts';
 export type {
   Condition,
   Headline,

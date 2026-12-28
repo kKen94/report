@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { askOutside } from '@helpers';
-import { ServiceUnavailableError } from '@models';
+import { NotFoundError, ServiceUnavailableError } from '@models';
 import { ADDRESS_SECRET } from '../mocks/secret.mock.ts';
 
 describe('Given a service outside', () => {
@@ -69,6 +69,20 @@ describe('Given a service outside', () => {
       expect(error).toBeInstanceOf(ServiceUnavailableError);
       expect(error.message).toBe('Calendar 1 answered with an error (status 404)');
       expect(JSON.stringify([error, error.stack, error.cause])).not.toContain(ADDRESS_SECRET);
+    });
+
+    it.each([
+      [400, NotFoundError, 'There is no such thing'],
+      [404, ServiceUnavailableError, 'Shop answered with an error (status 404)'],
+    ])('Then only the status that means "there is none" says so: %d', async (status, kind, message) => {
+      expect.assertions(2);
+      const missing = { status: 400, message: 'There is no such thing' };
+      answer = (response): void => void response.writeHead(status).end();
+
+      const asking = askOutside({ url, name: 'Shop', accept: 'text/plain', missing });
+
+      await expect(asking).rejects.toBeInstanceOf(kind);
+      await expect(asking).rejects.toThrow(message);
     });
 
     it('Then a machine that is not there is told by the system’s own word', async () => {

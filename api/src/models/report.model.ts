@@ -1,6 +1,8 @@
 import type { AgendaDay, Calendar } from './appointment.model.ts';
 import type { Deadline } from './deadline.model.ts';
+import type { House } from './house.model.ts';
 import type { Place } from './place.model.ts';
+import type { ReportTrip } from './trip.model.ts';
 import type { Weather } from './weather.model.ts';
 
 /** The report of the day. */
@@ -16,4 +18,8 @@ export interface Report {
   days: AgendaDay[];
   /** The ones to do and the ones done today, the nearest first. */
   deadlines: Deadline[];
+  /** The ones that are not over, the nearest first. */
+  trips: ReportTrip[];
+  /** `null` when no status page is connected. */
+  house: House | null;
 }

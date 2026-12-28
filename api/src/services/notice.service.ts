@@ -87,8 +87,7 @@ export class NoticeService {
    * @returns the day and the time it is, there where the person is.
    */
   private async clock(now: Date): Promise<{ day: string; clock: string }> {
-    const { current } = await placeService.list();
-    const timeZone = current?.timeZone ?? CONSTANTS.FIRST_TIME_ZONE;
+    const timeZone = await placeService.timeZone();
     return { day: dayAt(now, timeZone), clock: timeAt(now, timeZone) };
   }
 }

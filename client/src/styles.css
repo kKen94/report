@@ -19,13 +19,15 @@
   --paper: light-dark(oklch(98.5% calc(0.008 * var(--c)) var(--h)), oklch(20% calc(0.016 * var(--c)) var(--h)));
   --hair: light-dark(oklch(90% calc(0.026 * var(--c)) var(--h)), oklch(33% calc(0.03 * var(--c)) var(--h)));
   --lit: light-dark(oklch(97% 0.07 95deg), oklch(88% 0.1 95deg));
+  --unlit: light-dark(oklch(36% calc(0.05 * var(--c)) var(--h)), oklch(22% calc(0.025 * var(--c)) var(--h)));
   --sun: light-dark(oklch(88% 0.115 88deg), oklch(80% 0.11 88deg));
 }
 
 /*
  * `ground` is under the page's drawing, `shape` and `strong` draw it, `ink` and `quiet` write, `paper` is the rest of
- * the page and `hair` its lines. The drawings move once, when they appear: `--n` puts them in a row. `late` keeps what
- * says «loading» hidden for its first moments: an answer that comes at once shows no flash of it.
+ * the page and `hair` its lines. `lit` and `unlit` are lights that are on and off, and write on each other. The drawings
+ * move once, when they appear: `--n` puts them in a row. `late` keeps what says «loading» hidden for its first moments:
+ * an answer that comes at once shows no flash of it.
  */
 @theme inline {
   --font-sans: 'Mona Sans Variable', system-ui, -apple-system, 'Segoe UI', roboto, sans-serif;
@@ -39,12 +41,14 @@
   --color-paper: var(--paper);
   --color-hair: var(--hair);
   --color-lit: var(--lit);
+  --color-unlit: var(--unlit);
   --color-sun: var(--sun);
   --ease-smooth: cubic-bezier(0.22, 0.8, 0.2, 1);
   --animate-late: late 1ms 150ms both;
   --animate-enter: enter 0.7s cubic-bezier(0.22, 0.8, 0.2, 1) calc(var(--n, 0) * 0.09s) backwards;
   --animate-pop: pop 0.9s cubic-bezier(0.22, 0.8, 0.2, 1) calc(var(--n, 0) * 0.11s) both;
   --animate-across: across 0.9s cubic-bezier(0.22, 0.8, 0.2, 1) calc(var(--n, 0) * 0.11s) both;
+  --animate-rise: rise 1.1s cubic-bezier(0.22, 0.8, 0.2, 1) both;
   --animate-slice: slice 1.4s cubic-bezier(0.22, 0.8, 0.2, 1) both;
 
   @keyframes late {
@@ -75,6 +79,12 @@
   @keyframes across {
     from {
       transform: scaleX(0);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(60px);
     }
   }
 
@@ -191,16 +201,21 @@
   }
 }
 
-/* The agenda's tile opens into its page, and the page closes back into the tile. */
-::view-transition-group(opening) {
+/* A tile opens into its page, and the page closes back into the tile: the two have a name of their own in common. */
+a.tile,
+report-hero > section {
+  view-transition-class: opening;
+}
+
+::view-transition-group(.opening) {
   overflow: clip;
   border-radius: 22px;
   animation-duration: 0.48s;
   animation-timing-function: cubic-bezier(0.22, 0.8, 0.2, 1);
 }
 
-::view-transition-old(opening),
-::view-transition-new(opening) {
+::view-transition-old(.opening),
+::view-transition-new(.opening) {
   width: 100%;
   height: 100%;
   object-fit: cover;

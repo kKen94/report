@@ -1,5 +1,5 @@
 import { PlaceDto, PlaceListDto } from 'dto';
-import type { Place } from '@models';
+import type { ClaudePlace, Place } from '@models';
 
 /**
  * @param place - a place.
@@ -7,6 +7,14 @@ import type { Place } from '@models';
  */
 export function toPlaceDto({ area, ...place }: Place): PlaceDto {
   return Object.assign(new PlaceDto(), { ...place, area: area ?? undefined } satisfies PlaceDto);
+}
+
+/**
+ * @param place - a place.
+ * @returns what Claude reads of it: what tells it from another, and not where it is on the map.
+ */
+export function toClaudePlace({ id, name, area, timeZone }: Place): ClaudePlace {
+  return { id, name, area: area ?? undefined, timeZone };
 }
 
 /**

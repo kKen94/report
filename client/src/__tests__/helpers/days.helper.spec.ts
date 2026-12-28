@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, dateIn, dayLabelOf, daysBetween, inDays, shortDayOf, weekdayOf } from '../../app/helpers/days.helper';
+import {
+  addDays,
+  dateIn,
+  dayLabelOf,
+  daysBetween,
+  inDays,
+  shortDayOf,
+  spanOf,
+  weekdayOf,
+} from '../../app/helpers/days.helper';
 
 describe('Given the days helper', () => {
   describe('When it counts days', () => {
@@ -31,15 +40,28 @@ describe('Given the days helper', () => {
     });
 
     it.each([
-      ['2027-01-04', 'il 4 gennaio', 'al 4 gennaio'],
-      ['2027-01-01', 'il 1° gennaio', 'al 1° gennaio'],
-      ['2027-01-08', 'l’8 gennaio', 'all’8 gennaio'],
-      ['2027-01-11', 'l’11 gennaio', 'all’11 gennaio'],
-    ])('Then in a sentence %s has the article its number wants', (day, itself, until) => {
-      expect.assertions(2);
+      ['2027-01-04', 'il 4 gennaio', 'al 4 gennaio', 'dal 4 gennaio'],
+      ['2027-01-01', 'il 1° gennaio', 'al 1° gennaio', 'dal 1° gennaio'],
+      ['2027-01-08', 'l’8 gennaio', 'all’8 gennaio', 'dall’8 gennaio'],
+      ['2027-01-11', 'l’11 gennaio', 'all’11 gennaio', 'dall’11 gennaio'],
+    ])('Then in a sentence %s has the article its number wants', (day, itself, until, since) => {
+      expect.assertions(3);
 
       expect(dateIn(day, 'il')).toBe(itself);
       expect(dateIn(day, 'al')).toBe(until);
+      expect(dateIn(day, 'dal')).toBe(since);
+    });
+
+    it.each([
+      ['2027-02-06', '2027-02-11', 'dal 6 all’11 febbraio'],
+      ['2027-01-30', '2027-02-02', 'dal 30 gennaio al 2 febbraio'],
+      // The same month of two years is not the same.
+      ['2026-12-28', '2027-12-29', 'dal 28 dicembre al 29 dicembre'],
+      ['2027-02-06', '2027-02-06', 'il 6 febbraio'],
+    ])('Then the days from %s to %s say their month once, when it is one', (from, to, text) => {
+      expect.assertions(1);
+
+      expect(spanOf(from, to)).toBe(text);
     });
 
     it.each([

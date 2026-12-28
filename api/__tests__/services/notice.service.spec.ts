@@ -5,7 +5,6 @@ import { BadRequestError, NotFoundError, type NoticeSubscription, ServiceUnavail
 import { noticeRepository } from '@repositories';
 import { NoticeService, placeService, reportService } from '@services';
 import { NOTICE_KEYS, PHONE } from '../mocks/notice.mock.ts';
-import { TOWN } from '../mocks/place.mock.ts';
 import { sampleReport } from '../support/sample-report.ts';
 import { at } from '../support/sample-weather.ts';
 
@@ -14,7 +13,7 @@ describe('Given the notice service', () => {
   const service = new NoticeService();
 
   beforeEach(() => {
-    vi.spyOn(placeService, 'list').mockResolvedValue({ current: TOWN, recent: [] });
+    vi.spyOn(placeService, 'timeZone').mockResolvedValue('Europe/Rome');
     vi.spyOn(noticeRepository, 'keys').mockImplementation(async make => Promise.resolve(make()));
     vi.spyOn(webPushIntegration, 'newKeys').mockReturnValue(NOTICE_KEYS);
     vi.spyOn(webPushIntegration, 'send').mockResolvedValue('sent');
@@ -122,26 +121,13 @@ describe('Given the notice service', () => {
     it('Then it is the time of the place the person is in', async () => {
       expect.assertions(2);
       browsers({});
-      vi.mocked(placeService.list).mockResolvedValue({
-        current: { ...TOWN, timeZone: 'Europe/Lisbon' },
-        recent: [],
-      });
+      vi.mocked(placeService.timeZone).mockResolvedValue('Europe/Lisbon');
 
       await service.sendDue(at(7));
 
       expect(webPushIntegration.send).not.toHaveBeenCalled();
 
       await service.sendDue(at(8));
-
-      expect(webPushIntegration.send).toHaveBeenCalledTimes(1);
-    });
-
-    it('Then before any place is chosen it is the time in Rome', async () => {
-      expect.assertions(1);
-      browsers({});
-      vi.mocked(placeService.list).mockResolvedValue({ current: null, recent: [] });
-
-      await service.sendDue(at(7));
 
       expect(webPushIntegration.send).toHaveBeenCalledTimes(1);
     });

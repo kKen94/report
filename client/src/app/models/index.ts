@@ -6,6 +6,8 @@ export type { ConditionLook } from './condition-look.model';
 export type { Condition } from './condition.type';
 export type { DayLine, LinePart } from './day-line.model';
 export type { Deadline } from './deadline.type';
+export type { HousePage, HouseTile } from './house-page.model';
+export type { House, ServiceGroup } from './house.model';
 export type { IconName } from './icon-name.type';
 export type { KeptNotice } from './kept-notice.model';
 export type { KeptReport } from './kept-report.model';
@@ -17,13 +19,24 @@ export type { NavLink } from './nav-link.model';
 export type { NoticeProblem } from './notice-problem.type';
 export type { NoticeState } from './notice-state.type';
 export type { Place } from './place.type';
-export type { AppointmentAnswer, ReportAnswer, WeatherAnswer, WeatherDayAnswer } from './report-answer.type';
-export type { Appointment, Report, Sentence, Weather, WeatherDay } from './report.model';
+export type {
+  AppointmentAnswer,
+  HouseAnswer,
+  ReportAnswer,
+  TripAnswer,
+  WeatherAnswer,
+  WeatherDayAnswer,
+} from './report-answer.type';
+export type { Appointment, Report, Sentence, SunHours, Weather, WeatherDay } from './report.model';
 export type { Restart } from './restart.model';
-export type { DayRow, DeadlineRow, EventRow, HourRow, SoonRow, WeekDay } from './rows.model';
+export type { DayRow, DeadlineRow, EventRow, HourRow, InfoRow, RowSection, SoonRow, WeekDay } from './rows.model';
 export type { Sky, Tint } from './sky.model';
+export type { Stay } from './stay.type';
 export type { ThemeMode } from './theme-mode.type';
 export type { ThemeOption } from './theme-option.model';
 export type { Moment, Today } from './today.model';
+export type { Trip } from './trip.model';
+export type { LightRow, TripsPage, TripsTile } from './trips-page.model';
 export type { WallClock } from './wall-clock.model';
 export type { WetSpell } from './wet-spell.model';
+export type { WindowLight } from './window-light.type';

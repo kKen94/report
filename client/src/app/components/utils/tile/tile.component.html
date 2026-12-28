@@ -1,0 +1,18 @@
+<a
+  class="tile block h-full tint desk:rounded-[20px]"
+  [style.--h]="link().hue"
+  [style.view-transition-name]="link().opening"
+  [routerLink]="link().path"
+  [fragment]="link().fragment"
+>
+  <ng-content />
+  <h2 class="relative flex items-center gap-[7px] text-[17px] leading-snug font-[620]">
+    <report-icon [name]="link().icon" [size]="21" />{{ link().label }}
+  </h2>
+  <p
+    class="relative mt-0.5 line-clamp-3 text-sm leading-[1.32] text-pretty desk:max-w-1/2"
+    [class.max-w-1/2]="beside()"
+  >
+    {{ line() }}
+  </p>
+</a>
