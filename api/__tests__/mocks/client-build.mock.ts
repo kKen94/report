@@ -3,7 +3,9 @@
  * icons and fonts in folders, a site's metadata under `/.well-known`, and one of an unknown type.
  */
 export const BUILD_FILES = {
-  'index.html': '<!doctype html><title>report</title><app-root></app-root>',
+  'index.html':
+    '<!doctype html><title>report</title><script src="theme.js"></script><app-root></app-root>' +
+    `<script>document.documentElement.className="ready"</script>`,
   'main-ABCD2345.js': 'console.log("main");',
   'chunk-Bs2aOOYB.js': 'console.log("chunk");',
   'chunk-BwYTH-US.js': 'console.log("another chunk");',
@@ -20,6 +22,12 @@ export const BUILD_FILES = {
   'notes.xyz': 'a file of a type the build does not write',
   '.well-known/assetlinks.json': '[]',
 };
+
+/** What the page of the build may load. The hash is of the script written inside it, as `openssl dgst -sha256` gives it. */
+export const PAGE_POLICY =
+  "default-src 'none'; script-src 'self' 'sha256-iUUu8s81lOKCB/7BWhZoZejUahgCDCEh4f1W4zOayBc='; " +
+  "style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; " +
+  "worker-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
 /** What the file next to the build holds: no request may ever get it. */
 export const OUTSIDE = 'NEXT-TO-THE-BUILD-NEVER-SERVED';

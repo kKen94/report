@@ -8,6 +8,8 @@ export interface ClientFile {
   etag: string;
   /** The `Cache-Control` it is served with: kept for a year when its name carries a hash, asked for again otherwise. */
   cacheControl: string;
+  /** The `Content-Security-Policy` of a page: what it may load, and from where. The other files have none. */
+  policy: string | undefined;
 }
 
 /** The client's build, by the path a browser asks for (`/index.html`, `/icons/icon-192.png`). */

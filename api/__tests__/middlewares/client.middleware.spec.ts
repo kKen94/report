@@ -6,7 +6,7 @@ import { createApp } from '@app';
 import { CONSTANTS } from '@constants';
 import { loadClientFiles } from '@helpers';
 import { healthRepository } from '@repositories';
-import { BUILD_FILES, OUTSIDE } from '../mocks/client-build.mock.ts';
+import { BUILD_FILES, OUTSIDE, PAGE_POLICY } from '../mocks/client-build.mock.ts';
 import { type ClientBuild, writeClientBuild } from '../support/client-build.ts';
 import { closeServer, listenOnLoopback } from '../support/loopback-server.ts';
 
@@ -57,6 +57,19 @@ describe('Given the api app serving the client’s build', () => {
   });
 
   describe('When a browser opens the app', () => {
+    it('Then the page says what it may load, also when the browser has it already, and a script does not', async () => {
+      expect.assertions(4);
+
+      const page = await request(server).get('/agenda');
+      const again = await request(server).get('/agenda').set('If-None-Match', String(page.headers['etag']));
+      const script = await request(server).get('/main-ABCD2345.js');
+
+      expect(page.headers['content-security-policy']).toBe(PAGE_POLICY);
+      expect(again.status).toBe(304);
+      expect(again.headers['content-security-policy']).toBe(PAGE_POLICY);
+      expect(script.headers).not.toHaveProperty('content-security-policy');
+    });
+
     it('Then / gets index.html, asked for again each time, with its ETag, nosniff and a request id', async () => {
       expect.assertions(6);
 

@@ -24,6 +24,7 @@ status=''
 type=''
 cache=''
 nosniff=''
+policy=''
 challenge=''
 release=''
 body=''
@@ -81,6 +82,7 @@ request() {
   type="$(header_value content-type <<<"${headers}")"
   cache="$(header_value cache-control <<<"${headers}")"
   nosniff="$(header_value x-content-type-options <<<"${headers}")"
+  policy="$(header_value content-security-policy <<<"${headers}")"
   challenge="$(header_value www-authenticate <<<"${headers}")"
   release="$(header_value x-release <<<"${headers}")"
 }
@@ -110,8 +112,10 @@ api_release="${release}"
 get /
 [[ "${status}" == 200 && "${type}" == text/html* && "${body}" == *'<report-root'* ]] || fail "GET / answers the app's page"
 [[ "${cache}" == no-cache && "${nosniff}" == nosniff ]] || fail 'GET / is asked for again each time, with nosniff'
+[[ "${policy}" == "default-src 'none'; script-src 'self' 'sha256-"* && "${policy}" == *"frame-ancestors 'none'" ]] ||
+  fail 'GET / says that the page loads the files of the app alone'
 page="${body}"
-pass "GET /: the app's page, asked for again each time"
+pass "GET /: the app's page, asked for again each time, which loads the files of the app alone"
 
 # The page and the api say the same release: when they differ the app starts again, looking for the other one.
 page_release="$(first_match 'name="release" content="[^"]+"' <<<"${page}")"

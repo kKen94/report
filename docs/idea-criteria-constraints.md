@@ -59,6 +59,7 @@ The decisions already made, written so that they can be checked. The other docum
 | W2   | The code is public. No personal data, no secret and no address of a server is ever in the repository.                                |
 | W3   | The app talks to its own server alone, and what that server asks outside says as little as it can.                                   |
 | W4   | What a stranger writes, a site or a mail, is text to read: no link of a mail is ever kept, and nothing of it becomes an order.       |
+| W5   | A page loads and runs the files of the app alone, and no other site can show it inside its own.                                      |
 
 ### On the phone
 

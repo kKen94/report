@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { clientFileFor, loadClientFiles, logger } from '@helpers';
 import type { ClientFiles } from '@models';
-import { BUILD_FILES } from '../mocks/client-build.mock.ts';
+import { BUILD_FILES, PAGE_POLICY } from '../mocks/client-build.mock.ts';
 import { type ClientBuild, writeClientBuild } from '../support/client-build.ts';
 
 describe('Given the client’s build in a folder', () => {
@@ -63,6 +63,15 @@ describe('Given the client’s build in a folder', () => {
       expect.assertions(1);
 
       expect(files.get(path)?.cacheControl).toBe(cache);
+    });
+
+    it('Then the page may load the files of the app alone, and run the script written inside it: the others have no policy', () => {
+      expect.assertions(2);
+
+      expect(files.get('/index.html')?.policy).toBe(PAGE_POLICY);
+      expect([...files].filter(([, { policy }]) => policy !== undefined).map(([path]) => path)).toEqual([
+        '/index.html',
+      ]);
     });
 
     it.each([

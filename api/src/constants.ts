@@ -64,6 +64,26 @@ export const CONSTANTS = {
     /** The page a navigation to any client route gets: the Angular router takes it from there. */
     INDEX: '/index.html',
     /**
+     * What a page may load, and from where: the app's own files, from its own address. Whatever a text of a stranger could
+     * bring in, the browser refuses. Beside `'self'`, `script-src` gets the scripts written inside the page. The styles
+     * can be inline: Angular writes the ones of a component in the page, and the templates have some of their own.
+     */
+    PAGE_POLICY: {
+      'default-src': "'none'",
+      'script-src': "'self'",
+      'style-src': "'self' 'unsafe-inline'",
+      'font-src': "'self'",
+      'img-src': "'self'",
+      'connect-src': "'self'",
+      'manifest-src': "'self'",
+      'worker-src': "'self'",
+      'base-uri': "'self'",
+      'form-action': "'self'",
+      'frame-ancestors': "'none'",
+    },
+    /** A script written inside a page, instead of being in a file of its own. */
+    INLINE_SCRIPT: /<script(?![^>]*\ssrc=)[^>]*>(.*?)<\/script>/gis,
+    /**
      * The files the client's build names after their content (`outputHashing`): the scripts (`main-2FLNKUW7.js`,
      * `chunk-BwYTH-US.js`), the global styles and what they load from `media/`, such as the fonts. New content gets a
      * new name, so a browser may keep them without asking again. The hash is 8 characters or more, of base64url

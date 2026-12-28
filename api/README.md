@@ -52,7 +52,9 @@ outside production.
 Without `REPORT_CLIENT_DIR` the api serves only `/api`: on a developer's machine `ng serve` serves the client. In the
 image it is the client's build, which the api reads into memory when it starts and serves from there, with the routes
 first: `/api` and `/mcp` never answer with a page, a path without an extension gets `index.html` for the Angular router,
-except under `/.well-known`, where clients look for a site's metadata, and a file that is not there gets a 404.
+except under `/.well-known`, where clients look for a site's metadata, and a file that is not there gets a 404. The page
+carries a `Content-Security-Policy`: the browser loads and runs the app's own files alone, so a text that comes from a
+stranger's site stays a text, and no other site can show the app in a frame.
 
 Without `REPORT_MCP_TOKEN_FILE` the api does not serve the MCP server, and `/mcp` gets the api's 404. The token and the
 calendars' addresses are secrets, so `.env.local` has neither ([The MCP server](#the-mcp-server)).

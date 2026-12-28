@@ -33,6 +33,7 @@ export async function loadClientFiles(dir: string): Promise<ClientFiles> {
       cacheControl: CONSTANTS.CLIENT_FILES.HASHED_PATH.test(served)
         ? CONSTANTS.CLIENT_FILES.CACHE_IMMUTABLE
         : CONSTANTS.CLIENT_FILES.CACHE_REVALIDATE,
+      policy: extname(entry.name) === '.html' ? policyOf(body.toString()) : undefined,
     });
   }
   if (!files.has(CONSTANTS.CLIENT_FILES.INDEX)) {
@@ -59,6 +60,22 @@ export function clientFileFor(files: ClientFiles, path: string): ClientFile | un
   if (file !== undefined) return file;
   if (isUnder(path, CONSTANTS.WELL_KNOWN_PREFIX)) return undefined;
   return posix.extname(path) === '' ? files.get(CONSTANTS.CLIENT_FILES.INDEX) : undefined;
+}
+
+/**
+ * Writes what a page may load, and from where. The scripts written inside it, such as the one the build adds to load the
+ * styles, are known by the hash of their text: one that somebody else has brought in does not run.
+ *
+ * @param page - the page, as it is served.
+ * @returns its `Content-Security-Policy`.
+ */
+function policyOf(page: string): string {
+  const inside = [...page.matchAll(CONSTANTS.CLIENT_FILES.INLINE_SCRIPT)].map(
+    ([, script = '']) => `'sha256-${createHash('sha256').update(script).digest('base64')}'`,
+  );
+  return Object.entries(CONSTANTS.CLIENT_FILES.PAGE_POLICY)
+    .map(([name, sources]) => [name, sources, ...(name === 'script-src' ? inside : [])].join(' '))
+    .join('; ');
 }
 
 /**

@@ -7,7 +7,8 @@ import type { ClientFiles } from '@models';
  * after the routes, so it only sees the requests no route answered, and a request it does not serve goes on to the 404.
  *
  * Every file carries its ETag, its `Cache-Control` (constants.ts) and `X-Content-Type-Options: nosniff`, which stops a
- * browser from guessing a type the api did not send.
+ * browser from guessing a type the api did not send. A page carries its `Content-Security-Policy` too, which stops it from
+ * running or loading anything that is not the app's.
  *
  * @param files - the client's build, read at start by `loadClientFiles`.
  * @returns the middleware.
@@ -24,6 +25,7 @@ export function clientMiddleware(files: ClientFiles): Middleware {
     ctx.etag = file.etag;
     ctx.set('Cache-Control', file.cacheControl);
     ctx.set('X-Content-Type-Options', 'nosniff');
+    if (file.policy !== undefined) ctx.set('Content-Security-Policy', file.policy);
     if (ctx.fresh) {
       ctx.status = 304;
       return;
