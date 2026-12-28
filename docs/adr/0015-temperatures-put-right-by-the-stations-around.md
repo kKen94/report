@@ -40,8 +40,9 @@ half, and after twelve it is nearly gone.
 - **The page says it,** next to where the weather comes from, with how many stations they were and a link: their
   licence, CC BY, asks for the source.
 - Only the temperatures change. Of the rain, a station knows what has already fallen.
-- **Only in Italy, and just across its borders.** Elsewhere nobody is asked, and the forecast is as it was: at the
-  airports, the only stations with open data everywhere, there was little to gain.
+- **Only in Italy, and just across its borders:** Meteo-Hub has no stations elsewhere, and there the forecast is as it
+  was. It is asked all the same in the whole rectangle of map that Italy is in, as far as Zurich, Sarajevo and Tunis;
+  beyond it nobody is asked. At the airports, the only stations with open data everywhere, there was little to gain.
 - Meteo-Hub gets a square of 50 km around the town, and Open-Meteo the points of the stations. Both already had, or can
   work out, the town, and never where the phone is.
 - Open-Meteo counts a request for each point: about 2,000 a day, of the 10,000 that are free.

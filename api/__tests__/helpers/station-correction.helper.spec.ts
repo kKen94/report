@@ -84,6 +84,14 @@ describe('Given the weather stations around a town', () => {
       expect(high?.degrees).toBeLessThan(0.1);
     });
 
+    it('Then ones a hundred metres higher still count, for about a third', () => {
+      expect.assertions(1);
+      const higher = AROUND.map(() => forecastOf(2, 150));
+
+      // Four stations that weigh 0.25 each: the one of the forecast, 0.15, counts for more than before.
+      expect(correctionOf(TOWN, forecastOf(2), AROUND, higher)?.degrees).toBeCloseTo(1.74, 1);
+    });
+
     it('Then a near one counts for more than a far one', () => {
       expect.assertions(1);
       const [near, ...others] = AROUND as [StationReading, ...StationReading[]];
@@ -117,6 +125,22 @@ describe('Given the weather stations around a town', () => {
       expect(correct([...AROUND, { ...near, temperature: 9 }])).toMatchObject({ stations: 4 });
     });
 
+    it('Then the odd one is found wherever it is among the others', () => {
+      expect.assertions(1);
+      const [near] = AROUND as [StationReading];
+      const readings = [4, 4.2, 11, 4.4, 4.1].map(temperature => ({ ...near, temperature }));
+
+      expect(correct(readings)).toMatchObject({ stations: 4 });
+    });
+
+    it('Then two halves that do not agree are all believed: nobody knows which one is right', () => {
+      expect.assertions(1);
+      const [near] = AROUND as [StationReading];
+      const readings = [2, 2, 6, 6].map(temperature => ({ ...near, temperature }));
+
+      expect(correct(readings)).toMatchObject({ stations: 4 });
+    });
+
     it('Then ones that differ by less than a degree are all believed, even when most say the same', () => {
       expect.assertions(1);
       const [near] = AROUND as [StationReading];
@@ -134,6 +158,14 @@ describe('Given the weather stations around a town', () => {
       expect.assertions(1);
 
       expect(correct(AROUND.slice(0, 2))).toBeUndefined();
+    });
+
+    it('Then one that has measured when the forecast is over does not spoil the others', () => {
+      expect.assertions(1);
+      const [near] = AROUND as [StationReading];
+      const late = { ...near, at: SIX + 5 * HOUR };
+
+      expect(correct([...AROUND.slice(0, 2), late, ...AROUND.slice(2)])).toMatchObject({ stations: 4 });
     });
 
     it('Then nobody says anything where the forecast does not reach the measure, or does not know the temperature', () => {
@@ -181,6 +213,23 @@ describe('Given the weather stations around a town', () => {
       expect(today?.low).toBeCloseTo(-1.5);
       expect(today?.high).toBeCloseTo(9.4 - 3 * Math.exp(-14 / 6));
       expect(later).toMatchObject({ low: expect.closeTo(1.5) as number, high: expect.closeTo(9.4) as number });
+    });
+
+    it('Then the first hour of the day after is not of this one', () => {
+      expect.assertions(1);
+      // Tomorrow begins with a frost, which has nothing to do with the lowest of today.
+      const forecast = sampleForecast(index => ({ temperature: [1.5, 9.4][Math.floor((index % 24) / 12)] ?? null }));
+      const [midnight] = forecast.hours.slice(24);
+      if (midnight) midnight.temperature = -8;
+
+      expect(correctedForecast(forecast, correction).days[0]?.low).toBeCloseTo(-1.5);
+    });
+
+    it('Then a day whose hours nobody knows keeps its lowest and its highest', () => {
+      expect.assertions(1);
+      const forecast = sampleForecast(() => ({ temperature: null }));
+
+      expect(correctedForecast(forecast, correction).days).toEqual(forecast.days);
     });
 
     it('Then the sky, the rain and what nobody knows stay as they are', () => {

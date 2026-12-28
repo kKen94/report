@@ -108,12 +108,28 @@ describe('Given the weather service', () => {
       ['west', { longitude: 5.9 }],
       ['east', { longitude: 19.1 }],
       ['another side of the world', COAST],
-    ])('Then nobody asks for them where there are none: %s', async (_case, where) => {
+    ])('Then beyond the rectangle Italy is in nobody asks for them: %s', async (_case, where) => {
       expect.assertions(2);
 
       await new WeatherService().refresh({ ...TOWN, ...where }, at(6));
 
       expect(meteoHubIntegration.temperatures).not.toHaveBeenCalled();
+      expect(kept()).toBeUndefined();
+    });
+
+    // The README says who is told the town, and names these three: when the rectangle changes, it changes too.
+    it.each([
+      ['Zurich', { latitude: 47.37, longitude: 8.55 }],
+      ['Sarajevo', { latitude: 43.85, longitude: 18.36 }],
+      ['Tunis', { latitude: 36.82, longitude: 10.17 }],
+    ])('Then inside it they are asked for even where there are none: %s', async (_case, where) => {
+      expect.assertions(2);
+      vi.mocked(meteoHubIntegration.temperatures).mockResolvedValue([]);
+      const town = { ...TOWN, ...where };
+
+      await new WeatherService().refresh(town, at(6));
+
+      expect(meteoHubIntegration.temperatures).toHaveBeenCalledExactlyOnceWith(town, at(6));
       expect(kept()).toBeUndefined();
     });
 

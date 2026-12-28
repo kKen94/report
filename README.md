@@ -61,11 +61,11 @@ come one at a time: [where it stands](#where-it-stands) says how far it is. What
 
 - **It runs on your server,** behind your own login. There is no analytics, and the app talks to that server alone.
 - **What leaves the server is little.** [Open-Meteo](https://open-meteo.com/) gets the coordinates of the town you chose
-  and of your next trip, and the names you look for; in Italy, [Meteo-Hub](https://meteohub.agenziaitaliameteo.it/) gets
-  a square of 50 km around the town; each calendar is asked for at its own address; the notice goes through the maker of
-  your browser, encrypted, so only your browser reads it; and the sites of the news are asked for what they have, once a
-  day, without a word on who asks. Only if you give the app a key for it, TomTom gets the address you leave from and the
-  ones of your next appointments, without their titles.
+  and of your next trip, and the names you look for; in Italy and around it, as far as Zurich, Sarajevo and Tunis,
+  [Meteo-Hub](https://meteohub.agenziaitaliameteo.it/) gets a square of 50 km around the town; each calendar is asked
+  for at its own address; the notice goes through the maker of your browser, encrypted, so only your browser reads it;
+  and the sites of the news are asked for what they have, once a day, without a word on who asks. Only if you give the
+  app a key for it, TomTom gets the address you leave from and the ones of your next appointments, without their titles.
 - **Claude sees the deadlines, the trips, the parcels and the news,** and nothing else: not the appointments, nor where
   you are.
 - **The code is public, the data is not.** What the app knows of you is in its database, and the secrets are in files on
