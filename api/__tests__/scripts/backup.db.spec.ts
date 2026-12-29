@@ -6,7 +6,7 @@ import type { ShellRun } from '../support/postgres-shell.ts';
 import { runInPostgres } from '../support/postgres-shell.ts';
 import type { TestDatabase } from '../support/test-database.ts';
 import { createTestDatabase } from '../support/test-database.ts';
-import { LIST_COPIES, PRINT_CONTENT, STAND_INS } from './_commands.ts';
+import { LIST_COPIES, PRINT_CONTENT, SERVE_AND_STOP, STAND_INS } from './_commands.ts';
 
 // The scripts run for real, on a real Postgres, in the image the `backup` service runs in (compose.yaml).
 describe('Given the copies of the database that scripts/backup.sh keeps', () => {
@@ -257,7 +257,7 @@ describe('Given the copies of the database that scripts/backup.sh keeps', () => 
     it('Then it takes the copy that is due, and stops as soon as it is told to', () => {
       expect.assertions(3);
 
-      const { code, output } = run('timeout --preserve-status --kill-after=5 4 bash /scripts/backup.sh serve');
+      const { code, output } = run(SERVE_AND_STOP);
 
       expect(code, output).toBe(0);
       expect(output).toMatch(/^[\d-]+ [\d:]+ Copying spec_\w+ into \/tmp\/copies-/);
@@ -270,7 +270,7 @@ describe('Given the copies of the database that scripts/backup.sh keeps', () => 
       const { code, output } = run(`
         pg_dump() { return 1; }
         export -f pg_dump
-        timeout --preserve-status --kill-after=5 4 bash /scripts/backup.sh serve`);
+        ${SERVE_AND_STOP}`);
 
       expect(code, output).toBe(0);
       expect(output).toContain('The copy failed: trying again in five minutes');
