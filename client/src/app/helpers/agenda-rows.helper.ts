@@ -1,7 +1,7 @@
 import { CONSTANTS } from '@constants';
-import type { Appointment, EventRow, Report, WeekDay } from '@models';
+import type { Appointment, EventRow, Report, StripDay } from '@models';
 import { appointmentsOf } from './agenda.helper';
-import { addDays, dayLabelOf, inDays, shortDayOf } from './days.helper';
+import { addDays, dayLabelOf, shortDayOf } from './days.helper';
 import { atHour, hourOf, untilEnd, wallClockOf } from './wall-clock.helper';
 import { capitalOf, lengthOf, shortOf } from './words.helper';
 
@@ -12,7 +12,7 @@ import { capitalOf, lengthOf, shortOf } from './words.helper';
  * @param today - the day it is, as `YYYY-MM-DD`.
  * @returns the days, each with a dot for every appointment, up to a few.
  */
-export function weekOf(report: Report, today: string): WeekDay[] {
+export function weekOf(report: Report, today: string): StripDay[] {
   const { DAYS, DOTS } = CONSTANTS.AGENDA;
   return Array.from({ length: DAYS }, (_, index) => {
     const day = addDays(today, index);
@@ -37,16 +37,6 @@ export function weekOf(report: Report, today: string): WeekDay[] {
  */
 export function eventRowsOf(report: Report, day: string, now: number, timeZone: string): EventRow[] {
   return appointmentsOf(report, day).map(appointment => eventRowOf(appointment, day, now, timeZone));
-}
-
-/**
- * @param day - a day, as `YYYY-MM-DD`.
- * @param today - the day it is.
- * @returns its name over its appointments: `Oggi`, `Domani`, `Giovedì 31 dicembre`.
- */
-export function dayTitleOf(day: string, today: string): string {
-  if (day === today) return 'Oggi';
-  return capitalOf(day === addDays(today, 1) ? inDays(1) : dayLabelOf(day));
 }
 
 /**

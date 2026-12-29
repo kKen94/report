@@ -12,6 +12,7 @@ export const COMPONENT_INPUTS: Record<string, Record<string, unknown>> = {
     reading: 'Adesso 6°, nuvole',
   },
   DayListComponent: { days: [] },
+  DayStripComponent: { days: [], chosen: undefined, label: 'La settimana' },
   DialComponent: { minutes: 720, slice: 25 },
   FacadeComponent: { windows: ['lit', 'unlit', 'unknown'] },
   HeroComponent: { link: CONSTANTS.PAGES.TRIPS, words: undefined },

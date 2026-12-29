@@ -111,6 +111,9 @@ migration that is not generated, such as one that installs an extension, starts 
 | `PUT /api/places/here`     | writes the report for the point a device is at from now on, and answers with it                                                  |
 | `PATCH /api/deadlines/:id` | says whether a deadline is done, and answers with them all                                                                       |
 | `PATCH /api/parcels/:id`   | says whether a parcel has arrived, and answers with them all                                                                     |
+| `GET /api/news/:day`       | reads the stories there were to read on a day of the last two weeks                                                              |
+| `GET /api/stories/saved`   | reads the stories that are saved, whole                                                                                          |
+| `PATCH /api/stories/:id`   | says whether a story is saved, and answers with the ids of the ones that are                                                     |
 | `GET /api/notices/key`     | reads the key a browser needs to ask for its notices, and whether there is one of when to leave                                  |
 | `PUT /api/notices`         | sends a browser the notices it asks for: the morning one, at a time, and the one of when to leave; a first one leaves right away |
 | `POST /api/notices/stop`   | stops them                                                                                                                       |
@@ -137,8 +140,9 @@ whatever the services outside do. Asking them is the work of
   ([ADR 0012](../docs/adr/0012-the-services-at-home-from-a-status-page.md)). What it says stays in memory.
 - **The news** are gathered once a day, from six in the morning on, and again when their file is another
   ([ADR 0013](../docs/adr/0013-a-few-news-that-end.md)). When no site answers they are asked for again after 15 minutes.
-  Rules pick a few of them, one topic after the other, until an assistant chooses. A story whose address says that it is
-  paid for is left out, and so is one with a word the person does not care about
+  Rules pick a few of them, one topic after the other, until an assistant chooses; a topic that has nothing new has what
+  is left of its week ([ADR 0023](../docs/adr/0023-the-days-gone-by-and-the-stories-to-keep.md)). A story whose address
+  says that it is paid for is left out, and so is one with a word the person does not care about
   ([ADR 0022](../docs/adr/0022-more-news-and-words-to-leave-out.md)).
 - **The morning notice** leaves once a day for each browser, at the time it asked for. One that cannot leave is tried
   again for an hour, and then it is too late for a morning notice.

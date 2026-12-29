@@ -7,9 +7,9 @@
   <rect
     class="origin-left animate-across fill-strong [transform-box:fill-box]"
     x="14"
-    y="72"
     width="48"
     rx="6"
+    [attr.y]="page().top"
     [attr.height]="page().picture"
   />
   @for (line of page().lines; track $index) {

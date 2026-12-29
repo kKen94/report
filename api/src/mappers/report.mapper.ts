@@ -26,6 +26,7 @@ export function toReportDto(report: Report): ReportDto {
     trips,
     house,
     news,
+    savedStories,
     assistant,
   } = report;
   return Object.assign(new ReportDto(), {
@@ -40,6 +41,7 @@ export function toReportDto(report: Report): ReportDto {
     trips: trips.map(trip => toTripDto(trip)),
     house: house === null ? undefined : toHouseDto(house),
     news: news === null ? undefined : toNewsDto(news),
+    savedStories,
     assistant,
   } satisfies ReportDto);
 }

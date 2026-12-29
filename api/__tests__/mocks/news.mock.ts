@@ -1,4 +1,4 @@
-import type { NewsDay, NewsSite, Story } from '@models';
+import type { ChosenStory, NewsDay, NewsSite, Story } from '@models';
 
 /** The file on the server with some made-up sites, and what it says. */
 export const NEWS_FILE = `# I siti che leggo
@@ -100,4 +100,15 @@ export const NEWS_DAY: NewsDay = {
     { id: BOOK.id, summary: 'Era in una scatola, dopo un trasloco.', why: 'ti piacciono gli inediti' },
     { id: FILM.id, summary: null, why: null },
   ],
+};
+
+const { text: FILM_TEXT, ...WHOLE_FILM } = FILM;
+const { text: _none, ...WHOLE_BOOK } = BOOK;
+
+/** The same two, as the person reads them: one with what its site says, one with what the assistant does. */
+export const FILM_TO_READ: ChosenStory = { ...WHOLE_FILM, summary: FILM_TEXT, why: null };
+export const BOOK_TO_READ: ChosenStory = {
+  ...WHOLE_BOOK,
+  summary: 'Era in una scatola, dopo un trasloco.',
+  why: 'ti piacciono gli inediti',
 };

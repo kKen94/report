@@ -42,10 +42,11 @@ The decisions already made, written so that they can be checked. The other docum
 
 ### The news
 
-| Code | Criterion                                                                                                           |
-| ---- | ------------------------------------------------------------------------------------------------------------------- |
-| N1   | The news end: twelve a day at most, of different topics, and none of another day. The page says how long they take. |
-| N2   | A story with one of the words written for what one does not care about is not there.                                |
+| Code | Criterion                                                                                                                |
+| ---- | ------------------------------------------------------------------------------------------------------------------------ |
+| N1   | The news end: twenty a day at most, of different topics, and never the same one twice. The page says how long they take. |
+| N2   | A story with one of the words written for what one does not care about is not there.                                     |
+| N3   | The news of the last two weeks can be opened again, and one that is saved stays until it is taken off.                   |
 
 ### What it reads and what it writes
 
@@ -87,7 +88,7 @@ The decisions already made, written so that they can be checked. The other docum
 | ------------ | ------------------------------------------------------------------------------------------- | ----------------------- |
 | Oggi, Agenda | the day in a sentence and as a line; the appointments                                       | works                   |
 | Partenze     | in the agenda, when to leave to be there on time, by car                                    | works                   |
-| Notizie      | a few titles a day, from the sites one reads, picked by a rule                              | works                   |
+| Notizie      | a few titles a day, from the sites one reads, picked by a rule; the ones to keep            | works                   |
 | Casa         | what is not working at home                                                                 | works                   |
 | Scadenze     | in the agenda, what is due, to tick off                                                     | works with an assistant |
 | Pacchi       | in the page of home, what is on its way                                                     | works with an assistant |

@@ -10,6 +10,7 @@ import type { ReportAnswer } from '@models';
 import { ReportService } from '@services';
 import { APP_ROUTES } from '../../app/app.routes';
 import { atHourOf } from './sample-report';
+import { enableScrolling } from './scrolling';
 
 /** A page of the app, open in a spec. */
 export interface OpenPage {
@@ -33,6 +34,7 @@ export interface OpenPage {
  * @returns the page, which waits for the report.
  */
 export async function openPage(url: string, hour = 10): Promise<OpenPage> {
+  enableScrolling();
   TestBed.configureTestingModule({
     providers: [
       provideZonelessChangeDetection(),

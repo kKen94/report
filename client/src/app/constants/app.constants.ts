@@ -272,20 +272,28 @@ export const CONSTANTS = {
     ONE_READ: { lead: 'Letta.', rest: 'Ci vediamo domattina.' },
     /** Why there is nothing new: NEWS.FIRST_HOUR in the api is the hour. */
     NOTHING_WHY:
-      'Nei siti che hanno risposto non c’è niente dell’ultimo giorno. Li guardo tutti ogni mattina, dopo le 6.',
+      'Nei siti che hanno risposto non c’è niente che tu non abbia già avuto. Li guardo tutti ogni mattina, dopo le 6.',
     /** How they are chosen without an assistant (choiceOf in the api). */
-    RULE: 'Per ora con una regola: la più nuova di ogni argomento, a turno, dodici al massimo. Quando in casa ci sarà un’AI, sceglierà quelle che ti interessano.',
+    RULE: 'Per ora con una regola: la più nuova di ogni argomento, a turno, venti al massimo. Di un argomento senza novità arrivano le ultime della settimana, se non le hai già avute. Quando in casa ci sarà un’AI, sceglierà quelle che ti interessano.',
+    /** The name of the saved stories, among the days that can be opened. */
+    SAVED: 'saved',
+    /** What the page says over them, and until there is one. */
+    SAVED_TITLE: 'Salvate',
+    SAVED_NOTE: 'Restano qui finché non le togli',
+    NO_SAVED: 'Ancora nessuna: tocca il segnalibro accanto a una notizia, e la ritrovi qui.',
     /** How fast a person reads. */
     WORDS_A_MINUTE: 200,
-    /** How many of the stories read the browser remembers: many more than a day has. */
-    READ_KEPT: 60,
+    /** How many of the stories read the browser remembers: the ones of all the days the api keeps, NEWS.DAYS_KEPT. */
+    READ_KEPT: 300,
   },
   /**
-   * The newspapers drawn for the news, with few stories and with many: how tall the picture is, how thick the lines are,
-   * and where each one starts and how long it is. There is one for each story.
+   * The newspapers drawn for the news, from the one with the fewest stories: where the picture is and how tall, how
+   * thick the lines are, and where each one starts and how long it is. There is one for each story. The one with the
+   * most starts lower: the sentence over it can take three lines.
    */
   PAPERS: [
     {
+      top: 72,
       picture: 42,
       thickness: 9,
       lines: [
@@ -297,6 +305,7 @@ export const CONSTANTS = {
       ],
     },
     {
+      top: 72,
       picture: 36,
       thickness: 6,
       lines: [
@@ -312,6 +321,33 @@ export const CONSTANTS = {
         { x: 86, y: 132, width: 50 },
         { x: 14, y: 142, width: 44 },
         { x: 86, y: 142, width: 34 },
+      ],
+    },
+    {
+      top: 77,
+      picture: 32.5,
+      thickness: 4.5,
+      lines: [
+        { x: 70, y: 77, width: 78 },
+        { x: 70, y: 84, width: 66 },
+        { x: 70, y: 91, width: 74 },
+        { x: 70, y: 98, width: 70 },
+        { x: 70, y: 105, width: 48 },
+        { x: 14, y: 115, width: 40 },
+        { x: 61, y: 115, width: 40 },
+        { x: 108, y: 115, width: 40 },
+        { x: 14, y: 122, width: 36 },
+        { x: 61, y: 122, width: 38 },
+        { x: 108, y: 122, width: 34 },
+        { x: 14, y: 129, width: 39 },
+        { x: 61, y: 129, width: 33 },
+        { x: 108, y: 129, width: 40 },
+        { x: 14, y: 136, width: 34 },
+        { x: 61, y: 136, width: 40 },
+        { x: 108, y: 136, width: 37 },
+        { x: 14, y: 143, width: 26 },
+        { x: 61, y: 143, width: 22 },
+        { x: 108, y: 143, width: 18 },
       ],
     },
   ],

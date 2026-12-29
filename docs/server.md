@@ -52,9 +52,10 @@ what Docker can.
 5. `news`, the sites the news come from, one per line, which that same user reads too:
    `(umask 077 && nano news) && sudo chown 1000:1000 news`. A line is what the site is about, in words of your own, and
    then the address of the site or of its feed, `Cinema https://<site>`. The app picks the stories of different topics
-   in turn, in the order of the file. A line that begins with `-` has the words of what you do not care about, with a
-   comma between them, such as `- scherma, gossip`: a story with a word that begins so is left out. An empty file is a
-   report without news.
+   in turn, in the order of the file. Give each topic some sites, and not two alone: on a holiday most of them are
+   silent, and when a topic has nothing its places go to the others. A site on anything at all gives stories on
+   anything. A line that begins with `-` has the words of what you do not care about, with a comma between them, such as
+   `- scherma, gossip`: a story with a word that begins so is left out. An empty file is a report without news.
 6. `departures`, what it takes to say when to leave for an appointment, by car, which that same user reads too:
    `(umask 077 && nano departures) && sudo chown 1000:1000 departures`. On the first line a key of
    [TomTom](https://developer.tomtom.com/), which is free and asks for no payment card; on the second the address you

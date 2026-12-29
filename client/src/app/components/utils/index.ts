@@ -3,6 +3,7 @@ export { ChecklistComponent } from './checklist/checklist.component';
 export { ColumnsComponent } from './columns/columns.component';
 export { DayLineComponent } from './day-line/day-line.component';
 export { DayListComponent } from './day-list/day-list.component';
+export { DayStripComponent } from './day-strip/day-strip.component';
 export { DialComponent } from './dial/dial.component';
 export { FacadeComponent } from './facade/facade.component';
 export { HeroComponent } from './hero/hero.component';

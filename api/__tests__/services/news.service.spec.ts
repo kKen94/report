@@ -12,7 +12,7 @@ import {
 } from '@models';
 import { newsRepository } from '@repositories';
 import { NewsService, placeService } from '@services';
-import { BOOK, BOOKS, CINEMA, FILM, NEWS_DAY } from '../mocks/news.mock.ts';
+import { BOOK, BOOKS, BOOK_TO_READ, CINEMA, FILM, FILM_TO_READ, NEWS_DAY } from '../mocks/news.mock.ts';
 import { at } from '../support/sample-weather.ts';
 
 // The sites and the repository are replaced here, at the service's edge.
@@ -41,7 +41,8 @@ describe('Given the news service', () => {
     );
     vi.spyOn(newsRepository, 'last').mockResolvedValue(NEWS_DAY);
     vi.spyOn(newsRepository, 'has').mockResolvedValue(false);
-    vi.spyOn(newsRepository, 'besides').mockResolvedValue([]);
+    vi.spyOn(newsRepository, 'before').mockResolvedValue(['2027-01-03']);
+    vi.spyOn(newsRepository, 'chosenBesides').mockResolvedValue([]);
     vi.spyOn(newsRepository, 'save').mockResolvedValue();
     vi.spyOn(newsRepository, 'choose').mockResolvedValue();
     vi.spyOn(newsRepository, 'forgetBefore').mockResolvedValue();
@@ -54,24 +55,27 @@ describe('Given the news service', () => {
 
   describe('When the report asks for them', () => {
     it('Then they are the ones to read, in order, each with the words of the assistant or of its site', async () => {
-      expect.assertions(1);
-      const { text, publishedAt: _film, ...film } = FILM;
-      const { text: _text, publishedAt: _book, ...book } = BOOK;
+      expect.assertions(2);
 
       await expect(service.read('Europe/Rome', at(9))).resolves.toEqual({
+        day: '2027-01-04',
         gatheredAt: NEWS_DAY.gatheredAt,
-        stories: [
-          { ...book, summary: 'Era in una scatola, dopo un trasloco.', why: 'ti piacciono gli inediti' },
-          { ...film, summary: text, why: null },
-        ],
+        stories: [BOOK_TO_READ, FILM_TO_READ],
+        earlier: ['2027-01-03'],
       });
+      expect(newsRepository.before).toHaveBeenCalledExactlyOnceWith('2027-01-04');
     });
 
     it('Then until the sites are asked there are none', async () => {
       expect.assertions(1);
       vi.mocked(newsRepository.last).mockResolvedValue(null);
 
-      await expect(service.read('Europe/Rome')).resolves.toEqual({ gatheredAt: null, stories: [] });
+      await expect(service.read('Europe/Rome')).resolves.toEqual({
+        day: null,
+        gatheredAt: null,
+        stories: [],
+        earlier: [],
+      });
     });
 
     it.each([
@@ -85,8 +89,8 @@ describe('Given the news service', () => {
 
       const news = await service.read(timeZone, now);
 
-      expect(news?.gatheredAt).toEqual(isKnown ? NEWS_DAY.gatheredAt : null);
-      expect(news?.stories).toHaveLength(chosen.length);
+      expect([news?.day, news?.gatheredAt]).toEqual(isKnown ? [NEWS_DAY.day, NEWS_DAY.gatheredAt] : [null, null]);
+      expect([news?.stories.length, news?.earlier]).toEqual([chosen.length, ['2027-01-03']]);
     });
 
     it('Then without sites there is nothing to say, not even of the days they were there', async () => {
@@ -94,6 +98,61 @@ describe('Given the news service', () => {
       reading();
 
       await expect(service.read('Europe/Rome')).resolves.toBeNull();
+    });
+  });
+
+  describe('When a day gone by is asked for', () => {
+    it('Then it has the stories there were to read then', async () => {
+      expect.assertions(2);
+      vi.spyOn(newsRepository, 'on').mockResolvedValue(NEWS_DAY);
+
+      await expect(service.on('2027-01-04')).resolves.toEqual([BOOK_TO_READ, FILM_TO_READ]);
+      expect(newsRepository.on).toHaveBeenCalledExactlyOnceWith('2027-01-04');
+    });
+
+    it.each([
+      ['there is no such day any more', '2026-12-01', null],
+      ['nobody had anything', '2027-01-04', { ...NEWS_DAY, chosen: [] }],
+    ])('Then when %s it is told so', async (_case, day, news) => {
+      expect.assertions(2);
+      vi.spyOn(newsRepository, 'on').mockResolvedValue(news);
+
+      const asking = service.on(day);
+
+      await expect(asking).rejects.toBeInstanceOf(NotFoundError);
+      await expect(asking).rejects.toThrow(`There are no news of ${day}`);
+    });
+
+    it.each(['ieri', '2027-02-30'])('Then of %s, which is not a day, the database is not asked', async day => {
+      expect.assertions(2);
+      const on = vi.spyOn(newsRepository, 'on');
+
+      await expect(service.on(day)).rejects.toBeInstanceOf(NotFoundError);
+      expect(on).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('When a story is looked for', () => {
+    it('Then it is as the person has it to read', async () => {
+      expect.assertions(2);
+      vi.spyOn(newsRepository, 'withStory').mockResolvedValue(NEWS_DAY);
+
+      await expect(service.find(BOOK.id)).resolves.toEqual(BOOK_TO_READ);
+      expect(newsRepository.withStory).toHaveBeenCalledExactlyOnceWith(BOOK.id);
+    });
+
+    it('Then one that is not to read any more has what its site says', async () => {
+      expect.assertions(1);
+      vi.spyOn(newsRepository, 'withStory').mockResolvedValue({ ...NEWS_DAY, chosen: [] });
+
+      await expect(service.find(BOOK.id)).resolves.toEqual({ ...BOOK_TO_READ, summary: null, why: null });
+    });
+
+    it('Then one that no day has is not there', async () => {
+      expect.assertions(1);
+      vi.spyOn(newsRepository, 'withStory').mockResolvedValue(null);
+
+      await expect(service.find('nessuna')).resolves.toBeNull();
     });
   });
 
@@ -192,19 +251,31 @@ describe('Given the news service', () => {
           chosen: [FILM, BOOK].map(({ id }) => ({ id, summary: null, why: null })),
         },
       ]);
-      // A week, besides the day.
-      expect(newsRepository.forgetBefore).toHaveBeenCalledExactlyOnceWith('2026-12-28');
+      // Two weeks, besides the day.
+      expect(newsRepository.forgetBefore).toHaveBeenCalledExactlyOnceWith('2026-12-21');
     });
 
-    it('Then a story of another day is not there again, neither for the rules nor for the assistant', async () => {
+    it('Then one that was to read on another day is not there again, for the rules nor for the assistant', async () => {
       expect.assertions(3);
-      vi.mocked(newsRepository.besides).mockResolvedValue([FILM.id]);
+      vi.mocked(newsRepository.chosenBesides).mockResolvedValue([FILM.id]);
 
       await service.refresh('Europe/Rome', at(6.5));
 
       expect(kept()[0]?.stories).toEqual([BOOK]);
       expect(kept()[0]?.chosen.map(({ id }) => id)).toEqual([BOOK.id]);
-      expect(newsRepository.besides).toHaveBeenCalledExactlyOnceWith('2027-01-04');
+      expect(newsRepository.chosenBesides).toHaveBeenCalledExactlyOnceWith('2027-01-04');
+    });
+
+    it('Then a topic with nothing new has what is left of its week, after what is new', async () => {
+      expect.assertions(1);
+      const older = { ...FILM, publishedAt: at(-72).toISOString() };
+      vi.mocked(newsFeedIntegration.stories).mockImplementation(async site =>
+        Promise.resolve(site === CINEMA ? [older] : [BOOK]),
+      );
+
+      await service.refresh('Europe/Rome', at(6.5));
+
+      expect(kept()[0]).toMatchObject({ stories: [BOOK, older], chosen: [{ id: FILM.id }, { id: BOOK.id }] });
     });
 
     it.each([

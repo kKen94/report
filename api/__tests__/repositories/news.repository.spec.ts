@@ -37,7 +37,7 @@ describe('Given the news of the days', () => {
 
     await expect(repository.last()).resolves.toBeNull();
     await expect(repository.has(NEWS_DAY.day, NEWS_DAY.sites)).resolves.toBe(false);
-    await expect(repository.besides(NEWS_DAY.day)).resolves.toEqual([]);
+    await expect(repository.chosenBesides(NEWS_DAY.day)).resolves.toEqual([]);
   });
 
   it('Then the last day is given as it was kept, whatever order they came in', async () => {
@@ -68,15 +68,49 @@ describe('Given the news of the days', () => {
     await expect(repository.has(before.day, before.sites)).resolves.toBe(true);
   });
 
-  it('Then the stories of the other days are known by their ids, chosen or not', async () => {
+  it('Then the stories to read of the other days are known by their ids, without the ones nobody had to', async () => {
+    expect.assertions(2);
+    const chosen = NEWS_DAY.chosen.slice(0, 1);
+    await repository.save(before);
+    await repository.save({ ...NEWS_DAY, chosen });
+
+    await expect(repository.chosenBesides(before.day)).resolves.toEqual([BOOK.id]);
+    await expect(repository.chosenBesides(NEWS_DAY.day)).resolves.toEqual([]);
+  });
+
+  it('Then a day is given as it was kept, and one that is not there is not', async () => {
     expect.assertions(2);
     await repository.save(before);
     await repository.save(NEWS_DAY);
 
-    await expect(repository.besides(NEWS_DAY.day)).resolves.toEqual(['di ieri']);
-    await expect(repository.besides('2027-01-05')).resolves.toEqual(
-      expect.arrayContaining(['di ieri', FILM.id, BOOK.id]),
-    );
+    await expect(repository.on(before.day)).resolves.toEqual(before);
+    await expect(repository.on('2027-01-02')).resolves.toBeNull();
+  });
+
+  it('Then the days before one are the ones that had something to read, the last one first', async () => {
+    expect.assertions(2);
+    await repository.save({ ...NEWS_DAY, day: '2027-01-01' });
+    await repository.save(before);
+    await repository.save({ ...NEWS_DAY, day: '2027-01-02' });
+    await repository.save(NEWS_DAY);
+
+    await expect(repository.before(NEWS_DAY.day)).resolves.toEqual(['2027-01-02', '2027-01-01']);
+    await expect(repository.before('2027-01-01')).resolves.toEqual([]);
+  });
+
+  it('Then a story is found on the day it was to read, before any other, and then on the last one', async () => {
+    expect.assertions(3);
+    const [toRead, last] = [NEWS_DAY, { ...NEWS_DAY, day: '2027-01-05', chosen: [] }];
+    await repository.save({ ...before, stories: [FILM] });
+    await repository.save(toRead);
+    await repository.save(last);
+
+    await expect(repository.withStory(FILM.id)).resolves.toEqual(toRead);
+
+    await repository.choose(toRead.day, []);
+
+    await expect(repository.withStory(FILM.id)).resolves.toEqual(last);
+    await expect(repository.withStory('"nessuna"')).resolves.toBeNull();
   });
 
   it('Then a choice is written on its day alone, and leaves the rest of it', async () => {
@@ -103,8 +137,6 @@ describe('Given the news of the days', () => {
     await repository.forgetBefore(before.day);
 
     await expect(repository.has('2027-01-02', before.sites)).resolves.toBe(false);
-    await expect(repository.besides('2027-01-05')).resolves.toEqual(
-      expect.arrayContaining(['di ieri', FILM.id, BOOK.id]),
-    );
+    await expect(repository.on(before.day)).resolves.toEqual(before);
   });
 });

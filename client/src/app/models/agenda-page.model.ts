@@ -1,5 +1,5 @@
 import type { Agenda } from './agenda.model';
-import type { EventRow, TickRow, WeekDay } from './rows.model';
+import type { EventRow, StripDay, TickRow } from './rows.model';
 
 /** The page of the agenda at the minute it is, ready to be drawn. */
 export interface AgendaPage {
@@ -8,7 +8,7 @@ export interface AgendaPage {
   agenda: Agenda;
   /** The minutes since midnight, in the place of the report. */
   minutes: number;
-  week: readonly WeekDay[];
+  week: readonly StripDay[];
   /** The day whose appointments are listed, as `YYYY-MM-DD`, with its name. */
   day: string;
   dayTitle: string;

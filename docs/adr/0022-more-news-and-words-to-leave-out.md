@@ -1,6 +1,6 @@
 # 0022. Twelve news at most, and words to leave out
 
-- **Status:** accepted, 2026-12-28
+- **Status:** accepted, 2026-12-28; they are twenty now, [0023](0023-the-days-gone-by-and-the-stories-to-keep.md)
 - **Criteria:** N1, N2, W2
 
 ## Context

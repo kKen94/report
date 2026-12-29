@@ -29,17 +29,18 @@ export function wantedOf(stories: readonly Story[], unwanted: readonly string[])
 }
 
 /**
- * Puts together what the sites have, for one day.
+ * Puts together what the sites have, for one day: what came out since the one before and, where a topic has less than a
+ * page of it, what came out in the last week and was never among the stories to read.
  *
  * @param answers - the stories of each site, in the order the person wrote the sites.
- * @param past - the ids of the stories of the days before, which are not given again.
+ * @param past - the ids of the stories to read of the days before, which are not given again.
  * @param now - the moment the sites were asked at.
- * @returns the stories of the last day, the newest first, each once; of a site that writes a lot, only the newest.
+ * @returns the stories, the newest first, each once; of a site that writes a lot, only the newest.
  */
 export function gatheredOf(answers: readonly (readonly Story[])[], past: readonly string[], now: Date): Story[] {
-  const { FRESH_MS, PER_SITE } = CONSTANTS.NEWS;
-  const since = new Date(now.getTime() - FRESH_MS).toISOString();
-  const fresh = answers.flatMap(stories =>
+  const { MOST, PER_SITE, RECENT_MS } = CONSTANTS.NEWS;
+  const since = new Date(now.getTime() - RECENT_MS).toISOString();
+  const recent = answers.flatMap(stories =>
     stories
       // Some sites write the hour of their own clock as if it were of Greenwich: a story of later is of now.
       .map(story => ({ ...story, publishedAt: earliest(story.publishedAt, now.toISOString()) }))
@@ -48,23 +49,29 @@ export function gatheredOf(answers: readonly (readonly Story[])[], past: readonl
       .slice(0, PER_SITE),
   );
   const seen = new Set<string>();
-  return fresh.sort(newestFirst).filter(({ id, title }) => {
+  const each = recent.sort(newestFirst).filter(({ id, title }) => {
     // Two sites of the same newsroom give the same story, each at an address of its own.
     const isThere = seen.has(id) || seen.has(title.toLocaleLowerCase(CONSTANTS.LOCALE));
     seen.add(id).add(title.toLocaleLowerCase(CONSTANTS.LOCALE));
     return !isThere;
   });
+  return each.filter(
+    (story, index) =>
+      isFresh(story, now) || each.slice(0, index).filter(({ topic }) => topic === story.topic).length < MOST,
+  );
 }
 
 /**
  * Picks the few stories to read, until somebody does it better: one for each topic in turn, the newest, from the site
- * that has given the fewest.
+ * that has given the fewest. A topic that is silent, as on a holiday, has what is left of its week: its turns do not go
+ * to the others as long as there is some.
  *
  * @param stories - the stories of the day, the newest first.
  * @param topics - what the sites are about, in the order the person wrote them.
+ * @param now - the moment the sites were asked at.
  * @returns the stories to read, in order.
  */
-export function choiceOf(stories: readonly Story[], topics: readonly string[]): StoryChoice[] {
+export function choiceOf(stories: readonly Story[], topics: readonly string[], now: Date): StoryChoice[] {
   const { MOST } = CONSTANTS.NEWS;
   const chosen: Story[] = [];
   const given = ({ site }: Story): number => chosen.filter(story => story.site === site).length;
@@ -72,7 +79,7 @@ export function choiceOf(stories: readonly Story[], topics: readonly string[]): 
   for (const topic of Array.from({ length: MOST }, () => topics).flat()) {
     const [next] = stories
       .filter(story => story.topic === topic && !chosen.includes(story))
-      .sort((one, two) => given(one) - given(two));
+      .sort((one, two) => Number(isFresh(two, now)) - Number(isFresh(one, now)) || given(one) - given(two));
     if (next !== undefined && chosen.length < MOST) chosen.push(next);
   }
   return chosen.map(({ id }) => ({ id, summary: null, why: null }));
@@ -114,6 +121,15 @@ export function choiceProblems(chosen: readonly StoryChoice[], stories: readonly
 function plainOf(text: string): string {
   const small = text.normalize('NFD').replaceAll(/\p{M}/gu, '').toLocaleLowerCase(CONSTANTS.LOCALE);
   return (small.match(/[\p{L}\p{N}]+/gu) ?? []).map(word => ` ${word}`).join('');
+}
+
+/**
+ * @param story - a story.
+ * @param now - the moment the sites were asked at.
+ * @returns whether it came out since the day before.
+ */
+function isFresh({ publishedAt }: Story, now: Date): boolean {
+  return publishedAt >= new Date(now.getTime() - CONSTANTS.NEWS.FRESH_MS).toISOString();
 }
 
 /**

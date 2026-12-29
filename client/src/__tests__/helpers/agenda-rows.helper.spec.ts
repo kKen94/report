@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayTitleOf, eventRowsOf, weekOf } from '../../app/helpers/agenda-rows.helper';
+import { eventRowsOf, weekOf } from '../../app/helpers/agenda-rows.helper';
 import { CHECK_UP, CONFERENCE, DENTIST, NIGHT_TRAIN } from '../mocks/appointment.mock';
 import { MONDAY } from '../mocks/day.mock';
 import { appointment, atHourOf, sampleReport } from '../support/sample-report';
@@ -26,22 +26,12 @@ describe('Given the week, a day at a time', () => {
       'sab 2',
       'dom 3',
     ]);
-    expect(week.map(({ dots }) => dots.length)).toEqual([1, 4, 0, 0, 0, 0, 0]);
+    expect(week.map(({ dots }) => dots?.length)).toEqual([1, 4, 0, 0, 0, 0, 0]);
     expect(week.slice(0, 3).map(({ label }) => label)).toEqual([
       'lunedì 28 dicembre, un impegno',
       'martedì 29 dicembre, 6 impegni',
       'mercoledì 30 dicembre, nessun impegno',
     ]);
-  });
-
-  it.each([
-    [MONDAY, 'Oggi'],
-    ['2026-12-29', 'Domani'],
-    ['2026-12-31', 'Giovedì 31 dicembre'],
-  ])('Then %s is called %s', (day, title) => {
-    expect.assertions(1);
-
-    expect(dayTitleOf(day, MONDAY)).toBe(title);
   });
 });
 

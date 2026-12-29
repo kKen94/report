@@ -90,8 +90,10 @@ describe('Given the newspaper of the news', () => {
     ['two stories, one read', [true, false], 2, 1, '9'],
     ['as many as the big lines are', [true, true, true, true, true], 5, 5, '9'],
     ['one more', [true, true, true, true, true, false], 6, 5, '6'],
-    ['the most there can be', Array.from({ length: 12 }, () => false), 12, 0, '6'],
-    ['more than those', Array.from({ length: 13 }, () => true), 12, 12, '6'],
+    ['as many as the lines of two columns', Array.from({ length: 12 }, () => false), 12, 0, '6'],
+    ['one more than those', Array.from({ length: 13 }, () => true), 13, 13, '4.5'],
+    ['the most there can be', Array.from({ length: 20 }, () => false), 20, 0, '4.5'],
+    ['more than those', Array.from({ length: 21 }, () => true), 20, 20, '4.5'],
   ])('Then with %s it has a line for each one, dark once it is read', (_case, read, lines, dark, thickness) => {
     expect.assertions(2);
 
@@ -102,11 +104,11 @@ describe('Given the newspaper of the news', () => {
   });
 
   it('Then no line of a page lies on another, nor on the picture, nor out of the sheet', () => {
-    expect.assertions(2);
+    expect.assertions(3);
 
-    for (const { picture, thickness, lines } of CONSTANTS.PAPERS) {
+    for (const { top, picture, thickness, lines } of CONSTANTS.PAPERS) {
       const boxes = [
-        { x: 14, y: 72, width: 48, height: picture },
+        { x: 14, y: top, width: 48, height: picture },
         ...lines.map(line => ({ ...line, height: thickness })),
       ];
       const wrong = boxes.filter(

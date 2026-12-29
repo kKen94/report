@@ -1,5 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { DialComponent, HeroComponent, IconComponent, LoadProblemComponent, TickListComponent } from '@components';
+import {
+  DayStripComponent,
+  DialComponent,
+  HeroComponent,
+  IconComponent,
+  LoadProblemComponent,
+  TickListComponent,
+} from '@components';
 import { CONSTANTS } from '@constants';
 import { agendaPageOf } from '@helpers';
 import type { TickRow } from '@models';
@@ -11,7 +18,7 @@ import { ClockService, ReportService, TintService } from '@services';
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DialComponent, HeroComponent, IconComponent, LoadProblemComponent, TickListComponent],
+  imports: [DayStripComponent, DialComponent, HeroComponent, IconComponent, LoadProblemComponent, TickListComponent],
   selector: 'report-agenda',
   templateUrl: './agenda.component.html',
 })

@@ -2,7 +2,8 @@
 
 - **Status:** accepted, 2026-12-28; the choice of an AI is on hold until there is one at home,
   [0020](0020-what-an-ai-does-waits-for-one-at-home.md); they are more than five now,
-  [0022](0022-more-news-and-words-to-leave-out.md)
+  [0022](0022-more-news-and-words-to-leave-out.md); a topic that is silent keeps its places, and the days are kept for
+  two weeks, [0023](0023-the-days-gone-by-and-the-stories-to-keep.md)
 - **Criteria:** N1, R1, W1, W3
 
 ## Context

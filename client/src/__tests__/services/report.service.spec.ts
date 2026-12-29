@@ -403,6 +403,59 @@ describe('Given the report service', () => {
     });
   });
 
+  describe('When a story is saved', () => {
+    beforeEach(async () => {
+      service.refresh();
+      await answer({ ...DEADLINES_ANSWER, savedStories: ['libro'] });
+    });
+
+    it('Then it shows at once, and the api is told', async () => {
+      expect.assertions(4);
+
+      service.setSaved('film', true);
+
+      expect(service.report()?.savedStories).toEqual(['libro', 'film']);
+      await expect(answer({ savedStories: ['film', 'libro'] })).resolves.toEqual([
+        'PATCH',
+        '/api/stories/film',
+        { saved: true },
+      ]);
+      expect(service.report()?.savedStories).toEqual(['film', 'libro']);
+      expect(ticks()).toEqual([false, false]);
+    });
+
+    it('Then without a network it stays, and leaves when the app is opened again', async () => {
+      expect.assertions(4);
+      service.setSaved('libro', false);
+      await refuse(0);
+
+      openApp();
+
+      expect(service.report()?.savedStories).toEqual([]);
+
+      service.refresh();
+
+      await expect(answer({ savedStories: [] })).resolves.toEqual(['PATCH', '/api/stories/libro', { saved: false }]);
+      await expect(answer({ ...DEADLINES_ANSWER, savedStories: [] })).resolves.toEqual(['GET', '/api/report', null]);
+      expect(service.report()?.savedStories).toEqual([]);
+    });
+
+    it('Then one that nobody has any more is dropped, so what comes after can leave', async () => {
+      expect.assertions(2);
+      service.setSaved('vecchia', true);
+      service.setSaved('film', true);
+
+      await refuse(404, { code: 404, name: 'NotFoundError', message: 'There is no story with the id vecchia' });
+
+      await expect(answer({ savedStories: ['film', 'libro'] })).resolves.toEqual([
+        'PATCH',
+        '/api/stories/film',
+        { saved: true },
+      ]);
+      expect(service.report()?.savedStories).toEqual(['film', 'libro']);
+    });
+  });
+
   describe('When the person goes somewhere', () => {
     it('Then the places are looked for once the name is written, not at every letter', async () => {
       expect.assertions(3);

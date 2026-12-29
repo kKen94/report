@@ -7,6 +7,7 @@ import {
   choiceProblems,
   dayAt,
   gatheredOf,
+  isDay,
   logger,
   newsDayAt,
   refuseProblems,
@@ -40,11 +41,37 @@ export class NewsService {
   async read(timeZone: string, now = new Date()): Promise<News | null> {
     if (deps().environment.news.sites.length === 0) return null;
     const last = await newsRepository.last();
-    if (last === null) return { gatheredAt: null, stories: [] };
+    if (last === null) return { day: null, gatheredAt: null, stories: [], earlier: [] };
     const stories = this.toRead(last);
+    const earlier = await newsRepository.before(last.day);
     // The stories of the day before stay until a site answers. That there were none says nothing of the day after.
-    const isOver = stories.length === 0 && last.day < newsDayAt(now, timeZone);
-    return { gatheredAt: isOver ? null : last.gatheredAt, stories };
+    if (stories.length === 0 && last.day < newsDayAt(now, timeZone)) {
+      return { day: null, gatheredAt: null, stories, earlier };
+    }
+    return { day: last.day, gatheredAt: last.gatheredAt, stories, earlier };
+  }
+
+  /**
+   * @param day - a day, as `YYYY-MM-DD`.
+   * @returns the stories there were to read, in order.
+   * @throws NotFoundError when there were none, or they have been forgotten.
+   */
+  async on(day: string): Promise<ChosenStory[]> {
+    const news = isDay(day) ? await newsRepository.on(day) : null;
+    if (news === null || news.chosen.length === 0) throw new NotFoundError(`There are no news of ${day}`);
+    return this.toRead(news);
+  }
+
+  /**
+   * @param id - a story.
+   * @returns the story, as the person has it to read; `null` when it is in none of the days that are kept.
+   */
+  async find(id: string): Promise<ChosenStory | null> {
+    const news = await newsRepository.withStory(id);
+    // One that is not to read any more, because somebody has just chosen others, can still be on the person's screen.
+    const choice = news?.chosen.find(each => each.id === id) ?? { id, summary: null, why: null };
+    const [story] = this.toRead({ stories: news?.stories ?? [], chosen: [choice] });
+    return story ?? null;
   }
 
   /**
@@ -109,8 +136,8 @@ export class NewsService {
     const answers = await Promise.all(news.sites.map(async site => this.storiesOf(site)));
     const heard = answers.filter(answer => answer !== null).map(answer => wantedOf(answer, news.unwanted));
     if (heard.length === 0) return false;
-    const stories = gatheredOf(heard, await newsRepository.besides(day), now);
-    const chosen = choiceOf(stories, [...new Set(news.sites.map(({ topic }) => topic))]);
+    const stories = gatheredOf(heard, await newsRepository.chosenBesides(day), now);
+    const chosen = choiceOf(stories, [...new Set(news.sites.map(({ topic }) => topic))], now);
     await newsRepository.save({ day, gatheredAt: now, sites, stories, chosen });
     await newsRepository.forgetBefore(addDays(day, -CONSTANTS.NEWS.DAYS_KEPT));
     return true;
@@ -138,7 +165,7 @@ export class NewsService {
     return chosen.flatMap(({ id, summary, why }) =>
       stories
         .filter(story => story.id === id)
-        .map(({ topic, site, title, link, text }) => ({ id, topic, site, title, link, summary: summary ?? text, why })),
+        .map(({ text, ...story }) => ({ ...story, summary: summary ?? text, why })),
     );
   }
 }

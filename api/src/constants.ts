@@ -521,12 +521,19 @@ export const CONSTANTS = {
      * It is 30 hours, one more when the clocks go back, and one for what comes late.
      */
     FRESH_MS: 32 * HOUR_MS,
+    /** How old one can be, when its topic has too little of the last day: a week. */
+    RECENT_MS: 7 * 24 * HOUR_MS,
     /** How many stories of each site are kept, at most: some write one every ten minutes. */
     PER_SITE: 15,
-    /** How many days are kept before the last one: their stories are not given again. */
-    DAYS_KEPT: 7,
+    /**
+     * How many days are kept before the last one: their stories can still be read, and are not given again. It has to be
+     * more than a week, which is how old a story can be.
+     */
+    DAYS_KEPT: 14,
     /** How many stories there are to read, at most: they are meant to be finished. */
-    MOST: 12,
+    MOST: 20,
+    /** For how long one that is saved no more is remembered: whoever took it off by mistake can put it back. */
+    REMEMBERED_MS: 24 * HOUR_MS,
     /** What the assistant may write of each. */
     SUMMARY_LENGTH: 600,
     WHY_LENGTH: 150,
@@ -671,6 +678,8 @@ export const CONSTANTS = {
     { name: 'Place', description: 'Where the person is: the places to choose from, and the choice.' },
     { name: 'Deadline', description: 'What there is to do by a day: the assistant writes it, the app ticks it off.' },
     { name: 'Parcel', description: 'What is on its way: the assistant writes it, the app says when it has arrived.' },
+    { name: 'News', description: 'The stories there were to read on the days gone by.' },
+    { name: 'Story', description: 'The stories the person saves among the news, to read them later or again.' },
     { name: 'Notice', description: 'The morning notice: which browsers want it, and when.' },
   ],
 } as const;

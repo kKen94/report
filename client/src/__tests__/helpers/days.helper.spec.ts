@@ -4,6 +4,7 @@ import {
   dateIn,
   dayIn,
   dayLabelOf,
+  dayTitleOf,
   daysBetween,
   inDays,
   shortDayOf,
@@ -92,6 +93,18 @@ describe('Given the days helper', () => {
       expect.assertions(1);
 
       expect(dayIn(day, '2026-12-28')).toBe(text);
+    });
+
+    it.each([
+      ['2026-12-26', 'Sabato 26 dicembre'],
+      ['2026-12-27', 'Ieri'],
+      ['2026-12-28', 'Oggi'],
+      ['2026-12-29', 'Domani'],
+      ['2026-12-31', 'Giovedì 31 dicembre'],
+    ])('Then over what there is in it, on 28 December, %s is «%s»', (day, title) => {
+      expect.assertions(1);
+
+      expect(dayTitleOf(day, '2026-12-28')).toBe(title);
     });
 
     it.each([['28/12/2026'], ['2026-1-5'], ['2026-13-01'], ['2026-02-30'], ['']])('Then %j is refused', day => {

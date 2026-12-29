@@ -9,6 +9,8 @@ import type {
   Place,
   Report,
   ReportAnswer,
+  Story,
+  StoryAnswer,
   Trip,
   TripAnswer,
   Weather,
@@ -45,8 +47,23 @@ export function reportOf(answer: ReportAnswer): Report {
     trips: (answer.trips ?? []).map(trip => tripOf(trip)),
     house: answer.house && houseOf(answer.house),
     news: answer.news && newsOf(answer.news),
+    savedStories: [...(answer.savedStories ?? [])],
     hasAssistant: answer.assistant ?? false,
   };
+}
+
+/**
+ * Turns the api's stories into the ones the pages read.
+ *
+ * @param answer - some stories, as the api or the browser's storage gives them.
+ * @returns the stories.
+ * @throws Error when the moment one came out is not a moment.
+ */
+export function storiesOf(answer: readonly StoryAnswer[]): Story[] {
+  return answer.map(({ publishedAt, ...story }) => ({
+    ...story,
+    publishedAt: publishedAt === undefined ? undefined : instantOf(publishedAt),
+  }));
 }
 
 /**
@@ -88,8 +105,13 @@ function houseOf({ address, readAt, groups }: HouseAnswer): House {
  * @param answer - the news, as the api gives them.
  * @returns the news.
  */
-function newsOf({ gatheredAt, stories }: NewsAnswer): News {
-  return { gatheredAt: gatheredAt === undefined ? undefined : instantOf(gatheredAt), stories: [...stories] };
+function newsOf({ day, gatheredAt, stories, earlier = [] }: NewsAnswer): News {
+  return {
+    day,
+    gatheredAt: gatheredAt === undefined ? undefined : instantOf(gatheredAt),
+    stories: storiesOf(stories),
+    earlier: [...earlier],
+  };
 }
 
 /**

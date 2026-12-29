@@ -1,16 +1,17 @@
-import { NewsDto, StoryDto } from 'dto';
+import { NewsDto } from 'dto';
 import type { AssistantStory, ChosenStory, News, NewsDay } from '@models';
+import { toStoryDto } from './story.mapper.ts';
 
 /**
  * @param news - the news of the report.
  * @returns the dto the client reads: what nobody has said is left out.
  */
-export function toNewsDto({ gatheredAt, stories }: News): NewsDto {
+export function toNewsDto({ day, gatheredAt, stories, earlier }: News): NewsDto {
   return Object.assign(new NewsDto(), {
+    day: day ?? undefined,
     gatheredAt: gatheredAt?.toISOString(),
-    stories: stories.map(({ summary, why, ...story }) =>
-      Object.assign(new StoryDto(), { ...story, summary: summary ?? undefined, why: why ?? undefined }),
-    ),
+    stories: stories.map(story => toStoryDto(story)),
+    earlier,
   } satisfies NewsDto);
 }
 

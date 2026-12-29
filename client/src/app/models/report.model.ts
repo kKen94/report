@@ -26,6 +26,8 @@ export interface Report {
   house: House | undefined;
   /** The news of the day; nothing when there are no sites to read. */
   news: News | undefined;
+  /** The stories the person has saved, by their ids. */
+  savedStories: readonly string[];
   /** Whether an assistant is connected, which writes the deadlines, the parcels and the trips. */
   hasAssistant: boolean;
 }

@@ -9,5 +9,6 @@ export { NoticeService, noticeService } from './notice.service.ts';
 export { ParcelService, parcelService } from './parcel.service.ts';
 export { PlaceService, placeService } from './place.service.ts';
 export { ReportService, reportService } from './report.service.ts';
+export { SavedStoryService, savedStoryService } from './saved-story.service.ts';
 export { TripService, tripService } from './trip.service.ts';
 export { WeatherService, weatherService } from './weather.service.ts';

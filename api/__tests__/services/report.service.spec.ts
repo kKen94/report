@@ -10,10 +10,12 @@ import {
   newsService,
   parcelService,
   placeService,
+  savedStoryService,
   tripService,
   weatherService,
 } from '@services';
 import { HOUSE } from '../mocks/house.mock.ts';
+import { BOOK_TO_READ, FILM_TO_READ } from '../mocks/news.mock.ts';
 import { ISLAND, TOWN } from '../mocks/place.mock.ts';
 import { TOKEN } from '../mocks/secret.mock.ts';
 import { NEW_TRIP } from '../mocks/trip.mock.ts';
@@ -25,6 +27,7 @@ describe('Given the report service', () => {
   const { calendars } = sampleReport();
   const days = [{ day: '2027-01-04', appointments: [wholeDay('Ferie')] }];
   const deadlines = [sampleDeadline()];
+  const news = { day: '2027-01-04', gatheredAt: at(6), stories: [FILM_TO_READ], earlier: ['2027-01-03'] };
   let bound: Deps;
 
   beforeEach(() => {
@@ -37,7 +40,8 @@ describe('Given the report service', () => {
     vi.spyOn(weatherService, 'read').mockResolvedValue(sampleWeather());
     vi.spyOn(tripService, 'list').mockResolvedValue([]);
     vi.spyOn(houseService, 'read').mockReturnValue(HOUSE);
-    vi.spyOn(newsService, 'read').mockResolvedValue({ gatheredAt: null, stories: [] });
+    vi.spyOn(newsService, 'read').mockResolvedValue(news);
+    vi.spyOn(savedStoryService, 'list').mockResolvedValue([BOOK_TO_READ, FILM_TO_READ]);
   });
 
   afterEach(() => {
@@ -61,7 +65,8 @@ describe('Given the report service', () => {
       parcels: [sampleParcel()],
       trips: [],
       house: HOUSE,
-      news: { gatheredAt: null, stories: [] },
+      news,
+      savedStories: [BOOK_TO_READ.id, FILM_TO_READ.id],
       assistant: false,
     });
     expect(weatherService.read).toHaveBeenCalledExactlyOnceWith(tokyo, at(18));

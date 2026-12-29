@@ -6,4 +6,5 @@ export { NewsRepository, newsRepository } from './news.repository.ts';
 export { NoticeRepository, noticeRepository } from './notice.repository.ts';
 export { ParcelRepository, parcelRepository } from './parcel.repository.ts';
 export { PlaceRepository, placeRepository } from './place.repository.ts';
+export { SavedStoryRepository, savedStoryRepository } from './saved-story.repository.ts';
 export { TripRepository, tripRepository } from './trip.repository.ts';

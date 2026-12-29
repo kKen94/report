@@ -28,4 +28,4 @@ export { tripProblems } from './trip-rules.helper.ts';
 export { unansweredError } from './unanswered-error.helper.ts';
 export { warnOnce } from './warn-once.helper.ts';
 export { weatherOf } from './weather.helper.ts';
-export { addDays, dayAt, daysBetween, startOfDay, timeAt } from './zoned-time.helper.ts';
+export { addDays, dayAt, daysBetween, isDay, startOfDay, timeAt } from './zoned-time.helper.ts';

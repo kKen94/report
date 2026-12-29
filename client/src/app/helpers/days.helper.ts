@@ -1,5 +1,6 @@
 import { CONSTANTS } from '@constants';
 import { DAY_FORMATS } from './day-formats.helper';
+import { capitalOf } from './words.helper';
 
 /**
  * @param day - a day, as `YYYY-MM-DD`.
@@ -85,6 +86,15 @@ export function dateIn(day: string, before: 'il' | 'al' | 'dal'): string {
 export function dayIn(day: string, today: string): string {
   const days = daysBetween(today, day);
   return CONSTANTS.NEAR_DAYS[days + 1] ?? (Math.abs(days) < 7 ? weekdayOf(day) : dateIn(day, 'il'));
+}
+
+/**
+ * @param day - a day, as `YYYY-MM-DD`.
+ * @param today - the day it is.
+ * @returns its name over what there is in it: `Ieri`, `Oggi`, `Domani`, `Giovedì 31 dicembre`.
+ */
+export function dayTitleOf(day: string, today: string): string {
+  return capitalOf(CONSTANTS.NEAR_DAYS[daysBetween(today, day) + 1] ?? dayLabelOf(day));
 }
 
 /**

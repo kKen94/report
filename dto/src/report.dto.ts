@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsBoolean, IsISO8601, IsOptional, ValidateNested } from 'class-validator';
+import { IsBoolean, IsISO8601, IsOptional, IsString, ValidateNested } from 'class-validator';
 import { AgendaDayDto } from './agenda-day.dto.ts';
 import { CalendarDto } from './calendar.dto.ts';
 import { DeadlineDto } from './deadline.dto.ts';
@@ -69,6 +69,10 @@ export class ReportDto {
   @ValidateNested()
   @Type(() => NewsDto)
   news?: NewsDto;
+
+  /** The stories the person has saved, by their ids, the last one saved first: `GET /api/stories/saved` has them. */
+  @IsString({ each: true })
+  savedStories!: string[];
 
   /** Whether an assistant is connected: without one, what only an assistant writes waits for it. */
   @IsBoolean()

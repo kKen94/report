@@ -17,7 +17,7 @@ export type { LoadProblem } from './load-problem.type';
 export type { Loadable } from './loadable.model';
 export type { Loader } from './loader.model';
 export type { NavLink } from './nav-link.model';
-export type { NewsPage, NewsTile } from './news-page.model';
+export type { NewsPage, NewsShelf, NewsTile, OpenShelf, StoryRow } from './news-page.model';
 export type { News, Story } from './news.model';
 export type { NoticeOffer } from './notice-offer.model';
 export type { NoticeProblem } from './notice-problem.type';
@@ -33,13 +33,14 @@ export type {
   HouseAnswer,
   NewsAnswer,
   ReportAnswer,
+  StoryAnswer,
   TripAnswer,
   WeatherAnswer,
   WeatherDayAnswer,
 } from './report-answer.type';
 export type { Appointment, Report, Sentence, SunHours, Weather, WeatherDay } from './report.model';
 export type { Restart } from './restart.model';
-export type { DayRow, EventRow, HourRow, InfoRow, RowSection, SoonRow, TickRow, WeekDay } from './rows.model';
+export type { DayRow, EventRow, HourRow, InfoRow, RowSection, SoonRow, StripDay, TickRow } from './rows.model';
 export type { Sky, Tint } from './sky.model';
 export type { Stay } from './stay.type';
 export type { ThemeMode } from './theme-mode.type';

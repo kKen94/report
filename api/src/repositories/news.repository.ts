@@ -1,4 +1,4 @@
-import { and, count, desc, eq, lt, ne } from 'drizzle-orm';
+import { type SQL, and, count, desc, eq, lt, ne, sql } from 'drizzle-orm';
 import { news } from '@db';
 import { deps } from '@deps';
 import type { NewsDay, StoryChoice } from '@models';
@@ -15,6 +15,45 @@ export class NewsRepository {
 
   /**
    * @param day - a day, as `YYYY-MM-DD`.
+   * @returns its news; `null` when there are none.
+   */
+  async on(day: string): Promise<NewsDay | null> {
+    const [found] = await deps().database.select().from(news).where(eq(news.day, day));
+    return found ?? null;
+  }
+
+  /**
+   * @param day - a day, as `YYYY-MM-DD`.
+   * @returns the days before it that have stories to read, the last one first.
+   */
+  async before(day: string): Promise<string[]> {
+    const days = await deps()
+      .database.select({ day: news.day })
+      .from(news)
+      .where(and(lt(news.day, day), ne(news.chosen, [])))
+      .orderBy(desc(news.day));
+    return days.map(each => each.day);
+  }
+
+  /**
+   * @param id - a story.
+   * @returns the news of the day it was to be read on, or of the last one that had it; `null` when no day has it.
+   */
+  async withStory(id: string): Promise<NewsDay | null> {
+    /** Whether a list of the day has it. */
+    const isIn = (list: typeof news.stories | typeof news.chosen): SQL =>
+      sql`${list} @> ${JSON.stringify([{ id }])}::jsonb`;
+    const [found] = await deps()
+      .database.select()
+      .from(news)
+      .where(isIn(news.stories))
+      .orderBy(desc(isIn(news.chosen)), desc(news.day))
+      .limit(1);
+    return found ?? null;
+  }
+
+  /**
+   * @param day - a day, as `YYYY-MM-DD`.
    * @param sites - a digest of the list of the sites.
    * @returns whether the news of that day are there, and come from those sites.
    */
@@ -26,11 +65,11 @@ export class NewsRepository {
 
   /**
    * @param day - a day.
-   * @returns the ids of the stories there were on the other ones.
+   * @returns the ids of the stories there were to read on the other ones.
    */
-  async besides(day: string): Promise<string[]> {
-    const others = await deps().database.select({ stories: news.stories }).from(news).where(ne(news.day, day));
-    return others.flatMap(({ stories }) => stories.map(({ id }) => id));
+  async chosenBesides(day: string): Promise<string[]> {
+    const others = await deps().database.select({ chosen: news.chosen }).from(news).where(ne(news.day, day));
+    return others.flatMap(({ chosen }) => chosen.map(({ id }) => id));
   }
 
   /**

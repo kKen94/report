@@ -1,18 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChooseNewsTool } from '@mcp';
 import { newsService } from '@services';
-import { BOOK, FILM } from '../mocks/news.mock.ts';
+import { BOOK, BOOK_TO_READ, FILM, FILM_TO_READ } from '../mocks/news.mock.ts';
 
 // The service is replaced here, at the tool's edge.
 describe('Given the choose_news tool', () => {
   const tool = new ChooseNewsTool();
 
   beforeEach(() => {
-    const { text, publishedAt: _film, ...film } = FILM;
-    const { text: _text, publishedAt: _book, ...book } = BOOK;
     vi.spyOn(newsService, 'choose').mockResolvedValue([
-      { ...film, summary: text, why: 'ti piace il cinema' },
-      { ...book, summary: null, why: null },
+      { ...FILM_TO_READ, why: 'ti piace il cinema' },
+      { ...BOOK_TO_READ, summary: null, why: null },
     ]);
   });
 

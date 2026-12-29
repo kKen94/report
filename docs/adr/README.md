@@ -34,6 +34,7 @@ consequences. It avoids reopening, or silently undoing, a choice whose reason ha
 | [0020](0020-what-an-ai-does-waits-for-one-at-home.md)         | What an AI does waits for one at home                          | accepted, 2026-12-28 |
 | [0021](0021-the-place-follows-the-phone.md)                   | The place follows the phone, for who wants it                  | accepted, 2026-12-28 |
 | [0022](0022-more-news-and-words-to-leave-out.md)              | Twelve news at most, and words to leave out                    | accepted, 2026-12-28 |
+| [0023](0023-the-days-gone-by-and-the-stories-to-keep.md)      | Twenty news at most, the days gone by, and the stories to keep | accepted, 2026-12-29 |
 
 The map of the modules, their dependencies and the folders are in [architecture](../architecture.md).
 

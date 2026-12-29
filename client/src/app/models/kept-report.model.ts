@@ -8,4 +8,6 @@ export interface KeptReport {
   unsent: Readonly<Record<number, boolean>>;
   /** The same for the parcels: whether each has arrived. */
   arrived: Readonly<Record<number, boolean>>;
+  /** The same for the stories of the news: whether each is saved. */
+  saved: Readonly<Record<string, boolean>>;
 }

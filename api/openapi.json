@@ -33,6 +33,14 @@
       "description": "What is on its way: the assistant writes it, the app says when it has arrived."
     },
     {
+      "name": "News",
+      "description": "The stories there were to read on the days gone by."
+    },
+    {
+      "name": "Story",
+      "description": "The stories the person saves among the news, to read them later or again."
+    },
+    {
       "name": "Notice",
       "description": "The morning notice: which browsers want it, and when."
     }
@@ -152,6 +160,59 @@
           "Health"
         ],
         "description": "For the container’s health check and the smoke test after a release. While the api and its database are up, it answers 200 with `status` `ok`, the running build’s `version` (the image tag in production, `dev` on a developer’s machine) and `database` `ok`. When the database does not answer, it answers 503 with the error body."
+      }
+    },
+    "/api/news/{day}": {
+      "get": {
+        "operationId": "NewsController.read",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "day",
+            "required": true,
+            "schema": {
+              "pattern": "[^\\/#\\?]+?",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryListDto"
+                }
+              }
+            },
+            "description": "The stories, in the order to read them."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            },
+            "description": "There are no stories of that day, or it is not one."
+          },
+          "500": {
+            "description": "Something failed on the api’s side. The message is a generic one: the real error is only in the log.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Gives the stories there were to read on a day",
+        "tags": [
+          "News"
+        ],
+        "description": "The days there are to ask for are in the report, under `news.earlier`: the news of a day are kept for two weeks."
       }
     },
     "/api/notices/key": {
@@ -589,6 +650,112 @@
         ],
         "description": "Everything the app shows: where the person is, the weather there, the appointments of the next 60 days, the deadlines, the parcels, the trips, the services at home and the news. The days and the hours are the ones of the `place`; every moment is in ISO 8601. The api answers with what it has kept, at once: how old it is says `readAt`, of the `weather` and of each of the `calendars`. What nobody knows is left out, and is never a zero."
       }
+    },
+    "/api/stories/saved": {
+      "get": {
+        "operationId": "StoryController.saved",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryListDto"
+                }
+              }
+            },
+            "description": "The stories, the last one saved first."
+          },
+          "500": {
+            "description": "Something failed on the api’s side. The message is a generic one: the real error is only in the log.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Gives the stories the person has saved",
+        "tags": [
+          "Story"
+        ],
+        "description": "They are kept whole, so they are there when the news of their day are not any more."
+      }
+    },
+    "/api/stories/{id}": {
+      "patch": {
+        "operationId": "StoryController.setSaved",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "pattern": "[^\\/#\\?]+?",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StorySavedDto"
+              }
+            }
+          },
+          "description": "StorySavedDto",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedStoriesDto"
+                }
+              }
+            },
+            "description": "The ids of the ones that are saved, the last one saved first."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            },
+            "description": "`saved` is missing."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            },
+            "description": "No story of the last two weeks has this id."
+          },
+          "500": {
+            "description": "Something failed on the api’s side. The message is a generic one: the real error is only in the log.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Says whether a story is saved",
+        "tags": [
+          "Story"
+        ],
+        "description": "It says how the story is, not that it changes, so it can be sent again, or late, with the same result. One that is taken off is remembered for a day, so it can be put back."
+      }
     }
   },
   "components": {
@@ -932,6 +1099,18 @@
             "format": "url",
             "type": "string"
           },
+          "publishedAt": {
+            "oneOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "format": "date-time",
+                "type": "string"
+              }
+            ]
+          },
           "summary": {
             "type": "string"
           },
@@ -945,11 +1124,16 @@
           "topic",
           "site",
           "title",
-          "link"
+          "link",
+          "publishedAt"
         ]
       },
       "NewsDto": {
         "properties": {
+          "day": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
           "gatheredAt": {
             "oneOf": [
               {
@@ -967,11 +1151,19 @@
               "$ref": "#/components/schemas/StoryDto"
             },
             "type": "array"
+          },
+          "earlier": {
+            "items": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object",
         "required": [
-          "stories"
+          "stories",
+          "earlier"
         ]
       },
       "NoticeAddressDto": {
@@ -1525,6 +1717,12 @@
           "news": {
             "$ref": "#/components/schemas/NewsDto"
           },
+          "savedStories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "assistant": {
             "type": "boolean"
           }
@@ -1538,7 +1736,47 @@
           "deadlines",
           "parcels",
           "trips",
+          "savedStories",
           "assistant"
+        ]
+      },
+      "SavedStoriesDto": {
+        "properties": {
+          "savedStories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "savedStories"
+        ]
+      },
+      "StoryListDto": {
+        "properties": {
+          "stories": {
+            "items": {
+              "$ref": "#/components/schemas/StoryDto"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stories"
+        ]
+      },
+      "StorySavedDto": {
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "saved"
         ]
       }
     }

@@ -75,6 +75,9 @@ the report and the time, which come as parameters: so a spec tries any hour of a
 - **Which stories have been read** is known to this browser alone
   ([reading.service.ts](src/app/services/reading.service.ts)): a story is read once it is open, and the page says how
   many are left.
+- **The stories of another day, and the saved ones,** are not in the report
+  ([story.service.ts](src/app/services/story.service.ts)): they are asked for when somebody opens them. Which ones are
+  saved is in it, and saving one is a tick like the others.
 - **When something does not load,** [load-problem](src/app/components/utils/load-problem/load-problem.component.ts) says
   why and gives the way out: try again, or log in again when the login has expired, for which it answers 401. When an
   older report is on the page it stays, with one line over it.

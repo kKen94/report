@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { reportOf } from '@helpers';
 import type { ReportAnswer } from '@models';
-import { zoneOf } from '../../app/helpers/report.helper';
+import { storiesOf, zoneOf } from '../../app/helpers/report.helper';
 import { twilightOn } from '../../app/helpers/sun.helper';
 import { DENTIST } from '../mocks/appointment.mock';
 import { MONDAY } from '../mocks/day.mock';
 import { HOUSE } from '../mocks/house.mock';
-import { NEWS } from '../mocks/news.mock';
+import { BRIDGE, NEWS } from '../mocks/news.mock';
 import { BOOTS } from '../mocks/parcel.mock';
 import { TOWN } from '../mocks/place.mock';
 import { TRIP } from '../mocks/trip.mock';
@@ -128,11 +128,38 @@ describe('Given a report as the api writes it', () => {
   });
 
   it('Then the news say when they were gathered as a number too, and nothing until they are', () => {
-    expect.assertions(3);
+    expect.assertions(4);
 
-    expect(reportOf(sampleAnswer({ news: NEWS })).news).toEqual({ ...NEWS, gatheredAt: atHourOf(6 + 1 / 60) });
-    expect(reportOf(sampleAnswer({ news: { stories: [] } })).news).toEqual({ gatheredAt: undefined, stories: [] });
+    const { news } = reportOf(sampleAnswer({ news: NEWS }));
+
+    expect(news).toMatchObject({ day: MONDAY, gatheredAt: atHourOf(6 + 1 / 60), earlier: NEWS.earlier });
+    expect(news?.stories.map(({ id, publishedAt }) => [id, publishedAt])).toEqual([
+      ['film', atHourOf(-6)],
+      ['libro', atHourOf(-14.5)],
+      ['mostra', atHourOf(-24 * 4 + 10)],
+    ]);
+    expect(reportOf(sampleAnswer({ news: { stories: [] } })).news).toEqual({
+      day: undefined,
+      gatheredAt: undefined,
+      stories: [],
+      earlier: [],
+    });
     expect(reportOf(sampleAnswer()).news).toBeUndefined();
+  });
+
+  it('Then a story kept from a release that did not say when it came out does not say it', () => {
+    expect.assertions(2);
+    const { publishedAt: _publishedAt, ...older } = BRIDGE;
+
+    expect(storiesOf([older])).toEqual([{ ...older, publishedAt: undefined }]);
+    expect(() => storiesOf([{ ...BRIDGE, publishedAt: 'ieri' }])).toThrow('Not a moment in ISO 8601');
+  });
+
+  it('Then its saved stories are the ones the api gave, and one kept from a release without them has none', () => {
+    expect.assertions(2);
+
+    expect(reportOf(sampleAnswer({ savedStories: ['film'] })).savedStories).toEqual(['film']);
+    expect(reportOf(sampleAnswer()).savedStories).toEqual([]);
   });
 
   it('Then its parcels are the ones the api gave, and one kept from a release without them has none', () => {

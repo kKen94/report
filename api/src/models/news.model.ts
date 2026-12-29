@@ -55,13 +55,17 @@ export interface NewsDay {
 
 /** The news in the report. */
 export interface News {
+  /** The day they are of, as `YYYY-MM-DD`; like the moment, `null` until a site answers. */
+  day: string | null;
   /** `null` until a site answers: the first time, and on the morning after a day without stories. */
   gatheredAt: Date | null;
   stories: ChosenStory[];
+  /** The days before it, the last one first: their stories can still be read. */
+  earlier: string[];
 }
 
 /** A story to read, whole. */
-export interface ChosenStory extends Omit<Story, 'text' | 'publishedAt'> {
+export interface ChosenStory extends Omit<Story, 'text'> {
   summary: string | null;
   why: string | null;
 }

@@ -19,8 +19,9 @@ What you see in the pictures is made up.
    that place, on a trip too.
 2. **Give it your calendars.** It reads them, and never writes in them. With a free key of
    [TomTom](https://developer.tomtom.com/) it also says when to leave for an appointment, by car and with the traffic.
-3. **Write down the sites you read,** and the words of what you do not care about. Every morning there are twelve
-   stories at most, of different topics.
+3. **Write down the sites you read,** and the words of what you do not care about. Every morning there are twenty
+   stories at most, of different topics. The ones you want to keep are a tap away, and so are the ones of the last two
+   weeks.
 4. **Read the sentence in the morning.** It comes as a notice, at the time you choose.
 5. **Give it an assistant, if you have one:** any program with an AI that speaks [MCP](https://modelcontextprotocol.io),
    one that runs at home too. Tell it what is due, such as “renew the identity card by 8 January”, and it becomes a
@@ -39,7 +40,7 @@ What you see in the pictures is made up.
   there, it rains in the app.
 - **It works without an AI.** What only an AI can do is optional, and until there is one each of its pages says
   [what it waits for](docs/adr/0020-what-an-ai-does-waits-for-one-at-home.md).
-- **The news end.** Twelve a day at most, from the sites you chose, with the minutes they take: «Quattro notizie, un
+- **The news end.** Twenty a day at most, from the sites you chose, with the minutes they take: «Quattro notizie, un
   minuto». When you have read them, that is it until tomorrow.
 - **It opens without a network,** with the last report, and says how old the weather is.
 - **It keeps itself up to date.** A new release reaches the server
@@ -49,7 +50,7 @@ What you see in the pictures is made up.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/pages-dark.png" />
-    <img src="docs/images/pages-light.png" alt="Four phones, each of a colour of its own. Notizie says “Four stories, one minute”, over their titles. Casa says “All is well, a parcel today”, over a house with its three windows lit and a box at the door. Viaggi says “Fjords in 39 days, when you arrive the sun is up for eight hours”, over the light of here and of there. Oggi, at night, says “Strong wind until 10 pm, gusts at 80 an hour”, under the moon and the stars" width="100%" />
+    <img src="docs/images/pages-light.png" alt="Four phones, each of a colour of its own. Notizie says “Four stories, one minute”, over the days one can go back to and the first titles, each with a bookmark. Casa says “All is well, a parcel today”, over a house with its three windows lit and a box at the door. Viaggi says “Fjords in 39 days, when you arrive the sun is up for eight hours”, over the light of here and of there. Oggi, at night, says “Strong wind until 10 pm, gusts at 80 an hour”, under the moon and the stars" width="100%" />
   </picture>
 </p>
 
@@ -62,6 +63,7 @@ What you see in the pictures is made up.
 | Agenda: the appointments of the week                                                                            | works                                                                                        |
 | When to leave for an appointment that has an address, from [TomTom](https://developer.tomtom.com/)              | tried on made-up answers, not with a true key yet                                            |
 | Notizie: a few stories a day, from the feeds of the sites you read, one topic after the other                   | works                                                                                        |
+| The stories of the days before, and the ones to keep                                                            | tried on a simulated iPhone, not on a real one yet                                           |
 | Casa: what is not working at home, from a status page of [Uptime Kuma](https://github.com/louislam/uptime-kuma) | works; tried on three public status pages                                                    |
 | Notices: the morning one and, for who wants it, one ten minutes before leaving for an appointment               | work; seen in Firefox on a computer, not on an iPhone yet                                    |
 | The app on the Home Screen                                                                                      | tried on a simulated iPhone, not on a real one yet                                           |

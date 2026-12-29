@@ -9,6 +9,7 @@ import { houseService } from './house.service.ts';
 import { newsService } from './news.service.ts';
 import { parcelService } from './parcel.service.ts';
 import { placeService } from './place.service.ts';
+import { savedStoryService } from './saved-story.service.ts';
 import { tripService } from './trip.service.ts';
 import { weatherService } from './weather.service.ts';
 
@@ -25,7 +26,7 @@ export class ReportService {
     const { current: place, recent: recentPlaces } = await placeService.list();
     const timeZone = place?.timeZone ?? CONSTANTS.FIRST_TIME_ZONE;
     const today = dayAt(now, timeZone);
-    const [weather, calendars, agenda, deadlines, parcels, trips, news] = await Promise.all([
+    const [weather, calendars, agenda, deadlines, parcels, trips, news, saved] = await Promise.all([
       place === null ? null : weatherService.read(place, now),
       calendarService.list(),
       calendarService.agenda({ from: today, to: addDays(today, CONSTANTS.AGENDA_DAYS), timeZone }),
@@ -33,6 +34,7 @@ export class ReportService {
       parcelService.list(now),
       this.trips(now),
       newsService.read(timeZone, now),
+      savedStoryService.list(),
     ]);
     return {
       writtenAt: now,
@@ -46,6 +48,7 @@ export class ReportService {
       trips,
       house: houseService.read(),
       news,
+      savedStories: saved.map(({ id }) => id),
       assistant: deps().environment.mcpToken !== undefined,
     };
   }

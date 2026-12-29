@@ -9,14 +9,17 @@ import { reportOf } from './report.helper';
  */
 export function keptReportOf(saved: string | null): KeptReport {
   try {
-    const { answer, unsent, arrived } = JSON.parse(saved ?? '') as {
-      answer?: ReportAnswer;
-      unsent?: Record<string, unknown>;
-      arrived?: Record<string, unknown>;
+    const kept = JSON.parse(saved ?? '') as { answer?: ReportAnswer } & Partial<
+      Record<'unsent' | 'arrived' | 'saved', Record<string, unknown>>
+    >;
+    return {
+      ...(isReadable(kept.answer) && { answer: kept.answer }),
+      unsent: numberedOf(ticksOf(kept.unsent)),
+      arrived: numberedOf(ticksOf(kept.arrived)),
+      saved: ticksOf(kept.saved),
     };
-    return { ...(isReadable(answer) && { answer }), unsent: ticksOf(unsent), arrived: ticksOf(arrived) };
   } catch {
-    return { unsent: {}, arrived: {} };
+    return { unsent: {}, arrived: {}, saved: {} };
   }
 }
 
@@ -43,27 +46,49 @@ export function arrivedOf(parcels: readonly Parcel[], arrived: KeptReport['arriv
 }
 
 /**
+ * Puts the ticks the api does not know yet on the saved stories.
+ *
+ * @param stories - the ids of the saved ones, as the api last gave them.
+ * @param saved - the ticks still to send.
+ * @returns the ids of the ones that are saved, as the person left them.
+ */
+export function savedOf(stories: readonly string[], saved: KeptReport['saved']): string[] {
+  const isLeft = (id: string): boolean => saved[id] ?? true;
+  return [...new Set([...stories, ...Object.keys(saved)])].filter(isLeft);
+}
+
+/**
  * Forgets a tick the api has been told.
  *
- * @param unsent - the ticks still to send, of the deadlines or of the parcels.
+ * @param unsent - the ticks still to send, of one kind.
  * @param id - which one.
  * @param told - what the api was told of it.
  * @returns the ones left; the same one too, when the person has changed it meanwhile.
  */
-export function unsentAfter(unsent: KeptReport['unsent'], id: number, told: boolean): KeptReport['unsent'] {
-  return Object.fromEntries(Object.entries(unsent).filter(([each, tick]) => Number(each) !== id || tick !== told));
+export function unsentAfter(
+  unsent: Readonly<Record<string, boolean>>,
+  id: string,
+  told: boolean,
+): Record<string, boolean> {
+  return Object.fromEntries(Object.entries(unsent).filter(([each, tick]) => each !== id || tick !== told));
 }
 
 /**
  * @param saved - what the browser kept of some ticks.
  * @returns the ones that are, by the id of what they are on.
  */
-function ticksOf(saved: Record<string, unknown> | undefined): KeptReport['unsent'] {
+function ticksOf(saved: Record<string, unknown> | undefined): Record<string, boolean> {
   return Object.fromEntries(
-    Object.entries(saved ?? {}).filter(
-      (entry): entry is [string, boolean] => /^\d+$/.test(entry[0]) && typeof entry[1] === 'boolean',
-    ),
+    Object.entries(saved ?? {}).filter((entry): entry is [string, boolean] => typeof entry[1] === 'boolean'),
   );
+}
+
+/**
+ * @param ticks - some ticks, on things whose id is a number.
+ * @returns the ones that are.
+ */
+function numberedOf(ticks: Record<string, boolean>): Record<string, boolean> {
+  return Object.fromEntries(Object.entries(ticks).filter(([id]) => /^\d+$/.test(id)));
 }
 
 /**

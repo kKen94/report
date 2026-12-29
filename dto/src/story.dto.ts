@@ -1,6 +1,6 @@
-import { IsOptional, IsString, IsUrl } from 'class-validator';
+import { IsISO8601, IsOptional, IsString, IsUrl } from 'class-validator';
 
-/** A story among the ones to read today. */
+/** A story to read. */
 export class StoryDto {
   /** The same one for the same story, whatever day it is read. */
   @IsString()
@@ -20,6 +20,10 @@ export class StoryDto {
   /** Where to read it whole. */
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   link!: string;
+
+  /** When it came out: of a topic that says little, a story can be of some days before. */
+  @IsISO8601()
+  publishedAt!: string;
 
   /** What it says, in a few lines; none when neither the site nor the assistant has said. */
   @IsOptional()

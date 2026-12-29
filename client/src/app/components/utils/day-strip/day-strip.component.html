@@ -1,0 +1,36 @@
+<!-- What scrolls cuts what is out of it: the room around is for the ring of the button that has the focus. -->
+<div
+  [class]="
+    backwards()
+      ? '-mx-4 -my-1 flex scroll-px-4 flex-row-reverse gap-1 overflow-x-auto overscroll-x-contain scroll-smooth px-4 py-1 desk:-mx-1 desk:px-1'
+      : 'grid grid-cols-7 gap-1'
+  "
+  role="group"
+  [attr.aria-label]="label()"
+>
+  @for (each of days(); track each.day) {
+    <button
+      class="relative grid h-[70px] content-center rounded-[15px] bg-ground text-[13px] leading-tight aria-pressed:bg-shape aria-pressed:inset-ring-2 aria-pressed:inset-ring-ink"
+      [class]="backwards() ? 'w-11 shrink-0 first:mr-auto' : ''"
+      type="button"
+      [attr.aria-pressed]="each.day === chosen()"
+      [attr.data-automation]="each.day"
+      (focus)="reveal($event)"
+      (click)="reveal($event); choose.emit(each.day)"
+    >
+      <span class="sr-only">{{ each.label }}</span>
+      <!-- A box of its own: with `display: contents` Safari reads these too. -->
+      <span class="grid justify-items-center gap-px" aria-hidden="true">
+        <span>{{ each.short }}</span>
+        <b class="text-[19px] font-[600]">{{ each.number }}</b>
+        @if (each.dots; as dots) {
+          <span class="mt-[3px] flex h-[5px] gap-[3px]">
+            @for (dot of dots; track dot) {
+              <span class="size-[5px] rounded-full bg-ink"></span>
+            }
+          </span>
+        }
+      </span>
+    </button>
+  }
+</div>

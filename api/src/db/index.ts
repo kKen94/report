@@ -9,5 +9,6 @@ export {
   noticeSubscriptions,
   parcels,
   places,
+  savedStories,
   trips,
 } from './schema.db.ts';

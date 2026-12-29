@@ -1,7 +1,8 @@
 import { CONSTANTS, PAUSES } from '@constants';
 import type { AgendaPage, Report } from '@models';
-import { dayTitleOf, eventRowsOf, weekOf } from './agenda-rows.helper';
+import { eventRowsOf, weekOf } from './agenda-rows.helper';
 import { agendaOf } from './agenda.helper';
+import { dayTitleOf } from './days.helper';
 import { deadlineRowsOf } from './deadlines.helper';
 import { oldReportOf, stoppedCalendarsOf } from './freshness.helper';
 import { zoneOf } from './report.helper';

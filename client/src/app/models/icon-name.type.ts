@@ -36,5 +36,6 @@ export type IconName =
   | 'walk'
   | 'phone'
   | 'robot'
+  | 'bookmark'
   | 'out'
   | 'down';

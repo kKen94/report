@@ -10,7 +10,7 @@ import {
   text,
   timestamp,
 } from 'drizzle-orm/pg-core';
-import type { Forecast, Parcel, Place, Stay, Story, StoryChoice } from '@models';
+import type { ChosenStory, Forecast, Parcel, Place, Stay, Story, StoryChoice } from '@models';
 
 /**
  * The database's tables, written in TypeScript: drizzle-kit generates the SQL migrations from this file
@@ -114,7 +114,7 @@ export const parcels = snakeCase.table('parcels', {
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 
-/** The news of each day, for a week: what the sites had in the morning, and the few stories to read. */
+/** The news of each day, for two weeks: what the sites had in the morning, and the few stories to read. */
 export const news = snakeCase.table('news', {
   day: date({ mode: 'string' }).primaryKey(),
   gatheredAt: timestamp({ withTimezone: true }).notNull(),
@@ -122,6 +122,15 @@ export const news = snakeCase.table('news', {
   sites: text().notNull(),
   stories: jsonb().$type<Story[]>().notNull(),
   chosen: jsonb().$type<StoryChoice[]>().notNull(),
+});
+
+/** The stories the person has saved, each whole: the news of its day are forgotten, and it stays. */
+export const savedStories = snakeCase.table('saved_stories', {
+  id: text().primaryKey(),
+  story: jsonb().$type<ChosenStory>().notNull(),
+  savedAt: timestamp({ withTimezone: true }).notNull(),
+  /** When the person took it off, until it is forgotten; `null` while it is saved. */
+  removedAt: timestamp({ withTimezone: true }),
 });
 
 /** The browsers that want the notices. */

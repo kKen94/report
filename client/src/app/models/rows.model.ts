@@ -38,16 +38,16 @@ export interface DayRow {
   range: { from: number; size: number } | undefined;
 }
 
-/** A day of the week strip. */
-export interface WeekDay {
+/** A day of a strip of days, to choose one from. */
+export interface StripDay {
   day: string;
   /** Its name in three letters, and its number. */
   short: string;
   number: string;
   /** What a screen reader says of it. */
   label: string;
-  /** One for each appointment, up to a few. */
-  dots: readonly number[];
+  /** One for each appointment, up to a few; nothing where there are none to count. */
+  dots?: readonly number[];
 }
 
 /** An appointment, as a list shows it. */

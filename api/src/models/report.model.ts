@@ -28,6 +28,8 @@ export interface Report {
   house: House | null;
   /** `null` when there are no sites to read. */
   news: News | null;
+  /** The ids of the stories the person has saved, the last one saved first. */
+  savedStories: string[];
   /** Whether an assistant is connected, over MCP: it writes the deadlines, the parcels and the trips. */
   assistant: boolean;
 }
