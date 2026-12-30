@@ -184,6 +184,8 @@ describe('Given the page of the day', () => {
     sky.click();
     const router = TestBed.inject(Router);
     await vi.waitUntil(() => router.url !== '/oggi');
+    // The address changes a moment before the page is drawn.
+    await page.settle();
 
     expect(router.url).toBe('/meteo');
     expect(page.element().querySelectorAll('report-hour-list, report-day-list')).toHaveLength(2);
