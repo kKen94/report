@@ -8,10 +8,22 @@ export interface WeatherHour {
   from: Date;
   condition: Condition;
   temperature: number | null;
+  /** How it feels, in degrees Celsius. */
+  feels: number | null;
   /** How likely it is that something falls, in hundredths. */
   chance: number | null;
+  /** How much falls, in millimetres of water, and how high a layer the snow makes, in centimetres. */
+  rain: number | null;
+  snow: number | null;
+  /** How fast the wind blows, in km/h, and where from, in degrees from the north. */
+  wind: number | null;
+  windFrom: number | null;
   /** The strongest gust, in km/h. */
   gusts: number | null;
+  /** How damp the air is, in hundredths. */
+  humidity: number | null;
+  /** The UV index. */
+  uv: number | null;
 }
 
 /** The light of a day the sun rises and sets in, as nearly everywhere. */

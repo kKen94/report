@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Place, Trip, TripAnswer } from '@models';
-import { closingStayOf, freeUntil, tripLineOf, tripWordsOf } from '../../app/helpers/trip-words.helper';
+import { closingStayOf, freeUntil, tripDetailOf, tripWordsOf } from '../../app/helpers/trip-words.helper';
 import { MONDAY } from '../mocks/day.mock';
 import { COAST, ISLAND, NORTH, ROME, SOUTH } from '../mocks/place.mock';
 import { LATE_SUNSET } from '../mocks/sun.mock';
@@ -105,38 +105,48 @@ describe('Given the title of the trips', () => {
 });
 
 describe('Given the tile of the trips', () => {
-  it.each<[string, TripAnswer, string]>([
-    ['the hour there', TRIP, 'Giro dell’isola tra 40 giorni. Là sono le 8:00'],
-    ['no hour, when it is the same', { ...TRIP, place: NORTH }, 'Giro dell’isola tra 40 giorni'],
-    ['where one sleeps tonight', TRIP_GOING_ON, 'Giro dell’isola, giorno 2 di 4. Stanotte: Rifugio'],
-    ['only the day, with no place to sleep', { ...TRIP_GOING_ON, stays: [] }, 'Giro dell’isola, giorno 2 di 4'],
-  ])('Then it has %s', (_case, answer, line) => {
+  /**
+   * @param answer - a trip, as the api writes it.
+   * @param hour - the hour it is, on the Monday of the samples.
+   * @param today - the day it is; that Monday, when it is not said.
+   * @returns what goes with the stage it is at.
+   */
+  const detailAt = (answer: TripAnswer, hour: number, today = MONDAY): string | undefined => {
+    const detail = tripDetailOf(tripOf(answer), atHourOf(hour), today, ROME);
+    return detail && plain(detail);
+  };
+
+  it.each<[string, TripAnswer, string | undefined]>([
+    ['the hour there', TRIP, 'Là sono le 8:00'],
+    ['nothing, when it is the same as here', { ...TRIP, place: NORTH }, undefined],
+    ['where one sleeps tonight', TRIP_GOING_ON, 'Stanotte: Rifugio'],
+    ['nothing, once there with no place to sleep', { ...TRIP_GOING_ON, stays: [] }, undefined],
+  ])('Then after the stage it is at it has %s', (_case, answer, detail) => {
     expect.assertions(1);
 
-    expect(plain(tripLineOf(tripOf(answer), atHourOf(10), MONDAY, ROME))).toBe(line);
+    expect(detailAt(answer, 10)).toBe(detail);
   });
 
   it.each([
-    ['2026-12-26', 10, 'Giro dell’isola, si parte domani. Là sono le 8:00'],
-    ['2026-12-27', 10, 'Giro dell’isola, si parte oggi. Stanotte: Rifugio'],
-    ['2026-12-29', 10, 'Giro dell’isola, giorno 3 di 4. Stanotte: Locanda'],
-    ['2026-12-30', 10, 'Giro dell’isola, ultimo giorno'],
+    ['2026-12-26', 10, 'Là sono le 8:00'],
+    ['2026-12-27', 10, 'Stanotte: Rifugio'],
+    ['2026-12-29', 10, 'Stanotte: Locanda'],
+    ['2026-12-30', 10, undefined],
     // Until the small hours are over the night is the one begun the day before.
-    ['2026-12-28', 0, 'Giro dell’isola, giorno 2 di 4. Stanotte: Rifugio'],
-    ['2026-12-29', 4.9, 'Giro dell’isola, giorno 3 di 4. Stanotte: Rifugio'],
-    ['2026-12-29', 5, 'Giro dell’isola, giorno 3 di 4. Stanotte: Locanda'],
-    ['2026-12-30', 0.5, 'Giro dell’isola, ultimo giorno. Stanotte: Locanda'],
-  ])('Then on %s at %d it says «%s»', (today, hour, line) => {
+    ['2026-12-28', 0, 'Stanotte: Rifugio'],
+    ['2026-12-29', 4.9, 'Stanotte: Rifugio'],
+    ['2026-12-29', 5, 'Stanotte: Locanda'],
+    ['2026-12-30', 0.5, 'Stanotte: Locanda'],
+  ])('Then on %s at %d it says «%s»', (today, hour, detail) => {
     expect.assertions(1);
 
-    expect(plain(tripLineOf(tripOf(TRIP_GOING_ON), atHourOf(hour), today, ROME))).toBe(line);
+    expect(detailAt(TRIP_GOING_ON, hour, today)).toBe(detail);
   });
 
   it('Then on the day one leaves, with no place to sleep yet, it has the hour there', () => {
     expect.assertions(1);
-    const trip = tripOf({ ...TRIP_GOING_ON, firstDay: MONDAY, stays: [] });
 
-    expect(plain(tripLineOf(trip, atHourOf(10), MONDAY, ROME))).toBe('Giro dell’isola, si parte oggi. Là sono le 8:00');
+    expect(detailAt({ ...TRIP_GOING_ON, firstDay: MONDAY, stays: [] }, 10)).toBe('Là sono le 8:00');
   });
 
   it.each([
@@ -178,8 +188,8 @@ describe('Given the tile of the trips', () => {
     expect.assertions(1);
     const name = 'Il giro delle isole con tutta la banda dei cugini';
 
-    expect(tripLineOf(tripOf({ ...TRIP_GOING_ON, name, stays: [] }), atHourOf(10), MONDAY, ROME)).toBe(
-      'Il giro delle isole con tutta la…, giorno 2 di 4',
+    expect(tripWordsOf(tripOf({ ...TRIP_GOING_ON, name }), atHourOf(10), MONDAY).lead).toBe(
+      'Il giro delle isole con tutta la…, giorno 2 di 4.',
     );
   });
 });

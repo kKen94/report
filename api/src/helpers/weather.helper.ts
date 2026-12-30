@@ -44,8 +44,8 @@ export function weatherOf({ readAt, forecast: saved }: SavedForecast, timeZone: 
 }
 
 /**
- * Reads what happens in an hour. What falls in it, and how the wind blows, is told by the next moment of the forecast,
- * which counts what there was before it; the clouds, the fog and the temperature are the ones of the moment it begins.
+ * Reads what happens in an hour. What falls in it, its gusts and its sun are told by the next moment of the forecast,
+ * which counts what there was before it; all the rest is as it is when the hour begins.
  *
  * @param hour - the moment the hour begins at.
  * @param next - the moment it ends at; none for the last one, of which nobody knows whether it rains.
@@ -54,13 +54,20 @@ export function weatherOf({ readAt, forecast: saved }: SavedForecast, timeZone: 
 function weatherHourOf(hour: ForecastHour, next: ForecastHour | undefined): WeatherHour {
   const falls = next !== undefined && isFalling(next.code);
   const code = falls ? next.code : isFalling(hour.code) ? null : hour.code;
-  const chance = rounded(next?.chance ?? null);
+  const chance = rounded(next?.chance);
   return {
     from: new Date(hour.at * CONSTANTS.SECOND_MS),
     condition: conditionOf(code, falls ? (next.clouds ?? hour.clouds) : hour.clouds, chance),
     temperature: rounded(hour.temperature),
+    feels: rounded(hour.feels),
     chance,
-    gusts: rounded(next?.gusts ?? null),
+    rain: tenths(next?.rain),
+    snow: tenths(next?.snow),
+    wind: rounded(hour.wind),
+    windFrom: rounded(hour.windFrom),
+    gusts: rounded(next?.gusts),
+    humidity: rounded(hour.humidity),
+    uv: rounded(next?.uv),
   };
 }
 
@@ -78,6 +85,10 @@ function withReading(hour: WeatherHour, reading: ForecastMoment): WeatherHour {
     ...hour,
     condition: reading.code === null ? hour.condition : conditionOf(reading.code, reading.clouds, null),
     temperature: rounded(reading.temperature) ?? hour.temperature,
+    feels: rounded(reading.feels) ?? hour.feels,
+    wind: rounded(reading.wind) ?? hour.wind,
+    windFrom: rounded(reading.windFrom) ?? hour.windFrom,
+    humidity: rounded(reading.humidity) ?? hour.humidity,
   };
 }
 
@@ -174,9 +185,17 @@ function skyOf(clouds: number | null): Condition {
 }
 
 /**
- * @param value - a number, or `null`.
- * @returns the nearest whole number, never a negative zero; `null` stays `null`, never a zero.
+ * @param value - a measure; `null`, or nothing, when nobody knows it.
+ * @returns the nearest whole number, never a negative zero; what nobody knows is `null`, never a zero.
  */
-function rounded(value: number | null): number | null {
-  return value === null ? null : Math.round(value) + 0;
+function rounded(value: number | null | undefined): number | null {
+  return value == null ? null : Math.round(value) + 0;
+}
+
+/**
+ * @param value - a measure; `null`, or nothing, when nobody knows it.
+ * @returns it to the tenth: a light rain is less than a millimetre an hour.
+ */
+function tenths(value: number | null | undefined): number | null {
+  return value == null ? null : Math.round(value * 10) / 10;
 }

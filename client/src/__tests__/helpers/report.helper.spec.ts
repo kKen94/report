@@ -6,11 +6,13 @@ import { twilightOn } from '../../app/helpers/sun.helper';
 import { DENTIST } from '../mocks/appointment.mock';
 import { MONDAY } from '../mocks/day.mock';
 import { HOUSE } from '../mocks/house.mock';
+import { MEASURES } from '../mocks/measures.mock';
 import { BRIDGE, NEWS } from '../mocks/news.mock';
 import { BOOTS } from '../mocks/parcel.mock';
 import { TOWN } from '../mocks/place.mock';
 import { TRIP } from '../mocks/trip.mock';
 import { appointment, atHourOf, isoAt, sampleAnswer, sampleWeather, windyWeather } from '../support/sample-report';
+import { withHours } from '../support/sample-weather';
 
 describe('Given a report as the api writes it', () => {
   it('Then the pages read it with its moments as numbers', () => {
@@ -81,6 +83,16 @@ describe('Given a report as the api writes it', () => {
     expect.assertions(1);
 
     expect(() => reportOf(answer)).toThrow('Not a moment in ISO 8601');
+  });
+
+  it('Then an hour of weather has all of its measures, and the ones nobody wrote stay unknown', () => {
+    expect.assertions(2);
+    const weather = withHours(sampleWeather(), hour => (hour === 0 ? MEASURES : {}));
+
+    const { weather: read } = reportOf(sampleAnswer({ weather }));
+
+    expect(read?.hours[0]).toEqual({ from: atHourOf(0), condition: 'cloud', temperature: 6, ...MEASURES });
+    expect(read?.hours[1]?.feels).toBeUndefined();
   });
 
   it('Then its winds have their moments as numbers too, and one kept by an older release has none', () => {

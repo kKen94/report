@@ -1,6 +1,8 @@
 import { CONSTANTS } from '@constants';
 import type { FieldProblem, Story, StoryChoice } from '@models';
 import { blankProblems, lengthProblems } from './field-problems.helper.ts';
+import { plainWordsOf } from './plain-words.helper.ts';
+import { topStoryOf } from './top-story.helper.ts';
 import { addDays, dayAt, hourAt } from './zoned-time.helper.ts';
 
 /**
@@ -64,7 +66,7 @@ export function gatheredOf(answers: readonly (readonly Story[])[], past: readonl
 /**
  * Picks the few stories to read, until somebody does it better: one for each topic in turn, the newest, from the site
  * that has given the fewest. A topic that is silent, as on a holiday, has what is left of its week: its turns do not go
- * to the others as long as there is some.
+ * to the others as long as there is some. The one the most sites tell goes first, before any turn.
  *
  * @param stories - the stories of the day, the newest first.
  * @param topics - what the sites are about, in the order the person wrote them.
@@ -82,7 +84,10 @@ export function choiceOf(stories: readonly Story[], topics: readonly string[], n
       .sort((one, two) => Number(isFresh(two, now)) - Number(isFresh(one, now)) || given(one) - given(two));
     if (next !== undefined && chosen.length < MOST) chosen.push(next);
   }
-  return chosen.map(({ id }) => ({ id, summary: null, why: null }));
+  const top = topStoryOf(chosen, stories);
+  return chosen
+    .sort((one, two) => Number(two === top) - Number(one === top))
+    .map(({ id }) => ({ id, summary: null, why: null }));
 }
 
 /**
@@ -119,8 +124,9 @@ export function choiceProblems(chosen: readonly StoryChoice[], stories: readonly
  * @returns its words alone, in small letters and without accents, each with a space before it.
  */
 function plainOf(text: string): string {
-  const small = text.normalize('NFD').replaceAll(/\p{M}/gu, '').toLocaleLowerCase(CONSTANTS.LOCALE);
-  return (small.match(/[\p{L}\p{N}]+/gu) ?? []).map(word => ` ${word}`).join('');
+  return plainWordsOf(text)
+    .map(word => ` ${word}`)
+    .join('');
 }
 
 /**

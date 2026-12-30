@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input } from '@angular/core';
-import { CONSTANTS } from '@constants';
+import { DRAWINGS } from '@constants';
 
 /**
  * The page of a newspaper, with a line for each story, which gets dark once it is read: the more they are the thinner
@@ -21,7 +21,7 @@ export class PaperComponent {
   /** The page, with each line in its place. */
   protected readonly page = computed(() => {
     const read = this.read();
-    const [few, many, most] = CONSTANTS.PAPERS;
+    const [few, many, most] = DRAWINGS.PAPERS;
     const { lines, ...paper } = [few, many].find(each => read.length <= each.lines.length) ?? most;
     return {
       ...paper,

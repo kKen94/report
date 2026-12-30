@@ -1,6 +1,7 @@
 import type { Pause } from './pause.model';
 import type { Sentence } from './report.model';
 import type { DayRow, RowSection } from './rows.model';
+import type { TileWords } from './tile-words.model';
 
 /** The page of the trips at the minute it is, ready to be drawn. */
 export interface TripsPage {
@@ -25,8 +26,7 @@ export interface TripsPage {
 }
 
 /** The tile of the trips, on the page of the day. */
-export interface TripsTile {
-  line: string;
+export interface TripsTile extends TileWords {
   /** How far the sun is on its way there; nothing by night. */
   way: number | undefined;
 }

@@ -1,0 +1,13 @@
+<svg class="size-full" viewBox="0 0 64 64" aria-hidden="true">
+  <circle class="piece animate-pop fill-sun" cx="32" cy="32" r="14" />
+  <g stroke-width="5" stroke-linecap="round">
+    @for (turn of turns; track turn) {
+      <path
+        class="transition-colors duration-500"
+        [class]="$index < index() ? 'stroke-ink' : 'stroke-shape'"
+        d="M32 10V4"
+        [attr.transform]="'rotate(' + turn + ' 32 32)'"
+      />
+    }
+  </g>
+</svg>

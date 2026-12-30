@@ -47,14 +47,26 @@ export interface Weather {
 }
 
 /** An hour of weather, from its beginning to the next one. */
-interface WeatherHour {
+export interface WeatherHour {
   from: number;
   condition: Condition;
   temperature: number | undefined;
+  /** How it feels, in degrees: the wind, the damp and the sun change it. */
+  feels: number | undefined;
   /** How likely it is that something falls, in hundredths. */
   chance: number | undefined;
+  /** How much falls, in millimetres of water, and how high a layer the snow makes, in centimetres. */
+  rain: number | undefined;
+  snow: number | undefined;
+  /** How fast the wind blows, in kilometres an hour, and where from, in degrees from the north. */
+  wind: number | undefined;
+  windFrom: number | undefined;
   /** The strongest gust, in kilometres an hour. */
   gusts: number | undefined;
+  /** How damp the air is, in hundredths. */
+  humidity: number | undefined;
+  /** How strong the sun is: the UV index. */
+  uv: number | undefined;
 }
 
 /** A stretch of hours in which the wind is strong. */

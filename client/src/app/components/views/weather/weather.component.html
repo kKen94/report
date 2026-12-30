@@ -1,0 +1,125 @@
+<div class="overview">
+  <report-sky-card
+    class="desk:row-span-2"
+    [link]="link"
+    [sky]="moment().sky"
+    [now]="now()"
+    [peeking]="peek() !== undefined"
+  >
+    <div class="relative pt-52 desk:pt-0">
+      @if (page(); as page) {
+        <p class="mb-1.5 animate-enter text-[15px] font-[560] desk:text-sm">{{ place() }}</p>
+        <div class="flex animate-enter items-center gap-x-4" data-automation="weather-now">
+          @if (moment().degrees; as degrees) {
+            <b class="text-[clamp(72px,23vw,92px)] leading-[0.86] font-[620] tracking-[-0.045em]">{{ degrees }}</b>
+          }
+          <p class="text-[clamp(21px,6.2vw,27px)] leading-[1.12] tracking-[-0.012em]" data-automation="headline">
+            <b class="block font-[620]">{{ moment().words.lead }}</b> {{ moment().words.rest }}
+          </p>
+        </div>
+        @if (page.line; as line) {
+          <report-day-line
+            class="animate-enter"
+            style="--n: 1"
+            [line]="line"
+            [now]="now()"
+            [reading]="moment().reading"
+            [spoken]="moment().spoken"
+            [stay]="stay"
+            [(peek)]="peek"
+          />
+        }
+      } @else if (report()) {
+        <p class="animate-enter headline"><b class="block font-[620]">Dove sei?</b> Così so che cielo hai.</p>
+      } @else if (problem()) {
+        <p class="headline"><b class="block font-[620]">Qui è tutto vuoto,</b> per ora.</p>
+      } @else {
+        <p class="animate-late headline">Un attimo…</p>
+      }
+    </div>
+  </report-sky-card>
+
+  @if (page()) {
+    <ul
+      class="mx-4 grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-2.5 desk:row-span-2 desk:mx-0 desk:auto-rows-fr desk:grid-cols-3 desk:gap-3"
+      aria-label="Le misure"
+    >
+      @for (measure of moment().measures; track measure.kind) {
+        <li
+          class="flex animate-enter flex-col gap-2.5 rounded-[18px] bg-ground p-3 transition-colors duration-500 desk:justify-between desk:rounded-[20px] desk:p-3.5"
+          [style.--n]="$index + 1"
+        >
+          <div class="size-12 desk:size-16 wide:size-[84px]">
+            @switch (measure.kind) {
+              @case ('wind') {
+                <report-compass [from]="measure.from" />
+              }
+              @case ('falls') {
+                <report-umbrella [share]="measure.share" />
+              }
+              @case ('humidity') {
+                <report-drop [level]="measure.share" />
+              }
+              @case ('rays') {
+                <report-rays [index]="measure.index" />
+              }
+              @case ('sun') {
+                <report-sun-path [way]="measure.way" />
+              }
+              @case ('moon') {
+                <report-moon [now]="peek() ?? now()" />
+              }
+            }
+          </div>
+          <p class="text-[13.5px] leading-tight wide:text-[15px]">
+            <span class="sr-only">{{ measure.name }}: </span>
+            <b class="mb-0.5 block text-[18px] leading-[1.15] font-[620] wide:text-[21px]">{{ measure.title }}</b>
+            <!-- Two lines in any case, or on a phone what is below would move while the line of the day is dragged. -->
+            <span class="block min-h-[2lh] desk:min-h-0">{{ measure.text }}</span>
+          </p>
+        </li>
+      }
+    </ul>
+  }
+</div>
+
+@if (problem(); as problem) {
+  <report-load-problem
+    class="block px-4 pt-4 desk:px-0"
+    [problem]="problem"
+    [stale]="report() !== undefined"
+    [retrying]="loading()"
+    (retry)="retry()"
+  />
+}
+
+@if (page(); as page) {
+  <div class="grid grid-cols-[minmax(0,1fr)] gap-[34px] px-4 pt-7 desk:px-0 desk:pt-[34px]">
+    @if (page.hours.length > 0) {
+      <section class="animate-enter" style="--n: 3" aria-labelledby="hours">
+        <h2 id="hours" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Ora per ora</h2>
+        <report-weather-source class="mt-0.5" [updated]="page.updated" [stations]="page.stations" />
+        <report-hour-list class="-mx-4 mt-3.5 desk:mx-0" label="Ora per ora" [hours]="page.hours" />
+        @if (page.legend) {
+          <p class="mt-2 flex items-center gap-1 text-[13px] text-quiet">
+            <report-icon name="wind" [size]="14" />{{ page.legend }}
+          </p>
+        }
+      </section>
+    }
+    @if (page.days.length > 0) {
+      <section class="animate-enter" style="--n: 4" aria-labelledby="days">
+        <h2 id="days" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Prossimi giorni</h2>
+        <!-- An old forecast has days left when its hours are over. -->
+        @if (page.hours.length === 0) {
+          <report-weather-source class="mt-0.5" [updated]="page.updated" [stations]="page.stations" />
+        }
+        <report-day-list class="mt-2.5" [days]="page.days" />
+      </section>
+    }
+  </div>
+} @else if (report()) {
+  <section class="px-4 pt-6 desk:max-w-[520px] desk:px-0" aria-label="Scegli il posto">
+    <report-place-picker (moved)="showTop()" />
+  </section>
+}

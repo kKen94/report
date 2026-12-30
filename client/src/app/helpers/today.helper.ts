@@ -3,14 +3,16 @@ import type { Moment, Report, Sentence, Today, Weather } from '@models';
 import { agendaOf } from './agenda.helper';
 import { dayLineOf } from './day-line.helper';
 import { dayLabelOf } from './days.helper';
-import { deadlineLineOf } from './deadlines.helper';
+import { deadlineWordsOf } from './deadlines.helper';
 import { houseTileOf, isHousePaused } from './house.helper';
 import { newsTileOf } from './news.helper';
 import { zoneOf } from './report.helper';
 import { skyAt } from './sky.helper';
-import { dayRowsOf, hourRowsOf, readingAt, soonRowsOf, tomorrowReading } from './today-rows.helper';
+import { soonRowsOf } from './today-rows.helper';
 import { tripsTileOf } from './trips.helper';
-import { atHour, sinceWhen, wallClockOf } from './wall-clock.helper';
+import { wallClockOf } from './wall-clock.helper';
+import { weatherHourAt } from './weather-hours.helper';
+import { readingAt } from './weather-reading.helper';
 import { capitalOf } from './words.helper';
 
 /**
@@ -24,9 +26,8 @@ import { capitalOf } from './words.helper';
 export function todayOf(report: Report, read: readonly string[], now: number): Today {
   const timeZone = zoneOf(report);
   const { day, minutes } = wallClockOf(now, timeZone);
-  const { place, weather, deadlines, hasAssistant } = report;
+  const { place, deadlines, hasAssistant } = report;
   const line = dayLineOf(report, now, timeZone);
-  const hours = weather ? hourRowsOf(weather, now, timeZone) : [];
   return {
     title: [capitalOf(dayLabelOf(day)), ...(place ? [place.name] : [])].join(', '),
     minutes,
@@ -35,17 +36,13 @@ export function todayOf(report: Report, read: readonly string[], now: number): T
     ...partsOf(report),
     agenda: agendaOf(report, now, timeZone),
     deadlines: {
-      line: hasAssistant || deadlines.length > 0 ? deadlineLineOf(deadlines, day) : CONSTANTS.PAUSED,
+      words: hasAssistant || deadlines.length > 0 ? deadlineWordsOf(deadlines, day) : CONSTANTS.PAUSED_WORDS,
+      details: [],
       done: deadlines.map(({ done }) => done),
     },
     news: newsTileOf(report, read),
     trips: tripsTileOf(report, now),
     house: houseTileOf(report, now),
-    hours,
-    isWindy: hours.some(({ gusts }) => gusts !== undefined),
-    days: weather ? dayRowsOf(weather, now) : [],
-    updated: weather && `Aggiornato ${sinceWhen(weather.readAt, now, timeZone)}`,
-    stations: weather?.stations,
   };
 }
 
@@ -59,16 +56,11 @@ export function todayOf(report: Report, read: readonly string[], now: number): T
  */
 export function momentOf(report: Report, now: number, peek: number | undefined): Moment {
   const { weather } = report;
-  const timeZone = zoneOf(report);
   const instant = peek ?? now;
-  const isTomorrow = peek === undefined && dayLineOf(report, now, timeZone)?.isTomorrow === true;
-  const reading = readingAt(weather, instant);
   return {
     sky: skyAt(weather, instant),
     words: headlineAt(weather, instant),
-    reading: isTomorrow
-      ? tomorrowReading(weather, now)
-      : (peek === undefined ? `Adesso ${reading}` : `${reading} ${atHour(peek, timeZone)}`).trim(),
+    reading: readingAt(report, now, peek),
   };
 }
 
@@ -92,7 +84,6 @@ function partsOf(report: Report): Pick<Today, 'tiles' | 'paused'> {
  * @returns the sentence of that moment, or that nobody knows.
  */
 function headlineAt(weather: Weather | undefined, instant: number): Sentence {
-  const isKnown = weather?.hours.some(({ from }) => from <= instant && instant < from + CONSTANTS.HOUR_MS) ?? false;
-  const headline = isKnown ? weather?.headlines.findLast(({ from }) => from <= instant) : undefined;
+  const headline = weatherHourAt(weather, instant) && weather?.headlines.findLast(({ from }) => from <= instant);
   return headline ?? CONSTANTS.NO_HEADLINE;
 }

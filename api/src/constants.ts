@@ -210,10 +210,8 @@ export const CONSTANTS = {
     CONDITIONS: ['clear', 'partly', 'cloud', 'drizzle', 'shower', 'rain', 'storm', 'snow', 'fog'],
     /** Whether the sun rises and sets, or is up all day, or all night. */
     DAYLIGHTS: ['sun', 'always', 'never'],
-    /** How many days are asked for, today included: the most the report shows. */
+    /** How many days are asked for, today included: the report has them all, with their hours. */
     DAYS: 7,
-    /** How many hours the report has, from the midnight today began at: today, tomorrow and the day after. */
-    HOURS: 72,
     /** From the beginning of a day of the forecast to its noon, more or less an hour when the clocks change. */
     NOON_MS: 12 * HOUR_MS,
     /**
@@ -532,6 +530,12 @@ export const CONSTANTS = {
     DAYS_KEPT: 14,
     /** How many stories there are to read, at most: they are meant to be finished. */
     MOST: 20,
+    /**
+     * When two titles tell the same story: how many words they share at least, how long a word has to be to count, and how
+     * much of the shorter one those words are. Tried on 17 mornings of 49 sites: with less than half, two updates of
+     * two programs are one story.
+     */
+    SAME_STORY: { WORDS: 2, WORD_LETTERS: 4, SHARE: 0.5 },
     /** For how long one that is saved no more is remembered: whoever took it off by mistake can put it back. */
     REMEMBERED_MS: 24 * HOUR_MS,
     /** What the assistant may write of each. */

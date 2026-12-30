@@ -1,0 +1,12 @@
+<svg class="size-full" viewBox="0 0 64 64" aria-hidden="true">
+  <clipPath id="drop"><path d="M32 2c3 0 23 25 23 38a23 23 0 0 1-46 0c0-13 20-38 23-38z" /></clipPath>
+  <g clip-path="url(#drop)">
+    <rect class="fill-shape" width="64" height="64" />
+    <!-- As far down as the air is dry. -->
+    <path
+      class="fill-strong transition-[translate] duration-700 ease-smooth"
+      d="M0 2q8-4 16 0t16 0t16 0t16 0v66H0z"
+      [style.translate]="'0 ' + (62 - level() * 0.6) + 'px'"
+    />
+  </g>
+</svg>

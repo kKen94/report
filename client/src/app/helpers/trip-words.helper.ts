@@ -18,23 +18,22 @@ export function tripWordsOf(trip: Trip, now: number, today: string): Sentence {
 }
 
 /**
- * Writes the line on the tile of the trips: how far the trip is, and where one sleeps tonight or the hour there.
+ * Writes what the title of the trips leaves out, for their tile.
  *
  * @param trip - the trip.
  * @param now - the moment it is.
  * @param today - the day it is in the place of the report.
  * @param timeZone - the time zone of that place.
- * @returns the line.
+ * @returns where one sleeps tonight, or the hour there until one is there; nothing when it is the same as here.
  */
-export function tripLineOf(trip: Trip, now: number, today: string, timeZone: string): string {
-  const stage = stageOf(trip, today);
+export function tripDetailOf(trip: Trip, now: number, today: string, timeZone: string): string | undefined {
   // In the small hours the night is still the one that began the day before.
   const isEarly = wallClockOf(now, timeZone).minutes < CONSTANTS.EARLY_MINUTES;
   const night = isEarly ? addDays(today, -1) : today;
   const tonight = trip.stays.find(({ from, to }) => from <= night && night < to);
-  if (tonight) return `${stage}. Stanotte: ${nameOf(tonight)}`;
+  if (tonight) return `Stanotte: ${nameOf(tonight)}`;
   const there = itIs(now, trip.place.timeZone);
-  return today > trip.firstDay || there === itIs(now, timeZone) ? stage : `${stage}. Là ${there}`;
+  return today > trip.firstDay || there === itIs(now, timeZone) ? undefined : `Là ${there}`;
 }
 
 /**

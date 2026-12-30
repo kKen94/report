@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { CONSTANTS } from '@constants';
+import { DRAWINGS } from '@constants';
 
 /**
  * A sheet with a line for each deadline, ticked once it is done. The text next to it says what is left, so it is hidden
@@ -17,7 +17,7 @@ export class ChecklistComponent {
 
   /** The lines drawn: the first ones, each as long as its place on the sheet says. */
   protected readonly rows = computed(() =>
-    CONSTANTS.CHECKLIST_LINES.flatMap((line, index) => {
+    DRAWINGS.CHECKLIST_LINES.flatMap((line, index) => {
       const isDone = this.done()[index];
       return isDone === undefined ? [] : [{ ...line, isDone }];
     }),

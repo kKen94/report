@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONSTANTS } from '@constants';
+import { DRAWINGS } from '@constants';
 import { rainDrops } from '@helpers';
 
 describe('Given the drops of the rain', () => {
@@ -9,7 +9,7 @@ describe('Given the drops of the rain', () => {
     const drops = rainDrops();
 
     expect(rainDrops()).toEqual(drops);
-    expect(drops).toHaveLength(CONSTANTS.SCENE.DROPS);
+    expect(drops).toHaveLength(DRAWINGS.SCENE.DROPS);
     expect(Math.min(...drops.map(({ x }) => x))).toBeLessThan(6);
     expect(Math.max(...drops.map(({ x }) => x))).toBeGreaterThan(95);
   });

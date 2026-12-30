@@ -34,6 +34,7 @@ export class OpenMeteoIntegration {
    * @throws ServiceUnavailableError when it does not answer, or answers something else.
    */
   async forecast({ latitude, longitude, timeZone }: Place): Promise<Forecast> {
+    const asked = forecastAnswerSchema.shape;
     const url = new URL(CONSTANTS.WEATHER.FORECAST_URL);
     url.search = new URLSearchParams({
       latitude: String(latitude),
@@ -41,9 +42,9 @@ export class OpenMeteoIntegration {
       timezone: timeZone,
       timeformat: 'unixtime',
       forecast_days: String(CONSTANTS.WEATHER.DAYS),
-      current: 'temperature_2m,weather_code,cloud_cover',
-      hourly: 'temperature_2m,weather_code,cloud_cover,precipitation_probability,wind_gusts_10m',
-      daily: 'temperature_2m_min,temperature_2m_max,sunrise,sunset,daylight_duration',
+      current: this.measuresOf(asked.current),
+      hourly: this.measuresOf(asked.hourly),
+      daily: this.measuresOf(asked.daily),
     }).toString();
     const { current, hourly, daily } = this.read(
       await askOutside({ url, name: 'Open-Meteo', accept: 'application/json' }),
@@ -55,14 +56,25 @@ export class OpenMeteoIntegration {
         code: current.weather_code,
         clouds: current.cloud_cover,
         temperature: current.temperature_2m,
+        feels: current.apparent_temperature,
+        humidity: current.relative_humidity_2m,
+        wind: current.wind_speed_10m,
+        windFrom: current.wind_direction_10m,
       },
       hours: hourly.time.map((at, index) => ({
         at,
         code: hourly.weather_code[index] ?? null,
         clouds: hourly.cloud_cover[index] ?? null,
         temperature: hourly.temperature_2m[index] ?? null,
+        feels: hourly.apparent_temperature[index] ?? null,
+        humidity: hourly.relative_humidity_2m[index] ?? null,
+        wind: hourly.wind_speed_10m[index] ?? null,
+        windFrom: hourly.wind_direction_10m[index] ?? null,
         chance: hourly.precipitation_probability[index] ?? null,
+        rain: hourly.precipitation[index] ?? null,
+        snow: hourly.snowfall[index] ?? null,
         gusts: hourly.wind_gusts_10m[index] ?? null,
+        uv: hourly.uv_index[index] ?? null,
       })),
       days: daily.time.map((at, index) => ({
         at,
@@ -180,6 +192,16 @@ export class OpenMeteoIntegration {
   private areaOf({ name, admin1, country }: FoundPlace, province?: string): string | null {
     const area = [province, admin1, country].filter(part => part !== undefined && part !== name).join(', ');
     return area === '' ? null : area;
+  }
+
+  /**
+   * @param part - a part of the answer: the moment, the hours or the days.
+   * @returns the names of the measures it is read for, as they are asked for; the time comes with them by itself.
+   */
+  private measuresOf({ shape }: { shape: Record<'time', unknown> }): string {
+    return Object.keys(shape)
+      .filter(name => name !== 'time')
+      .join(',');
   }
 
   /**

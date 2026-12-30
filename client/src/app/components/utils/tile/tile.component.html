@@ -1,5 +1,5 @@
 <a
-  class="tile block h-full tint desk:rounded-[20px]"
+  class="tile flex h-full min-h-[136px] flex-col tint desk:rounded-[20px]"
   [style.--h]="link().hue"
   [attr.data-bright]="link().isBright ? '' : null"
   [style.view-transition-name]="link().opening"
@@ -7,15 +7,20 @@
   [fragment]="link().fragment"
 >
   <ng-content />
-  <h2 class="relative flex items-center gap-[7px] text-[17px] leading-snug font-[620]">
-    <report-icon [name]="link().icon" [size]="21" />{{ link().label }}
+  <h2 class="relative flex items-center gap-1.5 text-[15px] leading-tight font-[580]">
+    <report-icon [name]="link().icon" [size]="19" />{{ link().label }}
   </h2>
-  <!-- Under the words of a tile that grows there is the room its drawing takes: 135 pixels of it, 160 on a wide screen. -->
   <p
-    class="relative mt-0.5 text-sm leading-[1.32] text-pretty wrap-anywhere halo"
-    [class]="beside() ? 'max-w-1/2' : grows() ? 'mb-[72px] wide:mb-[88px]' : 'line-clamp-3'"
-    [class.desk:max-w-1/2]="wide()"
+    class="relative mt-2 line-clamp-4 text-[clamp(20px,5.7vw,24px)] leading-[1.14] tracking-[-0.012em] text-pretty wrap-anywhere halo desk:text-[clamp(21px,2.1vw,26px)]"
+    [class.max-w-[66%]]="!full()"
   >
-    {{ line() }}
+    <b class="font-[620]">{{ said().words.lead }}</b> {{ said().words.rest }}
   </p>
+  @if (said().details.length > 0) {
+    <p class="relative mt-auto max-w-[66%] pt-2.5 text-sm leading-snug wrap-anywhere halo">
+      @for (detail of said().details; track detail) {
+        <span class="line-clamp-2">{{ detail }}</span>
+      }
+    </p>
+  }
 </a>

@@ -9,9 +9,9 @@
 
 <p align="center">Free and open source · it runs on a server of your own · the app speaks Italian</p>
 
-**It is young.** Oggi (today), Agenda, Notizie (news) and Casa (home) work by themselves, Viaggi (trips) works with an
-assistant that writes them, and the others come one at a time: [where it stands](#where-it-stands) says how far it is.
-What you see in the pictures is made up.
+**It is young.** Oggi (today), Meteo (weather), Agenda, Notizie (news) and Casa (home) work by themselves, Viaggi
+(trips) works with an assistant that writes them, and the others come one at a time: [where it stands](#where-it-stands)
+says how far it is. What you see in the pictures is made up.
 
 ## How it works
 
@@ -33,7 +33,8 @@ What you see in the pictures is made up.
 
 - **A sentence, not a dashboard.** «Esci prima delle 14, poi piove»: go out before 2 pm, then it rains. It changes as
   the day goes on, and in the evening it speaks of tomorrow. Rules write it,
-  [not an AI](docs/adr/0004-sentences-by-rules.md): the same sky always gives the same sentence.
+  [not an AI](docs/adr/0004-sentences-by-rules.md): the same sky always gives the same sentence. Under it there is the
+  main thing of each other page, and the rest is a tap away.
 - **The day as a line,** from sunrise to sunset: the light, the rain, the appointments, and where you are now. Drag it
   to see any other hour.
 - **The sky behind it is the one outside.** The sun moves along its way, the moon has its true phase, and when it rains
@@ -50,7 +51,7 @@ What you see in the pictures is made up.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/pages-dark.png" />
-    <img src="docs/images/pages-light.png" alt="Four phones, each of a colour of its own. Notizie says “Four stories, one minute”, over the days one can go back to and the first titles, each with a bookmark. Casa says “All is well, a parcel today”, over a house with its three windows lit and a box at the door. Viaggi says “Fjords in 39 days, when you arrive the sun is up for eight hours”, over the light of here and of there. Oggi, at night, says “Strong wind until 10 pm, gusts at 80 an hour”, under the moon and the stars" width="100%" />
+    <img src="docs/images/pages-light.png" alt="Four phones, each of a colour of its own. Notizie says “Four stories, one minute”, over the days one can go back to and the first titles, each with a bookmark. Casa says “All is well, a parcel today”, over a house with its three windows lit and a box at the door. Viaggi says “Fjords in 39 days, when you arrive the sun is up for eight hours”, over the light of here and of there. Meteo, at night, says “9 degrees, clear, it feels like 5” under the moon and the stars, over the line of tomorrow and six measures, from the wind to the moon" width="100%" />
   </picture>
 </p>
 
@@ -58,11 +59,12 @@ What you see in the pictures is made up.
 
 | Piece                                                                                                           | State                                                                                        |
 | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Oggi: the sentence, the line, the next hours with the rain and the wind, and the next days                      | works                                                                                        |
+| Oggi: the sentence, the line, what comes next, and the main thing of each other page                            | works                                                                                        |
+| Meteo: how it is now and at any hour, hour by hour, and the next days, which open on their hours                | tried on a simulated iPhone, not on a real one yet                                           |
 | The place that follows the phone                                                                                | tried on a simulated iPhone, not on a real one yet                                           |
 | Agenda: the appointments of the week                                                                            | works                                                                                        |
 | When to leave for an appointment that has an address, from [TomTom](https://developer.tomtom.com/)              | tried on made-up answers, not with a true key yet                                            |
-| Notizie: a few stories a day, from the feeds of the sites you read, one topic after the other                   | works                                                                                        |
+| Notizie: a few stories a day, from the feeds of the sites you read, the one most of them tell first             | works                                                                                        |
 | The stories of the days before, and the ones to keep                                                            | tried on a simulated iPhone, not on a real one yet                                           |
 | Casa: what is not working at home, from a status page of [Uptime Kuma](https://github.com/louislam/uptime-kuma) | works; tried on three public status pages                                                    |
 | Notices: the morning one and, for who wants it, one ten minutes before leaving for an appointment               | work; seen in Firefox on a computer, not on an iPhone yet                                    |

@@ -1,6 +1,7 @@
 # 0023. Twenty news at most, the days gone by, and the stories to keep
 
-- **Status:** accepted, 2026-12-29
+- **Status:** accepted, 2026-12-29; the story the most sites tell goes before the turns,
+  [0024](0024-oggi-sums-up-and-the-weather-has-its-page.md)
 - **Criteria:** N1, N3, A1, W3
 
 ## Context

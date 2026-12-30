@@ -203,6 +203,17 @@ describe('Given the stories to read, when nobody has chosen them', () => {
     expect(idsOf(choiceOf(stories, topics, at(6)))).toEqual(ids);
   });
 
+  it('Then the one that other sites tell too goes first, and the others keep their order', () => {
+    expect.assertions(1);
+    const stories = [
+      story('f1', 0, { title: 'Chiude la sala Aurora' }),
+      story('f2', 0, { title: 'Un orso bianco vince il festival di Borgo' }),
+      book('b1', { title: 'Il festival di Borgo va a un orso bianco' }),
+    ];
+
+    expect(idsOf(choiceOf(stories, topics, at(6)))).toEqual(['b1', 'f1', 'f2']);
+  });
+
   it('Then of two sites about the same thing they come from both', () => {
     expect.assertions(1);
     const other = { site: 'sala.example' };

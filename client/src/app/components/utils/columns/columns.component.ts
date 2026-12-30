@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { CONSTANTS } from '@constants';
+import { DRAWINGS } from '@constants';
 
 /** Five columns that grow, one a month, with a coin on the last but one: a drawing, which says no number. */
 @Component({
@@ -9,8 +9,8 @@ import { CONSTANTS } from '@constants';
   templateUrl: './columns.component.html',
 })
 export class ColumnsComponent {
-  protected readonly columns = CONSTANTS.COLUMNS.HEIGHTS.map((height, index) => ({
-    x: CONSTANTS.COLUMNS.LEFT + CONSTANTS.COLUMNS.STEP * index,
+  protected readonly columns = DRAWINGS.COLUMNS.HEIGHTS.map((height, index) => ({
+    x: DRAWINGS.COLUMNS.LEFT + DRAWINGS.COLUMNS.STEP * index,
     height,
   }));
 }

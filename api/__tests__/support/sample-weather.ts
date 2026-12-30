@@ -11,6 +11,7 @@ import type {
   WeatherHour,
 } from '@models';
 import { MIDNIGHT } from '../mocks/day.mock.ts';
+import { FORECAST_MEASURES, MEASURES } from '../mocks/weather.mock.ts';
 
 /**
  * @param hours - how many hours after the first midnight.
@@ -31,9 +32,7 @@ export function hoursOf(spec: readonly [Condition, number][], changes: Partial<W
   return Array.from({ length: 72 }, (_, index) => ({
     from: at(index),
     condition: conditions[index] ?? last,
-    temperature: 8,
-    chance: 0,
-    gusts: 10,
+    ...MEASURES,
     ...changes,
   }));
 }
@@ -105,14 +104,19 @@ export function sampleForecast(
 ): Forecast {
   const seconds = (hours: number): number => at(hours).getTime() / CONSTANTS.SECOND_MS;
   return {
-    current: { at: seconds(9.25), code: 0, clouds: 0, temperature: 4.6 },
-    hours: Array.from({ length: 168 }, (_, index) => ({
-      at: seconds(index),
+    current: {
+      at: seconds(9.25),
       code: 0,
       clouds: 0,
-      temperature: 8.4,
-      chance: 0,
-      gusts: 10.4,
+      temperature: 4.6,
+      feels: 2.4,
+      humidity: 81,
+      wind: 9.4,
+      windFrom: 305,
+    },
+    hours: Array.from({ length: 168 }, (_, index) => ({
+      at: seconds(index),
+      ...FORECAST_MEASURES,
       ...change(index),
     })),
     days: Array.from({ length: 7 }, (_, index) => ({

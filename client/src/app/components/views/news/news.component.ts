@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { DayStripComponent, HeroComponent, IconComponent, LoadProblemComponent, PaperComponent } from '@components';
 import { CONSTANTS } from '@constants';
 import { newsPageOf } from '@helpers';
@@ -24,6 +25,8 @@ export class NewsComponent {
   private readonly name = signal<string | undefined>(undefined);
 
   protected readonly link = CONSTANTS.PAGES.NEWS;
+  /** The story the page of the day led to, by its id: it is open already. */
+  protected readonly asked = inject(ActivatedRoute).snapshot.fragment;
   protected readonly loading = this.reports.loading;
   protected readonly problem = this.reports.problem;
   /** The same, with what the api says of it; nothing for the stories of the day, which are in the report. */

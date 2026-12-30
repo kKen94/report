@@ -1,4 +1,4 @@
-import { CONSTANTS } from '@constants';
+import { DRAWINGS } from '@constants';
 
 /**
  * Scatters the drops of the rain: always the same, and with no pattern the eye finds.
@@ -7,7 +7,7 @@ import { CONSTANTS } from '@constants';
  *   and how far along its fall it is at the beginning, from 0 to 1.
  */
 export function rainDrops(): { x: number; y: number; along: number }[] {
-  const { DROPS, PHONE_DROPS } = CONSTANTS.SCENE;
+  const { DROPS, PHONE_DROPS } = DRAWINGS.SCENE;
   return Array.from({ length: DROPS }, (_, index) => ({
     x: (index < PHONE_DROPS ? 3 + index * 2.13 : 4 + (index - PHONE_DROPS) * 3.7) + scattered(index, 1) * 1.2,
     y: scattered(index, 2) * 14,

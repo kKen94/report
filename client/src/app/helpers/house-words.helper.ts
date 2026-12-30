@@ -3,7 +3,7 @@ import type { House, Sentence, ServiceGroup } from '@models';
 import { dateIn, daysBetween, weekdayOf } from './days.helper';
 import { isFresh } from './freshness.helper';
 import { sinceWhen, wallClockOf } from './wall-clock.helper';
-import { capitalOf, inLetters, shortOf } from './words.helper';
+import { capitalOf, inLetters, shortOf, withStop } from './words.helper';
 
 /**
  * Says how the services at home are, as a sentence does.
@@ -88,7 +88,7 @@ export function isUnwatched({ services }: ServiceGroup): boolean {
 function faultsOf(names: readonly string[]): string {
   if (names.length > 2) return `${capitalOf(inLetters(names.length))} guasti in casa.`;
   const which = names.map(name => shortOf(name, CONSTANTS.HOUSE.NAME_LETTERS)).join(' e ');
-  return `${names.length === 1 ? 'Un guasto' : 'Due guasti'}: ${which}.`;
+  return withStop(`${names.length === 1 ? 'Un guasto' : 'Due guasti'}: ${which}`);
 }
 
 /**

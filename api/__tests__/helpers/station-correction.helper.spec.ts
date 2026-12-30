@@ -5,6 +5,7 @@ import type { PointForecast, StationReading } from '@models';
 import { correctedForecast } from '../../src/helpers/station-correction.helper.ts';
 import { TOWN } from '../mocks/place.mock.ts';
 import { AROUND, HOUR, SIX } from '../mocks/station.mock.ts';
+import { OLD_MEASURES } from '../mocks/weather.mock.ts';
 import { at, sampleForecast } from '../support/sample-weather.ts';
 
 /**
@@ -203,6 +204,25 @@ describe('Given the weather stations around a town', () => {
       ]);
     });
 
+    it('Then how it feels moves as much, and stays unknown where it was', () => {
+      expect.assertions(2);
+
+      const { current, hours } = correctedForecast(
+        sampleForecast(index => (index === 10 ? { feels: null } : {})),
+        correction,
+      );
+
+      expect([current, ...hours.slice(9, 11)].map(({ feels }) => feels)).toEqual([
+        expect.closeTo(2.4 - 4.6 + (current.temperature ?? 0)),
+        expect.closeTo(6.4 - 8.4 + (hours[9]?.temperature ?? 0)),
+        null,
+      ]);
+      // An older release has not saved it.
+      expect(correctedForecast({ ...sampleForecast(), hours: [{ at: 0, ...OLD_MEASURES }] }, correction).hours).toEqual(
+        [{ at: 0, ...OLD_MEASURES, temperature: expect.closeTo(8.4) as number }],
+      );
+    });
+
     it('Then the lowest and the highest of the day move as its hours do, and the ones of the next days stay', () => {
       expect.assertions(3);
       // Colder until noon, and warmer after it: the correction reaches the lowest whole, and the highest a third.
@@ -235,7 +255,7 @@ describe('Given the weather stations around a town', () => {
     it('Then the sky, the rain and what nobody knows stay as they are', () => {
       expect.assertions(3);
       const forecast = sampleForecast(
-        () => ({ temperature: null }),
+        () => ({ temperature: null, feels: null }),
         () => ({ low: null, high: null }),
       );
 

@@ -5,8 +5,9 @@ import type { HouseTile } from './house-page.model';
 import type { NavLink } from './nav-link.model';
 import type { NewsTile } from './news-page.model';
 import type { Sentence } from './report.model';
-import type { DayRow, HourRow, SoonRow } from './rows.model';
+import type { SoonRow } from './rows.model';
 import type { Sky } from './sky.model';
+import type { TileWords } from './tile-words.model';
 import type { TripsTile } from './trips-page.model';
 
 /** The page of the day at the minute it is, ready to be drawn. */
@@ -22,19 +23,11 @@ export interface Today {
   /** The pages, and the parts of one, that wait for an assistant at home: they have no tile. */
   paused: readonly NavLink[];
   agenda: Agenda;
-  /** The line on the tile of the deadlines, and whether each one is done. */
-  deadlines: { line: string; done: readonly boolean[] };
+  /** The tile of the deadlines, and whether each one is done. */
+  deadlines: TileWords & { done: readonly boolean[] };
   news: NewsTile;
   trips: TripsTile;
   house: HouseTile;
-  hours: readonly HourRow[];
-  /** Whether the wind is strong in one of those hours. */
-  isWindy: boolean;
-  days: readonly DayRow[];
-  /** When the weather was forecast; nothing when there is none. */
-  updated: string | undefined;
-  /** How many weather stations around have put its temperatures right; nothing when none has. */
-  stations: number | undefined;
 }
 
 /** What the page of the day says of the moment shown, which can be another hour of the day. */

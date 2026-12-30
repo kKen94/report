@@ -1,5 +1,4 @@
 import { HeadlineDto, WeatherDayDto, WeatherDto, WeatherHourDto, WindDto } from 'dto';
-import { CONSTANTS } from '@constants';
 import type { Weather } from '@models';
 
 /**
@@ -10,13 +9,20 @@ export function toWeatherDto({ readAt, stations, hours, days, winds, headlines }
   return Object.assign(new WeatherDto(), {
     readAt: readAt.toISOString(),
     stations: stations ?? undefined,
-    hours: hours.slice(0, CONSTANTS.WEATHER.HOURS).map(({ from, condition, temperature, chance, gusts }) =>
+    hours: hours.map(hour =>
       Object.assign(new WeatherHourDto(), {
-        from: from.toISOString(),
-        condition,
-        temperature: temperature ?? undefined,
-        chance: chance ?? undefined,
-        gusts: gusts ?? undefined,
+        from: hour.from.toISOString(),
+        condition: hour.condition,
+        temperature: hour.temperature ?? undefined,
+        feels: hour.feels ?? undefined,
+        chance: hour.chance ?? undefined,
+        rain: hour.rain ?? undefined,
+        snow: hour.snow ?? undefined,
+        wind: hour.wind ?? undefined,
+        windFrom: hour.windFrom ?? undefined,
+        gusts: hour.gusts ?? undefined,
+        humidity: hour.humidity ?? undefined,
+        uv: hour.uv ?? undefined,
       } satisfies WeatherHourDto),
     ),
     days: days.map(({ day, from, condition, low, high, daylight, sunrise, sunset }) =>

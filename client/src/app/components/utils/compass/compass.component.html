@@ -1,0 +1,17 @@
+<svg class="size-full" viewBox="0 0 64 64" aria-hidden="true">
+  <circle class="fill-shape" cx="32" cy="32" r="32" />
+  <path class="stroke-ground" stroke-width="3.5" stroke-linecap="round" d="M32 5.5v4M58.5 32h-4M32 58.5v-4M5.5 32h4" />
+  @if (turn() === undefined) {
+    <circle class="fill-ink" cx="32" cy="32" r="5" />
+  } @else {
+    <!-- It points where the wind goes. -->
+    <path
+      class="piece fill-none stroke-ink transition-[rotate] duration-700 ease-smooth"
+      stroke-width="5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      d="M32 48V16M21 27l11-11 11 11"
+      [style.rotate.deg]="turn()"
+    />
+  }
+</svg>

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { CONSTANTS } from '@constants';
+import { DRAWINGS } from '@constants';
 import { moonAgeAt, moonShadeOf } from '@helpers';
 
 /**
@@ -19,7 +19,7 @@ export class HorizonComponent {
   /** The moment it is, which gives the moon its phase. */
   readonly now = input.required<number>();
 
-  protected readonly stars = CONSTANTS.HORIZON_STARS;
+  protected readonly stars = DRAWINGS.HORIZON_STARS;
   /** The middle of the sun: on the line of the sea at the two ends of the day, and highest at noon. */
   protected readonly sun = computed(() => {
     const way = this.way();

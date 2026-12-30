@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { newsPageOf } from '@helpers';
-import type { NewsPage, OpenShelf, Story } from '@models';
+import type { NewsPage, OpenShelf, Sentence, Story } from '@models';
 import { newsTileOf } from '../../app/helpers/news.helper';
 import { storiesOf } from '../../app/helpers/report.helper';
 import { MONDAY } from '../mocks/day.mock';
@@ -242,16 +242,43 @@ describe('Given the news of the day', () => {
     });
   });
 
-  it.each<[typeof NEWS | undefined, readonly string[], string]>([
-    [undefined, [], 'Nessun sito collegato'],
-    [NEWS, [], 'Tre notizie, un minuto'],
-    [NEWS, NEWS.stories.map(({ id }) => id), 'Lette tutte. Ci vediamo domattina'],
-  ])('Then the tile of the day says the same in a line', (news, read, line) => {
-    expect.assertions(2);
+  describe('and their tile', () => {
+    it('Then it has the title of the first one, which is the main one of the day, and how many there are', () => {
+      expect.assertions(1);
 
-    const tile = newsTileOf(sampleReport({ news }), read);
+      expect(newsTileOf(sampleReport({ news: NEWS }), [])).toEqual({
+        words: { lead: 'Torna in sala «Il faro»', rest: '' },
+        details: ['Cinema, cinema.example', 'Tre notizie, un minuto'],
+        story: 'film',
+        read: [false, false, false],
+      });
+    });
 
-    expect(tile.line).toBe(line);
-    expect(tile.read).toEqual((news?.stories ?? []).map(({ id }) => read.includes(id)));
+    it('Then once that one is read it has the first of those left, and how many they are', () => {
+      expect.assertions(1);
+
+      expect(newsTileOf(sampleReport({ news: NEWS }), ['film'])).toEqual({
+        words: { lead: 'Un inedito nel cassetto', rest: '' },
+        details: ['Libri, libri.example', 'Ne restano due, un minuto'],
+        story: 'libro',
+        read: [true, false, false],
+      });
+    });
+
+    it.each<[string, typeof NEWS | undefined, readonly string[], Sentence]>([
+      ['there are no sites', undefined, [], CONSTANTS.NEWS.NOT_CONNECTED],
+      ['nothing was gathered yet', { ...NEWS, gatheredAt: undefined, stories: [] }, [], CONSTANTS.NEWS.WAITING],
+      ['the sites have nothing', { ...NEWS, stories: [] }, [], CONSTANTS.NEWS.NOTHING],
+      ['they are all read', NEWS, NEWS.stories.map(({ id }) => id), CONSTANTS.NEWS.ALL_READ],
+    ])('Then when %s it says that, and opens no story', (_case, news, read, words) => {
+      expect.assertions(1);
+
+      expect(newsTileOf(sampleReport({ news }), read)).toEqual({
+        words,
+        details: [],
+        story: undefined,
+        read: (news?.stories ?? []).map(() => true),
+      });
+    });
   });
 });

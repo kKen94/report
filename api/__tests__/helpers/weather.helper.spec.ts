@@ -3,6 +3,7 @@ import { CONSTANTS } from '@constants';
 import { startOfDay, weatherOf } from '@helpers';
 import type { ForecastHour, SavedForecast, Weather } from '@models';
 import { ROME } from '../mocks/place.mock.ts';
+import { MEASURES, NO_MEASURES } from '../mocks/weather.mock.ts';
 import { at, sampleForecast } from '../support/sample-weather.ts';
 
 /**
@@ -35,7 +36,7 @@ describe('Given a forecast', () => {
 
       expect(readAt).toEqual(at(8));
       expect(hours).toHaveLength(168);
-      expect(hours[0]).toEqual({ from: at(0), condition: 'clear', temperature: 8, chance: 0, gusts: 10 });
+      expect(hours[0]).toEqual({ from: at(0), condition: 'clear', ...MEASURES });
       expect(days.map(({ day, low, high }) => ({ day, low, high })).slice(0, 2)).toEqual([
         { day: '2027-01-04', low: 2, high: 9 },
         { day: '2027-01-05', low: 2, high: 9 },
@@ -56,14 +57,37 @@ describe('Given a forecast', () => {
 
       const { hours, days } = read(
         sampleForecast(
-          () => ({ temperature: null, chance: null, clouds: null, code: null, gusts: null }),
+          () => ({ ...NO_MEASURES, clouds: null, code: null }),
           () => ({ low: null, high: null }),
         ),
       );
 
-      expect(hours[20]).toEqual({ from: at(20), condition: 'cloud', temperature: null, chance: null, gusts: null });
+      expect(hours[20]).toEqual({ from: at(20), condition: 'cloud', ...NO_MEASURES });
       expect(days[0]).toMatchObject({ low: null, high: null });
       expect(hours.at(-1)?.chance).toBeNull();
+    });
+  });
+
+  describe('When an older release has saved it', () => {
+    it('Then what that one did not ask for is unknown, and the wind is never strong', () => {
+      expect.assertions(3);
+
+      const { hours, ...rest } = sampleForecast();
+      const { hours: before, winds } = read({
+        ...rest,
+        hours: hours.map(({ at: moment, code, clouds, temperature, chance }) => ({
+          at: moment,
+          code,
+          clouds,
+          temperature,
+          chance,
+        })),
+      });
+
+      expect(before[8]).toEqual({ from: at(8), condition: 'clear', ...NO_MEASURES, temperature: 8, chance: 0 });
+      // The reading of the moment is a new one.
+      expect(before[9]).toMatchObject({ feels: 2, humidity: 81, wind: 9, windFrom: 305 });
+      expect(winds).toEqual([]);
     });
   });
 
@@ -163,16 +187,6 @@ describe('Given a forecast', () => {
 
       expect(windsWith(gusts)).toEqual(expected);
     });
-
-    it('Then a forecast saved by a release that did not ask for the gusts has none, and no wind', () => {
-      expect.assertions(2);
-
-      const { hours, ...rest } = sampleForecast();
-      const { hours: read72, winds } = read({ ...rest, hours: hours.map(({ gusts: _, ...hour }) => hour) });
-
-      expect(read72.every(({ gusts }) => gusts === null)).toBe(true);
-      expect(winds).toEqual([]);
-    });
   });
 
   describe('When something falls', () => {
@@ -188,6 +202,17 @@ describe('Given a forecast', () => {
         ['rain', 80],
         // The moment 16:00 has a code of rain, which is of the hour before: of its own hour it says the clouds.
         ['cloud', 0],
+      ]);
+    });
+
+    it('Then how much, and how strong the sun was, is of the hour before too, and the rest is as the hour begins', () => {
+      expect.assertions(1);
+
+      const forecast = sampleForecast(between(15, 16, { rain: 1.26, snow: 0.21, uv: 2.6, wind: 12.6, humidity: 93 }));
+
+      expect(read(forecast).hours.slice(14, 16)).toMatchObject([
+        { rain: 1.3, snow: 0.2, uv: 3, wind: 5, humidity: 70 },
+        { rain: 0, snow: 0, uv: 1, wind: 13, humidity: 93 },
       ]);
     });
 
@@ -253,17 +278,22 @@ describe('Given a forecast', () => {
 
       const forecast = {
         ...sampleForecast(),
-        current: { at: at(9.25).getTime() / 1_000, code: 65, clouds: 100, temperature: 3.2 },
+        current: {
+          at: at(9.25).getTime() / 1_000,
+          code: 65,
+          clouds: 100,
+          temperature: 3.2,
+          feels: -0.6,
+          humidity: 96,
+          wind: 22.5,
+          windFrom: 15,
+        },
       };
 
-      expect(
-        read(forecast)
-          .hours.slice(8, 11)
-          .map(({ condition, temperature }) => [condition, temperature]),
-      ).toEqual([
-        ['clear', 8],
-        ['rain', 3],
-        ['clear', 8],
+      expect(read(forecast).hours.slice(8, 11)).toMatchObject([
+        { condition: 'clear', temperature: 8, feels: 6, humidity: 70, wind: 5, windFrom: 270 },
+        { condition: 'rain', temperature: 3, feels: -1, humidity: 96, wind: 23, windFrom: 15 },
+        { condition: 'clear', temperature: 8, feels: 6, humidity: 70, wind: 5, windFrom: 270 },
       ]);
     });
 
@@ -275,13 +305,7 @@ describe('Given a forecast', () => {
         current: { at: at(9.25).getTime() / 1_000, code: null, clouds: null, temperature: null },
       };
 
-      expect(read(forecast).hours[9]).toEqual({
-        from: at(9),
-        condition: 'clear',
-        temperature: 8,
-        chance: 0,
-        gusts: 10,
-      });
+      expect(read(forecast).hours[9]).toEqual({ from: at(9), condition: 'clear', ...MEASURES });
     });
   });
 

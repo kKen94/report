@@ -2,15 +2,21 @@ import { describe, expect, it } from 'vitest';
 import {
   ChecklistComponent,
   ColumnsComponent,
+  CompassComponent,
   DialComponent,
+  DropComponent,
   FacadeComponent,
   HorizonComponent,
   IconComponent,
+  MoonComponent,
   PaperComponent,
+  RaysComponent,
   RingsComponent,
   SkyComponent,
+  SunPathComponent,
+  UmbrellaComponent,
 } from '@components';
-import { CONSTANTS, ICONS } from '@constants';
+import { DRAWINGS, ICONS } from '@constants';
 import { moonAgeAt, moonShadeOf } from '@helpers';
 import type { Condition, Sky, WindowLight } from '@models';
 import { CLEAR_NOON } from '../mocks/sky.mock';
@@ -73,7 +79,7 @@ describe('Given the sheet of the deadlines', () => {
   it.each([
     [[], 0, 0],
     [[false, true], 2, 1],
-    [[true, true, true, true, true], CONSTANTS.CHECKLIST_LINES.length, CONSTANTS.CHECKLIST_LINES.length],
+    [[true, true, true, true, true], DRAWINGS.CHECKLIST_LINES.length, DRAWINGS.CHECKLIST_LINES.length],
   ])('Then with %j it has %i lines, %i of them ticked', (done, lines, ticks) => {
     expect.assertions(2);
 
@@ -106,7 +112,7 @@ describe('Given the newspaper of the news', () => {
   it('Then no line of a page lies on another, nor on the picture, nor out of the sheet', () => {
     expect.assertions(3);
 
-    for (const { top, picture, thickness, lines } of CONSTANTS.PAPERS) {
+    for (const { top, picture, thickness, lines } of DRAWINGS.PAPERS) {
       const boxes = [
         { x: 14, y: top, width: 48, height: picture },
         ...lines.map(line => ({ ...line, height: thickness })),
@@ -179,7 +185,7 @@ describe('Given the horizon of a trip', () => {
     const element = draw(undefined, now);
 
     expect(element.querySelector('.fill-sun')).toBeNull();
-    expect(element.querySelectorAll('.fill-lit')).toHaveLength(1 + CONSTANTS.HORIZON_STARS.length);
+    expect(element.querySelectorAll('.fill-lit')).toHaveLength(1 + DRAWINGS.HORIZON_STARS.length);
     expect(
       attributesOf(element, 'g .fill-shape', 'd').concat(attributesOf(element, 'g .fill-shape', 'transform')),
     ).toEqual([moonShadeOf(moonAgeAt(now)).path, turned]);
@@ -347,7 +353,7 @@ describe('Given the drawing of the money', () => {
       [...element.querySelectorAll('rect')].map(
         column => Number(column.getAttribute('y')) + Number(column.getAttribute('height')),
       ),
-    ).toEqual(CONSTANTS.COLUMNS.HEIGHTS.map(() => 162));
+    ).toEqual(DRAWINGS.COLUMNS.HEIGHTS.map(() => 162));
   });
 });
 
@@ -358,5 +364,139 @@ describe('Given the drawing of the health', () => {
     const element = render(RingsComponent, {}).nativeElement as HTMLElement;
 
     expect(attributesOf(element, 'circle', 'r')).toEqual(['54', '35', '15']);
+  });
+});
+
+describe('Given the compass of the wind', () => {
+  it('Then its arrow goes where the wind does, and turns to another the short way', () => {
+    expect.assertions(3);
+    const fixture = render(CompassComponent, { from: 350 });
+    const arrow = find(fixture.nativeElement as HTMLElement, '.piece');
+    const turnTo = (from: number): string => {
+      fixture.componentRef.setInput('from', from);
+      fixture.detectChanges();
+      return arrow.style.rotate;
+    };
+
+    // One from the north, a little west, goes to the south, a little east.
+    expect(arrow.style.rotate).toBe('170deg');
+    // From there to a little east of the north there are twenty degrees, not three hundred and forty the other way.
+    expect(turnTo(10)).toBe('190deg');
+    expect(turnTo(350)).toBe('170deg');
+  });
+
+  it('Then a wind that goes round and round takes it along, always onwards', () => {
+    expect.assertions(1);
+    const fixture = render(CompassComponent, { from: 0 });
+    const arrow = find(fixture.nativeElement as HTMLElement, '.piece');
+
+    const turns = [100, 200, 300, 40, 140, 240, 340, 80].map(from => {
+      fixture.componentRef.setInput('from', from);
+      fixture.detectChanges();
+      return arrow.style.rotate;
+    });
+
+    expect(turns).toEqual(['280deg', '380deg', '480deg', '580deg', '680deg', '780deg', '880deg', '980deg']);
+  });
+
+  it('Then without a direction it has a dot, and once there is one the arrow', () => {
+    expect.assertions(3);
+    const fixture = render(CompassComponent, { from: undefined });
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('.piece')).toBeNull();
+    expect(element.querySelectorAll('circle')).toHaveLength(2);
+
+    fixture.componentRef.setInput('from', 90);
+    fixture.detectChanges();
+
+    expect(find(element, '.piece').style.rotate).toBe('270deg');
+  });
+});
+
+describe('Given the umbrella of what may fall', () => {
+  it.each([
+    [0, '0.2 1'],
+    [50, '0.6 1'],
+    // As the browser writes it: whole in both directions.
+    [100, '1'],
+  ])('Then with a chance of %i in a hundred it is open by this much: %s', (share, scale) => {
+    expect.assertions(1);
+
+    const element = render(UmbrellaComponent, { share }).nativeElement as HTMLElement;
+
+    expect(find(element, '.fill-strong').style.scale).toBe(scale);
+  });
+});
+
+describe('Given the drop of the damp air', () => {
+  it.each([
+    [0, '0px 62px'],
+    [50, '0px 32px'],
+    [100, '0px 2px'],
+  ])('Then with a humidity of %i in a hundred the water is this far down: %s', (level, translate) => {
+    expect.assertions(1);
+
+    const element = render(DropComponent, { level }).nativeElement as HTMLElement;
+
+    expect(find(element, '.fill-strong').style.translate).toBe(translate);
+  });
+});
+
+describe('Given the rays of the sun', () => {
+  it.each([
+    [0, 0],
+    [3, 3],
+    [11, 11],
+    [14, 11],
+  ])('Then with an index of %i there are %i lit, of eleven all around', (index, lit) => {
+    expect.assertions(3);
+
+    const element = render(RaysComponent, { index }).nativeElement as HTMLElement;
+    const turns = attributesOf(element, 'g path', 'transform').map(turn => Number(/[\d.]+/.exec(turn ?? '')?.[0]));
+
+    expect(element.querySelectorAll('.stroke-ink')).toHaveLength(lit);
+    expect(element.querySelectorAll('g path')).toHaveLength(11);
+    expect(turns.map((turn, place) => turn - (place * 360) / 11).every(off => Math.abs(off) < 0.001)).toBe(true);
+  });
+});
+
+describe('Given the way of the sun', () => {
+  it.each([
+    [0, 6, 46, '0 100'],
+    [0.5, 32, 20, '50 100'],
+    [1, 58, 46, '100 100'],
+  ])('Then at %f of it the sun is at %i, %i, with what it has done behind', (way, x, y, done) => {
+    expect.assertions(2);
+
+    const element = render(SunPathComponent, { way }).nativeElement as HTMLElement;
+    const sun = find(element, '.fill-sun');
+
+    expect(['cx', 'cy'].map(name => Math.round(Number(sun.getAttribute(name))))).toEqual([x, y]);
+    expect(attributesOf(element, '[pathLength]', 'stroke-dasharray')).toEqual([done]);
+  });
+
+  it('Then by night there is the way alone', () => {
+    expect.assertions(2);
+
+    const element = render(SunPathComponent, { way: undefined }).nativeElement as HTMLElement;
+
+    expect(element.querySelector('.fill-sun')).toBeNull();
+    expect(element.querySelectorAll('path')).toHaveLength(2);
+  });
+});
+
+describe('Given the moon of the weather', () => {
+  it.each([
+    ['2026-12-16T18:00:00Z', null],
+    ['2026-12-28T18:00:00Z', 'scale(-1 1)'],
+  ])('Then on %s it has its phase, lit from the right side', (moment, turned) => {
+    expect.assertions(2);
+    const now = Date.parse(moment);
+
+    const element = render(MoonComponent, { now }).nativeElement as HTMLElement;
+
+    expect(attributesOf(element, '.fill-strong', 'd')).toEqual([moonShadeOf(moonAgeAt(now)).path]);
+    expect(attributesOf(element, '.fill-strong', 'transform')).toEqual([turned]);
   });
 });

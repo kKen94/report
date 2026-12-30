@@ -2,11 +2,11 @@ import { CONSTANTS, PAUSES } from '@constants';
 import type { Report, Trip, TripsPage, TripsTile } from '@models';
 import { zoneOf } from './report.helper';
 import { sunWayAt } from './sun.helper';
-import { dayRowsOf } from './today-rows.helper';
 import { lightRowsOf } from './trip-light.helper';
 import { tripSectionsOf } from './trip-rows.helper';
-import { closingStayOf, tripLineOf, tripWordsOf } from './trip-words.helper';
+import { closingStayOf, tripDetailOf, tripWordsOf } from './trip-words.helper';
 import { sinceWhen, wallClockOf } from './wall-clock.helper';
+import { dayRowsOf } from './weather-days.helper';
 
 /**
  * Makes the page of the trips, which is of the next one, or of the one going on.
@@ -43,7 +43,7 @@ export function tripsPageOf(report: Report, now: number, isFollowed: boolean): T
     updated: weather && `Aggiornato ${sinceWhen(weather.readAt, now, timeZone)}`,
     stations: weather?.stations,
     hint: isElsewhere ? CONSTANTS.ARRIVAL_HINT : undefined,
-    days: weather ? dayRowsOf(weather, now).filter(({ day }) => day >= firstDay && day <= lastDay) : [],
+    days: weather ? dayRowsOf(weather, now, place.timeZone).filter(({ day }) => day >= firstDay && day <= lastDay) : [],
     note: trip.note,
     sections: tripSectionsOf(report, [trip, ...later], now, today, timeZone),
   };
@@ -54,7 +54,7 @@ export function tripsPageOf(report: Report, now: number, isFollowed: boolean): T
  *
  * @param report - the report.
  * @param now - the moment it is.
- * @returns the line, and where the sun is there.
+ * @returns how far the next trip is, and where the sun is there.
  */
 export function tripsTileOf(report: Report, now: number): TripsTile {
   const timeZone = zoneOf(report);
@@ -62,11 +62,15 @@ export function tripsTileOf(report: Report, now: number): TripsTile {
   const trips = tripsLeft(report, today);
   const [trip] = trips;
   if (!trip) {
-    const line = report.hasAssistant ? 'Nessun viaggio in vista' : CONSTANTS.PAUSED;
-    return { line, way: wayHere(report, now) };
+    const words = report.hasAssistant ? CONSTANTS.NO_TRIP : CONSTANTS.PAUSED_WORDS;
+    return { words, details: [], way: wayHere(report, now) };
   }
+  // What is about to cost comes before the rest.
+  const detail = closingStayOf(trips, now, timeZone) ?? tripDetailOf(trip, now, today, timeZone);
   return {
-    line: closingStayOf(trips, now, timeZone) ?? tripLineOf(trip, now, today, timeZone),
+    // The second half is for the title of the page: over the drawing of the tile there is no room for it.
+    words: { lead: tripWordsOf(trip, now, today).lead, rest: '' },
+    details: detail === undefined ? [] : [detail],
     way: sunWayAt(now, trip.place, trip.weather),
   };
 }

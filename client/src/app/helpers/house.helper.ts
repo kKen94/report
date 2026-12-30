@@ -4,7 +4,7 @@ import { isFresh, updatedOf } from './freshness.helper';
 import { groupLineOf, houseWordsOf, isStopped, isUnwatched } from './house-words.helper';
 import { isBoxDay, parcelRowsOf, parcelWordsOf } from './parcels.helper';
 import { zoneOf } from './report.helper';
-import { sinceWhen, wallClockOf } from './wall-clock.helper';
+import { wallClockOf } from './wall-clock.helper';
 
 /**
  * Makes the page of home: the services there, and the parcels.
@@ -57,14 +57,13 @@ export function houseTileOf(report: Report, now: number): HouseTile {
   const { house, parcels } = report;
   const timeZone = zoneOf(report);
   const { day: today } = wallClockOf(now, timeZone);
-  const next = parcelWordsOf(parcels, today)?.lead;
-  const nothing = isHousePaused(report) ? CONSTANTS.PAUSED : CONSTANTS.PARCELS.NOTHING.lead;
-  const lines = house === undefined ? [next ?? nothing] : [stateOf(house, now, timeZone), next];
+  const next = parcelWordsOf(parcels, today);
+  const words = isHousePaused(report) ? CONSTANTS.PAUSED_WORDS : houseWordsOf(house, now, timeZone, next);
+  // When something is wrong with the services the words have no room for the parcels.
+  const isSaid = next === undefined || [words.lead, words.rest].includes(next.lead);
   return {
-    line: lines
-      .filter(line => line !== undefined)
-      .join(' ')
-      .replace(/\.$/, ''),
+    words,
+    details: isSaid ? [] : [next.lead.replace(/\.$/, '')],
     windows: windowsOf(house, now),
     hasBox: isBoxDay(parcels, today),
   };
@@ -78,18 +77,6 @@ export function houseTileOf(report: Report, now: number): HouseTile {
  */
 export function isHousePaused({ house, parcels, hasAssistant }: Report): boolean {
   return house === undefined && parcels.length === 0 && !hasAssistant;
-}
-
-/**
- * @param house - the services.
- * @param now - the moment it is.
- * @param timeZone - the time zone of the place.
- * @returns how they are, or when somebody last said so.
- */
-function stateOf(house: House, now: number, timeZone: string): string {
-  if (isFresh(house, now)) return houseWordsOf(house, now, timeZone, undefined).lead;
-  const { readAt } = house;
-  return readAt === undefined ? 'Uptime Kuma non risponde.' : `Ultima risposta ${sinceWhen(readAt, now, timeZone)}.`;
 }
 
 /**

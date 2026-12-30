@@ -62,6 +62,7 @@ describe('Given the shell', () => {
     const element = await renderAt('/agenda');
     const expected = [
       ['Oggi', null],
+      ['Meteo', null],
       ['Agenda', 'page'],
       ['Notizie', null],
       ['Soldi', null],
@@ -89,6 +90,7 @@ describe('Given the shell', () => {
     expect([back.getAttribute('href'), back.getAttribute('aria-label')]).toEqual(['/oggi', 'Torna a Oggi']);
     expect(linksOf(element.querySelector('report-tab-bar nav'))).toEqual([
       ['Oggi', 'page'],
+      ['Meteo', null],
       ['Agenda', null],
       ['Notizie', null],
       ['Soldi', null],

@@ -127,6 +127,23 @@ describe('Given the page of the news', () => {
     expect(textsOf(page, 'report-hero p')).toEqual(['Tre notizie, un minuto.']);
   });
 
+  it('Then the one the page of the day led to is open already, and so it has been read', async () => {
+    expect.assertions(3);
+    const page = await openPage('/notizie#libro');
+
+    await page.give(sampleAnswer({ news: NEWS }));
+    const stories = [...page.element().querySelectorAll('details')];
+
+    expect(stories.map(({ open }) => open)).toEqual([false, true, false]);
+
+    // The browser says that it has opened, as when a finger opens it.
+    stories[1]?.dispatchEvent(new Event('toggle'));
+    await page.settle();
+
+    expect(textsOf(page, 'report-hero p')).toEqual(['Ne restano due, un minuto.']);
+    expect(localStorage.getItem(CONSTANTS.READ_STORAGE_KEY)).toContain('libro');
+  });
+
   it('Then without an assistant it says how they are chosen', async () => {
     expect.assertions(2);
     const page = await openPage('/notizie');

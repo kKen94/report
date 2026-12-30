@@ -56,13 +56,20 @@ export function newsPageOf(report: Report, read: readonly string[], now: number,
  *
  * @param report - the report.
  * @param read - the stories the person has read, by their ids.
- * @returns the line, and whether each story has been read.
+ * @returns the first story still to read, which is the main one of the day until it is read, with how much there is;
+ * and whether each story has been read.
  */
 export function newsTileOf({ news }: Report, read: readonly string[]): NewsTile {
-  const { lead, rest } = newsWordsOf(news, read);
+  const stories = news?.stories ?? [];
+  const words = newsWordsOf(news, read);
+  const first = stories.find(({ id }) => !read.includes(id));
+  const isRead = stories.map(({ id }) => read.includes(id));
+  if (first === undefined) return { words, details: [], story: undefined, read: isRead };
   return {
-    line: news === undefined ? 'Nessun sito collegato' : `${lead} ${rest}`.replace(/\.$/, ''),
-    read: (news?.stories ?? []).map(({ id }) => read.includes(id)),
+    words: { lead: first.title, rest: '' },
+    details: [`${first.topic}, ${first.site}`, `${words.lead} ${words.rest}`.replace(/\.$/, '')],
+    story: first.id,
+    read: isRead,
   };
 }
 

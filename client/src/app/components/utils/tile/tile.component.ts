@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import type { NavLink } from '@models';
+import type { NavLink, TileWords } from '@models';
 import { IconComponent } from '../icon/icon.component';
 
-/** A card of the day that opens a page of its own, with the page's colour, its drawing (the content) and a line. */
+/** A card of the day that opens a page of its own: the main thing there, with the page's colour and its drawing (the content). */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block', '[class.animate-enter]': 'isNew', '[class.col-span-2]': 'wide()' },
+  // On a wide screen two are next to the sky and the others two in a row: when one is left over, the third has its own.
+  host: { class: 'mx-4 block desk:mx-0 desk:nth-4:nth-last-[odd]:col-span-2', '[class.animate-enter]': 'isNew' },
   imports: [IconComponent, RouterLink],
   selector: 'report-tile',
   templateUrl: './tile.component.html',
@@ -14,14 +15,10 @@ import { IconComponent } from '../icon/icon.component';
 export class TileComponent {
   /** The page it opens. */
   readonly link = input.required<NavLink>();
-  /** How things are there. */
-  readonly line = input.required<string>();
-  /** Whether it takes two columns: on a phone all the width, on a wide screen enough for its drawing beside the line. */
-  readonly wide = input(false, { transform: booleanAttribute });
-  /** Whether its drawing is beside the line on a phone too. */
-  readonly beside = input(false, { transform: booleanAttribute });
-  /** Whether it gets taller for a line that would reach its drawing, instead of cutting the end of it. */
-  readonly grows = input(false, { transform: booleanAttribute });
+  /** What there is to know first of it. */
+  readonly said = input.required<TileWords>();
+  /** Whether its words take all the width, and not what the drawing leaves. */
+  readonly full = input(false, { transform: booleanAttribute });
 
   /** Whether it comes in with a movement: after a step back it is there already, for its page to close into. */
   protected readonly isNew = inject(Router).lastSuccessfulNavigation()?.trigger !== 'popstate';

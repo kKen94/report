@@ -23,6 +23,16 @@ export function shortOf(text: string, letters: number): string {
 }
 
 /**
+ * Ends a sentence.
+ *
+ * @param text - the sentence, still without its full stop.
+ * @returns it with the full stop; as it is, when what it ends with was cut, and has its three dots.
+ */
+export function withStop(text: string): string {
+  return text.endsWith('…') ? text : `${text}.`;
+}
+
+/**
  * @param degrees - a temperature, in whole degrees; nothing when it is not known.
  * @returns it with its sign, `−2°`; a dash for one nobody knows, which is never a zero.
  */
@@ -71,11 +81,11 @@ export function aboutHoursOf(minutes: number): string {
  * Writes how long something lasts, to the minute.
  *
  * @param minutes - the minutes.
- * @returns the time: `9 ore e 12`, `1 ora`, `30 minuti`.
+ * @returns the time: `9 ore e 12`, `1 ora`, `30 minuti`. On a narrow page it breaks before the `e`, never after it.
  */
 export function lengthOf(minutes: number): string {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   if (hours === 0) return rest === 1 ? '1 minuto' : `${rest} minuti`;
-  return `${hours} ${hours === 1 ? 'ora' : 'ore'}${rest > 0 ? ` e ${rest}` : ''}`;
+  return `${hours} ${hours === 1 ? 'ora' : 'ore'}${rest > 0 ? ` e\u00a0${rest}` : ''}`;
 }

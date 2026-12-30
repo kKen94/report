@@ -1,26 +1,16 @@
-<div
-  class="grid auto-rows-[minmax(182px,auto)] grid-cols-2 grid-rows-[auto] gap-3 px-4 desk:auto-rows-[minmax(clamp(182px,15.6vw,198px),auto)] desk:grid-cols-4 desk:grid-rows-none desk:px-0"
->
-  <section
-    class="relative col-span-2 row-auto -mx-4 mb-1 overflow-hidden rounded-b-[28px] bg-ground px-4 pb-[18px] text-ink transition-colors duration-500 desk:row-span-2 desk:m-0 desk:flex desk:flex-col desk:justify-end desk:rounded-[20px] desk:px-[18px] desk:pb-[15px] night:scheme-dark"
+<div class="overview">
+  <report-sky-card
+    class="desk:row-span-2"
+    [link]="pages.TODAY"
+    [sky]="moment().sky"
+    [now]="now()"
+    [peeking]="peek() !== undefined"
   >
-    @if (moment().sky.condition; as condition) {
-      <!-- On a wide screen the card has one height, and the sky takes what the words leave. -->
-      <report-sky
-        class="absolute inset-0 desk:relative desk:-mx-[18px] desk:flex-1"
-        [sky]="moment().sky"
-        [condition]="condition"
-        [now]="now()"
-        [peeking]="peek() !== undefined"
-      />
+    @if (day()) {
+      <!-- The bar of the sections has the same link: this one is for the finger that presses the sky, or its words. -->
+      <a class="absolute inset-0" tabindex="-1" aria-hidden="true" [routerLink]="pages.WEATHER.path"></a>
     }
-    <h1
-      class="sr-only text-[17px] font-[620] desk:not-sr-only desk:absolute! desk:top-[13px] desk:left-4 desk:flex! desk:items-center desk:gap-2"
-      tabindex="-1"
-    >
-      <report-icon name="sun" />Oggi
-    </h1>
-    <div class="relative pt-52 desk:pt-0">
+    <div class="pointer-events-none relative pt-52 desk:pt-0">
       @if (day(); as day) {
         <p class="mb-[7px] animate-enter text-[15px] font-[560] desk:mb-1 desk:text-sm">{{ day.title }}</p>
         <!-- New words come in as the first ones did. -->
@@ -31,7 +21,7 @@
         }
         @if (day.line; as line) {
           <report-day-line
-            class="animate-enter"
+            class="pointer-events-auto animate-enter"
             style="--n: 1"
             [line]="line"
             [now]="now()"
@@ -42,49 +32,43 @@
         @if (day.soon.length > 0) {
           <ul class="mt-[15px] animate-enter text-[15px] desk:hidden" style="--n: 2">
             @for (row of day.soon; track row.id) {
-              <li class="flex items-baseline gap-2.5 py-1">
-                <span class="grid w-3.5 shrink-0 place-items-center self-center">
-                  @if (row.mark === 'appointment') {
-                    <span class="size-2 rounded-full bg-ink"></span>
-                  } @else if (row.mark === 'departure') {
-                    <report-icon name="car" [size]="16" />
-                  } @else if (row.mark === 'wind') {
-                    <report-icon name="wind" [size]="16" />
-                  } @else {
-                    <report-icon [name]="icons[row.mark].icon" [size]="16" />
+              <li>
+                <a class="pointer-events-auto flex items-baseline gap-2.5 py-1" [routerLink]="row.page.path">
+                  <span class="grid w-3.5 shrink-0 place-items-center self-center">
+                    @if (row.mark === 'appointment') {
+                      <span class="size-2 rounded-full bg-ink"></span>
+                    } @else if (row.mark === 'departure') {
+                      <report-icon name="car" [size]="16" />
+                    } @else if (row.mark === 'wind') {
+                      <report-icon name="wind" [size]="16" />
+                    } @else {
+                      <report-icon [name]="icons[row.mark].icon" [size]="16" />
+                    }
+                  </span>
+                  @if (row.time) {
+                    <time class="min-w-[42px] shrink-0 font-[580]">{{ row.time }}</time>
                   }
-                </span>
-                @if (row.time) {
-                  <time class="min-w-[42px] shrink-0 font-[580]">{{ row.time }}</time>
-                }
-                <span class="min-w-0 truncate">{{ row.text }}</span>
+                  <span class="min-w-0 truncate">{{ row.text }}</span>
+                </a>
               </li>
             }
           </ul>
         }
       } @else if (report()) {
         <p class="animate-enter headline"><b class="block font-[620]">Dove sei?</b> Così so che cielo hai.</p>
-      } @else if (problem(); as problem) {
+      } @else if (problem()) {
         <p class="headline"><b class="block font-[620]">Qui è tutto vuoto,</b> per ora.</p>
       } @else {
         <p class="animate-late headline">Un attimo…</p>
       }
     </div>
-  </section>
+  </report-sky-card>
 
   @if (day(); as day) {
     @for (tile of day.tiles; track tile) {
       @switch (tile) {
         @case ('agenda') {
-          <!-- When home has no tile it has the row for itself. -->
-          <report-tile
-            [beside]="day.tiles[1] === 'news'"
-            [wide]="day.tiles[1] === 'news'"
-            [style.--n]="$index + 1"
-            [link]="pages.AGENDA"
-            [line]="day.agenda.line"
-            data-automation="agenda-tile"
-          >
+          <report-tile [style.--n]="$index + 1" [link]="pages.AGENDA" [said]="day.agenda" data-automation="agenda-tile">
             <report-dial class="absolute inset-0" [minutes]="day.minutes" [slice]="day.agenda.slice" />
           </report-tile>
         }
@@ -92,53 +76,38 @@
           <report-tile
             [style.--n]="$index + 1"
             [link]="deadlines"
-            [line]="day.deadlines.line"
+            [said]="day.deadlines"
             data-automation="deadlines-tile"
           >
             <report-checklist class="absolute inset-0" [done]="day.deadlines.done" />
           </report-tile>
         }
         @case ('news') {
-          <report-tile
-            beside
-            wide
-            [style.--n]="$index + 1"
-            [link]="pages.NEWS"
-            [line]="day.news.line"
-            data-automation="news-tile"
-          >
-            <report-paper class="absolute inset-0" [read]="day.news.read" />
+          <report-tile full [style.--n]="$index + 1" [link]="news()" [said]="day.news" data-automation="news-tile">
+            <report-paper class="absolute right-0 bottom-0 h-[92px] w-[108px]" [read]="day.news.read" />
           </report-tile>
         }
         @case ('trips') {
+          <!-- It is tall enough for the sun of noon to stay under the words. -->
           <report-tile
-            wide
+            full
+            class="max-desk:min-h-[176px]"
             [style.--n]="$index + 1"
             [link]="pages.TRIPS"
-            [line]="day.trips.line"
+            [said]="day.trips"
             data-automation="trips-tile"
           >
-            <!-- On a phone the sun and the moon stay under the three lines the words can take. -->
             <report-horizon
-              class="absolute right-0 bottom-0 h-[150px] w-full max-w-[400px] desk:aspect-[335/156] desk:h-full desk:w-auto desk:max-w-none"
+              class="absolute right-0 bottom-0 h-[150px] w-full max-w-[400px]"
               [way]="day.trips.way"
               [now]="now()"
             />
           </report-tile>
         }
         @case ('house') {
-          <!-- The last one has a row for itself on a phone, and half of one on a wide screen. -->
-          <report-tile
-            [beside]="$last"
-            [grows]="!$last"
-            [wide]="$last"
-            [style.--n]="$index + 1"
-            [link]="pages.HOUSE"
-            [line]="day.house.line"
-            data-automation="house-tile"
-          >
+          <report-tile [style.--n]="$index + 1" [link]="pages.HOUSE" [said]="day.house" data-automation="house-tile">
             <report-facade
-              class="absolute right-0 bottom-0 h-[135px] w-full wide:h-[160px]"
+              class="absolute right-0 bottom-0 h-[135px] w-full"
               [windows]="day.house.windows"
               [box]="day.house.hasBox"
             />
@@ -160,70 +129,32 @@
 }
 
 @if (day(); as day) {
-  <div
-    class="grid grid-cols-[minmax(0,1fr)] gap-[34px] px-4 pt-7 desk:gap-9 desk:px-0 desk:pt-[34px] wide:grid-cols-[repeat(2,minmax(0,1fr))] wide:gap-11"
+  <section
+    class="mx-4 mt-3 animate-enter rounded-[18px] border border-hair px-3.5 pt-3 pb-2.5 desk:mx-0 desk:flex desk:items-center desk:justify-between desk:gap-6 desk:rounded-[20px] desk:py-2.5"
+    style="--n: 5"
+    aria-labelledby="paused"
   >
-    @if (day.hours.length > 0) {
-      <section class="animate-enter" style="--n: 3" aria-labelledby="hours">
-        <h2 id="hours" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Ora per ora</h2>
-        <report-weather-source class="mt-0.5" [updated]="day.updated" [stations]="day.stations" />
-        <!-- With a tabindex the arrows of a keyboard move it in Safari too, which does not do it by itself. -->
-        <ol
-          class="relative -mx-4 mt-2.5 flex [scrollbar-width:none] overflow-x-auto overscroll-x-contain px-2.5 focus-visible:rounded-lg desk:mx-0 desk:mt-3 desk:px-0"
-          tabindex="0"
-          aria-labelledby="hours"
-        >
-          @for (hour of day.hours; track hour.from) {
-            <li
-              class="grid shrink-0 grow basis-[58px] content-start justify-items-center gap-[7px] text-sm desk:basis-[46px]"
-            >
-              <span>{{ hour.label }}</span>
-              <report-icon [name]="hour.icon" [size]="25" />
-              <span class="sr-only">{{ hour.word }}</span>
-              <b class="text-[17px] font-[580]">{{ hour.temperature }}</b>
-              <small class="min-h-[1.42em] text-[13px] text-quiet">{{ hour.chance }}</small>
-              @if (hour.gusts) {
-                <small class="flex items-center gap-[3px] text-[13px] font-[580]">
-                  <report-icon name="wind" [size]="14" />
-                  <span class="sr-only">raffiche a</span> {{ hour.gusts }} <span class="sr-only">all’ora</span>
-                </small>
-              }
-            </li>
-          }
-        </ol>
-        @if (day.isWindy) {
-          <p class="mt-2 flex items-center gap-1 text-[13px] text-quiet">
-            <report-icon name="wind" [size]="14" />Le raffiche, in km/h
-          </p>
-        }
-      </section>
-    }
-    @if (day.days.length > 0) {
-      <section class="animate-enter" style="--n: 4" aria-labelledby="days">
-        <h2 id="days" class="text-xl leading-tight font-[620] tracking-[-0.01em]">Prossimi giorni</h2>
-        <!-- An old forecast has days left when its hours are over. -->
-        @if (day.hours.length === 0) {
-          <report-weather-source class="mt-0.5" [updated]="day.updated" [stations]="day.stations" />
-        }
-        <report-day-list class="mt-2.5" [days]="day.days" />
-      </section>
-    }
-  </div>
-  <section class="animate-enter px-4 pt-[34px] desk:px-0" style="--n: 5" aria-labelledby="paused">
-    <h2 id="paused" class="text-xl leading-tight font-[620] tracking-[-0.01em]">{{ paused }}</h2>
-    <p class="mt-0.5 text-sm text-quiet">Aspettano un’AI in casa</p>
-    <ul class="mt-2.5 grid grid-cols-2 gap-3 desk:grid-cols-[repeat(auto-fit,minmax(132px,1fr))]">
+    <h2 id="paused" class="text-[15px] leading-snug">
+      <b class="font-[580]">In pausa,</b> <span class="text-quiet"> aspettano un’AI in casa</span>
+    </h2>
+    <ul
+      class="mt-2.5 flex flex-wrap gap-x-5 gap-y-2.5 max-desk:has-[>:nth-child(4)]:justify-between max-desk:has-[>:nth-child(4)]:gap-x-1 desk:mt-0"
+    >
       @for (link of day.paused; track link.label) {
-        <!-- An odd one at the end has the row for itself on a phone. -->
-        <li class="max-desk:last:odd:col-span-2">
+        <li>
           <a
-            class="tile flex min-h-[54px] items-center gap-[7px] text-[17px] font-[620] tint"
+            class="flex flex-col items-center gap-1 text-[13px] leading-tight text-quiet no-underline tint desk:flex-row desk:gap-2 desk:text-sm"
             [style.--h]="link.hue"
-            [style.view-transition-name]="link.opening"
             [routerLink]="link.path"
             [fragment]="link.fragment"
           >
-            <report-icon [name]="link.icon" [size]="21" />{{ link.label }}
+            <span
+              class="opening grid size-11 shrink-0 place-items-center rounded-[14px] bg-ground text-ink"
+              [style.view-transition-name]="link.opening"
+            >
+              <report-icon [name]="link.icon" [size]="21" />
+            </span>
+            {{ link.label }}
           </a>
         </li>
       }

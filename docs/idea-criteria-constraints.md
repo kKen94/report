@@ -22,6 +22,8 @@ The decisions already made, written so that they can be checked. The other docum
 | D4   | The sentence comes in the morning too, as a notice, at the time chosen.                                                                                                            |
 | D5   | An appointment with an address says when to leave for it, by car and with the traffic. What is not known is not said. Who wants it gets a notice shortly before, once.             |
 | D6   | A strong wind is said as the rain is, with its hours and its gusts, in the app and in the morning notice.                                                                          |
+| D7   | The first page sums up: of each other page it says the main thing, in large letters, and opens it.                                                                                 |
+| D8   | The weather has a page: any hour of the day by going along the line, a day of hours from now, and the next days, each with its hours.                                              |
 
 ### The place
 
@@ -47,6 +49,7 @@ The decisions already made, written so that they can be checked. The other docum
 | N1   | The news end: twenty a day at most, of different topics, and never the same one twice. The page says how long they take. |
 | N2   | A story with one of the words written for what one does not care about is not there.                                     |
 | N3   | The news of the last two weeks can be opened again, and one that is saved stays until it is taken off.                   |
+| N4   | The first story is the main one: the one the most sites tell, if any, unless an assistant has chosen.                    |
 
 ### What it reads and what it writes
 
@@ -86,7 +89,8 @@ The decisions already made, written so that they can be checked. The other docum
 
 | Page         | What it shows                                                                               | State                   |
 | ------------ | ------------------------------------------------------------------------------------------- | ----------------------- |
-| Oggi, Agenda | the day in a sentence and as a line; the appointments                                       | works                   |
+| Oggi, Agenda | the day in a sentence and as a line, the main thing of each other page; the appointments    | works                   |
+| Meteo        | the hours, the next days with theirs, how it feels, the rain, the wind, the damp, the sun   | works                   |
 | Partenze     | in the agenda, when to leave to be there on time, by car                                    | works                   |
 | Notizie      | a few titles a day, from the sites one reads, picked by a rule; the ones to keep            | works                   |
 | Casa         | what is not working at home                                                                 | works                   |

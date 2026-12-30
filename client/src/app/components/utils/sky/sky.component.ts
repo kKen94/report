@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input } from '@angular/core';
-import { CONSTANTS } from '@constants';
+import { CONSTANTS, DRAWINGS } from '@constants';
 import { moonAgeAt, moonShadeOf, rainDrops } from '@helpers';
 import type { Condition, Sky } from '@models';
 
@@ -38,7 +38,7 @@ export class SkyComponent {
   readonly peeking = input(false, { transform: booleanAttribute });
 
   /** What is scattered across the scene. */
-  protected readonly scene = CONSTANTS.SCENE;
+  protected readonly scene = DRAWINGS.SCENE;
   protected readonly drops = rainDrops();
   protected readonly look = computed(() => CONSTANTS.CONDITIONS[this.condition()]);
   /** How high the sun is, from 0 to 1. */

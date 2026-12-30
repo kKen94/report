@@ -1,4 +1,4 @@
-import { CONSTANTS } from '@constants';
+import { CONSTANTS, DRAWINGS } from '@constants';
 
 /**
  * Says how far the moon is from the sun in the sky, which makes its phase (Meeus, "Astronomical Algorithms", chapter
@@ -26,13 +26,38 @@ export function moonAgeAt(instant: number): number {
 }
 
 /**
+ * @param age - the angle from {@link moonAgeAt}.
+ * @returns the name of the phase: one of the four that last a day, or what is between two of them.
+ */
+export function moonNameOf(age: number): string {
+  const { NEW, PHASES, WAXING, WANING, HALF_DAY } = CONSTANTS.MOON;
+  const quarter = Math.round(age / 90);
+  if (Math.abs(age - quarter * 90) > HALF_DAY) return age < 180 ? WAXING : WANING;
+  // The new one is at both ends of the way around.
+  return PHASES[quarter - 1] ?? NEW;
+}
+
+/**
+ * @param instant - a moment, in milliseconds since 1970.
+ * @returns when the moon is full for the first time from then on, to the hour.
+ */
+export function nextFullMoonAfter(instant: number): number {
+  const { DAY_MS, MOON } = CONSTANTS;
+  const daysOf = (degrees: number): number => (degrees / MOON.DEGREES_A_DAY) * DAY_MS;
+  let found = instant + daysOf((540 - moonAgeAt(instant)) % 360);
+  // The moon does not go at one speed: each look from nearer puts right what the one before got wrong.
+  for (let look = 0; look < MOON.LOOKS; look++) found += daysOf(180 - moonAgeAt(found));
+  return found;
+}
+
+/**
  * Draws the part of the moon in the shade, over a disc of radius 29 around the origin.
  *
  * @param age - the angle from {@link moonAgeAt}.
  * @returns the path, for a moon that grows from the right, and whether to flip it: a waning one is lit from the left.
  */
 export function moonShadeOf(age: number): { path: string; isWaning: boolean } {
-  const radius = CONSTANTS.SCENE.MOON_SHADE_RADIUS;
+  const radius = DRAWINGS.SCENE.MOON_SHADE_RADIUS;
   const bulge = (radius * Math.abs(Math.cos((age * Math.PI) / 180))).toFixed(1);
   const isLessThanHalf = age < 90 || age > 270;
   const path =

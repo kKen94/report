@@ -24,24 +24,22 @@ describe('Given the page of the day', () => {
     ],
   });
 
-  it('Then it says the day and the place, and all the rest of the minute it is', () => {
-    expect.assertions(2);
+  it('Then it says the day and the place, and the main thing of every page', () => {
+    expect.assertions(1);
 
-    const today = todayOf(report, [], atHourOf(10));
-
-    expect(today).toMatchObject({
+    expect(todayOf(report, [], atHourOf(10))).toMatchObject({
       title: 'Lunedì 28 dicembre, Borgo',
       minutes: 600,
       line: { isTomorrow: false },
       soon: [{ mark: 'rain' }, { mark: 'appointment' }],
-      agenda: { words: { rest: 'poi Cena.' } },
-      deadlines: { line: 'Pagare il bollo domani', done: [false, true] },
-      trips: { line: 'Nessun viaggio in vista' },
-      house: { line: 'Nessun pacco in arrivo' },
+      agenda: { words: { rest: 'poi Cena.' }, details: ['Alle\u00a020'] },
+      deadlines: { words: { lead: 'Pagare il bollo,', rest: 'domani.' }, details: [], done: [false, true] },
+      news: { words: CONSTANTS.NEWS.NOT_CONNECTED, details: [] },
+      trips: { words: CONSTANTS.NO_TRIP, details: [] },
+      house: { words: { lead: 'Nessun pacco in arrivo.' }, details: [] },
       tiles: ['agenda', 'deadlines', 'news', 'trips', 'house'],
       paused: [{ label: 'Soldi' }, { label: 'Salute' }],
     });
-    expect([today.hours.length, today.days.length, plain(today.updated)]).toEqual([12, 6, 'Aggiornato alle 9:45']);
   });
 
   it.each([
@@ -66,10 +64,10 @@ describe('Given the page of the day', () => {
     [
       'a deadline',
       { deadlines: [{ id: 3, title: 'Sapone', day: '2026-12-29', done: false }] },
-      'Sapone domani',
-      'In pausa',
+      { lead: 'Sapone,', rest: 'domani.' },
+      CONSTANTS.PAUSED_WORDS,
     ],
-    ['a trip', { trips: [TRIP] }, 'In pausa', 'Giro dell’isola tra 40 giorni. Là sono le\u00a08:00'],
+    ['a trip', { trips: [TRIP] }, CONSTANTS.PAUSED_WORDS, { lead: 'Giro dell’isola tra 40 giorni.', rest: '' }],
   ])(
     'Then without an assistant, and with %s written before, every tile is there, and says what it waits for',
     (_case, change, due, trip) => {
@@ -79,22 +77,13 @@ describe('Given the page of the day', () => {
 
       expect(today).toMatchObject({
         tiles: CONSTANTS.TILES.ALL,
-        deadlines: { line: due },
-        trips: { line: trip },
-        house: { line: 'In pausa' },
+        deadlines: { words: due },
+        trips: { words: trip },
+        house: { words: CONSTANTS.PAUSED_WORDS },
       });
       expect(today.paused.map(({ label }) => label)).toEqual(['Soldi', 'Salute']);
     },
   );
-
-  it.each([
-    ['the stations that have put the weather right', { ...sampleWeather(), stations: 12 }, 12],
-    ['none, when none has', sampleWeather(), undefined],
-  ])('Then it counts %s', (_case, weather, stations) => {
-    expect.assertions(1);
-
-    expect(todayOf(sampleReport({ weather }), [], atHourOf(10)).stations).toBe(stations);
-  });
 
   it('Then in the evening what comes next is tomorrow’s', () => {
     expect.assertions(1);
@@ -109,9 +98,7 @@ describe('Given the page of the day', () => {
       title: 'Lunedì 28 dicembre',
       line: undefined,
       soon: [],
-      hours: [],
-      days: [],
-      updated: undefined,
+      tiles: CONSTANTS.TILES.ALL,
     });
   });
 
@@ -128,8 +115,9 @@ describe('Given the page of the day', () => {
     it.each([
       ['now, by day', 10, undefined, 'Grigio ma asciutto.', 'Adesso 6°, nuvole', 'cloud'],
       ['another hour', 10, 14.5, 'Grigio ma asciutto.', '6°, pioggia alle 14:30', 'rain'],
+      ['now, as the words of the evening begin', 17, undefined, 'Notte nuvolosa.', 'Adesso 6°, pioggia', 'rain'],
       ['now, after the sunset', 18.5, undefined, 'Notte nuvolosa.', 'Domani, da −1° a 8°', 'cloud'],
-      ['another hour, after the sunset', 18.5, 30, 'Notte nuvolosa.', '6°, nuvole alle 6', 'cloud'],
+      ['an hour of tomorrow, after the sunset', 18.5, 36, 'Notte nuvolosa.', '6°, nuvole domani alle 12', 'cloud'],
     ])('Then of %s it says the sky, the words and the weather', (_case, now, peek, lead, reading, condition) => {
       expect.assertions(3);
 

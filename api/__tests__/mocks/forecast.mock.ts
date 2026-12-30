@@ -1,7 +1,17 @@
 /** What Open-Meteo answers with for two hours and a day, as it does with `timeformat=unixtime`. */
 export const FORECAST_ANSWER = {
   latitude: 43.8,
-  current: { time: 1_799_053_200, interval: 900, temperature_2m: 4.6, weather_code: 3, cloud_cover: 100 },
+  current: {
+    time: 1_799_053_200,
+    interval: 900,
+    temperature_2m: 4.6,
+    weather_code: 3,
+    cloud_cover: 100,
+    apparent_temperature: 1.8,
+    relative_humidity_2m: 84,
+    wind_speed_10m: 9.4,
+    wind_direction_10m: 305,
+  },
   hourly: {
     time: [1_799_017_200, 1_799_020_800],
     temperature_2m: [3.1, null],
@@ -9,6 +19,13 @@ export const FORECAST_ANSWER = {
     cloud_cover: [100, 95],
     precipitation_probability: [0, 55],
     wind_gusts_10m: [31.7, null],
+    apparent_temperature: [0.4, -1.2],
+    relative_humidity_2m: [88, null],
+    wind_speed_10m: [7.2, 11],
+    wind_direction_10m: [310, null],
+    precipitation: [0, 0.3],
+    snowfall: [null, 0.21],
+    uv_index: [0, null],
   },
   daily: {
     time: [1_799_017_200],

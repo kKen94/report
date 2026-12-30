@@ -3,8 +3,8 @@ import type { LightRow, Place, Report, Trip, Weather } from '@models';
 import { addDays, daysBetween } from './days.helper';
 import { kilometresBetween } from './distance.helper';
 import { sunOf } from './sun.helper';
-import { readingAt } from './today-rows.helper';
 import { atHour, hourOf, wallClockOf } from './wall-clock.helper';
+import { weatherAt } from './weather-reading.helper';
 import { capitalOf, lengthOf } from './words.helper';
 
 /**
@@ -40,7 +40,7 @@ function lightRowOf(place: Place, weather: Weather | undefined, now: number): Li
     name: capitalOf(name),
     hour: hourOf(now, timeZone),
     at: shareOf(minutes),
-    detail: readingAt(weather, now),
+    detail: weatherAt(weather, now),
     spells,
   };
   if (sun === 'always') return { ...row, length: 'Il sole non cala', label: 'Luce tutto il giorno' };

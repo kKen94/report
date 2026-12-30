@@ -1,5 +1,5 @@
 import { CONSTANTS } from '@constants';
-import type { Deadline, TickRow } from '@models';
+import type { Deadline, Sentence, TickRow } from '@models';
 import { dateIn, daysBetween, inDays, weekdayOf } from './days.helper';
 import { capitalOf, shortOf } from './words.helper';
 
@@ -20,18 +20,18 @@ export function deadlineRowsOf(deadlines: readonly Deadline[], today: string): T
 }
 
 /**
- * Writes the line on the tile of the deadlines.
+ * Says what there is to know first of the deadlines.
  *
  * @param deadlines - the deadlines, the nearest first.
  * @param today - the day it is, as `YYYY-MM-DD`.
- * @returns the nearest one still to do, or that there is none.
+ * @returns the nearest one still to do and how far its day is, or that there is none.
  */
-export function deadlineLineOf(deadlines: readonly Deadline[], today: string): string {
+export function deadlineWordsOf(deadlines: readonly Deadline[], today: string): Sentence {
   const next = deadlines.find(({ done }) => !done);
-  if (!next) return deadlines.length > 0 ? 'Tutto fatto' : 'Nessuna scadenza';
-  const title = shortOf(next.title.trim(), CONSTANTS.AGENDA.TITLE_LETTERS);
+  if (!next) return { lead: deadlines.length > 0 ? 'Tutto fatto.' : 'Nessuna scadenza.', rest: '' };
+  const title = shortOf(next.title.trim().replace(/\.+$/, ''), CONSTANTS.AGENDA.TITLE_LETTERS);
   const days = daysBetween(today, next.day);
-  return days < 0 ? `${title}, ${whenOf(next.day, today)}` : `${title} ${inDays(days)}`;
+  return { lead: `${title},`, rest: `${days < 0 ? whenOf(next.day, today) : inDays(days)}.` };
 }
 
 /**

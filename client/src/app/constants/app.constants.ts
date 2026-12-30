@@ -10,9 +10,12 @@ import type {
   NoticeWishes,
   Parcel,
   PositionProblem,
+  Sentence,
   Sky,
   ThemeOption,
   Tint,
+  WeatherFall,
+  WeatherMoment,
 } from '@models';
 
 /** The hue of each page, on the wheel of oklch; the one of the day changes with the sky. */
@@ -20,7 +23,8 @@ const HUES = { DAY: 250, AGENDA: 305, NEWS: 95, TRIPS: 205, HOUSE: 55, MONEY: 16
 
 /** The pages, by what they are of: the sections, and the ones a tile of the day opens. */
 const PAGES = {
-  TODAY: { path: '/oggi', label: 'Oggi', icon: 'sun', hue: HUES.DAY },
+  TODAY: { path: '/oggi', label: 'Oggi', icon: 'tiles', hue: HUES.DAY },
+  WEATHER: { path: '/meteo', label: 'Meteo', icon: 'partly', hue: HUES.DAY, opening: 'opening-weather' },
   AGENDA: { path: '/agenda', label: 'Agenda', icon: 'calendar', hue: HUES.AGENDA, opening: 'opening-agenda' },
   NEWS: { path: '/notizie', label: 'Notizie', icon: 'news', hue: HUES.NEWS, isBright: true, opening: 'opening-news' },
   TRIPS: { path: '/oggi/viaggi', label: 'Viaggi', icon: 'plane', hue: HUES.TRIPS, opening: 'opening-trips' },
@@ -28,6 +32,19 @@ const PAGES = {
   MONEY: { path: '/soldi', label: 'Soldi', icon: 'coin', hue: HUES.MONEY, opening: 'opening-money' },
   HEALTH: { path: '/oggi/salute', label: 'Salute', icon: 'heart', hue: HUES.HEALTH, opening: 'opening-health' },
 } as const satisfies Record<string, NavLink>;
+
+/** The sky until somebody says where they are: a good one, as nobody knows the real one. */
+const FIRST_SKY = {
+  condition: 'clear',
+  light: 'day',
+  way: 0.5,
+  hue: 250,
+  chroma: 1,
+  night: false,
+} as const satisfies Sky;
+
+/** What there is to say of a sky nobody knows: the api asks for it again by itself. */
+const NO_HEADLINE = { lead: 'Il cielo non risponde,', rest: 'riprovo tra poco.' } as const satisfies Sentence;
 
 /**
  * The client's fixed values: the same on every device. Every fixed value is in this folder, even one that a single file
@@ -68,8 +85,8 @@ export const CONSTANTS = {
   DOWNLOAD_TIMEOUT_MS: 60_000,
   /** What the page hears while there are fingers on the screen: how many are left on it. */
   TOUCHES: ['touchstart', 'touchend', 'touchcancel'],
-  /** What a person is in the middle of: an open sheet, an open story, or a field with something written in it. */
-  BUSY_WITH: 'dialog[open], details[open], input[type=search]:not(:placeholder-shown)',
+  /** What a person is in the middle of: an open sheet, story or day, or a field with something written in it. */
+  BUSY_WITH: 'dialog[open], details[open], [aria-expanded=true], input[type=search]:not(:placeholder-shown)',
   /** What a page adds to its address to be asked to the server, and not to the copy on the phone (Angular's own word). */
   FROM_SERVER: 'ngsw-bypass',
   /** For how long what the api asks every minute holds, in milliseconds. */
@@ -106,11 +123,11 @@ export const CONSTANTS = {
   HEADER_SPACE_PX: 84,
   PAGES,
   /** The sections: in the header on a wide screen, in the bar at the bottom on a phone. Each has a colour of its own. */
-  NAV_LINKS: [PAGES.TODAY, PAGES.AGENDA, PAGES.NEWS, PAGES.MONEY] satisfies readonly NavLink[],
+  NAV_LINKS: [PAGES.TODAY, PAGES.WEATHER, PAGES.AGENDA, PAGES.NEWS, PAGES.MONEY] satisfies readonly NavLink[],
   /** The pages the day opens, and that lead back to it: the day stays the section they are in. */
   SIDE_LINKS: [PAGES.TRIPS, PAGES.HOUSE, PAGES.HEALTH] satisfies readonly NavLink[],
-  /** The line of a tile that waits for an assistant at home, and the title of what has no tile. */
-  PAUSED: 'In pausa',
+  /** What a tile says while it waits for an assistant at home: the deadlines, the trips and the parcels. */
+  PAUSED_WORDS: { lead: 'In pausa,', rest: 'in attesa di un’AI in casa.' },
   /** The pages that wait for an assistant at home, whatever is connected now. */
   PAUSED_LINKS: [PAGES.MONEY, PAGES.HEALTH] satisfies readonly NavLink[],
   /** The deadlines, which are a part of the agenda. */
@@ -157,10 +174,66 @@ export const CONSTANTS = {
     snow: { word: 'neve', icon: 'snow', night: 'snow', cover: 'grey', falls: 'snow' },
     fog: { word: 'nebbia', icon: 'fog', night: 'fog', cover: 'fog', falls: null },
   } satisfies Record<Condition, ConditionLook>,
-  /** From this chance on, an hour says how likely it is that something falls, in hundredths. */
-  LEAST_CHANCE: 20,
-  /** How many hours the page of the day lists, from the one it is. */
-  HOURS_SHOWN: 12,
+  /** The page of the weather: its hours, its days, and what they measure. */
+  WEATHER: {
+    /** How long an hour of the line stays there once it is let go, in milliseconds: it has six measures to read. */
+    PEEK_MS: 5_000,
+    /** How many hours the page lists, from the one it is. */
+    HOURS_SHOWN: 24,
+    /** From this chance on, an hour says how likely it is that something falls, in hundredths. */
+    LEAST_CHANCE: 20,
+    /** What fills the bar of an hour, in millimetres, and how tall the bar of a few drops is, in hundredths. */
+    FULL_BAR_MM: 4,
+    LEAST_BAR: 14,
+    /** The line of the temperatures takes all its height from this many degrees on: fewer would look like a jump. */
+    LEAST_DEGREES: 6,
+    /** Where a wind comes from: the north, and the others clockwise from there, as far from one another. */
+    NORTH: 'nord',
+    WINDS: ['nord-est', 'est', 'sud-est', 'sud', 'sud-ovest', 'ovest', 'nord-ovest'],
+    /** How strong the rays of the sun are: none, and then from an UV index on (World Health Organization). */
+    NO_RAYS: 'raggi assenti',
+    RAYS: [
+      { from: 1, word: 'raggi bassi' },
+      { from: 3, word: 'raggi moderati' },
+      { from: 6, word: 'raggi alti' },
+      { from: 8, word: 'raggi molto alti' },
+      { from: 11, word: 'raggi estremi' },
+    ],
+    /** The rays of the sun drawn for it: with all of them lit it is extreme. */
+    MOST_RAYS: 11,
+    /** How the air is: dry, and then from a humidity on, in hundredths. */
+    DRY: 'aria secca',
+    DAMP: [
+      { from: 40, word: 'né secca né umida' },
+      { from: 65, word: 'aria umida' },
+      { from: 85, word: 'aria molto umida' },
+    ],
+    /** What can fall, how it is measured, and in which weathers. */
+    FALLS: {
+      snow: { id: 'snow', icon: 'snow', name: 'neve', may: 'può nevicare', unit: 'cm', conditions: ['snow'] },
+      rain: {
+        id: 'rain',
+        icon: 'rain',
+        name: 'pioggia',
+        may: 'può piovere',
+        unit: 'mm',
+        conditions: ['shower', 'drizzle', 'rain', 'storm'],
+      },
+    } satisfies Record<WeatherFall['id'], WeatherFall>,
+  },
+  MOON: {
+    /** Its phases that last a day: the new one, and the others, each a quarter of its way around after the one before. */
+    NEW: 'Nuova',
+    PHASES: ['Primo quarto', 'Piena', 'Ultimo quarto'],
+    /** What it does between two of them, before the full one and after it. */
+    WAXING: 'Crescente',
+    WANING: 'Calante',
+    /** How far it goes in a day, in degrees, and in half of one. */
+    DEGREES_A_DAY: 12.19,
+    HALF_DAY: 6.1,
+    /** How many times to look for the full one from nearer: with three it is found to the minute. */
+    LOOKS: 3,
+  },
   SKY: {
     /** How long the sky keeps the colours of the sunrise, and takes those of the sunset before it. */
     GOLDEN_MS: 40 * 60_000,
@@ -274,7 +347,7 @@ export const CONSTANTS = {
     NOTHING_WHY:
       'Nei siti che hanno risposto non c’è niente che tu non abbia già avuto. Li guardo tutti ogni mattina, dopo le 6.',
     /** How they are chosen without an assistant (choiceOf in the api). */
-    RULE: 'Per ora con una regola: la più nuova di ogni argomento, a turno, venti al massimo. Di un argomento senza novità arrivano le ultime della settimana, se non le hai già avute. Quando in casa ci sarà un’AI, sceglierà quelle che ti interessano.',
+    RULE: 'Per ora con una regola: in cima quella di cui parlano più siti, quando c’è, poi la più nuova di ogni argomento, a turno, venti al massimo. Di un argomento senza novità arrivano le ultime della settimana, se non le hai già avute. Quando in casa ci sarà un’AI, sceglierà quelle che ti interessano.',
     /** The name of the saved stories, among the days that can be opened. */
     SAVED: 'saved',
     /** What the page says over them, and until there is one. */
@@ -286,71 +359,6 @@ export const CONSTANTS = {
     /** How many of the stories read the browser remembers: the ones of all the days the api keeps, NEWS.DAYS_KEPT. */
     READ_KEPT: 300,
   },
-  /**
-   * The newspapers drawn for the news, from the one with the fewest stories: where the picture is and how tall, how
-   * thick the lines are, and where each one starts and how long it is. There is one for each story. The one with the
-   * most starts lower: the sentence over it can take three lines.
-   */
-  PAPERS: [
-    {
-      top: 72,
-      picture: 42,
-      thickness: 9,
-      lines: [
-        { x: 70, y: 72, width: 78 },
-        { x: 70, y: 88.5, width: 58 },
-        { x: 70, y: 105, width: 70 },
-        { x: 14, y: 123, width: 134 },
-        { x: 14, y: 139, width: 96 },
-      ],
-    },
-    {
-      top: 72,
-      picture: 36,
-      thickness: 6,
-      lines: [
-        { x: 70, y: 72, width: 78 },
-        { x: 70, y: 82, width: 70 },
-        { x: 70, y: 92, width: 76 },
-        { x: 70, y: 102, width: 52 },
-        { x: 14, y: 112, width: 62 },
-        { x: 86, y: 112, width: 62 },
-        { x: 14, y: 122, width: 56 },
-        { x: 86, y: 122, width: 60 },
-        { x: 14, y: 132, width: 62 },
-        { x: 86, y: 132, width: 50 },
-        { x: 14, y: 142, width: 44 },
-        { x: 86, y: 142, width: 34 },
-      ],
-    },
-    {
-      top: 77,
-      picture: 32.5,
-      thickness: 4.5,
-      lines: [
-        { x: 70, y: 77, width: 78 },
-        { x: 70, y: 84, width: 66 },
-        { x: 70, y: 91, width: 74 },
-        { x: 70, y: 98, width: 70 },
-        { x: 70, y: 105, width: 48 },
-        { x: 14, y: 115, width: 40 },
-        { x: 61, y: 115, width: 40 },
-        { x: 108, y: 115, width: 40 },
-        { x: 14, y: 122, width: 36 },
-        { x: 61, y: 122, width: 38 },
-        { x: 108, y: 122, width: 34 },
-        { x: 14, y: 129, width: 39 },
-        { x: 61, y: 129, width: 33 },
-        { x: 108, y: 129, width: 40 },
-        { x: 14, y: 136, width: 34 },
-        { x: 61, y: 136, width: 40 },
-        { x: 108, y: 136, width: 37 },
-        { x: 14, y: 143, width: 26 },
-        { x: 61, y: 143, width: 22 },
-        { x: 108, y: 143, width: 18 },
-      ],
-    },
-  ],
   /** From how many days before the last one to cancel a stay it goes on the tile of the trips. */
   CANCEL_NOTICE_DAYS: 2,
   /** Until how many minutes after midnight the night is still the one of the day before: five in the morning. */
@@ -361,14 +369,6 @@ export const CONSTANTS = {
   NO_TRIP: { lead: 'Nessun viaggio in vista.', rest: 'Raccontane uno all’assistente.' },
   /** What it says when a trip has begun, and the report is still where the clocks are others. */
   ARRIVAL_HINT: 'Quando arrivi dimmi dove sei, nelle impostazioni: le ore diventano quelle di là.',
-  /** The stars over the horizon drawn for the trips, by night. */
-  HORIZON_STARS: [
-    { x: 58, y: 84, radius: 2 },
-    { x: 110, y: 62, radius: 1.6 },
-    { x: 206, y: 56, radius: 2 },
-    { x: 300, y: 58, radius: 1.6 },
-    { x: 312, y: 84, radius: 1.6 },
-  ],
   /** The services at home, which a status page watches. */
   HOUSE: {
     /** The most letters of a name in a sentence. */
@@ -402,21 +402,18 @@ export const CONSTANTS = {
     NONE: 'Nessun pacco in arrivo. L’assistente può cercarli nelle tue mail.',
     NOTHING: { lead: 'Nessun pacco in arrivo.', rest: 'Niente da aspettare.' },
   },
-  /** The columns drawn for the money: where the first starts, how far the next one is, and how tall each is. */
-  COLUMNS: { LEFT: 14, STEP: 28, HEIGHTS: [52, 68, 58, 80, 96] },
-  /** The front of the house: where its windows can be, the part of its place each takes, and the widest one. */
-  FACADE: { LEFT: 84, TOP: 97, WIDTH: 56, HEIGHT: 52, SHARE: 8 / 13, WIDEST: 24 },
-  /** The lines of the sheet drawn for the deadlines: how far down each is, and how long. */
-  CHECKLIST_LINES: [
-    { y: 87, width: 42 },
-    { y: 109, width: 32 },
-    { y: 131, width: 45 },
-    { y: 153, width: 36 },
-  ],
-  /** What the page of the day says of a sky nobody knows: the api asks for it again by itself. */
-  NO_HEADLINE: { lead: 'Il cielo non risponde,', rest: 'riprovo tra poco.' },
-  /** The sky over the question «where are you?», on the first day: a good one, as nobody knows the real one. */
-  FIRST_SKY: { condition: 'clear', light: 'day', way: 0.5, hue: 250, chroma: 1, night: false } satisfies Sky,
+  NO_HEADLINE,
+  /** The sky over the question «where are you?», on the first day. */
+  FIRST_SKY,
+  /** What the page of the weather shows until there is a report, of a place. */
+  FIRST_MOMENT: {
+    sky: FIRST_SKY,
+    degrees: undefined,
+    words: NO_HEADLINE,
+    reading: '',
+    spoken: '',
+    measures: [],
+  } satisfies WeatherMoment,
   /** What a page says when something does not load. */
   LOAD_PROBLEMS: {
     offline: { title: 'Non arrivo al server.', text: 'Controlla la connessione e riprova.' },
@@ -433,66 +430,4 @@ export const CONSTANTS = {
   } satisfies Record<NoticeState, string>,
   /** What they say when the browser has no address to receive them at. */
   NOTICE_NO_ADDRESS: 'Gli avvisi non si attivano: controlla la connessione e riprova.',
-  /** The drawings of the scene of the sky; positions in hundredths of its width, the rest in pixels. */
-  SCENE: {
-    /** The drops of the rain: the first ones cover a phone, the others fill the gaps of a wide screen. */
-    DROPS: 72,
-    PHONE_DROPS: 46,
-    /** The radius of the shade over the moon, a little more than its disc's, or the edge would show around it. */
-    MOON_SHADE_RADIUS: 29.6,
-    /** `x`, `y`, how far along its fall it starts, and the size. */
-    FLAKES: [
-      [5, 4, 0, 11],
-      [12, 12, 0.38, 9],
-      [19, 0, 0.77, 12],
-      [27, 9, 0.15, 9],
-      [34, 3, 0.54, 11],
-      [42, 14, 0.92, 9],
-      [49, 6, 0.31, 12],
-      [57, 0, 0.69, 9],
-      [64, 11, 0.08, 11],
-      [72, 4, 0.46, 9],
-      [80, 13, 0.85, 12],
-      [88, 2, 0.23, 9],
-      [95, 8, 0.62, 11],
-    ],
-    /** The bands of the fog: `x`, `y` in two-hundredths of the height, the width in hundredths, the height. */
-    BANDS: [
-      [-8, 18, 50, 15],
-      [34, 32, 76, 20],
-      [-10, 56, 68, 22],
-      [60, 74, 52, 16],
-      [-14, 92, 60, 19],
-      [22, 110, 90, 25],
-      [58, 142, 54, 18],
-      [-8, 150, 72, 22],
-      [36, 178, 74, 15],
-    ],
-    /** `x`, `y` and the size. */
-    STARS: [
-      [8, 34, 4],
-      [19, 74, 3],
-      [31, 26, 5],
-      [40, 98, 3],
-      [53, 30, 4],
-      [64, 18, 3],
-      [58, 104, 4],
-      [70, 62, 3],
-      [80, 36, 5],
-      [91, 66, 3],
-      [76, 112, 4],
-      [88, 130, 3],
-      [12, 128, 4],
-      [27, 146, 3],
-      [66, 152, 3],
-    ],
-    /** The reflections of a bright sun: how far along the line that starts from it, the radius, whether it is warm. */
-    GHOSTS: [
-      { along: -0.42, radius: 9, warm: false },
-      { along: 0.42, radius: 7, warm: true },
-      { along: 0.58, radius: 16, warm: false },
-      { along: 0.74, radius: 5, warm: true },
-      { along: 0.94, radius: 23, warm: false },
-    ],
-  },
 } as const;

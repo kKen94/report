@@ -1,26 +1,69 @@
 <!-- The columns are as wide as their words, whatever size they are read at; where they do not fit, the name goes above. -->
 <ol
-  class="grid grid-cols-[max-content_25px_max-content_minmax(0,1fr)_max-content] gap-x-2.5 @max-[14rem]:grid-cols-[25px_max-content_minmax(0,1fr)_max-content]"
+  class="grid grid-cols-[max-content_25px_max-content_minmax(0,1fr)_max-content_max-content] gap-x-2.5 @max-[14rem]:grid-cols-[25px_max-content_minmax(0,1fr)_max-content_max-content] @min-[48rem]:grid-cols-[max-content_25px_max-content_max-content_minmax(0,1fr)_max-content_max-content_max-content_max-content]"
 >
   @for (row of days(); track row.day) {
-    <li
-      class="col-span-full grid min-h-12 grid-cols-subgrid items-center border-t border-hair last:border-b @max-[14rem]:py-2"
-    >
-      <b class="min-w-[92px] font-[580] @max-[14rem]:col-span-full">{{ row.name }}</b>
-      <report-icon [name]="row.icon" />
-      <span class="min-w-[34px] text-right text-quiet"
-        ><span class="sr-only">{{ row.word }}, minima </span>{{ row.low }}</span
+    <li class="col-span-full grid grid-cols-subgrid border-t border-hair last:border-b">
+      <!-- A button and not <details>, whose content the columns would not go through in every browser. -->
+      <button
+        class="group col-span-full grid min-h-12 grid-cols-subgrid items-center text-left @max-[14rem]:py-2"
+        type="button"
+        [disabled]="row.hours.length === 0"
+        [attr.aria-expanded]="row.hours.length === 0 ? null : open().has(row.day)"
+        [attr.data-automation]="row.day"
+        (click)="turn(row.day)"
       >
-      <span class="relative h-2 rounded-full bg-ground">
-        @if (row.range; as range) {
-          <span
-            class="absolute inset-y-0 min-w-2 rounded-full bg-strong"
-            [style.left.%]="range.from"
-            [style.width.%]="range.size"
-          ></span>
+        <b class="min-w-[92px] font-[580] @max-[14rem]:col-span-full">{{ row.name }}</b>
+        <report-icon [name]="row.icon" />
+        <!-- Where there is room, a day says more before it is opened. -->
+        <span class="hidden min-w-[132px] text-quiet @min-[48rem]:block" aria-hidden="true">{{ row.word }}</span>
+        <span class="min-w-[34px] text-right text-quiet"
+          ><span class="sr-only">{{ row.word }}, minima </span>{{ row.low }}</span
+        >
+        <span class="relative h-2 rounded-full bg-ground">
+          @if (row.range; as range) {
+            <span
+              class="absolute inset-y-0 min-w-2 rounded-full bg-strong"
+              [style.left.%]="range.from"
+              [style.width.%]="range.size"
+            ></span>
+          }
+        </span>
+        <span class="min-w-[34px]"><span class="sr-only">massima </span>{{ row.high }}</span>
+        @for (fact of row.facts.slice(0, 2); track fact.id) {
+          <span class="hidden items-center gap-1.5 pl-4 text-[15px] @min-[48rem]:flex">
+            <report-icon [name]="fact.icon" [size]="19" />{{ fact.title }}
+          </span>
         }
-      </span>
-      <span class="min-w-[34px]"><span class="sr-only">massima </span>{{ row.high }}</span>
+        @if (row.hours.length > 0) {
+          <report-icon
+            class="col-start-[-2] text-quiet transition-[rotate] duration-300 ease-smooth group-aria-expanded:rotate-180"
+            name="down"
+            [size]="18"
+          />
+        }
+      </button>
+      @if (open().has(row.day)) {
+        <div class="col-span-full min-w-0 animate-enter pt-2 pb-5" data-automation="day">
+          <report-hour-list
+            class="-mx-4 desk:mx-0"
+            [hours]="row.hours"
+            [label]="row.name + ', ora per ora'"
+            [start]="row.morning"
+          />
+          <ul class="mt-4 grid grid-cols-2 gap-x-3 gap-y-3.5 @min-[34rem]:grid-cols-3 @min-[64rem]:grid-cols-6">
+            @for (fact of row.facts; track fact.id) {
+              <li class="flex items-start gap-2">
+                <report-icon class="mt-px" [name]="fact.icon" [size]="20" />
+                <span class="min-w-0">
+                  <b class="block leading-snug font-[580]">{{ fact.title }}</b>
+                  <small class="block text-sm leading-snug text-quiet">{{ fact.detail }}</small>
+                </span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
     </li>
   }
 </ol>

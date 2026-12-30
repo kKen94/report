@@ -16,7 +16,7 @@ export class WeatherDto {
   @IsInt()
   stations?: number;
 
-  /** Three days of hours, from the midnight today began at. */
+  /** The hours of all its days, from the midnight today began at. */
   @ValidateNested({ each: true })
   @Type(() => WeatherHourDto)
   hours!: WeatherHourDto[];

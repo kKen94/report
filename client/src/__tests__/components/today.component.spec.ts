@@ -8,6 +8,7 @@ import { HOUSE } from '../mocks/house.mock';
 import { NEWS } from '../mocks/news.mock';
 import { TOWN } from '../mocks/place.mock';
 import { TODAY_ANSWER } from '../mocks/report.mock';
+import { TRIP } from '../mocks/trip.mock';
 import { type OpenPage, openPage } from '../support/open-page';
 import { dragLineTo, point } from '../support/pointing';
 import { find, textOf } from '../support/render';
@@ -44,7 +45,7 @@ describe('Given the page of the day', () => {
 
     await page.give({ ...TODAY_ANSWER, weather: sampleWeather(['rain', 72]) });
 
-    expect(textsOf(page, 'section:first-child p').slice(0, 2)).toEqual([
+    expect(textsOf(page, 'report-sky-card p').slice(0, 2)).toEqual([
       'Lunedì 28 dicembre, Borgo',
       'Grigio ma asciutto. Niente ombrello.',
     ]);
@@ -53,17 +54,17 @@ describe('Given the page of the day', () => {
     expect(document.body.style.getPropertyValue('--c')).toBe(String(CONSTANTS.SKY.CHROMA.rain));
   });
 
-  it('Then it lists what comes next, with the time and what it is', async () => {
-    expect.assertions(2);
+  it('Then it lists what comes next, with the time and what it is, and each opens its page', async () => {
+    expect.assertions(3);
     const page = await openPage('/oggi');
 
     await page.give(TODAY_ANSWER);
+    const rows = [...page.element().querySelectorAll('report-sky-card li a')];
 
-    expect(textsOf(page, 'section:first-child ul li')).toEqual(['11:30 Videochiamata', '14:00 Pioggia fino alle 18']);
+    expect(textsOf(page, 'report-sky-card li')).toEqual(['11:30 Videochiamata', '14:00 Pioggia fino alle 18']);
     // The appointment has a dot, the rain its drawing.
-    expect(
-      [...page.element().querySelectorAll('section:first-child ul li')].map(row => !!row.querySelector('svg')),
-    ).toEqual([false, true]);
+    expect(rows.map(row => !!row.querySelector('svg'))).toEqual([false, true]);
+    expect(rows.map(row => row.getAttribute('href'))).toEqual(['/agenda', '/meteo']);
   });
 
   it('Then before an appointment with a way to go there is the hour to leave, with its drawing', async () => {
@@ -72,30 +73,31 @@ describe('Given the page of the day', () => {
 
     await page.give({ ...TODAY_ANSWER, days: [{ day: '2026-12-28', appointments: [DENTIST] }] });
 
-    expect(textsOf(page, 'section:first-child ul li').slice(0, 2)).toEqual([
+    expect(textsOf(page, 'report-sky-card li').slice(0, 2)).toEqual([
       '11:15 Si parte (25 minuti in auto)',
       '12:00 Dentista',
     ]);
-    expect(page.element().querySelector('section:first-child ul li path')?.getAttribute('d')).toBe(ICONS.car);
+    expect(page.element().querySelector('report-sky-card li path')?.getAttribute('d')).toBe(ICONS.car);
   });
 
-  it('Then its tiles say how things are, and each opens its page', async () => {
+  it('Then its tiles say the main thing of each page, and open it', async () => {
     expect.assertions(3);
     localStorage.setItem(CONSTANTS.READ_STORAGE_KEY, '["film"]');
     const page = await openPage('/oggi');
-    await page.give({ ...TODAY_ANSWER, house: HOUSE, news: NEWS });
+    await page.give({ ...TODAY_ANSWER, house: HOUSE, news: NEWS, trips: [TRIP] });
 
     expect(textsOf(page, 'report-tile a')).toEqual([
-      'Agenda Videochiamata alle 11:30',
-      'Scadenze Pagare il bollo domani',
-      'Notizie Ne restano due, un minuto',
-      'Viaggi Nessun viaggio in vista',
-      'Casa Un guasto: Foto',
+      'Agenda Un’ora e mezza libera, poi Videochiamata. Alle 11:30',
+      'Scadenze Pagare il bollo, domani.',
+      // The first story still to read.
+      'Notizie Un inedito nel cassetto Libri, libri.example Ne restano due, un minuto',
+      'Viaggi Giro dell’isola tra 40 giorni. Là sono le 8:00',
+      'Casa Un guasto: Foto. Il resto funziona.',
     ]);
     expect([...page.element().querySelectorAll('report-tile a')].map(tile => tile.getAttribute('href'))).toEqual([
       '/agenda',
       '/agenda#scadenze',
-      '/notizie',
+      '/notizie#libro',
       '/oggi/viaggi',
       '/oggi/casa',
     ]);
@@ -115,7 +117,7 @@ describe('Given the page of the day', () => {
     await page.give(TODAY_ANSWER);
     const links = [...page.element().querySelectorAll<HTMLElement>('[aria-labelledby=paused] a')];
 
-    expect(textsOf(page, '[aria-labelledby=paused] :is(h2, p)')).toEqual(['In pausa', 'Aspettano un’AI in casa']);
+    expect(textsOf(page, '#paused')).toEqual(['In pausa, aspettano un’AI in casa']);
     expect(links.map(link => [textOf(link), link.getAttribute('href')])).toEqual([
       ['Soldi', '/soldi'],
       ['Salute', '/oggi/salute'],
@@ -126,14 +128,13 @@ describe('Given the page of the day', () => {
     ]);
   });
 
-  it('Then without an assistant what only one writes waits with them, and the agenda has the row for itself', async () => {
-    expect.assertions(4);
+  it('Then without an assistant what only one writes waits with them', async () => {
+    expect.assertions(3);
     const page = await openPage('/oggi');
 
     await page.give(sampleAnswer({ assistant: false }));
 
     expect(textsOf(page, 'report-tile h2')).toEqual(['Agenda', 'Notizie']);
-    expect(find(page.element(), '[data-automation=agenda-tile]').classList).toContain('col-span-2');
     expect(
       [...page.element().querySelectorAll('[aria-labelledby=paused] a')].map(link => link.getAttribute('href')),
     ).toEqual(['/agenda#scadenze', '/oggi/casa', '/oggi/viaggi', '/soldi', '/oggi/salute']);
@@ -142,86 +143,50 @@ describe('Given the page of the day', () => {
     await page.give({ ...TODAY_ANSWER, assistant: false });
 
     expect(textsOf(page, 'report-tile a')).toEqual([
-      'Agenda Videochiamata alle 11:30',
-      'Scadenze Pagare il bollo domani',
-      'Notizie Nessun sito collegato',
-      'Viaggi In pausa',
-      'Casa In pausa',
+      'Agenda Un’ora e mezza libera, poi Videochiamata. Alle 11:30',
+      'Scadenze Pagare il bollo, domani.',
+      'Notizie Nessun sito collegato. Dimmi quali leggi.',
+      'Viaggi In pausa, in attesa di un’AI in casa.',
+      'Casa In pausa, in attesa di un’AI in casa.',
     ]);
   });
 
   it('Then with the services at home they are beside the agenda', async () => {
-    expect.assertions(3);
+    expect.assertions(2);
     const page = await openPage('/oggi');
 
     await page.give(sampleAnswer({ assistant: false, house: HOUSE }));
 
     expect(textsOf(page, 'report-tile h2')).toEqual(['Agenda', 'Casa', 'Notizie']);
-    expect(
-      ['agenda', 'house'].map(tile =>
-        find(page.element(), `[data-automation=${tile}-tile]`).classList.contains('col-span-2'),
-      ),
-    ).toEqual([false, false]);
     expect(textsOf(page, '[aria-labelledby=paused] a')).toEqual(['Scadenze', 'Viaggi', 'Soldi', 'Salute']);
   });
 
-  it('Then a strong wind is in the list of what comes next and in its hours, with its drawing', async () => {
-    expect.assertions(5);
+  it('Then a strong wind is in the list of what comes next, with its drawing', async () => {
+    expect.assertions(2);
     const page = await openPage('/oggi');
 
     await page.give(sampleAnswer({ weather: windyWeather(12, 14) }));
 
-    expect(textsOf(page, 'section:first-child ul li')).toEqual(['12:00 Vento forte fino alle 14']);
-    expect(textsOf(page, '[aria-labelledby=hours] li').slice(1, 4)).toEqual([
-      '11 nuvole 6°',
-      '12 nuvole 6° raffiche a 72 all’ora',
-      '13 nuvole 6° raffiche a 72 all’ora',
-    ]);
-    // One in the list, two in the hours and one that says what the numbers are.
-    expect(page.element().querySelectorAll(`path[d="${ICONS.wind}"]`)).toHaveLength(4);
-    expect(textsOf(page, '[aria-labelledby=hours] p')).toContain('Le raffiche, in km/h');
-
-    await page.give(TODAY_ANSWER);
-
-    expect(textsOf(page, '[aria-labelledby=hours] p')).toEqual(['Aggiornato alle 9:45 da Open-Meteo.com']);
+    expect(textsOf(page, 'report-sky-card li')).toEqual(['12:00 Vento forte fino alle 14']);
+    expect(page.element().querySelector('report-sky-card li path')?.getAttribute('d')).toBe(ICONS.wind);
   });
 
-  it('Then it has the weather of the hours and of the days', async () => {
-    expect.assertions(5);
+  it('Then its sky opens the page of the weather, which has the hours and the days', async () => {
+    expect.assertions(4);
     const page = await openPage('/oggi');
-
     await page.give(TODAY_ANSWER);
+    const sky = find(page.element(), 'report-sky-card > a');
 
-    expect(textsOf(page, '[aria-labelledby=hours] li').slice(0, 5)).toEqual([
-      'Ora nuvole 6°',
-      '11 nuvole 6°',
-      '12 nuvole 6°',
-      '13 nuvole 6°',
-      '14 pioggia 6°',
-    ]);
-    // The keyboard gets to the hours, to move them: not every browser does it by itself.
-    expect(find(page.element(), 'ol[aria-labelledby=hours]').tabIndex).toBe(0);
-    expect(textsOf(page, '[aria-labelledby=hours] p')).toEqual(['Aggiornato alle 9:45 da Open-Meteo.com']);
-    expect(textsOf(page, '[aria-labelledby=days] li').slice(0, 2)).toEqual([
-      'Domani nuvole, minima −1° massima 8°',
-      'Mercoledì nuvole, minima 0° massima 9°',
-    ]);
-    expect(find(page.element(), '[aria-labelledby=days] .bg-strong').style.left).toBe('0%');
-  });
+    expect(page.element().querySelector('report-hour-list, report-day-list')).toBeNull();
+    // The bar of the sections has the same link, with its name: this one is for a finger alone.
+    expect([sky.tabIndex, sky.getAttribute('aria-hidden')]).toEqual([-1, 'true']);
 
-  it('Then it says once how old the forecast is and who made it, also when only the days are left', async () => {
-    expect.assertions(3);
-    const page = await openPage('/oggi');
-    const sources = (): string[] => textsOf(page, 'section:has(a[href="https://open-meteo.com/"]) h2');
+    sky.click();
+    const router = TestBed.inject(Router);
+    await vi.waitUntil(() => router.url !== '/oggi');
 
-    await page.give(TODAY_ANSWER);
-
-    expect(sources()).toEqual(['Ora per ora']);
-
-    await page.give({ ...TODAY_ANSWER, weather: { ...sampleWeather(['cloud', 1]), hours: [] } });
-
-    expect(sources()).toEqual(['Prossimi giorni']);
-    expect(textsOf(page, '[aria-labelledby=days] p')).toEqual(['Aggiornato alle 9:45 da Open-Meteo.com']);
+    expect(router.url).toBe('/meteo');
+    expect(page.element().querySelectorAll('report-hour-list, report-day-list')).toHaveLength(2);
   });
 
   it('Then dragging the line of the day changes the words, and they come back', async () => {
@@ -251,20 +216,20 @@ describe('Given the page of the day', () => {
 
     await page.give(sampleAnswer({ weather: undefined, calendars: [] }));
 
-    expect(textsOf(page, 'section p').slice(0, 2)).toEqual([
+    expect(textsOf(page, 'report-sky-card p')).toEqual([
       'Lunedì 28 dicembre, Borgo',
       `${CONSTANTS.NO_HEADLINE.lead} ${CONSTANTS.NO_HEADLINE.rest}`,
     ]);
-    expect(textsOf(page, 'a')).toEqual([
-      'Agenda Nessun calendario collegato',
-      'Scadenze Nessuna scadenza',
-      'Notizie Nessun sito collegato',
-      'Viaggi Nessun viaggio in vista',
-      'Casa Nessun pacco in arrivo',
+    expect(textsOf(page, 'report-tile h2, [aria-labelledby=paused] a')).toEqual([
+      'Agenda',
+      'Scadenze',
+      'Notizie',
+      'Viaggi',
+      'Casa',
       'Soldi',
       'Salute',
     ]);
-    expect(page.element().querySelector('report-day-line, report-sky, [aria-labelledby=hours], ol')).toBeNull();
+    expect(page.element().querySelector('report-day-line, report-sky, report-sky-card ul')).toBeNull();
   });
 
   it('Then the first time it asks where the person is, and shows the day there from its top', async () => {
@@ -274,7 +239,7 @@ describe('Given the page of the day', () => {
 
     await page.give(sampleAnswer({ place: undefined, weather: undefined, recentPlaces: [TOWN] }));
 
-    expect(textsOf(page, 'section:first-child p')).toEqual(['Dove sei? Così so che cielo hai.']);
+    expect(textsOf(page, 'report-sky-card p')).toEqual(['Dove sei? Così so che cielo hai.']);
     expect(page.element().querySelector('a')).toBeNull();
 
     find(page.element(), '[data-automation=place]').click();
@@ -282,7 +247,7 @@ describe('Given the page of the day', () => {
     page.http.expectOne({ method: 'PUT', url: '/api/places/current' }).flush(TODAY_ANSWER);
     await page.settle();
 
-    expect(textsOf(page, 'section:first-child p')[0]).toBe('Lunedì 28 dicembre, Borgo');
+    expect(textsOf(page, 'report-sky-card p')[0]).toBe('Lunedì 28 dicembre, Borgo');
     expect(page.element().querySelector('report-place-picker')).toBeNull();
     expect(scrollToPosition).toHaveBeenCalledExactlyOnceWith([0, 0]);
   });

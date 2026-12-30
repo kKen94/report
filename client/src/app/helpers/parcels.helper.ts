@@ -1,7 +1,7 @@
 import { CONSTANTS } from '@constants';
 import type { Parcel, Sentence, TickRow } from '@models';
 import { dayIn, daysBetween, inDays } from './days.helper';
-import { capitalOf, inLetters, shortOf } from './words.helper';
+import { capitalOf, inLetters, shortOf, withStop } from './words.helper';
 
 /**
  * Lists the parcels, each with how far it is.
@@ -39,8 +39,7 @@ export function parcelWordsOf(parcels: readonly Parcel[], today: string): Senten
   const names = next.map(({ title }) => title.trim().replace(/\.+$/, '')).join(', ');
   return {
     lead: `${next.length === 1 ? 'Un\u00a0pacco' : `${capitalOf(inLetters(next.length))}\u00a0pacchi`} ${when}.`,
-    // A name that was cut already ends with its dots.
-    rest: `${capitalOf(shortOf(names, CONSTANTS.PARCELS.NAMES_LETTERS))}.`.replace('….', '…'),
+    rest: withStop(capitalOf(shortOf(names, CONSTANTS.PARCELS.NAMES_LETTERS))),
   };
 }
 

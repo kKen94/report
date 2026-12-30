@@ -9,6 +9,7 @@ import { BOOK_TO_READ, FILM_TO_READ } from '../mocks/news.mock.ts';
 import { LAMP } from '../mocks/parcel.mock.ts';
 import { ISLAND, TOWN } from '../mocks/place.mock.ts';
 import { HUT, INN } from '../mocks/trip.mock.ts';
+import { MEASURES, NO_MEASURES } from '../mocks/weather.mock.ts';
 import { closeServer, listenOnLoopback } from '../support/loopback-server.ts';
 import {
   appointment,
@@ -86,7 +87,7 @@ describe('Given GET /api/report', () => {
         weather: {
           readAt: '2027-01-04T08:00:00.000Z',
           stations: 12,
-          hours: [{ from: '2027-01-03T23:00:00.000Z', condition: 'rain', temperature: 8, chance: 0, gusts: 10 }],
+          hours: [{ from: '2027-01-03T23:00:00.000Z', condition: 'rain', ...MEASURES }],
           days: [
             {
               day: '2027-01-04',
@@ -214,7 +215,7 @@ describe('Given GET /api/report', () => {
     it('Then it is left out: no field is null, and none is a zero in its place', async () => {
       expect.assertions(1);
       const { summary: _summary, why: _why, ...book } = BOOK_TO_READ;
-      const hours = hoursOf([['cloud', 1]], { temperature: null, chance: null, gusts: null }).slice(0, 1);
+      const hours = hoursOf([['cloud', 1]], NO_MEASURES).slice(0, 1);
       const days = daysOf(['cloud'], { daylight: 'never', sunrise: null, sunset: null }).map(day => ({
         ...day,
         low: null,

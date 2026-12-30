@@ -1,5 +1,6 @@
 import type { Condition } from './condition.type';
 import type { IconName } from './icon-name.type';
+import type { NavLink } from './nav-link.model';
 import type { WindowLight } from './window-light.type';
 
 /** What comes next, on the page of the day. */
@@ -10,9 +11,11 @@ export interface SoonRow {
   /** When it starts; nothing when it takes the whole day, or it is now. */
   time: string | undefined;
   text: string;
+  /** The page that has the rest of it. */
+  page: NavLink;
 }
 
-/** An hour of weather, as the page lists it. */
+/** An hour of weather, as a list shows it. */
 export interface HourRow {
   from: number;
   /** The hour, or that it is now. */
@@ -20,13 +23,28 @@ export interface HourRow {
   icon: IconName;
   word: string;
   temperature: string;
+  /** Its piece of the line of the temperatures; nothing when one of them is not known. */
+  curve: CurvePiece | undefined;
   /** How likely it is that something falls; nothing when it hardly is. */
   chance: string | undefined;
+  /** How tall the bar of what falls is, in hundredths; nothing when nothing does. */
+  wet: number | undefined;
+  /** How fast the wind blows, and where its arrow points, in degrees from the top; nothing when nobody knows. */
+  wind: { speed: number; turn: number | undefined; name: string } | undefined;
   /** The strongest gust, in kilometres an hour; nothing when the wind is not strong. */
   gusts: number | undefined;
 }
 
-/** A day of weather, as the page lists it. */
+/** A piece of a curve, in hundredths from the top of its box: where it begins, what bends it, and where it ends. */
+export interface CurvePiece {
+  start: number;
+  bend: number;
+  end: number;
+  /** Where it is in the middle of the box. */
+  middle: number;
+}
+
+/** A day of weather, as a list shows it. */
 export interface DayRow {
   day: string;
   name: string;
@@ -36,6 +54,11 @@ export interface DayRow {
   high: string;
   /** Where its temperatures are among those of all the days, in hundredths; nothing when they are not known. */
   range: { from: number; size: number } | undefined;
+  /** Its hours, and what there is to know of it, for who opens it; no hours when the forecast has none. */
+  hours: readonly HourRow[];
+  /** The hour the sun rises in, by when it begins, which its list opens on; nothing on a day without a sunrise. */
+  morning: number | undefined;
+  facts: readonly InfoRow[];
 }
 
 /** A day of a strip of days, to choose one from. */

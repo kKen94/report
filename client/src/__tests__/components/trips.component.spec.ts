@@ -77,9 +77,9 @@ describe('Given the page of the trips', () => {
 
     await page.give(sampleAnswer({ trips: [{ ...TRIP_GOING_ON, weather: sampleWeather() }] }));
 
-    expect(textsOf(page, '[aria-labelledby=days] li')).toEqual([
-      'Domani nuvole, minima −1° massima 8°',
-      'Mercoledì nuvole, minima 0° massima 9°',
+    expect(textsOf(page, '[aria-labelledby=days] button').map(day => day.split(' ')[0])).toEqual([
+      'Domani',
+      'Mercoledì',
     ]);
     expect(textsOf(page, 'report-weather-source')).toEqual(['Aggiornato alle 9:45 da Open-Meteo.com']);
     expect(textsOf(page, '[data-automation=hint]')).toEqual([

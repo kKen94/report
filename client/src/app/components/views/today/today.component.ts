@@ -4,7 +4,6 @@ import { RouterLink } from '@angular/router';
 import {
   ChecklistComponent,
   DayLineComponent,
-  DayListComponent,
   DialComponent,
   FacadeComponent,
   HorizonComponent,
@@ -12,25 +11,24 @@ import {
   LoadProblemComponent,
   PaperComponent,
   PlacePickerComponent,
-  SkyComponent,
+  SkyCardComponent,
   TileComponent,
-  WeatherSourceComponent,
 } from '@components';
 import { CONSTANTS } from '@constants';
 import { momentOf, todayOf } from '@helpers';
-import type { Moment } from '@models';
+import type { Moment, NavLink } from '@models';
 import { ClockService, ReadingService, ReportService, TintService } from '@services';
 
 /**
- * Oggi: the title of the day over its sky, the line of the day, what comes next, the weather of the hours and of the
- * days, and the pages on hold. The page takes the colours of the sky. Until the person says where they are, it asks.
+ * Oggi, the home of the app: the title of the day over its sky, the line of the day and what comes next; then the main
+ * thing of each other section, and the pages on hold. The page takes the colours of the sky. Until the person says where
+ * they are, it asks.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ChecklistComponent,
     DayLineComponent,
-    DayListComponent,
     DialComponent,
     FacadeComponent,
     HorizonComponent,
@@ -39,9 +37,8 @@ import { ClockService, ReadingService, ReportService, TintService } from '@servi
     PaperComponent,
     PlacePickerComponent,
     RouterLink,
-    SkyComponent,
+    SkyCardComponent,
     TileComponent,
-    WeatherSourceComponent,
   ],
   selector: 'report-today',
   templateUrl: './today.component.html',
@@ -55,7 +52,6 @@ export class TodayComponent {
   /** Where the tiles lead. */
   protected readonly pages = CONSTANTS.PAGES;
   protected readonly deadlines = CONSTANTS.DEADLINES_LINK;
-  protected readonly paused = CONSTANTS.PAUSED;
   protected readonly now = inject(ClockService).now;
   protected readonly report = this.reports.report;
   protected readonly loading = this.reports.loading;
@@ -67,6 +63,8 @@ export class TodayComponent {
     const report = this.report();
     return report?.place && todayOf(report, this.reading.read(), this.now());
   });
+  /** Where the tile of the news leads: to the story it shows. */
+  protected readonly news = computed((): NavLink => ({ ...CONSTANTS.PAGES.NEWS, fragment: this.day()?.news.story }));
   /** The sky and the words of the moment shown. */
   protected readonly moment = computed<Moment>(() => {
     const report = this.report();

@@ -180,6 +180,18 @@
   }
 }
 
+/* The top of a page that sums up: on a wide screen a card, and two rows next to it that are as tall. */
+@utility overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+
+  @variant desk {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(clamp(190px, 25dvh, 240px), auto);
+  }
+}
+
 /*
  * Words that can lie on a drawing have the ground around their letters, as the names on a map: they read on the moon too,
  * which is as light as they are in the dark theme. It is narrower than the space between two lines.
@@ -240,7 +252,8 @@
 
 /* A tile opens into its page, and the page closes back into the tile: the two have a name of their own in common. */
 a.tile,
-report-hero > section {
+report-hero > section,
+.opening {
   view-transition-class: opening;
 }
 
@@ -257,6 +270,20 @@ report-hero > section {
   height: 100%;
   object-fit: cover;
   object-position: 0 0;
+}
+
+/* The card of the sky is as wide on the two pages that have it: it only gets shorter or taller, and the sky stays put. */
+::view-transition-group(opening-weather) {
+  border-radius: 0 0 28px 28px;
+
+  @variant desk {
+    border-radius: 20px;
+  }
+}
+
+::view-transition-old(opening-weather),
+::view-transition-new(opening-weather) {
+  object-fit: none;
 }
 
 ::view-transition-old(root),

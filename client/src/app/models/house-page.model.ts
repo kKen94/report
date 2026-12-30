@@ -1,6 +1,7 @@
 import type { Pause } from './pause.model';
 import type { Sentence } from './report.model';
 import type { RowSection, TickRow } from './rows.model';
+import type { TileWords } from './tile-words.model';
 import type { WindowLight } from './window-light.type';
 
 /** The page of home at the minute it is, ready to be drawn: the services there, and what is on its way. */
@@ -25,4 +26,4 @@ export interface HousePage {
 }
 
 /** The tile of home, on the page of the day. */
-export type HouseTile = { line: string } & Pick<HousePage, 'windows' | 'hasBox'>;
+export type HouseTile = TileWords & Pick<HousePage, 'windows' | 'hasBox'>;

@@ -57,7 +57,7 @@ describe('Given the services at home', () => {
     [
       'a long name',
       houseWith({ 'Tapparelle e luci del piano di sopra': [['Hub', 'down']], Foto: [['Album', 'up']] }),
-      'Un guasto: Tapparelle e luci del…. Il resto funziona.',
+      'Un guasto: Tapparelle e luci del… Il resto funziona.',
     ],
     ['nothing in the page', houseWith({}), 'La pagina di stato è vuota. Aggiungi i servizi da guardare.'],
     ['no page', undefined, 'Nessun pacco in arrivo. Niente da aspettare.'],

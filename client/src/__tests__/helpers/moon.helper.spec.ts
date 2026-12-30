@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { moonAgeAt, moonShadeOf } from '@helpers';
+import { moonNameOf, nextFullMoonAfter } from '../../app/helpers/moon.helper';
 
 describe('Given the moon', () => {
   // The moments of the almanacs, in universal time.
@@ -22,6 +23,44 @@ describe('Given the moon', () => {
 
     expect(age).toBeGreaterThanOrEqual(0);
     expect(age).toBeLessThan(360);
+  });
+
+  // A phase lasts a day: about six degrees before its angle, and as many after.
+  it.each([
+    [0, 'Nuova'],
+    [6, 'Nuova'],
+    [7, 'Crescente'],
+    [84, 'Primo quarto'],
+    [90, 'Primo quarto'],
+    [97, 'Crescente'],
+    [173, 'Crescente'],
+    [174, 'Piena'],
+    [186, 'Piena'],
+    [187, 'Calante'],
+    [270, 'Ultimo quarto'],
+    [277, 'Calante'],
+    [353, 'Calante'],
+    [354, 'Nuova'],
+    [359.9, 'Nuova'],
+  ])('Then at %f degrees from the sun it is called %s', (age, name) => {
+    expect.assertions(1);
+
+    expect(moonNameOf(age)).toBe(name);
+  });
+
+  // The full moons of the almanacs, in universal time.
+  it.each([
+    ['2026-12-01T00:00:00Z', '2026-12-24T01:28:00Z'],
+    ['2026-12-24T12:00:00Z', '2027-01-22T12:17:00Z'],
+    ['2027-01-22T11:00:00Z', '2027-01-22T12:17:00Z'],
+    ['2027-01-23T00:00:00Z', '2027-02-20T23:23:00Z'],
+  ])('Then after %s the first full one is on %s', (moment, full) => {
+    expect.assertions(1);
+
+    const off = nextFullMoonAfter(Date.parse(moment)) - Date.parse(full);
+
+    // Within the hour: the page says the day.
+    expect(Math.abs(off)).toBeLessThan(3_600_000);
   });
 
   it.each([

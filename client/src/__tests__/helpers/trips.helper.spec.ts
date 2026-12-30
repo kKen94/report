@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CONSTANTS } from '@constants';
 import { tripsPageOf } from '@helpers';
 import { tripsTileOf } from '../../app/helpers/trips.helper';
-import { ISLAND } from '../mocks/place.mock';
+import { ISLAND, NORTH } from '../mocks/place.mock';
 import { TRIP, TRIP_GOING_ON } from '../mocks/trip.mock';
 import { atHourOf, sampleReport, sampleWeather } from '../support/sample-report';
 
@@ -108,13 +108,20 @@ describe('Given the page of the trips', () => {
 });
 
 describe('Given the tile of the trips', () => {
-  it('Then it says how far the next one is, with the sun there', () => {
-    expect.assertions(2);
+  it('Then it says how far the next one is, with the hour and the sun of there', () => {
+    expect.assertions(3);
 
     const tile = tripsTileOf(sampleReport({ trips: [TRIP] }), atHourOf(8.5));
 
-    expect(tile.line.replaceAll('\u00a0', ' ')).toBe('Giro dell’isola tra 40 giorni. Là sono le 6:30');
+    expect(tile.words).toEqual({ lead: 'Giro dell’isola tra 40 giorni.', rest: '' });
+    expect(tile.details.map(line => line.replaceAll('\u00a0', ' '))).toEqual(['Là sono le 6:30']);
     expect(tile.way).toBeUndefined();
+  });
+
+  it('Then where the clocks are the same as here there is nothing to add', () => {
+    expect.assertions(1);
+
+    expect(tripsTileOf(sampleReport({ trips: [{ ...TRIP, place: NORTH }] }), atHourOf(8.5)).details).toEqual([]);
   });
 
   it('Then a stay about to cost comes first, also of a trip after the next one', () => {
@@ -125,15 +132,21 @@ describe('Given the tile of the trips', () => {
       { ...TRIP, id: 2, stays },
     ];
 
-    expect(tripsTileOf(sampleReport({ trips }), atHourOf(10)).line).toBe('Rifugio: puoi disdire gratis fino a domani');
+    expect(tripsTileOf(sampleReport({ trips }), atHourOf(10))).toMatchObject({
+      words: { lead: 'Giro dell’isola tra 5 giorni.' },
+      details: ['Rifugio: puoi disdire gratis fino a domani'],
+    });
   });
 
-  it('Then without one it says so, with the sun of here', () => {
+  it.each([
+    ['without one it says so', true, CONSTANTS.NO_TRIP],
+    ['with nobody to write one it waits', false, CONSTANTS.PAUSED_WORDS],
+  ])('Then %s, with the sun of here', (_case, assistant, words) => {
     expect.assertions(2);
 
-    const tile = tripsTileOf(sampleReport({ trips: [] }), atHourOf(12.25));
+    const tile = tripsTileOf(sampleReport({ trips: [], assistant }), atHourOf(12.25));
 
-    expect(tile.line).toBe('Nessun viaggio in vista');
+    expect(tile).toMatchObject({ words, details: [] });
     expect(tile.way).toBeCloseTo(0.5, 2);
   });
 });

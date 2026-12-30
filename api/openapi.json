@@ -1516,10 +1516,31 @@
           "temperature": {
             "type": "integer"
           },
+          "feels": {
+            "type": "integer"
+          },
           "chance": {
             "type": "integer"
           },
+          "rain": {
+            "type": "number"
+          },
+          "snow": {
+            "type": "number"
+          },
+          "wind": {
+            "type": "integer"
+          },
+          "windFrom": {
+            "type": "integer"
+          },
           "gusts": {
+            "type": "integer"
+          },
+          "humidity": {
+            "type": "integer"
+          },
+          "uv": {
             "type": "integer"
           }
         },

@@ -39,7 +39,7 @@ describe('Given the light of the day here and there', () => {
     expect(here).toMatchObject({
       name: 'Borgo',
       hour: '10:00',
-      length: '8 ore e 50 di luce',
+      length: '8 ore e\u00a050 di luce',
       label: 'Il sole sorge alle 7:50 e cala alle 16:40',
       detail: '6°, nuvole',
     });
@@ -53,7 +53,7 @@ describe('Given the light of the day here and there', () => {
 
   it.each<[string, Partial<TripAnswer>, string]>([
     ['on the same clocks', { place: NORTH }, ''],
-    ['half an hour off', { place: { ...ISLAND, timeZone: 'Asia/Kolkata' } }, '4 ore e 30 avanti'],
+    ['half an hour off', { place: { ...ISLAND, timeZone: 'Asia/Kolkata' } }, '4 ore e\u00a030 avanti'],
     ['far ahead', { place: { ...ISLAND, timeZone: 'Pacific/Kiritimati' } }, '13 ore avanti'],
     ['still in the day before', { place: { ...ISLAND, timeZone: 'Pacific/Honolulu' } }, '11 ore indietro'],
     ['an hour behind', { place: { ...ISLAND, timeZone: 'Europe/Lisbon' } }, '1 ora indietro'],

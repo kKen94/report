@@ -1,0 +1,68 @@
+<!-- With a tabindex the arrows of a keyboard move it in Safari too, which does not do it by itself. -->
+<ol
+  #list
+  class="relative flex [scrollbar-width:none] overflow-x-auto overscroll-x-contain focus-visible:rounded-lg"
+  tabindex="0"
+  [attr.aria-label]="label()"
+>
+  @for (hour of hours(); track hour.from) {
+    <li class="flex shrink-0 grow basis-[54px] flex-col items-center text-sm desk:basis-[46px]">
+      <span [class.font-[620]]="hour.label === 'Ora'">{{ hour.label }}</span>
+      <report-icon class="mt-1.5" [name]="hour.icon" [size]="25" />
+      <span class="sr-only">{{ hour.word }}</span>
+      <!-- The number is over its point of the line, which goes from an hour to the next. -->
+      <div class="relative h-[76px] w-full">
+        <b
+          class="absolute inset-x-0 text-center text-[17px] leading-6 font-[580]"
+          [style.top.px]="2 + (hour.curve?.middle ?? 50) * 0.48"
+          >{{ hour.temperature }}</b
+        >
+        @if (hour.curve; as curve) {
+          <svg
+            class="absolute inset-x-0 bottom-0 h-12 w-full overflow-visible"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              class="fill-ground"
+              [attr.d]="'M0 ' + curve.start + 'Q50 ' + curve.bend + ' 100 ' + curve.end + 'V101H0z'"
+            />
+            <path
+              class="fill-none stroke-strong"
+              stroke-width="3"
+              vector-effect="non-scaling-stroke"
+              [attr.d]="'M0 ' + curve.start + 'Q50 ' + curve.bend + ' 100 ' + curve.end"
+            />
+          </svg>
+        }
+      </div>
+      @if (isWet()) {
+        <div class="flex h-8 w-full items-end justify-center bg-ground px-[5px]">
+          @if (hour.wet) {
+            <span class="w-full rounded-t-md bg-strong" [style.height.%]="hour.wet"></span>
+          }
+        </div>
+        <small class="mt-1.5 min-h-[1.42em] text-[13px] text-quiet">
+          @if (hour.chance) {
+            <span class="sr-only">probabilità </span>{{ hour.chance }}
+          }
+        </small>
+      }
+      @if (hour.wind; as wind) {
+        <small class="mt-1.5 flex items-center gap-0.5 text-[13px]">
+          @if (wind.turn !== undefined) {
+            <report-icon name="arrow" [size]="14" [style.rotate.deg]="wind.turn" />
+          }
+          <span class="sr-only">vento {{ wind.name }} a </span>{{ wind.speed }}
+        </small>
+      }
+      @if (hour.gusts) {
+        <small class="mt-0.5 flex items-center gap-[3px] text-[13px] font-[620]">
+          <report-icon name="wind" [size]="14" />
+          <span class="sr-only">raffiche a </span>{{ hour.gusts }}
+        </small>
+      }
+    </li>
+  }
+</ol>

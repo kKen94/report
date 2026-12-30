@@ -2,7 +2,7 @@ import { CONSTANTS } from '@constants';
 import type { Agenda, Appointment, NextAppointment, Report, Sentence } from '@models';
 import { addDays, dateIn, daysBetween, weekdayOf } from './days.helper';
 import { atHour, untilEnd, wallClockOf } from './wall-clock.helper';
-import { capitalOf, freeTimeOf, lengthOf, shortOf } from './words.helper';
+import { capitalOf, freeTimeOf, lengthOf, shortOf, withStop } from './words.helper';
 
 /**
  * Says how the day goes on: how much time is free, and what comes next.
@@ -10,7 +10,7 @@ import { capitalOf, freeTimeOf, lengthOf, shortOf } from './words.helper';
  * @param report - the report.
  * @param now - the moment it is.
  * @param timeZone - the time zone of the place.
- * @returns the title of the agenda, the line on its tile, the place of the next appointment and the slice of the dial.
+ * @returns the title of the agenda, what its tile adds, the place of the next appointment and the slice of the dial.
  */
 export function agendaOf(report: Report, now: number, timeZone: string): Agenda {
   const { day: today } = wallClockOf(now, timeZone);
@@ -19,7 +19,7 @@ export function agendaOf(report: Report, now: number, timeZone: string): Agenda 
   const until = going?.time?.end ?? (next && changeOf(next, now)) ?? Infinity;
   return {
     words: wordsOf(report, now, timeZone),
-    line: lineOf(report, now, timeZone),
+    details: detailsOf(report, now, timeZone),
     fact: factOf(going ?? next?.appointment, now, timeZone),
     // Without a calendar nobody knows how much time is free.
     slice: report.calendars.length === 0 ? 0 : Math.min(100, ((until - now) / CONSTANTS.AGENDA.SLICE_MS) * 100),
@@ -108,8 +108,7 @@ function wordsOf(report: Report, now: number, timeZone: string): Sentence {
     const change = changeOf(next, now);
     const free = Math.ceil((change - now) / CONSTANTS.MINUTE_MS);
     const then = next.appointment.departure ? 'poi si parte:' : 'poi';
-    // A title that was cut already ends with its dots.
-    const rest = `${then} ${titleOf(next.appointment)}.`.replace('….', '…');
+    const rest = withStop(`${then} ${titleOf(next.appointment)}`);
     if (free > LONG_FREE_MINUTES) return { lead: `Niente fino ${atHour(change, timeZone)},`, rest };
     return { lead: `${freeTimeOf(free)},`, rest };
   }
@@ -157,28 +156,24 @@ function laterOf({ appointment: { departure }, day, time }: NextAppointment, tod
  * @param report - the report.
  * @param now - the moment it is.
  * @param timeZone - the time zone of the place.
- * @returns the line on the agenda's tile: what is going on, or what comes next.
+ * @returns what the title of the agenda leaves out, for its tile: when and where the next appointment is, and which one
+ * when it is not of today.
  */
-function lineOf(report: Report, now: number, timeZone: string): string {
-  if (report.calendars.length === 0) return 'Nessun calendario collegato';
+function detailsOf(report: Report, now: number, timeZone: string): string[] {
   const { day: today } = wallClockOf(now, timeZone);
   const going = goingOf(report, now, today);
-  if (going?.time) return `${titleOf(going)}, ${untilEnd(going.time.end, today, today, timeZone)}`;
   const next = nextOf(report, now);
-  if (!next) return 'Nessun impegno in vista';
-  const title = titleOf(next.appointment);
-  const what = `${title} ${atHour(next.time.start, timeZone)}`;
-  if (isTimeToGo(next.appointment, now)) return `È ora di partire: ${what}`;
-  const { departure } = next.appointment;
-  // The hour to leave comes first: a tile cuts the end of a line that is too long for it.
-  if (departure) {
-    const isToday = leavingDayOf(departure, timeZone) === today;
-    return `${isToday ? 'Parti' : 'Domani parti'} ${atHour(departure.at, timeZone)}: ${what}`;
-  }
-  const days = daysBetween(today, next.day);
-  if (days === 0) return what;
-  if (days === 1) return `Domani: ${what}`;
-  return `${capitalOf(days < 7 ? weekdayOf(next.day) : dateIn(next.day, 'il'))}: ${title}`;
+  const fact = factOf(going ?? next?.appointment, now, timeZone);
+  // The title has the hour of these two.
+  if (going || (next && isTimeToGo(next.appointment, now))) return fact ? [fact.text] : [];
+  if (!next) return [];
+  const { appointment, day, time } = next;
+  const hour = atHour(time.start, timeZone);
+  if (day === today) return [fact ? `${fact.title}, ${fact.text}` : capitalOf(hour)];
+  // Of tomorrow it has the hour one leaves at, or the one the appointment starts at.
+  const isHourSaid = appointment.departure === undefined && day === addDays(today, 1);
+  const where = appointment.where === undefined ? [] : [shortOf(appointment.where, CONSTANTS.AGENDA.WHERE_LETTERS)];
+  return [[isHourSaid ? titleOf(appointment) : `${titleOf(appointment)} ${hour}`, ...where].join(', ')];
 }
 
 /**

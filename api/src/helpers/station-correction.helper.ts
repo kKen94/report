@@ -1,5 +1,5 @@
 import { CONSTANTS } from '@constants';
-import type { Correction, Forecast, MapPoint, PointForecast, StationReading } from '@models';
+import type { Correction, Forecast, ForecastMoment, MapPoint, PointForecast, StationReading } from '@models';
 import { kilometresBetween } from './distance.helper.ts';
 
 /**
@@ -64,17 +64,23 @@ export function correctionOf(
 
 /**
  * Puts right the temperatures of a forecast. How wrong it is now says little of tomorrow: the longer from that moment,
- * the less they change. The lowest and the highest of a day move as much as the ones of its hours.
+ * the less they change. How it feels moves as much as the temperature it comes from, and the lowest and the highest of a
+ * day as much as the ones of its hours.
  *
  * @param forecast - the forecast.
  * @param correction - how far off it was, and when.
  * @returns the forecast, with the temperatures put right.
  */
 export function correctedForecast(forecast: Forecast, { at, degrees }: Correction): Forecast {
-  const corrected = <Moment extends { at: number; temperature: number | null }>(moment: Moment): Moment => {
+  const corrected = <Moment extends ForecastMoment>(moment: Moment): Moment => {
     const far = Math.abs(moment.at - at) * CONSTANTS.SECOND_MS;
     const change = degrees * Math.exp(-far / CONSTANTS.STATIONS.FADING_MS);
-    return { ...moment, temperature: moment.temperature === null ? null : moment.temperature + change };
+    const { temperature, feels } = moment;
+    return {
+      ...moment,
+      temperature: temperature === null ? null : temperature + change,
+      ...(feels == null ? {} : { feels: feels + change }),
+    };
   };
   const hours = forecast.hours.map(corrected);
   const days = forecast.days.map(day => {

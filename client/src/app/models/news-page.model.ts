@@ -2,6 +2,7 @@ import type { Loadable } from './loadable.model';
 import type { Story } from './news.model';
 import type { Sentence } from './report.model';
 import type { StripDay } from './rows.model';
+import type { TileWords } from './tile-words.model';
 
 /** The page of the news, ready to be drawn. */
 export interface NewsPage {
@@ -46,9 +47,10 @@ export interface StoryRow extends Story {
   isSaved: boolean;
 }
 
-/** The tile of the news, on the page of the day. */
-export interface NewsTile {
-  line: string;
+/** The tile of the news, on the page of the day: its words are the story to read first. */
+export interface NewsTile extends TileWords {
+  /** That story, by its id; nothing when none is left. */
+  story: string | undefined;
   /** Whether each story has been read, in order. */
   read: readonly boolean[];
 }

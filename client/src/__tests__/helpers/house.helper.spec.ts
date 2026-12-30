@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONSTANTS, PAUSES } from '@constants';
 import { housePageOf } from '@helpers';
+import type { WindowLight } from '@models';
 import { houseTileOf, isHousePaused } from '../../app/helpers/house.helper';
 import { HOUSE } from '../mocks/house.mock';
 import { BOOK, BOOTS, LAMP } from '../mocks/parcel.mock';
@@ -119,44 +120,74 @@ describe('Given the parcels, on the page of home', () => {
 });
 
 describe('Given the tile of the services at home', () => {
+  /**
+   * @param change - what is different in the report.
+   * @param hour - the hour it is.
+   * @returns what the tile says, the sentence and then the lines, and what the house is drawn with.
+   */
+  const tileWith = (
+    change: Parameters<typeof sampleReport>[0],
+    hour = 10,
+  ): { said: string; windows: readonly WindowLight[]; hasBox: boolean } => {
+    const { words, details, windows, hasBox } = houseTileOf(sampleReport(change), atHourOf(hour));
+    const said = [`${words.lead} ${words.rest}`, ...details].join(' | ').replaceAll('\u00a0', ' ');
+    return { said, windows, hasBox };
+  };
+
   it.each([
-    ['all is well', houseWith({ Musica: [['Radio', 'up']] }), 10, 'Tutto funziona', ['lit']],
-    ['something is down', HOUSE, 10, 'Un guasto: Foto', ['lit', 'lit', 'unlit']],
-    ['it was seen long ago', HOUSE, 34, 'Ultima risposta ieri alle 9:58', ['unknown', 'unknown', 'unknown']],
-  ])('Then when %s it says so', (_case, house, hour, line, windows) => {
+    ['all is well', houseWith({ Musica: [['Radio', 'up']] }), 10, 'Tutto funziona. Non c’è niente da fare.', ['lit']],
+    ['something is down', HOUSE, 10, 'Un guasto: Foto. Il resto funziona.', ['lit', 'lit', 'unlit']],
+    [
+      'it was seen long ago',
+      HOUSE,
+      34,
+      'Non so come sta casa. L’ho sentita ieri alle 9:58.',
+      ['unknown', 'unknown', 'unknown'],
+    ],
+  ])('Then when %s it says so', (_case, house, hour, said, windows) => {
     expect.assertions(1);
 
-    const tile = houseTileOf(sampleReport({ house }), atHourOf(hour));
-
-    expect({ ...tile, line: tile.line.replaceAll('\u00a0', ' ') }).toEqual({ line, windows, hasBox: false });
+    expect(tileWith({ house }, hour)).toEqual({ said, windows, hasBox: false });
   });
 
   it.each([
-    ['all is well', houseWith({ Musica: [['Radio', 'up']] }), 10, [BOOK], 'Tutto funziona. Un pacco in arrivo', false],
-    ['something is down', HOUSE, 10, [BOOTS], 'Un guasto: Foto. Un pacco oggi', true],
-    ['it was seen long ago', HOUSE, 15, [LAMP], 'Ultima risposta alle 9:58. Un pacco da ritirare entro venerdì', false],
-    ['nobody watches', undefined, 10, [BOOTS], 'Un pacco oggi', true],
-    ['it has arrived', undefined, 10, [{ ...BOOTS, arrived: true }], 'Nessun pacco in arrivo', true],
-  ])('Then when %s the next parcel comes after it', (_case, house, hour, parcels, line, hasBox) => {
+    ['all is well', houseWith({ Musica: [['Radio', 'up']] }), 10, [BOOK], 'Tutto funziona. Un pacco in arrivo.', false],
+    ['something is down', HOUSE, 10, [BOOTS], 'Un guasto: Foto. Il resto funziona. | Un pacco oggi', true],
+    [
+      'it was seen long ago',
+      HOUSE,
+      15,
+      [LAMP],
+      'Non so come sta casa. L’ho sentita alle 9:58. | Un pacco da ritirare entro venerdì',
+      false,
+    ],
+    ['nobody watches', undefined, 10, [BOOTS], 'Un pacco oggi. Scarponi.', true],
+    [
+      'it has arrived',
+      undefined,
+      10,
+      [{ ...BOOTS, arrived: true }],
+      'Nessun pacco in arrivo. Niente da aspettare.',
+      true,
+    ],
+  ])('Then when %s it says once which parcel comes next', (_case, house, hour, parcels, said, hasBox) => {
     expect.assertions(1);
 
-    const tile = houseTileOf(sampleReport({ house, parcels }), atHourOf(hour));
-
-    expect({ line: tile.line.replaceAll('\u00a0', ' '), hasBox: tile.hasBox }).toEqual({ line, hasBox });
+    expect(tileWith({ house, parcels }, hour)).toMatchObject({ said, hasBox });
   });
 
   it.each([
     [
       'a status page that has never answered',
       { house: { address: HOUSE.address, groups: [] } },
-      'Uptime Kuma non risponde',
+      'Non so come sta casa. Uptime Kuma non risponde.',
     ],
-    ['no status page and no parcel', {}, 'Nessun pacco in arrivo'],
-    ['nobody to write the parcels either', { assistant: false }, 'In pausa'],
-  ])('Then with %s it says so', (_case, change, line) => {
+    ['no status page and no parcel', {}, 'Nessun pacco in arrivo. Niente da aspettare.'],
+    ['nobody to write the parcels either', { assistant: false }, 'In pausa, in attesa di un’AI in casa.'],
+  ])('Then with %s it says so', (_case, change, said) => {
     expect.assertions(1);
 
-    expect(houseTileOf(sampleReport(change), atHourOf(10)).line).toBe(line);
+    expect(tileWith(change).said).toBe(said);
   });
 });
 

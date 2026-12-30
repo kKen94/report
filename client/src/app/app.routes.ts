@@ -26,6 +26,11 @@ export const APP_ROUTES: Routes = [
     loadComponent: () => import('./components/views/health/health.component').then(m => m.HealthComponent),
   },
   {
+    path: 'meteo',
+    title: 'Meteo · report',
+    loadComponent: () => import('./components/views/weather/weather.component').then(m => m.WeatherComponent),
+  },
+  {
     path: 'agenda',
     title: 'Agenda · report',
     loadComponent: () => import('./components/views/agenda/agenda.component').then(m => m.AgendaComponent),

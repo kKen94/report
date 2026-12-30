@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { CONSTANTS } from '@constants';
+import { DRAWINGS } from '@constants';
 import type { WindowLight } from '@models';
 
 /**
@@ -20,7 +20,7 @@ export class FacadeComponent {
 
   /** Where each window is, in rows as long as they are many; the last row, when it is shorter, is in the middle. */
   protected readonly panes = computed(() => {
-    const { LEFT, TOP, WIDTH, HEIGHT, SHARE, WIDEST } = CONSTANTS.FACADE;
+    const { LEFT, TOP, WIDTH, HEIGHT, SHARE, WIDEST } = DRAWINGS.FACADE;
     const windows = this.windows();
     const columns = Math.ceil(Math.sqrt(windows.length));
     const rows = Math.ceil(windows.length / columns);

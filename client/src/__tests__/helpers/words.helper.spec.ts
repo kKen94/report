@@ -7,6 +7,7 @@ import {
   inLetters,
   lengthOf,
   shortOf,
+  withStop,
 } from '../../app/helpers/words.helper';
 
 describe('Given the words helper', () => {
@@ -35,6 +36,15 @@ describe('Given the words helper', () => {
     expect.assertions(1);
 
     expect(shortOf(text, letters)).toBe(short);
+  });
+
+  it('Then a sentence ends with a full stop, or with the three dots of what was cut', () => {
+    expect.assertions(1);
+
+    expect(['Un guasto: Foto', 'Un guasto: Tapparelle e luci del…'].map(withStop)).toEqual([
+      'Un guasto: Foto.',
+      'Un guasto: Tapparelle e luci del…',
+    ]);
   });
 
   it.each([
@@ -75,9 +85,9 @@ describe('Given the words helper', () => {
     [1, 'pochi minuti', '1 minuto'],
     [20, 'mezz’ora', '20 minuti'],
     [60, 'un’ora', '1 ora'],
-    [85, 'un’ora e mezza', '1 ora e 25'],
-    [552, 'nove ore', '9 ore e 12'],
-    [570, 'nove ore e mezza', '9 ore e 30'],
+    [85, 'un’ora e mezza', '1 ora e\u00a025'],
+    [552, 'nove ore', '9 ore e\u00a012'],
+    [570, 'nove ore e mezza', '9 ore e\u00a030'],
     [1_440, 'ventiquattro ore', '24 ore'],
   ])('Then something of %i minutes lasts about %s, and exactly %s', (minutes, about, exactly) => {
     expect.assertions(2);

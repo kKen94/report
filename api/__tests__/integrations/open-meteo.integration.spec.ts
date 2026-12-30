@@ -34,8 +34,12 @@ describe('Given Open-Meteo', () => {
         timezone: 'Europe/Rome',
         timeformat: 'unixtime',
         forecast_days: '7',
-        current: 'temperature_2m,weather_code,cloud_cover',
-        hourly: 'temperature_2m,weather_code,cloud_cover,precipitation_probability,wind_gusts_10m',
+        current:
+          'temperature_2m,weather_code,cloud_cover,apparent_temperature,relative_humidity_2m,wind_speed_10m,' +
+          'wind_direction_10m',
+        hourly:
+          'temperature_2m,weather_code,cloud_cover,precipitation_probability,wind_gusts_10m,apparent_temperature,' +
+          'relative_humidity_2m,wind_speed_10m,wind_direction_10m,precipitation,snowfall,uv_index',
         daily: 'temperature_2m_min,temperature_2m_max,sunrise,sunset,daylight_duration',
       });
     });
@@ -45,10 +49,47 @@ describe('Given Open-Meteo', () => {
       answer(FORECAST_ANSWER);
 
       await expect(new OpenMeteoIntegration().forecast(TOWN)).resolves.toEqual({
-        current: { at: 1_799_053_200, code: 3, clouds: 100, temperature: 4.6 },
+        current: {
+          at: 1_799_053_200,
+          code: 3,
+          clouds: 100,
+          temperature: 4.6,
+          feels: 1.8,
+          humidity: 84,
+          wind: 9.4,
+          windFrom: 305,
+        },
         hours: [
-          { at: 1_799_017_200, code: 3, clouds: 100, temperature: 3.1, chance: 0, gusts: 31.7 },
-          { at: 1_799_020_800, code: 61, clouds: 95, temperature: null, chance: 55, gusts: null },
+          {
+            at: 1_799_017_200,
+            code: 3,
+            clouds: 100,
+            temperature: 3.1,
+            feels: 0.4,
+            humidity: 88,
+            wind: 7.2,
+            windFrom: 310,
+            chance: 0,
+            rain: 0,
+            snow: null,
+            gusts: 31.7,
+            uv: 0,
+          },
+          {
+            at: 1_799_020_800,
+            code: 61,
+            clouds: 95,
+            temperature: null,
+            feels: -1.2,
+            humidity: null,
+            wind: 11,
+            windFrom: null,
+            chance: 55,
+            rain: 0.3,
+            snow: 0.21,
+            gusts: null,
+            uv: null,
+          },
         ],
         days: [
           {
@@ -65,13 +106,7 @@ describe('Given Open-Meteo', () => {
 
     it('Then a list shorter than the hours, or than the days, leaves the rest unknown', async () => {
       expect.assertions(1);
-      const none = {
-        temperature_2m: [],
-        weather_code: [],
-        cloud_cover: [],
-        precipitation_probability: [],
-        wind_gusts_10m: [],
-      };
+      const none = Object.fromEntries(Object.keys(FORECAST_ANSWER.hourly).map(measure => [measure, []]));
       const nothing = {
         temperature_2m_min: [],
         temperature_2m_max: [],
@@ -79,10 +114,26 @@ describe('Given Open-Meteo', () => {
         sunset: [],
         daylight_duration: [],
       };
-      answer({ ...FORECAST_ANSWER, hourly: { time: [1], ...none }, daily: { time: [1], ...nothing } });
+      answer({ ...FORECAST_ANSWER, hourly: { ...none, time: [1] }, daily: { time: [1], ...nothing } });
 
       await expect(new OpenMeteoIntegration().forecast(TOWN)).resolves.toMatchObject({
-        hours: [{ at: 1, code: null, clouds: null, temperature: null, chance: null, gusts: null }],
+        hours: [
+          {
+            at: 1,
+            code: null,
+            clouds: null,
+            temperature: null,
+            feels: null,
+            humidity: null,
+            wind: null,
+            windFrom: null,
+            chance: null,
+            rain: null,
+            snow: null,
+            gusts: null,
+            uv: null,
+          },
+        ],
         days: [{ at: 1, low: null, high: null, sunrise: null, sunset: null, daylight: null }],
       });
     });

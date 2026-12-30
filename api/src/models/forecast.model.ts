@@ -1,6 +1,9 @@
 import type { Correction } from './station.model.ts';
 
-/** What a moment of a forecast says of the sky; `null` for what the forecast leaves out. */
+/**
+ * What a moment of a forecast says of the sky; `null` for what the forecast leaves out, and nothing at all for what the
+ * release that has saved it did not ask for.
+ */
 export interface ForecastMoment {
   /** The moment, in seconds since 1970, as Open-Meteo gives it. */
   at: number;
@@ -10,14 +13,28 @@ export interface ForecastMoment {
   clouds: number | null;
   /** In degrees Celsius. */
   temperature: number | null;
+  /** How it feels, in degrees Celsius: the wind, the damp and the sun change it. */
+  feels?: number | null;
+  /** How damp the air is, in hundredths. */
+  humidity?: number | null;
+  /** How fast the wind blows, in km/h. */
+  wind?: number | null;
+  /** Where it blows from, in degrees from the north, clockwise. */
+  windFrom?: number | null;
 }
 
 /** An hour of a forecast. */
 export interface ForecastHour extends ForecastMoment {
   /** How likely it is that something fell in the hour before, in hundredths. */
   chance: number | null;
-  /** The strongest gust in the hour before, in km/h; none in a forecast that an older release has saved. */
+  /** How much fell in the hour before, in millimetres; the snow counts as the water it is made of. */
+  rain?: number | null;
+  /** How high a layer the snow of the hour before makes, in centimetres. */
+  snow?: number | null;
+  /** The strongest gust in the hour before, in km/h. */
   gusts?: number | null;
+  /** How strong the sun was in the hour before, on the scale of the UV index. */
+  uv?: number | null;
 }
 
 /** A day of a forecast. */
