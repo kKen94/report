@@ -9,8 +9,9 @@ import { NEWS } from '../mocks/news.mock';
 import { TOWN } from '../mocks/place.mock';
 import { TODAY_ANSWER } from '../mocks/report.mock';
 import { type OpenPage, openPage } from '../support/open-page';
+import { dragLineTo, point } from '../support/pointing';
 import { find, textOf } from '../support/render';
-import { atHourOf, sampleAnswer, sampleWeather, windyWeather } from '../support/sample-report';
+import { sampleAnswer, sampleWeather, windyWeather } from '../support/sample-report';
 
 /**
  * @param page - the page.
@@ -227,17 +228,16 @@ describe('Given the page of the day', () => {
     expect.assertions(4);
     const page = await openPage('/oggi');
     await page.give(TODAY_ANSWER);
-    const bar = find(page.element(), '[data-automation=day-line]') as HTMLInputElement;
+    const line = find(page.element(), '[data-automation=day-line]');
     vi.useFakeTimers();
 
-    bar.valueAsNumber = atHourOf(14.5);
-    bar.dispatchEvent(new Event('input'));
+    dragLineTo(line, 14.5);
     TestBed.tick();
 
     expect(textsOf(page, 'report-day-line b')).toEqual(['6°, pioggia alle 14:30']);
     expect(find(page.element(), 'report-sky').dataset).toMatchObject({ condition: 'rain', peeking: '' });
 
-    bar.dispatchEvent(new Event('change'));
+    point(line, 'pointercancel', 0);
     vi.advanceTimersByTime(CONSTANTS.PEEK_MS);
     TestBed.tick();
 

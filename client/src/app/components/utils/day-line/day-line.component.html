@@ -1,4 +1,11 @@
-<div class="line">
+<div
+  class="line"
+  data-automation="day-line"
+  (pointerdown)="take($event)"
+  (pointermove)="drag($event)"
+  (pointerup)="drop($event)"
+  (pointercancel)="letGo()"
+>
   <div class="track">
     @for (part of line().parts; track part.from) {
       <span
@@ -28,25 +35,20 @@
   @for (dot of line().dots; track $index) {
     <i class="dot" [style.left.%]="dot"></i>
   }
-  @if (!line().isTomorrow) {
-    <input
-      class="scrub"
-      type="range"
-      aria-label="Scorri la giornata"
-      data-automation="day-line"
-      [min]="line().from"
-      [max]="line().to"
-      step="60000"
-      [value]="shown()"
-      [attr.aria-valuetext]="reading()"
-      (input)="look($event)"
-      (change)="letGo()"
-      (touchend)="letGo()"
-      (touchcancel)="letGo()"
-      (pointerup)="letGo()"
-    />
-    <i class="hand" [class.dragged]="peek() !== undefined" [style.--at]="share()"></i>
-  }
+  <!-- For the keyboard and the screen readers: a finger, or the mouse, takes the whole line. -->
+  <input
+    class="scrub"
+    type="range"
+    [attr.aria-label]="line().isTomorrow ? 'Scorri la giornata di domani' : 'Scorri la giornata'"
+    [min]="line().from"
+    [max]="line().to"
+    step="60000"
+    [value]="shown()"
+    [attr.aria-valuetext]="spoken() ?? reading()"
+    (input)="step($event)"
+    (change)="letGo()"
+  />
+  <i class="hand" [class.dragged]="peek() !== undefined" [style.--at]="share()"></i>
 </div>
 <p class="ends">
   <span

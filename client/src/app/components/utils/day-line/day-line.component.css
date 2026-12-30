@@ -1,9 +1,22 @@
-/* The line: its colours, what falls on it, a dot for each appointment and the bar of the hour, which can be dragged. */
+/*
+ * The line: its colours, what falls on it, a dot for each appointment and the bar of the hour. The finger that goes along
+ * it moves the bar, and the one that goes up or down moves the page.
+ */
 .line {
   position: relative;
   height: 16px;
   margin: 24px 0 9px;
+  cursor: ew-resize;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
   container-type: inline-size;
+}
+
+/* It is as tall as a finger, and goes a little beyond its ends, where the bar can be. */
+.line::after {
+  content: '';
+  position: absolute;
+  inset: -14px -16px;
 }
 
 .track {
@@ -95,35 +108,14 @@
   transition: none;
 }
 
-/* The browser's own slider, invisible and as tall as a finger: the bar shows where it is. */
+/* The browser's own slider, invisible: the bar shows where it is. */
 .scrub {
   position: absolute;
-  top: -14px;
-  left: -22px;
-  width: calc(100% + 44px);
-  height: 44px;
+  inset: 0;
+  width: 100%;
   margin: 0;
-  background: none;
   opacity: 0;
-  cursor: ew-resize;
-  appearance: none;
-}
-
-.scrub::-webkit-slider-runnable-track {
-  height: 44px;
-  background: none;
-}
-
-.scrub::-webkit-slider-thumb {
-  width: 44px;
-  height: 44px;
-  appearance: none;
-}
-
-.scrub::-moz-range-thumb {
-  width: 44px;
-  height: 44px;
-  border: 0;
+  pointer-events: none;
 }
 
 .scrub:focus-visible + .hand {
