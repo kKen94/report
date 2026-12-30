@@ -1,6 +1,7 @@
 import type { Agenda } from './agenda.model';
 import type { DayLine } from './day-line.model';
 import type { DayTile } from './day-tile.type';
+import type { HighLow } from './high-low.model';
 import type { HouseTile } from './house-page.model';
 import type { NavLink } from './nav-link.model';
 import type { NewsTile } from './news-page.model';
@@ -12,8 +13,10 @@ import type { TripsTile } from './trips-page.model';
 
 /** The page of the day at the minute it is, ready to be drawn. */
 export interface Today {
-  /** The day and the place: `Lunedì 28 dicembre, Firenze`. */
-  title: string;
+  /** The day and the place: `Lunedì 28 dicembre` and `Firenze`. */
+  title: readonly string[];
+  /** The temperatures of the day; nothing when nobody knows them. */
+  highLow: HighLow | undefined;
   /** The minutes since midnight, there. */
   minutes: number;
   line: DayLine | undefined;

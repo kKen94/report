@@ -2,6 +2,7 @@ import { ViewportScroller } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
+  CaptionComponent,
   ChecklistComponent,
   DayLineComponent,
   DialComponent,
@@ -27,6 +28,7 @@ import { ClockService, ReadingService, ReportService, TintService } from '@servi
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CaptionComponent,
     ChecklistComponent,
     DayLineComponent,
     DialComponent,

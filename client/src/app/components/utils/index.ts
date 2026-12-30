@@ -1,4 +1,5 @@
 export { BackLinkComponent } from './back-link/back-link.component';
+export { CaptionComponent } from './caption/caption.component';
 export { ChecklistComponent } from './checklist/checklist.component';
 export { ColumnsComponent } from './columns/columns.component';
 export { CompassComponent } from './compass/compass.component';

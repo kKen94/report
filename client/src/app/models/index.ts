@@ -7,6 +7,7 @@ export type { Condition } from './condition.type';
 export type { DayLine, LinePart } from './day-line.model';
 export type { DayTile } from './day-tile.type';
 export type { Deadline } from './deadline.type';
+export type { HighLow } from './high-low.model';
 export type { HousePage, HouseTile } from './house-page.model';
 export type { House, ServiceGroup } from './house.model';
 export type { IconName } from './icon-name.type';

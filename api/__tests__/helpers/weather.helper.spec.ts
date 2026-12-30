@@ -297,6 +297,21 @@ describe('Given a forecast', () => {
       ]);
     });
 
+    it.each([
+      ['hotter', 10.6, { low: 2, high: 11 }],
+      ['colder', -3.2, { low: -3, high: 9 }],
+    ])(
+      'Then a moment %s than the forecast is among the temperatures of its day, and of no other one',
+      (_case, temperature, expected) => {
+        expect.assertions(1);
+        const forecast = sampleForecast();
+
+        const { days } = read({ ...forecast, current: { ...forecast.current, temperature } });
+
+        expect(days.slice(0, 2)).toMatchObject([expected, { low: 2, high: 9 }]);
+      },
+    );
+
     it('Then a reading with nothing in it changes nothing', () => {
       expect.assertions(1);
 

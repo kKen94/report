@@ -1,0 +1,18 @@
+<!-- Where it does not fit on a line, it breaks after the day and not inside the name of the place. -->
+<p class="flex-[1_1_10rem] font-[560]">
+  @for (part of title(); track part) {
+    <span class="inline-block">{{ $last ? part : part + ',' }}</span>&ngsp;
+  }
+</p>
+@if (highLow(); as degrees) {
+  <p class="flex gap-x-2.5" data-automation="high-low">
+    <span
+      ><span aria-hidden="true">max</span><span class="sr-only">massima</span>&ngsp;
+      <b class="font-[620]">{{ degrees.high }}</b></span
+    >
+    <span
+      ><span aria-hidden="true">min</span><span class="sr-only">minima</span>&ngsp;
+      <b class="font-[620]">{{ degrees.low }}</b></span
+    >
+  </p>
+}

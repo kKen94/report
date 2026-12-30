@@ -57,7 +57,11 @@ describe('Given the page of the weather', () => {
 
     await page.give(rainyAnswer());
 
-    expect(textsOf(page, 'report-sky-card p').slice(0, 2)).toEqual(['Borgo', 'Pioggia, percepiti 3°.']);
+    expect(textsOf(page, 'report-sky-card p').slice(0, 3)).toEqual([
+      'Borgo',
+      'max massima 7° min minima −2°',
+      'Pioggia, percepiti 3°.',
+    ]);
     expect(textsOf(page, '[data-automation=weather-now] > b')).toEqual(['6°']);
     expect(textsOf(page, 'report-day-line')).toEqual(['Alba 7:50 Adesso Tramonto 16:40']);
     expect(document.body.style.getPropertyValue('--c')).toBe(String(CONSTANTS.SKY.CHROMA.rain));

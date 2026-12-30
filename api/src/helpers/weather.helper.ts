@@ -14,7 +14,7 @@ import type {
 import { headlinesOf } from './headlines.helper.ts';
 import { correctedForecast } from './station-correction.helper.ts';
 import { windsOf } from './wind.helper.ts';
-import { dayAt, isByDay, startOfDay } from './zoned-time.helper.ts';
+import { addDays, dayAt, isByDay, startOfDay } from './zoned-time.helper.ts';
 
 /**
  * Turns the last forecast of a place into its weather, from today on: the numbers become the words of the report.
@@ -94,7 +94,8 @@ function withReading(hour: WeatherHour, reading: ForecastMoment): WeatherHour {
 
 /**
  * Reads a day. Its name comes from its noon, which is of the right day even past a clock change, when the forecast's
- * midnight is not the one there.
+ * midnight is not the one there. The lowest and the highest temperature are never passed by one of its hours: how it is
+ * outside now can be out of what was forecast.
  *
  * @param day - the day of the forecast.
  * @param hours - the hours of all the days.
@@ -103,13 +104,17 @@ function withReading(hour: WeatherHour, reading: ForecastMoment): WeatherHour {
  */
 function weatherDayOf(day: ForecastDay, hours: readonly WeatherHour[], timeZone: string): WeatherDay {
   const name = dayAt(new Date(day.at * CONSTANTS.SECOND_MS + CONSTANTS.WEATHER.NOON_MS), timeZone);
-  const daytime = hours.filter(({ from }) => isByDay(from, name, timeZone));
+  const [start, end] = [startOfDay(name, timeZone), startOfDay(addDays(name, 1), timeZone)];
+  const own = hours.filter(({ from }) => from >= start && from < end);
+  const daytime = own.filter(({ from }) => isByDay(from, name, timeZone));
+  const temperatures = own.flatMap(({ temperature }) => temperature ?? []);
+  const [low, high] = [rounded(day.low), rounded(day.high)];
   return {
     day: name,
-    from: startOfDay(name, timeZone),
+    from: start,
     condition: dayWordOf(daytime.map(({ condition }) => condition)),
-    low: rounded(day.low),
-    high: rounded(day.high),
+    low: low === null ? null : Math.min(low, ...temperatures),
+    high: high === null ? null : Math.max(high, ...temperatures),
     ...lightOf(day),
   };
 }

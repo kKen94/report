@@ -3,11 +3,11 @@ import type { HourRow, Report, Sentence, WeatherHour, WeatherMoment, WeatherPage
 import { dayLineOf } from './day-line.helper';
 import { measuresOf } from './measures.helper';
 import { zoneOf } from './report.helper';
-import { skyAt } from './sky.helper';
+import { skyAt, weatherDayAt } from './sky.helper';
 import { sinceWhen } from './wall-clock.helper';
 import { dayRowsOf } from './weather-days.helper';
 import { nextHourRowsOf, weatherHourAt } from './weather-hours.helper';
-import { readingAt, whenAt } from './weather-reading.helper';
+import { highLowOf, readingAt, whenAt } from './weather-reading.helper';
 import { capitalOf, degreesOf } from './words.helper';
 
 /**
@@ -19,9 +19,10 @@ import { capitalOf, degreesOf } from './words.helper';
  */
 export function weatherPageOf(report: Report, now: number): WeatherPage {
   const timeZone = zoneOf(report);
-  const { weather } = report;
+  const { place, weather } = report;
   const hours = weather ? nextHourRowsOf(weather, now, timeZone) : [];
   return {
+    title: place ? [place.name] : [],
     line: dayLineOf(report, now, timeZone),
     hours,
     legend: legendOf(hours),
@@ -37,7 +38,7 @@ export function weatherPageOf(report: Report, now: number): WeatherPage {
  * @param report - the report.
  * @param now - the moment it is.
  * @param peek - the moment to look at; nothing for now.
- * @returns the sky, its temperature, its words and what it measures.
+ * @returns the sky, its temperature and the ones of its day, its words and what it measures.
  */
 export function weatherMomentOf(report: Report, now: number, peek: number | undefined): WeatherMoment {
   const { weather } = report;
@@ -46,6 +47,7 @@ export function weatherMomentOf(report: Report, now: number, peek: number | unde
   return {
     sky: skyAt(weather, instant),
     degrees: hour?.temperature === undefined ? undefined : degreesOf(hour.temperature),
+    highLow: highLowOf(weatherDayAt(weather, instant)),
     words: hour ? wordsOf(hour) : CONSTANTS.NO_HEADLINE,
     reading: whenAt(report, now, peek),
     spoken: readingAt(report, now, peek),

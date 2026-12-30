@@ -409,6 +409,7 @@ export const CONSTANTS = {
   FIRST_MOMENT: {
     sky: FIRST_SKY,
     degrees: undefined,
+    highLow: undefined,
     words: NO_HEADLINE,
     reading: '',
     spoken: '',

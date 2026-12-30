@@ -1,6 +1,7 @@
 import { ViewportScroller } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import {
+  CaptionComponent,
   CompassComponent,
   DayLineComponent,
   DayListComponent,
@@ -28,6 +29,7 @@ import { ClockService, ReportService, TintService } from '@services';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CaptionComponent,
     CompassComponent,
     DayLineComponent,
     DayListComponent,
@@ -58,8 +60,6 @@ export class WeatherComponent {
   protected readonly problem = this.reports.problem;
   /** The moment the person looks at, by dragging the day line; nothing when it is now. */
   protected readonly peek = signal<number | undefined>(undefined);
-  /** The name of the place the weather is of. */
-  protected readonly place = computed(() => this.report()?.place?.name);
   /** The page; nothing until there is a report, of a place. */
   protected readonly page = computed(() => {
     const report = this.report();

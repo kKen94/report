@@ -13,7 +13,12 @@ describe('Given the page of the weather', () => {
 
     const page = weatherPageOf(sampleReport({ weather }), atHourOf(10));
 
-    expect(page).toMatchObject({ line: { isTomorrow: false }, legend: 'Vento in km/h', stations: 12 });
+    expect(page).toMatchObject({
+      title: ['Borgo'],
+      line: { isTomorrow: false },
+      legend: 'Vento in km/h',
+      stations: 12,
+    });
     expect(page.updated?.replaceAll('\u00a0', ' ')).toBe('Aggiornato alle 9:45');
     expect([page.hours.length, page.days.length]).toEqual([24, 6]);
   });
@@ -47,10 +52,11 @@ describe('Given the page of the weather', () => {
     ).toEqual(['Ora', '19', '20']);
   });
 
-  it('Then without a forecast it is empty', () => {
+  it('Then without a place and a forecast it is empty', () => {
     expect.assertions(1);
 
-    expect(weatherPageOf(sampleReport({ weather: undefined }), atHourOf(10))).toEqual({
+    expect(weatherPageOf(sampleReport({ place: undefined, weather: undefined }), atHourOf(10))).toEqual({
+      title: [],
       line: undefined,
       hours: [],
       legend: undefined,
@@ -77,6 +83,7 @@ describe('Given a moment of the page of the weather', () => {
     expect(moment).toMatchObject({
       sky: { condition: 'cloud' },
       degrees: '6°',
+      highLow: { high: '7°', low: '−2°' },
       words: { lead: 'Nuvole,', rest: 'percepiti 3°.' },
       reading: 'Adesso',
       spoken: 'Adesso 6°, nuvole',
@@ -96,6 +103,17 @@ describe('Given a moment of the page of the weather', () => {
     ]);
   });
 
+  it.each([
+    ['now, after the sunset', undefined, { high: '7°', low: '−2°' }],
+    ['an hour of tomorrow', 36, { high: '8°', low: '−1°' }],
+  ])('Then of %s it says the highest and the lowest temperature of its day', (_case, peek, expected) => {
+    expect.assertions(1);
+
+    const moment = weatherMomentOf(report, atHourOf(19), peek === undefined ? undefined : atHourOf(peek));
+
+    expect(moment.highLow).toEqual(expected);
+  });
+
   it('Then of an hour without all the measures it says what is known', () => {
     expect.assertions(1);
     const weather = withHours(sampleWeather(), () => ({ temperature: undefined }));
@@ -107,14 +125,14 @@ describe('Given a moment of the page of the weather', () => {
   });
 
   it.each([
-    ['without a forecast', sampleReport({ weather: undefined }), 10, []],
-    ['past its hours', report, 80, ['sun', 'moon']],
-  ])('Then %s it says that it does not know', (_case, unknown, hour, kinds) => {
+    ['without a forecast', sampleReport({ weather: undefined }), 10, [], undefined],
+    ['past its hours', report, 80, ['sun', 'moon'], { high: '10°', low: '1°' }],
+  ])('Then %s it says that it does not know', (_case, unknown, hour, kinds, highLow) => {
     expect.assertions(2);
 
     const moment = weatherMomentOf(unknown, atHourOf(hour), undefined);
 
-    expect(moment).toMatchObject({ degrees: undefined, words: CONSTANTS.NO_HEADLINE });
+    expect(moment).toMatchObject({ degrees: undefined, highLow, words: CONSTANTS.NO_HEADLINE });
     expect(moment.measures.map(({ kind }) => kind)).toEqual(kinds);
   });
 });

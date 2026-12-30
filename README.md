@@ -59,7 +59,7 @@ says how far it is. What you see in the pictures is made up.
 
 | Piece                                                                                                           | State                                                                                        |
 | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Oggi: the sentence, the line, what comes next, and the main thing of each other page                            | works                                                                                        |
+| Oggi: the sentence, the high and the low, the line, what comes next, and the main thing of each other page      | works                                                                                        |
 | Meteo: how it is now and at any hour, hour by hour, and the next days, which open on their hours                | tried on a simulated iPhone, not on a real one yet                                           |
 | The place that follows the phone                                                                                | tried on a simulated iPhone, not on a real one yet                                           |
 | Agenda: the appointments of the week                                                                            | works                                                                                        |

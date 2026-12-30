@@ -12,7 +12,7 @@
     }
     <div class="pointer-events-none relative pt-52 desk:pt-0">
       @if (day(); as day) {
-        <p class="mb-[7px] animate-enter text-[15px] font-[560] desk:mb-1 desk:text-sm">{{ day.title }}</p>
+        <report-caption class="mb-[7px] animate-enter desk:mb-1" [title]="day.title" [highLow]="day.highLow" />
         <!-- New words come in as the first ones did. -->
         @for (words of [moment().words]; track words.lead + words.rest) {
           <p class="animate-enter headline desk:text-[clamp(27px,3.3vw,41px)]" data-automation="headline">

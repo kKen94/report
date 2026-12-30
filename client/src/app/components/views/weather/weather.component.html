@@ -8,7 +8,7 @@
   >
     <div class="relative pt-52 desk:pt-0">
       @if (page(); as page) {
-        <p class="mb-1.5 animate-enter text-[15px] font-[560] desk:text-sm">{{ place() }}</p>
+        <report-caption class="mb-1.5 animate-enter" [title]="page.title" [highLow]="moment().highLow" />
         <div class="flex animate-enter items-center gap-x-4" data-automation="weather-now">
           @if (moment().degrees; as degrees) {
             <b class="text-[clamp(72px,23vw,92px)] leading-[0.86] font-[620] tracking-[-0.045em]">{{ degrees }}</b>

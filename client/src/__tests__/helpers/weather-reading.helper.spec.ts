@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Report } from '@models';
-import { readingAt, weatherAt, whenAt } from '../../app/helpers/weather-reading.helper';
+import { highLowOf, readingAt, weatherAt, whenAt } from '../../app/helpers/weather-reading.helper';
 import { atHourOf, sampleReport, sampleWeather } from '../support/sample-report';
 import { weatherOf, withHours } from '../support/sample-weather';
 
@@ -23,6 +23,24 @@ describe('Given the weather of a moment', () => {
     expect(weatherAt(cold, atHourOf(10.5))).toBe('nuvole');
     expect(weatherAt(weather, atHourOf(80))).toBe('');
     expect(weatherAt(undefined, atHourOf(10))).toBe('');
+  });
+});
+
+describe('Given the temperatures of a day', () => {
+  it('Then they are the highest and the lowest one, as they are written', () => {
+    expect.assertions(1);
+
+    expect(highLowOf(weatherOf(sampleReport()).days[0])).toEqual({ high: '7°', low: '−2°' });
+  });
+
+  it.each([
+    ['without the lowest', weatherOf(reportWith({ low: undefined })).days[0]],
+    ['without the highest', weatherOf(reportWith({ high: undefined })).days[0]],
+    ['that the forecast does not reach', undefined],
+  ])('Then of one %s there is nothing', (_case, day) => {
+    expect.assertions(1);
+
+    expect(highLowOf(day)).toBeUndefined();
   });
 });
 

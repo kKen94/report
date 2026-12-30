@@ -45,8 +45,9 @@ describe('Given the page of the day', () => {
 
     await page.give({ ...TODAY_ANSWER, weather: sampleWeather(['rain', 72]) });
 
-    expect(textsOf(page, 'report-sky-card p').slice(0, 2)).toEqual([
+    expect(textsOf(page, 'report-sky-card p').slice(0, 3)).toEqual([
       'Lunedì 28 dicembre, Borgo',
+      'max massima 7° min minima −2°',
       'Grigio ma asciutto. Niente ombrello.',
     ]);
     expect(textsOf(page, 'report-day-line')).toEqual(['Alba 7:50 Adesso 6°, pioggia Tramonto 16:40']);

@@ -1,4 +1,5 @@
 import type { DayLine } from './day-line.model';
+import type { HighLow } from './high-low.model';
 import type { Measure } from './measure.model';
 import type { Sentence } from './report.model';
 import type { DayRow, HourRow } from './rows.model';
@@ -6,6 +7,8 @@ import type { Sky } from './sky.model';
 
 /** The page of the weather at the minute it is, ready to be drawn. */
 export interface WeatherPage {
+  /** What the weather is of: the name of the place. */
+  title: readonly string[];
   line: DayLine | undefined;
   /** A day of hours, from the one it is. */
   hours: readonly HourRow[];
@@ -24,6 +27,8 @@ export interface WeatherMoment {
   sky: Sky;
   /** The temperature: `6°`; nothing when nobody knows it. */
   degrees: string | undefined;
+  /** The temperatures of its day; nothing when nobody knows them. */
+  highLow: HighLow | undefined;
   /** What the sky does, and how it feels. */
   words: Sentence;
   /** The moment, under the line of the day: `Adesso`, `Alle 14`. */

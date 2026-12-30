@@ -1,5 +1,5 @@
 import { CONSTANTS } from '@constants';
-import type { Report, Weather } from '@models';
+import type { HighLow, Report, Weather, WeatherDay } from '@models';
 import { dayLineOf } from './day-line.helper';
 import { zoneOf } from './report.helper';
 import { atHour } from './wall-clock.helper';
@@ -67,12 +67,20 @@ export function weatherAt(weather: Weather | undefined, instant: number): string
 }
 
 /**
+ * @param day - a day of weather; nothing when the forecast does not reach it.
+ * @returns its highest and its lowest temperature; nothing when nobody knows both.
+ */
+export function highLowOf(day: WeatherDay | undefined): HighLow | undefined {
+  if (day?.low === undefined || day.high === undefined) return undefined;
+  return { high: degreesOf(day.high), low: degreesOf(day.low) };
+}
+
+/**
  * @param weather - the weather.
  * @param now - the moment it is.
  * @returns the lowest and the highest temperature of tomorrow: `Domani, da −1° a 7°`.
  */
 function tomorrowReading(weather: Weather | undefined, now: number): string {
-  const tomorrow = weather?.days.find(({ from }) => from > now);
-  if (tomorrow?.low === undefined || tomorrow.high === undefined) return 'Domani';
-  return `Domani, da ${degreesOf(tomorrow.low)} a ${degreesOf(tomorrow.high)}`;
+  const tomorrow = highLowOf(weather?.days.find(({ from }) => from > now));
+  return tomorrow ? `Domani, da ${tomorrow.low} a ${tomorrow.high}` : 'Domani';
 }

@@ -7,12 +7,12 @@ import { deadlineWordsOf } from './deadlines.helper';
 import { houseTileOf, isHousePaused } from './house.helper';
 import { newsTileOf } from './news.helper';
 import { zoneOf } from './report.helper';
-import { skyAt } from './sky.helper';
+import { skyAt, weatherDayAt } from './sky.helper';
 import { soonRowsOf } from './today-rows.helper';
 import { tripsTileOf } from './trips.helper';
 import { wallClockOf } from './wall-clock.helper';
 import { weatherHourAt } from './weather-hours.helper';
-import { readingAt } from './weather-reading.helper';
+import { highLowOf, readingAt } from './weather-reading.helper';
 import { capitalOf } from './words.helper';
 
 /**
@@ -26,10 +26,11 @@ import { capitalOf } from './words.helper';
 export function todayOf(report: Report, read: readonly string[], now: number): Today {
   const timeZone = zoneOf(report);
   const { day, minutes } = wallClockOf(now, timeZone);
-  const { place, deadlines, hasAssistant } = report;
+  const { place, weather, deadlines, hasAssistant } = report;
   const line = dayLineOf(report, now, timeZone);
   return {
-    title: [capitalOf(dayLabelOf(day)), ...(place ? [place.name] : [])].join(', '),
+    title: [capitalOf(dayLabelOf(day)), ...(place ? [place.name] : [])],
+    highLow: highLowOf(weatherDayAt(weather, now)),
     minutes,
     line,
     soon: soonRowsOf(report, now, timeZone, line?.isTomorrow ?? false),

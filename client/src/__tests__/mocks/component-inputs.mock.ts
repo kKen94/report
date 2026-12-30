@@ -7,6 +7,7 @@ import { ROME } from './place.mock';
 
 /** The required inputs of the components that have some, by the name of the class. */
 export const COMPONENT_INPUTS: Record<string, Record<string, unknown>> = {
+  CaptionComponent: { title: ['Lunedì 28 dicembre', 'Borgo'], highLow: { high: '7°', low: '−2°' } },
   ChecklistComponent: { done: [false, true] },
   CompassComponent: { from: 315 },
   DayLineComponent: {
